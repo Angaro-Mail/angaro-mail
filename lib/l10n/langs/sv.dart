@@ -25,6 +25,8 @@ const svTexts = <String, String>{
   'E-Mail-Links öffnen derzeit in {app}. Tippe in den Einstellungen von {app} auf „Standardmäßig öffnen“ → „Standardeinstellungen löschen“. Beim nächsten E-Mail-Link wählst du Angaro und „Immer“.': 'Mejllänkar öppnas just nu i {app}. Tryck på ”Öppna som standard” → ”Rensa standardinställningar” i inställningarna för {app}. Välj Angaro och ”Alltid” vid nästa mejllänk.',
   'Nicht mehr fragen': 'Fråga inte igen',
   'Zu den Einstellungen': 'Till Inställningar',
+  'Der Quellcode der Angaro-Apps ist offen (AGPL-3.0). So kann jeder nachprüfen, was die App mit deinen Mails macht.': 'Källkoden till Angaro-apparna är öppen (AGPL-3.0), så vem som helst kan kontrollera vad appen gör med dina mejl.',
+  'Quellcode ansehen': 'Visa källkod',
   'Alles markieren': 'Markera allt',
   'Alle als gelesen markieren': 'Markera alla som lästa',
   'Allen antworten': 'Svara alla',

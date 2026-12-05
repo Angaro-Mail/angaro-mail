@@ -25,6 +25,8 @@ const daTexts = <String, String>{
   'E-Mail-Links öffnen derzeit in {app}. Tippe in den Einstellungen von {app} auf „Standardmäßig öffnen“ → „Standardeinstellungen löschen“. Beim nächsten E-Mail-Link wählst du Angaro und „Immer“.': 'Mail-links åbner i øjeblikket i {app}. Tryk på “Åbn som standard” → “Ryd standardindstillinger” i indstillingerne for {app}. Vælg Angaro og “Altid” ved næste mail-link.',
   'Nicht mehr fragen': 'Spørg ikke igen',
   'Zu den Einstellungen': 'Gå til Indstillinger',
+  'Der Quellcode der Angaro-Apps ist offen (AGPL-3.0). So kann jeder nachprüfen, was die App mit deinen Mails macht.': 'Kildekoden til Angaro-apps er åben (AGPL-3.0), så alle kan tjekke, hvad appen gør med dine mails.',
+  'Quellcode ansehen': 'Se kildekoden',
   'Alles markieren': 'Markér alt',
   'Alle als gelesen markieren': 'Markér alle som læst',
   'Allen antworten': 'Svar alle',

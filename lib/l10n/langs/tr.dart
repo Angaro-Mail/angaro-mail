@@ -25,6 +25,8 @@ const trTexts = <String, String>{
   'E-Mail-Links öffnen derzeit in {app}. Tippe in den Einstellungen von {app} auf „Standardmäßig öffnen“ → „Standardeinstellungen löschen“. Beim nächsten E-Mail-Link wählst du Angaro und „Immer“.': 'E-posta bağlantıları şu anda {app} içinde açılıyor. {app} ayarlarında “Varsayılan olarak aç” → “Varsayılan tercihleri temizle”ye dokunun. Sonraki e-posta bağlantısında Angaro’yu ve “Her zaman”ı seçin.',
   'Nicht mehr fragen': 'Bir daha sorma',
   'Zu den Einstellungen': 'Ayarlara git',
+  'Der Quellcode der Angaro-Apps ist offen (AGPL-3.0). So kann jeder nachprüfen, was die App mit deinen Mails macht.': 'Angaro uygulamalarının kaynak kodu açıktır (AGPL-3.0); herkes uygulamanın e-postalarınızla ne yaptığını kontrol edebilir.',
+  'Quellcode ansehen': 'Kaynak kodunu görüntüle',
   'Alles markieren': 'Tümünü seç',
   'Alle als gelesen markieren': 'Tümünü okundu olarak işaretle',
   'Allen antworten': 'Tümünü yanıtla',

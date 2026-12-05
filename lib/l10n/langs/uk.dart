@@ -25,6 +25,8 @@ const ukTexts = <String, String>{
   'E-Mail-Links öffnen derzeit in {app}. Tippe in den Einstellungen von {app} auf „Standardmäßig öffnen“ → „Standardeinstellungen löschen“. Beim nächsten E-Mail-Link wählst du Angaro und „Immer“.': 'Поштові посилання зараз відкриваються в {app}. У налаштуваннях {app} торкніться «Відкривати за замовчуванням» → «Очистити налаштування за замовчуванням». При наступному поштовому посиланні виберіть Angaro і «Завжди».',
   'Nicht mehr fragen': 'Більше не питати',
   'Zu den Einstellungen': 'До налаштувань',
+  'Der Quellcode der Angaro-Apps ist offen (AGPL-3.0). So kann jeder nachprüfen, was die App mit deinen Mails macht.': 'Вихідний код застосунків Angaro відкритий (AGPL-3.0), тож кожен може перевірити, що застосунок робить із вашими листами.',
+  'Quellcode ansehen': 'Переглянути вихідний код',
   'Alles markieren': 'Виділити все',
   'Alle als gelesen markieren': 'Позначити всі як прочитані',
   'Allen antworten': 'Відповісти всім',

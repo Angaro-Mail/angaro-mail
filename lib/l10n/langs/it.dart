@@ -25,6 +25,8 @@ const itTexts = <String, String>{
   'E-Mail-Links öffnen derzeit in {app}. Tippe in den Einstellungen von {app} auf „Standardmäßig öffnen“ → „Standardeinstellungen löschen“. Beim nächsten E-Mail-Link wählst du Angaro und „Immer“.': 'I link email ora si aprono in {app}. Nelle impostazioni di {app} tocca “Apri per impostazione predefinita” → “Cancella preferenze predefinite”. Al prossimo link email scegli Angaro e “Sempre”.',
   'Nicht mehr fragen': 'Non chiedere più',
   'Zu den Einstellungen': 'Vai alle Impostazioni',
+  'Der Quellcode der Angaro-Apps ist offen (AGPL-3.0). So kann jeder nachprüfen, was die App mit deinen Mails macht.': 'Il codice sorgente delle app Angaro è aperto (AGPL-3.0): chiunque può verificare cosa fa l’app con le tue email.',
+  'Quellcode ansehen': 'Vedi codice sorgente',
   'Alles markieren': 'Seleziona tutto',
   'Alle als gelesen markieren': 'Segna tutti come letti',
   'Allen antworten': 'Rispondi a tutti',

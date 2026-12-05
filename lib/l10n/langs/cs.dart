@@ -25,6 +25,8 @@ const csTexts = <String, String>{
   'E-Mail-Links öffnen derzeit in {app}. Tippe in den Einstellungen von {app} auf „Standardmäßig öffnen“ → „Standardeinstellungen löschen“. Beim nächsten E-Mail-Link wählst du Angaro und „Immer“.': 'Odkazy na e-mail se nyní otevírají v {app}. V nastavení {app} klepněte na „Otevírat ve výchozím nastavení“ → „Vymazat výchozí předvolby“. U dalšího odkazu na e-mail vyberte Angaro a „Vždy“.',
   'Nicht mehr fragen': 'Už se neptat',
   'Zu den Einstellungen': 'Přejít do Nastavení',
+  'Der Quellcode der Angaro-Apps ist offen (AGPL-3.0). So kann jeder nachprüfen, was die App mit deinen Mails macht.': 'Zdrojový kód aplikací Angaro je otevřený (AGPL-3.0), takže si každý může ověřit, co aplikace dělá s vašimi e-maily.',
+  'Quellcode ansehen': 'Zobrazit zdrojový kód',
   'Alles markieren': 'Vybrat vše',
   'Alle als gelesen markieren': 'Označit vše jako přečtené',
   'Allen antworten': 'Odpovědět všem',

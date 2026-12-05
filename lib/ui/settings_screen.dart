@@ -260,6 +260,26 @@ class _HelpPane extends StatelessWidget {
           ),
         ]),
       ),
+      const SizedBox(height: 14),
+      // Quellcode der Apps (AGPL-3.0) – Cloud, Website und Webmailer sind nicht enthalten
+      AngaroCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const CardTitle('Open Source'),
+          const SizedBox(height: 6),
+          Text(tr('Der Quellcode der Angaro-Apps ist offen (AGPL-3.0). So kann jeder nachprüfen, was die App mit deinen Mails macht.'),
+              style: TextStyle(color: k.sub, height: 1.4)),
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => launchUrl(Uri.parse('https://github.com/Dunraven1982/angaro-mail'), mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.code_rounded, size: 18),
+              label: Text(tr('Quellcode ansehen')),
+            ),
+          ),
+        ]),
+      ),
     ]);
   }
 }
