@@ -273,7 +273,7 @@ class _HelpPane extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
-              onPressed: () => launchUrl(Uri.parse('https://github.com/Dunraven1982/angaro-mail'), mode: LaunchMode.externalApplication),
+              onPressed: () => launchUrl(Uri.parse('https://github.com/Angaro-Mail/angaro-mail'), mode: LaunchMode.externalApplication),
               icon: const Icon(Icons.code_rounded, size: 18),
               label: Text(tr('Quellcode ansehen')),
             ),
