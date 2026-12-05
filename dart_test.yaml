@@ -1,0 +1,3 @@
+tags:
+  preview:
+    skip: "Nur auf Wunsch: flutter test test/preview --run-skipped"

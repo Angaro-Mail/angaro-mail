@@ -1,0 +1,68 @@
+[
+ {
+  "in": "#b98535",
+  "accent": "#b98535",
+  "side": "#b98535",
+  "lightSide": true
+ },
+ {
+  "in": "#13233a",
+  "accent": "#13233a",
+  "side": "#13233a",
+  "lightSide": false
+ },
+ {
+  "in": "#ffffff",
+  "accent": "#929292",
+  "side": "#ffffff",
+  "lightSide": true
+ },
+ {
+  "in": "#ffeb3b",
+  "accent": "#9b8f24",
+  "side": "#ffeb3b",
+  "lightSide": true
+ },
+ {
+  "in": "#1d9e75",
+  "accent": "#1d9e75",
+  "side": "#1d9e75",
+  "lightSide": true
+ },
+ {
+  "in": "#e8693c",
+  "accent": "#e8693c",
+  "side": "#e8693c",
+  "lightSide": true
+ },
+ {
+  "in": "#7e57c2",
+  "accent": "#7e57c2",
+  "side": "#6f4dab",
+  "lightSide": false
+ },
+ {
+  "in": "#00bcd4",
+  "accent": "#009cb0",
+  "side": "#00bcd4",
+  "lightSide": true
+ },
+ {
+  "in": "#000000",
+  "accent": "#000000",
+  "side": "#000000",
+  "lightSide": false
+ },
+ {
+  "in": "#ff69b4",
+  "accent": "#e15d9f",
+  "side": "#ff69b4",
+  "lightSide": true
+ },
+ {
+  "in": "#888888",
+  "accent": "#888888",
+  "side": "#8f8f8f",
+  "lightSide": true
+ }
+]

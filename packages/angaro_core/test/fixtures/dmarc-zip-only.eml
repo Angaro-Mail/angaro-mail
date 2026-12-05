@@ -1,0 +1,91 @@
+Return-Path: <noreply-dmarc-support@google.com>
+Delivered-To: daniel@angaro.io
+X-Hostinger-Mailbox-Package: hostinger_free
+Authentication-Results: fr-int-smtpin30.hostinger.io;
+	dkim=pass header.d=google.com header.s=20260707 header.b=lEY14ArX;
+	spf=pass (fr-int-smtpin30.hostinger.io: domain of noreply-dmarc-support@google.com designates 2607:f8b0:4864:20::f4a as permitted sender) smtp.mailfrom=noreply-dmarc-support@google.com;
+	dmarc=pass (policy=reject) header.from=google.com
+ARC-Seal: i=1; a=rsa-sha256; d=angaro.io; s=hostingermail-a; cv=none;
+	t=1794998901;
+	b=dJ/atvIkg6JqtE1s/ePiysgiWE/w9aGzPsQ5SPvGTZ0IeUJ5K10kSP0Lw1Qy7ckjRLSBvt
+	8Dcp3jlXf+vIQJuJ3Sa21DxLLwJI6Qls7nlZuvr3DOGlsJlH1o40dEds3Jjc8c8zebTcuJ
+	q4j7yk1x8ktYib66YLin8yZEzoLWUjo1tRwnpIsb3S07H1/mhAhmFFX0+PrJnm73s2jo+x
+	Mh5lhzzbGLYp+f80LrZHxqQ+QwDA+tJwM9e6d4mUIIpjyI5LSbW3KFzbo+LapWl/M73TVX
+	Cp81VVoPQpDPxElyVMraX81UxqE4BJY1OxYJmKVE53nq3kkpxN/8jrxNez3fZg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=angaro.io;
+	s=hostingermail-a; t=1794998901;
+	h=from:from:reply-to:subject:subject:date:date:message-id:message-id:
+	 to:to:cc:mime-version:mime-version:content-type:content-type:
+	 content-transfer-encoding:content-transfer-encoding:dkim-signature;
+	bh=ByItuc+Fag5DXjiWnStrn8WsV2qYw7mbSjF4ZiG6B/w=;
+	b=odK0YYB3iUb+TnDRofDlqkKO0NcybIgASt4ivFE387wyhN29SbuxPEm/xe1Y+5b1CUyNrN
+	2d7XvvJ7GIzEodhs6rnbLS++YKLAk0bWt1MgRaN7+0k1sy5Wt6sD91V/TC2baziU32pJ+1
+	7q7G0YcVe8r9/qZndD0v3bB0D0ivIL6q8oNvUw9ruUf5LBooGgw8iNiCNWu8N87RQcP0hV
+	gvu/c+Ymjxxdt9f/cbbqbnxjXRTQn7WbLjV2tSKjb2R4wI9L+F3XllT6+/GqXsgcGTGbrW
+	LT8f1KaM2bknxwwZdZC7aT83jkr3RCR+4wZ+qgxCp1B4Z4XQJ7xDln+6/VAB8w==
+ARC-Authentication-Results: i=1;
+	fr-int-smtpin30.hostinger.io;
+	dkim=pass header.d=google.com header.s=20260707 header.b=lEY14ArX;
+	spf=pass (fr-int-smtpin30.hostinger.io: domain of noreply-dmarc-support@google.com designates 2607:f8b0:4864:20::f4a as permitted sender) smtp.mailfrom=noreply-dmarc-support@google.com;
+	dmarc=pass (policy=reject) header.from=google.com
+Received: from mail-qv1-xf4a.google.com (mail-qv1-xf4a.google.com [IPv6:2607:f8b0:4864:20::f4a])
+	by fr-int-smtpin30.hostinger.io (mx.hostinger.com) with ESMTPS id 4jTyxd0T9Tz3yrb
+	for <daniel@angaro.io>; Wed, 18 Nov 2026 10:48:20 +0000 (UTC)
+Received: by mail-qv1-xf4a.google.com with SMTP id 6a1803df08f44-91256a7b7b3so10521486d6.2
+        for <daniel@angaro.io>; Wed, 18 Nov 2026 02:48:20 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=google.com; s=20260707; t=1794998900; x=1795603700; darn=angaro.io;
+        h=content-transfer-encoding:content-disposition:content-type:to:from
+         :subject:message-id:date:mime-version:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=ByItuc+Fag5DXjiWnStrn8WsV2qYw7mbSjF4ZiG6B/w=;
+        b=lEY14ArXW08gacQwWVERXuupE1/VvBCFXm59oVF8IGwKVv7a5JbLmQXsPt8ieYryDc
+         m5IMGleQJsgaaO5Sdzm1MPdx0kErjuG1PkuwYj32Clpw1i5wXdw6QBFiQyPtF/u8yvq0
+         Q5MjyKiA4UMDQa83peIvmN35ijXI1qlvHgV7VYS1h3/GI2amtMj20iX1cv75cqwHQ6u7
+         Kd216fXsF9EDKHAshG5rAcybumkp5rCiFTG7Rv3jwW5eW22ctHh8XZYHO04nB2bk04F7
+         MaVPFC48/26I8kYzZyCb3c+cCNuDQElvk+2GvGN15j+TY8ArwUFjFCEbNgWbTxzN0m2x
+         7aGQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1794998900; x=1795603700;
+        h=content-transfer-encoding:content-disposition:content-type:to:from
+         :subject:message-id:date:mime-version:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=ByItuc+Fag5DXjiWnStrn8WsV2qYw7mbSjF4ZiG6B/w=;
+        b=aTnNxRVv64wkqGhrXiiyfRu0sbyZ3RT7kxfGMTG033g77FjHUf7/dtPkytRuR647IL
+         Yk78lC7MiONGKmHu/9UcHGGaON26E8OZNIf8St3IcvOLYDVX7nVIFMl4AIMXDS8IYlcv
+         KPq0xq+6aIEJcab1eijiq30Oc0DVLO+4M/3g7lYWIriHjdjC0BA11MzO9iWfrxLD4e5f
+         Q5FcPOGLdbv6e8pS6J/QS1Simn0Oq9vLvat214qsBfeUXGC70Mdl9od8RSIGUxtG+rEA
+         9YnBLBoCrQW7qhc+kyjvy268WdRwvSKOPuGfjQMHjpR/hGOVs8FBnrnNPfp2+A7ZhKfR
+         Ir/g==
+X-Gm-Message-State: APuU4Z8fXU4/TDc8vQEuybmT3P5YB5/hw4mMop96Dk6/5kft/2A5nM0X
+	wS+dlVlJQ0cz3Imz9iUtVz8/ew3TDoAkdnlcwC6/XpB1SaAIMM1Er4ZT7lskeYFkOhARNo8=
+MIME-Version: 1.0
+X-Received: by 2002:a05:6214:2e43:b0:91f:1bc7:b779 with SMTP id
+ 6a1803df08f44-92114ea5a5bmr26536226d6.56.1794998900207; Wed, 18 Nov 2026
+ 02:48:20 -0800 (PST)
+Date: Tue, 17 Nov 2026 15:59:59 -0800
+Message-ID: <2522569595834253633@google.com>
+Subject: Report domain: angaro.io Submitter: google.com Report-ID: 2522569595834253633
+From: noreply-dmarc-support@google.com
+To: daniel@angaro.io
+Content-Type: application/zip; 
+	name="google.com!angaro.io!1794873600!1794959999.zip"
+Content-Disposition: attachment; 
+	filename="google.com!angaro.io!1794873600!1794959999.zip"
+Content-Transfer-Encoding: base64
+X-CM-Envelope: MS4xfCT3F2fgq/+Wc53pgy69aFoy7u+wb4sZ6K1k/ggEGz/jzI17TFrdpBIV3oxAq5QJuy4h5ObpurrMSq2fwdjaYADu92gBu+esdJ5QnLWHH1eX0s/fb0yw 2euccf2SKZirXxXJmGiNB2pyUMmLmalM9TqhlUD83jB0eabh+Vcdv2m9PfOBSj5K8NmLdGy9ZGff1hizSgZpuW9eU8f8F2K5LGi2VGR4FAp8i16U9IW59NLD KW6dyTMgksefRA5uHo6GrA==
+X-CM-Analysis: v=2.4 cv=TKYXSEla c=1 sm=1 tr=0 ts=6afd8275 a=lVMoluyqBq56pAF/KsPxiA==:617 a=1XWaLZrsAAAA:8 a=xqWC_Br6kY4A:10 a=zJRp6_cAMcgA:10 a=3vObA125-ToA:10 a=njLCxxRS3sGqrEorhoMA:9 a=IKIoO-ieCDEA:10 a=wDOl-8IaFK0A:10 a=Yy2xoct6d_2ZlxTvqP-Z:22 a=jMROYaktyPko46j5XlsI:22
+
+UEsDBAoAAAAIAMNRcl1qJrO5CAIAAOAEAAAuAAAAZ29vZ2xlLmNvbSFhbmdhcm8uaW8hMTc5NDg3
+MzYwMCExNzk0OTU5OTk5LnhtbJVUy5KbMBC871dQvhsZbGyTmtXmlC9IztQYDVi1ICmS2Mffp2QJ
+zO6mUpUTUk/Po5sBeHobh+yFrJNaPW6KfLfJSLVaSNU/bn79/LE9b7In/gAdkbhg+8wfsgwSnxf5
+Dth8CQFLRlvfjORRoMeAZRlo2zcKR+K91v1AeatHYAsYOTSiHLjSlszwvhUj2nbrJhPKfV+nRV7K
+efMWm1Yrj61vpOo0v3pv3DfGUmp+T2XIULlXsqw8HI/VeQfsL/mxcJIhBS+rsqyOdVVX5/2hrPbH
+/R7YPRzpAj01FlWfxGQZXKiXihen+nA+7Y+7HbCIzHFS4hatq7qua2DhHouxj9WWbmtPwehBtu+N
+mS6DdFdaBtEjSsVR9Wh1LjWwhMQwimc5cgssHhLoTHfDwjNChv+e0KLyUhEwk1D3EXYzblrPi6Aw
+HCKkPlLVjQrsb1ODpVbbWYDVr4tFTk+2pUYafjrl+zIvDue8PAO74zOz1ZPyvAAWDzOc2tELDhP6
+2aRolHRGO+nD3iodZlwjK17wyaBzwO6WJTc63qEcghHJt5XETz2BLcJAClJedpKsW9KuhIJs01k9
+rl/eGk51vmQDTv7aWHLT4O8FPw0r/rkXaeVDhaQ1XVZqaaDWa8svll50AWwBFuXrljd3vrS/XnKR
+O1KC7NbJS/ye/2eQldfAPusO5LhJwO4/qz9QSwECCgAKAAAACADDUXJdaiazuQgCAADgBAAALgAA
+AAAAAAAAAAAAAAAAAAAAZ29vZ2xlLmNvbSFhbmdhcm8uaW8hMTc5NDg3MzYwMCExNzk0OTU5OTk5
+LnhtbFBLBQYAAAAAAQABAFwAAABUAgAAAAA=

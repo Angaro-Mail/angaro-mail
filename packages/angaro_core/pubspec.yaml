@@ -1,0 +1,28 @@
+name: angaro_core
+description: Plattformunabhängiger Mail-Kern von Angaro (IMAP/SMTP, Sync, lokaler Cache, Suche).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  enough_mail: ^3.0.0
+  sqlite3: ^3.8.0
+  synchronized: ^3.4.0
+  collection: ^1.19.1
+  pointycastle: ^4.0.0
+  html: ^0.15.4
+  dart_pg: ^2.1.0
+  pqcrypto: ^0.4.5
+
+dev_dependencies:
+  test: ^1.25.0
+  lints: ^6.0.0
+
+# Gilt nur, wenn angaro_core selbst das Root-Paket ist (Tests auf dem Entwickler-Rechner).
+# In der App wird das gebündelte SQLite (mit FTS5) verwendet.
+hooks:
+  user_defines:
+    sqlite3:
+      source: system

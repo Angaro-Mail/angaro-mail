@@ -1,0 +1,9 @@
+# App-Symbole für iOS und macOS
+flutter_launcher_icons:
+  image_path: assets/brand/app-icon-1024.png
+  android: false
+  ios: true
+  remove_alpha_ios: true
+  macos:
+    generate: true
+    image_path: assets/brand/icon-rounded.png

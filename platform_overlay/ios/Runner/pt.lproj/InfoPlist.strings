@@ -1,0 +1,7 @@
+/* Erlaubnis-Texte von iOS – erzeugt, Quelle: platform_overlay, kopiert von tool/configure_platforms.dart */
+"NSFaceIDUsageDescription" = "O Angaro abre o cofre com Face ID.";
+"NSContactsUsageDescription" = "O Angaro importa dos seus contactos as pessoas com endereço de e-mail ou aniversário.";
+"NSPhotoLibraryUsageDescription" = "O Angaro anexa aos e-mails as fotos que escolher.";
+"NSRemindersUsageDescription" = "O Angaro adiciona e-mails aos Lembretes quando pede – com data e link para o e-mail.";
+"NSRemindersFullAccessUsageDescription" = "O Angaro adiciona e-mails aos Lembretes quando pede – com data e link para o e-mail.";
+"NSCameraUsageDescription" = "O Angaro usa a câmara para reconhecer os endereços de e-mail que pretende digitalizar – diretamente no dispositivo.";

@@ -1,0 +1,2000 @@
+[
+  {
+    "name": "DMARC bestanden",
+    "ar": "mx.example; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "<a href=\"https://click.mailer.net/x\">www.shop.at</a>",
+    "from": "info@shop.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "mismatch"
+    ],
+    "verdict": "ok"
+  },
+  {
+    "name": "DMARC fehlgeschlagen",
+    "ar": "mx; spf=fail; dkim=none; dmarc=fail header.from=bank.at",
+    "html": "",
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "fail",
+    "dkim": "none",
+    "dmarc": "fail",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Ohne Prüfung, falscher Link",
+    "ar": "",
+    "html": "<p><a href='http://evil.example/login'>https://www.paypal.com/login</a></p>",
+    "from": "x@y.example",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [
+      "mismatch"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "IP-Adresse und Punycode allein: gelb (Umlaut-Domains)",
+    "ar": "mx; dmarc=pass",
+    "html": "<a href=\"http://192.168.1.10/a\">hier</a> <a href=\"https://xn--pypal-4ve.com\">paypal</a>",
+    "from": "a@b.at",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": "pass",
+    "links": [
+      "ip",
+      "punycode"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Benutzer im Link",
+    "ar": "",
+    "html": "<a href=\"https://www.bank.at@evil.example/\">Konto</a>",
+    "from": "a@b.at",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [
+      "userinfo"
+    ],
+    "verdict": "danger"
+  },
+  {
+    "name": "Nichts geprüft, Antwort an andere Domain",
+    "ar": "",
+    "html": "<a href=\"https://www.shop.at/a\">www.shop.at</a>",
+    "from": "a@shop.at",
+    "replyTo": [
+      "antwort@andere.example"
+    ],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "replyToOther": "andere.example",
+    "verdict": "warn"
+  },
+  {
+    "name": "Zwei DKIM, eine gültig, SPF bestanden",
+    "ar": "mx; dkim=fail header.d=x.at; dkim=pass header.d=shop.co.at; spf=pass",
+    "html": "<a href=\"https://mail.shop.co.at/x\">shop.co.at</a>",
+    "from": "a@shop.co.at",
+    "replyTo": [
+      "b@news.shop.co.at"
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": null,
+    "links": [],
+    "replyToOther": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Falscher Name und Umleitung (Hetzner-Phishing)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "no-reply@positivesfuehren.ch",
+    "fromName": "Hetzner",
+    "replyTo": [],
+    "html": "<a href=\"https://google-com.cdn.ampproject.org/c/s/adclick.g.doubleclick.net/pcs/click?adurl=%2F%2Ftr.ee/bImibk?icm=csmrpd_61VjnNYue27dqMaEh41JamEC7BwJH61Q\">Standardkarte festlegen</a>",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "redirect"
+    ],
+    "nameMismatch": "Hetzner",
+    "verdict": "danger"
+  },
+  {
+    "name": "Falscher Name, sonst unauffällig",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "info@positivesfuehren.ch",
+    "fromName": "Hetzner Online",
+    "replyTo": [],
+    "html": "<p>Hallo</p>",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "Hetzner",
+    "verdict": "warn"
+  },
+  {
+    "name": "Echte Hetzner-Mail",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "no-reply@hetzner.com",
+    "fromName": "Hetzner",
+    "replyTo": [],
+    "html": "<a href=\"https://accounts.hetzner.com/login\">Anmelden</a>",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Person mit Gmail",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "anna.berger@gmail.com",
+    "fromName": "Anna Berger",
+    "replyTo": [],
+    "html": null,
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Webseite als Anhang",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "rechnung@shop.example",
+    "fromName": "Shop",
+    "replyTo": [],
+    "html": null,
+    "attachments": [
+      "Rechnung.html",
+      "agb.pdf"
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "riskyFiles": [
+      "Rechnung.html"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Adresse im Anzeigenamen",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "x@evil.example",
+    "fromName": "service@paypal.com",
+    "replyTo": [],
+    "html": null,
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "service@paypal.com",
+    "verdict": "warn"
+  },
+  {
+    "name": "Vom Team rot markiert",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "news@shop.example",
+    "fromName": "Shop",
+    "replyTo": [],
+    "html": null,
+    "flag": "red",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Vom Team grün markiert",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "info@positivesfuehren.ch",
+    "fromName": "Hetzner",
+    "replyTo": [],
+    "html": null,
+    "flag": "green",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Nachgeahmte Domain (paypa1.com)",
+    "ar": "mx; spf=pass; dkim=pass header.d=paypa1.com; dmarc=pass",
+    "html": "<a href=\"https://paypa1.com/login\">Konto prüfen</a>",
+    "from": "service@paypa1.com",
+    "fromName": "Service",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "lookalike"
+    ],
+    "lookalike": "paypal.com",
+    "verdict": "danger"
+  },
+  {
+    "name": "Link auf nachgeahmte Domain",
+    "ar": "mx; spf=pass; dkim=pass header.d=shop.at; dmarc=pass",
+    "html": "<a href=\"https://hetzner-support.ch/rechnung\">Rechnung</a>",
+    "from": "info@shop.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "lookalike"
+    ],
+    "lookalike": null,
+    "verdict": "danger"
+  },
+  {
+    "name": "Kontakt-Imitation (CEO-Fraud)",
+    "ar": "mx; spf=pass; dkim=pass header.d=gmail.com; dmarc=pass",
+    "html": null,
+    "from": "max.ceo@gmail.com",
+    "fromName": "Max Mustermann",
+    "replyTo": [],
+    "contacts": [
+      {
+        "name": "Max Mustermann",
+        "emails": [
+          "max@firma.at"
+        ]
+      }
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "impostor": "Max Mustermann",
+    "verdict": "warn"
+  },
+  {
+    "name": "Kontakt-Imitation mit fremder Antwortadresse",
+    "ar": "mx; spf=pass; dkim=pass header.d=gmail.com; dmarc=pass",
+    "html": null,
+    "from": "max.ceo@gmail.com",
+    "fromName": "Max Mustermann",
+    "replyTo": [
+      "zahlung@andere.example"
+    ],
+    "contacts": [
+      {
+        "name": "Max Mustermann",
+        "emails": [
+          "max@firma.at"
+        ]
+      }
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "impostor": "Max Mustermann",
+    "verdict": "danger"
+  },
+  {
+    "name": "Kontakt mit neuer Adresse derselben Firma",
+    "ar": "mx; spf=pass; dkim=pass header.d=firma.at; dmarc=pass",
+    "html": null,
+    "from": "m.mustermann@firma.at",
+    "fromName": "Max Mustermann",
+    "replyTo": [],
+    "contacts": [
+      {
+        "name": "Max Mustermann",
+        "emails": [
+          "max@firma.at"
+        ]
+      }
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "impostor": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Bankverbindung geändert",
+    "ar": "mx; spf=pass; dkim=pass header.d=lieferant.at; dmarc=pass",
+    "html": null,
+    "text": "Bitte ab sofort auf unser neues Konto überweisen: DE89 3704 0044 0532 0130 00",
+    "knownIbans": [
+      "AT611904300234573201"
+    ],
+    "from": "buchhaltung@lieferant.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "ibanChanged": {
+      "before": "AT611904300234573201",
+      "now": "DE89370400440532013000"
+    },
+    "verdict": "warn"
+  },
+  {
+    "name": "Gleiche Bankverbindung wie bisher",
+    "ar": "mx; spf=pass; dkim=pass header.d=lieferant.at; dmarc=pass",
+    "html": null,
+    "text": "IBAN AT61 1904 3002 3457 3201",
+    "knownIbans": [
+      "AT611904300234573201"
+    ],
+    "from": "buchhaltung@lieferant.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "ibanChanged": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Link auf der Sperrliste",
+    "ar": "mx; spf=pass; dkim=pass header.d=shop.at; dmarc=pass",
+    "html": "<a href=\"https://login.evil-phish.example/x\">Login</a>",
+    "blocked": [
+      "evil-phish.example"
+    ],
+    "from": "info@shop.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "blocked"
+    ],
+    "verdict": "danger"
+  },
+  {
+    "name": "Programm im ZIP",
+    "ar": "mx; spf=pass; dkim=pass header.d=shop.at; dmarc=pass",
+    "html": null,
+    "from": "info@shop.at",
+    "replyTo": [],
+    "attachments": [
+      "rechnung.zip"
+    ],
+    "extraRisky": [
+      "rechnung.zip › rechnung.pdf.exe"
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "riskyFiles": [
+      "rechnung.zip › rechnung.pdf.exe"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Teil der Domain sieht aus wie die Marke (paypa1-login)",
+    "ar": "mx; spf=pass; dkim=pass header.d=paypa1-login.example; dmarc=pass",
+    "html": null,
+    "from": "service@paypa1-login.example",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lookalike": "paypal.com",
+    "verdict": "danger"
+  },
+  {
+    "name": "Markenname fremd, Druck im Betreff (EN)",
+    "ar": "mx; spf=pass smtp.mailfrom=mailer-x.com; dkim=pass header.d=mailer-x.com; dmarc=pass header.from=mailer-x.com",
+    "html": "",
+    "from": "billing@mailer-x.com",
+    "fromName": "Hostinger",
+    "subject": "Your domain has expired – renew now",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "Hostinger",
+    "verdict": "danger"
+  },
+  {
+    "name": "Markenname fremd, Druck im Betreff (DE)",
+    "ar": "mx; spf=pass smtp.mailfrom=mailer-x.com; dkim=pass header.d=mailer-x.com; dmarc=pass header.from=mailer-x.com",
+    "html": "",
+    "from": "service@mailer-x.com",
+    "fromName": "PayPal Service",
+    "subject": "Ihr Konto wurde vorübergehend gesperrt",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "Paypal",
+    "verdict": "danger"
+  },
+  {
+    "name": "Markenname fremd, Druck im Betreff (TR)",
+    "ar": "mx; spf=pass smtp.mailfrom=mailer-x.com; dkim=pass header.d=mailer-x.com; dmarc=pass header.from=mailer-x.com",
+    "html": "",
+    "from": "info@mailer-x.com",
+    "fromName": "PayPal",
+    "subject": "Acil: hesabınız askıya alındı",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "Paypal",
+    "verdict": "danger"
+  },
+  {
+    "name": "Markenname fremd, harmloser Betreff bleibt gelb",
+    "ar": "mx; spf=pass smtp.mailfrom=mailer-x.com; dkim=pass header.d=mailer-x.com; dmarc=pass header.from=mailer-x.com",
+    "html": "",
+    "from": "news@mailer-x.com",
+    "fromName": "Hostinger",
+    "subject": "Neuigkeiten im November",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "Hostinger",
+    "verdict": "warn"
+  },
+  {
+    "name": "Druck im Betreff, Name passt: kein Rot",
+    "ar": "mx; spf=pass smtp.mailfrom=mailer-x.com; dkim=pass header.d=mailer-x.com; dmarc=pass header.from=mailer-x.com",
+    "html": "",
+    "from": "billing@mailer-x.com",
+    "fromName": "Mailer X",
+    "subject": "Zahlung fehlgeschlagen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Bestellbestätigung ist kein Druck",
+    "ar": "mx; spf=pass smtp.mailfrom=mailer-x.com; dkim=pass header.d=mailer-x.com; dmarc=pass header.from=mailer-x.com",
+    "html": "",
+    "from": "info@mailer-x.com",
+    "fromName": "PayPal",
+    "subject": "Commande confirmée",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "Paypal",
+    "verdict": "warn"
+  },
+  {
+    "name": "WKO-Phishing mit gültiger Signatur (Kurzlink, fremde Domain, Druck im Betreff)",
+    "ar": "fr-int-smtpin16.hostinger.io; dkim=pass header.d=supportingfinancialadvisors.com; dkim=pass header.d=amazonses.com; spf=pass smtp.mailfrom=x@mail.supportingfinancialadvisors.com; dmarc=pass (policy=quarantine) header.from=supportingfinancialadvisors.com",
+    "html": "<a href=\"https://search.app/VT2WEUpTQDy17vnP6\">Daten bestätigen</a> <a href=\"https://iv.at\">WKO-Firma-Österreich</a>",
+    "from": "servicecenterwko@supportingfinancialadvisors.com",
+    "fromName": "wko hilfe",
+    "subject": "Reaktion erforderlich, um Ihre Registrierung aufrechtzuerhalten",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "redirect"
+    ],
+    "verdict": "danger"
+  },
+  {
+    "name": "WKO-Name ohne Druck im Betreff: gelb",
+    "ar": "fr-int-smtpin16.hostinger.io; dkim=pass header.d=supportingfinancialadvisors.com; dkim=pass header.d=amazonses.com; spf=pass smtp.mailfrom=x@mail.supportingfinancialadvisors.com; dmarc=pass (policy=quarantine) header.from=supportingfinancialadvisors.com",
+    "html": "",
+    "from": "newsletter@beispiel-agentur.at",
+    "fromName": "WKO Info",
+    "subject": "Einladung zum Unternehmerfrühstück",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Echte WKO-Mail: grün",
+    "ar": "mx; spf=pass smtp.mailfrom=wko.at; dkim=pass header.d=wko.at; dmarc=pass header.from=wko.at",
+    "html": "",
+    "from": "service@wko.at",
+    "fromName": "WKO Service",
+    "subject": "Bitte Unternehmensdaten aktualisieren",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Warnwort im Betreff: gelb, auch mit gültiger Signatur",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "fromName": "Shop",
+    "subject": "Ihr KONTO   gesperrt – bitte prüfen",
+    "lureWords": [
+      "Reaktion erforderlich",
+      "Konto gesperrt",
+      "Sie haben gewonnen",
+      "Zollgebühr"
+    ],
+    "lureWord": "Konto gesperrt",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Warnwort mit Umlaut-Varianten (Zollgebuehr/Zollgebühr) wird erkannt",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "subject": "Offene ZOLLGEBÜHR für Ihr Paket",
+    "lureWords": [
+      "Reaktion erforderlich",
+      "Konto gesperrt",
+      "Sie haben gewonnen",
+      "Zollgebühr"
+    ],
+    "lureWord": "Zollgebühr",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Warnwort nur am Wortanfang (nicht mitten im Wort)",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "subject": "Ökokonto gesperrtes Feld",
+    "lureWords": [
+      "konto gesperrt"
+    ],
+    "lureWord": null,
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Warnwort + fremder Markenname: rot",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "fromName": "PayPal Service",
+    "subject": "Sie haben gewonnen!",
+    "lureWords": [
+      "Reaktion erforderlich",
+      "Konto gesperrt",
+      "Sie haben gewonnen",
+      "Zollgebühr"
+    ],
+    "lureWord": "Sie haben gewonnen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Grün vom Angaro-Team geht vor Warnwort",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "subject": "Reaktion erforderlich: Lieferadresse",
+    "flag": "green",
+    "lureWords": [
+      "Reaktion erforderlich",
+      "Konto gesperrt",
+      "Sie haben gewonnen",
+      "Zollgebühr"
+    ],
+    "lureWord": "Reaktion erforderlich",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "subject": "Angebot",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Von mehreren Nutzern gemeldet: gelb",
+    "reported": "many",
+    "verdict": "warn"
+  },
+  {
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "subject": "Angebot",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Von dir gemeldet: gelb",
+    "reported": "me",
+    "verdict": "warn"
+  },
+  {
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "",
+    "from": "info@shop.at",
+    "subject": "Angebot",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Gemeldet, aber vom Angaro-Team grün: grün",
+    "reported": "many",
+    "flag": "green",
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx; spf=pass smtp.mailfrom=paypal.com; dkim=pass header.d=paypal.com; dmarc=pass header.from=paypal.com",
+    "html": "",
+    "from": "service@paypal.com",
+    "fromName": "PayPal",
+    "subject": "Zahlung fehlgeschlagen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lureWords": [
+      "Zahlung fehlgeschlagen"
+    ],
+    "lureWord": "Zahlung fehlgeschlagen",
+    "name": "Marke bestätigt (BIMI-Zertifikat): Warnwort allein macht nicht gelb",
+    "brand": "PayPal, Inc.",
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx; spf=pass smtp.mailfrom=paypal.com; dkim=pass header.d=paypal.com; dmarc=pass header.from=paypal.com",
+    "html": "",
+    "from": "service@paypal.com",
+    "fromName": "PayPal",
+    "subject": "Zahlung fehlgeschlagen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lureWords": [
+      "Zahlung fehlgeschlagen"
+    ],
+    "lureWord": "Zahlung fehlgeschlagen",
+    "name": "Ohne bestätigte Marke, aber echt signiert: Warnwort macht gelb",
+    "verdict": "warn"
+  },
+  {
+    "ar": "mx; spf=pass smtp.mailfrom=paypal.com; dkim=pass header.d=paypal.com; dmarc=pass header.from=paypal.com",
+    "html": "",
+    "from": "service@paypal.com",
+    "fromName": "PayPal",
+    "subject": "Zahlung fehlgeschlagen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lureWords": [
+      "Zahlung fehlgeschlagen"
+    ],
+    "lureWord": "Zahlung fehlgeschlagen",
+    "name": "Bestätigte Marke, aber gemeldet von mehreren: gelb",
+    "brand": "PayPal, Inc.",
+    "reported": "many",
+    "verdict": "warn"
+  },
+  {
+    "name": "QR-Code auf fremde Domain",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bank.at; dkim=pass header.d=bank.at; dmarc=pass header.from=bank.at",
+    "html": "<p>Bitte scannen</p>",
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "qr": [
+      "https://bank-login.example.com/verify"
+    ],
+    "links": [
+      "qr"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "QR-Code auf eigene Domain",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bank.at; dkim=pass header.d=bank.at; dmarc=pass header.from=bank.at",
+    "html": "<p>Bitte scannen</p>",
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "qr": [
+      "https://www.bank.at/app"
+    ],
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "QR-Code mit Text, kein Link",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bank.at; dkim=pass header.d=bank.at; dmarc=pass header.from=bank.at",
+    "html": "<p>Bitte scannen</p>",
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "qr": [
+      "WIFI:S:Gast;T:WPA;P:geheim;;"
+    ],
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "QR-Code auf IP-Adresse: gelb",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bank.at; dkim=pass header.d=bank.at; dmarc=pass header.from=bank.at",
+    "html": "<p>Bitte scannen</p>",
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "qr": [
+      "http://185.12.4.9/login"
+    ],
+    "links": [
+      "ip"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "QR-Code über Kurzlink",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bank.at; dkim=pass header.d=bank.at; dmarc=pass header.from=bank.at",
+    "html": "<p>Bitte scannen</p>",
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "qr": [
+      "https://bit.ly/3abc"
+    ],
+    "links": [
+      "redirect"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "QR-Code auf Sperrliste",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bank.at; dkim=pass header.d=bank.at; dmarc=pass header.from=bank.at",
+    "html": "<p>Bitte scannen</p>",
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "qr": [
+      "https://evil.example.net/x"
+    ],
+    "links": [
+      "blocked"
+    ],
+    "verdict": "danger",
+    "blocked": [
+      "evil.example.net"
+    ]
+  },
+  {
+    "name": "Audit T01: weitergeleitet (ARC gültig), DMARC fail: gelb statt rot",
+    "ar": "mx; spf=fail smtp.mailfrom=liste.example; dkim=fail header.d=shop.at; dmarc=fail header.from=shop.at; arc=pass",
+    "html": null,
+    "from": "info@shop.at",
+    "replyTo": [],
+    "spf": "fail",
+    "dkim": "fail",
+    "dmarc": "fail",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit T01b: DMARC fail ohne Weiterleitung bleibt rot",
+    "ar": "mx; spf=fail smtp.mailfrom=x.example; dkim=fail; dmarc=fail header.from=shop.at",
+    "html": null,
+    "from": "info@shop.at",
+    "replyTo": [],
+    "spf": "fail",
+    "dkim": "fail",
+    "dmarc": "fail",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Audit T02: Team-Grün, aber neue IBAN: gelb",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": null,
+    "text": "Neues Konto: DE89 3704 0044 0532 0130 00",
+    "knownIbans": [
+      "AT611904300234573201"
+    ],
+    "from": "info@shop.at",
+    "replyTo": [],
+    "flag": "green",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit T02b: Team-Grün mit Kontakt-Imitation und neuer IBAN: gelb (vom Team geprüft ist nie rot)",
+    "ar": "mx; spf=pass; dkim=pass header.d=gmail.com; dmarc=pass",
+    "html": null,
+    "text": "Bitte auf DE89 3704 0044 0532 0130 00 überweisen",
+    "knownIbans": [
+      "AT611904300234573201"
+    ],
+    "from": "max.ceo@gmail.com",
+    "fromName": "Max Mustermann",
+    "replyTo": [],
+    "contacts": [
+      {
+        "name": "Max Mustermann",
+        "emails": [
+          "max@firma.at"
+        ]
+      }
+    ],
+    "flag": "green",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit T03: Punycode-Link ohne sonstige Auffälligkeit: gelb",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "<a href=\"https://xn--mller-kva.at/\">Zu unserem Shop</a>",
+    "from": "info@shop.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "punycode"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit T04: Punycode-Link + fremder Markenname: rot",
+    "ar": "mx; spf=pass; dkim=pass header.d=mailer-x.com; dmarc=pass",
+    "html": "<a href=\"https://xn--pypal-4ve.com/login\">Anmelden</a>",
+    "from": "service@mailer-x.com",
+    "fromName": "PayPal",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "punycode"
+    ],
+    "verdict": "danger"
+  },
+  {
+    "name": "Audit T05: echt signiert, Link auf der Sperrliste, Team-Grün: gelb (vom Team geprüft ist nie rot)",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "<a href=\"https://login.evil.example/x\">Login</a>",
+    "blocked": [
+      "evil.example"
+    ],
+    "from": "info@shop.at",
+    "replyTo": [],
+    "flag": "green",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "blocked"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit: nachgeahmter Link bei Team-Grün: gelb (vom Team geprüft ist nie rot)",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "<a href=\"https://paypa1.com/login\">Anmelden</a>",
+    "from": "info@shop.at",
+    "replyTo": [],
+    "flag": "green",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "lookalike"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit T06: BIMI bestätigt, Warnwort und Umleitung: gelb bleibt",
+    "ar": "mx; spf=pass smtp.mailfrom=paypal.com; dkim=pass header.d=paypal.com; dmarc=pass header.from=paypal.com",
+    "html": "<a href=\"https://bit.ly/abc\">Jetzt zahlen</a>",
+    "from": "service@paypal.com",
+    "fromName": "PayPal",
+    "subject": "Zahlung fehlgeschlagen",
+    "lureWords": [
+      "Zahlung fehlgeschlagen"
+    ],
+    "brand": "PayPal, Inc.",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "redirect"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit T08: normale Rechnung „Zahlung fehlgeschlagen“, echt signiert: gelb, nicht rot",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": null,
+    "from": "info@shop.at",
+    "subject": "Zahlung fehlgeschlagen",
+    "lureWords": [
+      "Zahlung fehlgeschlagen"
+    ],
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Audit T10: keine Prüfergebnisse: nicht geprüft",
+    "html": null,
+    "from": "info@shop.at",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "verdict": "unknown"
+  },
+  {
+    "name": "Warnwort ohne Signatur: gelb",
+    "html": null,
+    "from": "info@shop.at",
+    "subject": "Konto gesperrt",
+    "lureWords": [
+      "Konto gesperrt"
+    ],
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "IBAN nur im zitierten Teil: keine neue Bankverbindung",
+    "ar": "mx; spf=pass; dkim=pass header.d=lieferant.at; dmarc=pass",
+    "html": null,
+    "text": "Danke, erledigt.\n\nAm 12.11.2026 um 10:00 schrieb Max <max@andere.at>:\n> Bitte auf DE89 3704 0044 0532 0130 00 überweisen",
+    "knownIbans": [
+      "AT611904300234573201"
+    ],
+    "from": "buchhaltung@lieferant.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "ibanChanged": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "IBAN nach „Ursprüngliche Nachricht“ zählt nicht",
+    "ar": "mx; spf=pass; dkim=pass header.d=lieferant.at; dmarc=pass",
+    "html": null,
+    "text": "Siehe unten.\n-----Ursprüngliche Nachricht-----\nVon: X\nIBAN DE89 3704 0044 0532 0130 00",
+    "knownIbans": [
+      "AT611904300234573201"
+    ],
+    "from": "buchhaltung@lieferant.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "ibanChanged": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "IP-Link zusammen mit QR-Code auf fremde Domain: rot",
+    "ar": "mx; spf=pass; dkim=pass header.d=bank.at; dmarc=pass",
+    "html": "<a href=\"http://185.12.4.9/x\">hier</a>",
+    "qr": [
+      "https://rechnung.example.net/pay"
+    ],
+    "from": "service@bank.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "ip",
+      "qr"
+    ],
+    "verdict": "danger"
+  },
+  {
+    "name": "Eingebaut: Du-Form im Betreff ohne Signatur: gelb",
+    "ar": "",
+    "html": null,
+    "from": "info@konto-hilfe.example",
+    "subject": "Dein Konto wurde gesperrt",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "lureHit": {
+      "word": "Konto wurde gesperrt",
+      "cat": "account",
+      "where": "subject"
+    },
+    "verdict": "warn"
+  },
+  {
+    "name": "Eingebaut: echt signiert, Auslöser + Gegenstand im Betreff: nur Hinweis",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": null,
+    "from": "info@shop.at",
+    "subject": "Bitte bestätige dein Konto",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lureHit": {
+      "word": "bestätige … Konto",
+      "cat": "account",
+      "where": "subject"
+    },
+    "verdict": "ok"
+  },
+  {
+    "name": "Eingebaut: Login-Aufforderung im Text + verschleierter Link ohne Signatur: rot",
+    "ar": "",
+    "html": "<p>Bitte bestätigen Sie Ihre Zugangsdaten: <a href=\"https://evil.example/x\">https://www.bank.at/login</a></p>",
+    "from": "service@bank-info.example",
+    "subject": "Information",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [
+      "mismatch"
+    ],
+    "lureHit": {
+      "word": "bestätigen Sie … Zugangsdaten",
+      "cat": "credential",
+      "where": "body"
+    },
+    "verdict": "danger"
+  },
+  {
+    "name": "Eingebaut: neue Bankverbindung ohne Signatur, Antwort an fremde Domain: rot",
+    "ar": "",
+    "html": null,
+    "text": "Hallo,\nbitte überweise ab sofort auf unsere neue Bankverbindung.\nDanke",
+    "from": "buchhaltung@lieferant.example",
+    "subject": "Rechnung 4711",
+    "replyTo": [
+      "chef@andere.example"
+    ],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "replyToOther": "andere.example",
+    "lureHit": {
+      "word": "neue Bankverbindung",
+      "cat": "bec",
+      "where": "body"
+    },
+    "verdict": "danger"
+  },
+  {
+    "name": "Eingebaut: Geschenkkarten im echt signierten Newsletter mit fremder Antwortadresse: grün mit Hinweis",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.at; dkim=pass header.d=shop.at; dmarc=pass header.from=shop.at",
+    "html": "<p>Geschenkkarten für Weihnachten – jetzt im Shop</p>",
+    "from": "news@shop.at",
+    "subject": "Weihnachtsideen",
+    "replyTo": [
+      "service@helpdesk.example"
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Eingebaut: fremde Marke im Namen + Zahlung im Text: rot",
+    "ar": "mx; spf=pass smtp.mailfrom=mailer.example; dkim=pass header.d=mailer.example; dmarc=pass header.from=mailer.example",
+    "html": "<p>Ihre Zahlung fehlgeschlagen – bitte prüfen.</p>",
+    "from": "kundenservice@mailer.example",
+    "fromName": "PayPal",
+    "subject": "Hinweis",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Eingebaut: Englisch ohne Signatur: gelb",
+    "ar": "",
+    "html": null,
+    "from": "support@help.example",
+    "subject": "Action required: verify your account",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Eingebaut: Türkisch (ı, ş) ohne Signatur: gelb",
+    "ar": "",
+    "html": null,
+    "from": "destek@yardim.example",
+    "subject": "Hesabınız askıya alındı",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "lureHit": {
+      "word": "hesabınız askıya alındı",
+      "cat": "account",
+      "where": "subject"
+    },
+    "verdict": "warn"
+  },
+  {
+    "name": "Eingebaut: normale Versandmail ohne Druck: kein Treffer",
+    "ar": "mx; spf=pass smtp.mailfrom=post.at; dkim=pass header.d=post.at; dmarc=pass header.from=post.at",
+    "html": "<p>Ihr Paket ist unterwegs und kommt morgen.</p>",
+    "from": "info@post.at",
+    "subject": "Ihr Paket ist unterwegs",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lureHit": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Eingebaut: Formulierung nur im Zitat zählt nicht",
+    "ar": "",
+    "html": null,
+    "text": "Danke, erledigt!\n\n> Bitte bestätigen Sie Ihr Passwort bis morgen.",
+    "from": "kollegin@firma.example",
+    "subject": "AW: Frage",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "lureHit": null,
+    "verdict": "unknown"
+  },
+  {
+    "name": "Apple „E-Mail-Adresse verbergen“ (privaterelay.appleid.com) ist keine Nachahmung",
+    "ar": "mx; spf=pass smtp.mailfrom=privaterelay.appleid.com; dkim=pass header.d=privaterelay.appleid.com; dmarc=pass header.from=privaterelay.appleid.com",
+    "html": null,
+    "from": "hello_at_producthunt_com_hgj29bgsv4_c97e7885@privaterelay.appleid.com",
+    "fromName": "Product Hunt",
+    "subject": "Neu heute",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lookalike": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Beleg über Stripe, Antwort an die Firma: echt signiert, grün",
+    "ar": "mx; spf=pass smtp.mailfrom=stripe.com; dkim=pass header.d=stripe.com; dmarc=pass header.from=stripe.com",
+    "html": null,
+    "from": "invoice+statements@stripe.com",
+    "fromName": "Anthropic Ireland, Limited",
+    "subject": "Your receipt",
+    "replyTo": [
+      "support@anthropic.com"
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "replyToOther": "anthropic.com",
+    "verdict": "ok"
+  },
+  {
+    "name": "Fremde Antwortadresse ohne Signatur: gelb",
+    "ar": "",
+    "html": null,
+    "from": "info@shop.example",
+    "subject": "Hallo",
+    "replyTo": [
+      "x@andere.example"
+    ],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Eingebaut: ganze Wörter – „policies“ ist nicht „policie“ (Polizei)",
+    "ar": "",
+    "html": null,
+    "text": "Review the TestFlight Terms and Conditions, as well as the terms, policies, and practices of Daniel Painter.",
+    "from": "no_reply@email.apple.com",
+    "subject": "Angaro Mail is ready to test",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [],
+    "lureHit": null,
+    "verdict": "unknown"
+  },
+  {
+    "name": "Gratis-Adresse als Kanzlei: Firmenadresse im Text + share.google-Link + UrhG (Rinner & Kollegen)",
+    "ar": "mx.test; dkim=pass header.d=gmail.com; spf=pass smtp.mailfrom=gmail.com; dmarc=pass header.from=gmail.com",
+    "html": "<p>Rinner &amp; Kollegen Rechtsanwälte</p><a href=\"https://share.google/wHcQRfUYzbVYxRJHL\">Verwendung im Beitrag ansehen</a>",
+    "text": "An die zuständige Person bei dieFotobox.at\ninfo@diefotobox.at\nVervielfältigungsrecht gemäß § 15 UrhG\nIhre Antwort erbitten wir bis 27. Nov. 2026 unter info@rinner-partner.net",
+    "from": "registergunzelman@gmail.com",
+    "fromName": "Register Gunzelman",
+    "subject": "Rinner & Kollegen Rechtsanwälte — Register Gunzelman — +43 732 773400",
+    "deliveredTo": "info@diefotobox.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "redirect"
+    ],
+    "freemailOrg": {
+      "free": "gmail.com",
+      "org": "rinner-partner.net"
+    },
+    "lureHit": {
+      "word": "UrhG",
+      "cat": "authority",
+      "where": "body"
+    },
+    "verdict": "danger"
+  },
+  {
+    "name": "Gratis-Adresse nennt Firmenadresse in der Signatur (ohne Link) → gelb",
+    "ar": "mx.test; dkim=pass header.d=gmail.com; spf=pass smtp.mailfrom=gmail.com; dmarc=pass header.from=gmail.com",
+    "html": null,
+    "text": "Hallo, anbei die Unterlagen.\nLG Maria\nmaria@beispiel-firma.at",
+    "from": "maria.muster@gmail.com",
+    "subject": "Unterlagen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "freemailOrg": {
+      "free": "gmail.com",
+      "org": "beispiel-firma.at"
+    },
+    "verdict": "warn"
+  },
+  {
+    "name": "Gratis-Adresse privat ohne Firmenadresse → grün",
+    "ar": "mx.test; dkim=pass header.d=gmail.com; spf=pass smtp.mailfrom=gmail.com; dmarc=pass header.from=gmail.com",
+    "html": null,
+    "text": "Hallo, kommst du am Samstag? Schreib mir an maria.muster@gmx.at",
+    "from": "maria.muster@gmail.com",
+    "subject": "Samstag",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "freemailOrg": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Antwort von Gratis-Adresse: Firmenadresse nur im Zitat → grün",
+    "ar": "mx.test; dkim=pass header.d=gmail.com; spf=pass smtp.mailfrom=gmail.com; dmarc=pass header.from=gmail.com",
+    "html": null,
+    "text": "Passt, danke!\n\nAm 12.11.2026 um 10:00 schrieb Anna <anna@firma.at>:\n> Hier das Angebot",
+    "from": "maria.muster@gmail.com",
+    "subject": "Angebot",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "freemailOrg": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Re: von Gratis-Adresse mit Firmenadresse → zählt nicht",
+    "ar": "mx.test; dkim=pass header.d=gmail.com; spf=pass smtp.mailfrom=gmail.com; dmarc=pass header.from=gmail.com",
+    "html": null,
+    "text": "Bitte an office@firma.at schicken.",
+    "from": "maria.muster@gmail.com",
+    "subject": "Re: Rechnung",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "freemailOrg": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Link lädt .exe herunter (echt signiert) → gelb",
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": "<a href=\"https://download.firma.at/files/Setup%20Tool.exe\">Download</a>",
+    "text": "Hier das Programm.",
+    "from": "info@firma.at",
+    "subject": "Programm",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "file"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "name": "Link lädt .zip herunter ohne Signatur → rot",
+    "ar": "",
+    "html": "<a href=\"https://files.example.net/Rechnung_2026.zip?dl=1\">Rechnung öffnen</a>",
+    "text": "Ihre Rechnung",
+    "from": "buchhaltung@example.net",
+    "subject": "Rechnung",
+    "replyTo": [],
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "links": [
+      "file"
+    ],
+    "verdict": "danger"
+  },
+  {
+    "name": "Link auf normale Seite mit .zip im Parameter → kein Download",
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": "<a href=\"https://firma.at/shop?file=a.zip\">Shop</a>",
+    "text": "Shop",
+    "from": "info@firma.at",
+    "subject": "Neu im Shop",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=edu-jakarta-go-id.20260707.gappssmtp.com; spf=pass smtp.mailfrom=edu.jakarta.go.id; dmarc=pass header.from=edu.jakarta.go.id",
+    "html": null,
+    "text": "Hallo, ich wollte auf eine frühere E-Mail eingehen, bezüglich eines Kontos bei meiner Bank mit demselben Nachnamen wie Ihres. Auf dem besagten Pfandkonto befindet sich ein Guthaben von über 5 Millionen Dollar. Bitte senden Sie Ihre Antwort an mein privates E-Mail-Konto.",
+    "from": "pd-41159384@edu.jakarta.go.id",
+    "fromName": "Rizma Yunita",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Vorschussbetrug: Re: ohne frühere Mail + Spam-Kennzeichen, echt signiert → rot",
+    "subject": "Re: HALLO",
+    "headers": {
+      "x-spam": "Yes"
+    },
+    "verdict": "danger"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=edu-jakarta-go-id.20260707.gappssmtp.com; spf=pass smtp.mailfrom=edu.jakarta.go.id; dmarc=pass header.from=edu.jakarta.go.id",
+    "html": null,
+    "text": "Hallo, ich wollte auf eine frühere E-Mail eingehen, bezüglich eines Kontos bei meiner Bank mit demselben Nachnamen wie Ihres. Auf dem besagten Pfandkonto befindet sich ein Guthaben von über 5 Millionen Dollar. Bitte senden Sie Ihre Antwort an mein privates E-Mail-Konto.",
+    "from": "pd-41159384@edu.jakarta.go.id",
+    "fromName": "Rizma Yunita",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Vorschussbetrug echt signiert ohne weitere Befunde → gelb",
+    "subject": "Mitteilung",
+    "verdict": "warn"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=edu-jakarta-go-id.20260707.gappssmtp.com; spf=pass smtp.mailfrom=edu.jakarta.go.id; dmarc=pass header.from=edu.jakarta.go.id",
+    "html": null,
+    "text": "Hallo, ich wollte auf eine frühere E-Mail eingehen, bezüglich eines Kontos bei meiner Bank mit demselben Nachnamen wie Ihres. Auf dem besagten Pfandkonto befindet sich ein Guthaben von über 5 Millionen Dollar. Bitte senden Sie Ihre Antwort an mein privates E-Mail-Konto.",
+    "from": "pd-41159384@edu.jakarta.go.id",
+    "fromName": "Rizma Yunita",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Vorschussbetrug im Spam-Ordner → rot",
+    "subject": "Mitteilung",
+    "spamFolder": true,
+    "verdict": "danger"
+  },
+  {
+    "name": "Echte Antwort (In-Reply-To) mit Spam-Kennzeichen → gelb",
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Danke für Ihre Nachricht, wir melden uns morgen.",
+    "from": "office@firma.at",
+    "subject": "Re: Angebot",
+    "headers": {
+      "x-spam": "Yes",
+      "in-reply-to": "<a@b>"
+    },
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Re: ohne frühere Mail allein, echt signiert → grün",
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Kurze Info zum Termin morgen.",
+    "from": "office@firma.at",
+    "subject": "Re: Termin",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Gibt sich als Instagram aus (Fußzeile, Logo), Link zu fremder Seite, Spam → rot",
+    "ar": "mx.test; dkim=pass header.d=kbpconsultoria.com; spf=pass smtp.mailfrom=rsend.kbpconsultoria.com; dmarc=none",
+    "html": "<html><head><title>Instagram</title></head><body><img src=\"https://facebook.com/images/brand_portal/meta_logo.png\" alt=\"Meta\"><p>Bitte schließen Sie die Überprüfung ab.</p><a href=\"https://nativfx.com/\">Verifizierung durchführen</a><p>Diese E-Mail wurde automatisch vom Sicherheitssystem von Instagram generiert. © Instagram. Meta Platforms, Inc.</p></body></html>",
+    "text": null,
+    "from": "noreplymeta@kbpconsultoria.com",
+    "fromName": "The Business Support",
+    "subject": "Hinweis zur Überprüfung von geistigem Eigentum und Markenrechten",
+    "headers": {
+      "x-spam": "Yes"
+    },
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "none",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Gibt sich als Instagram aus, Link zu fremder Seite, kein Spam-Kennzeichen → rot",
+    "ar": "mx.test; dkim=pass header.d=kbpconsultoria.com; spf=pass smtp.mailfrom=rsend.kbpconsultoria.com; dmarc=none",
+    "html": "<html><head><title>Instagram</title></head><body><img src=\"https://facebook.com/images/brand_portal/meta_logo.png\" alt=\"Meta\"><p>Bitte schließen Sie die Überprüfung ab.</p><a href=\"https://nativfx.com/\">Verifizierung durchführen</a><p>Diese E-Mail wurde automatisch vom Sicherheitssystem von Instagram generiert. © Instagram. Meta Platforms, Inc.</p></body></html>",
+    "text": null,
+    "from": "noreplymeta@kbpconsultoria.com",
+    "fromName": "The Business Support",
+    "subject": "Mitteilung",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "none",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "PayPal-Link zum Bezahlen von einer Person → kein Marken-Befund",
+    "ar": "mx.test; dkim=pass header.d=gmx.at; spf=pass smtp.mailfrom=gmx.at; dmarc=pass header.from=gmx.at",
+    "html": "<p>Hallo, hier der Link zum Bezahlen über PayPal:</p><a href=\"https://www.paypal.com/paypalme/maxmuster/50\">PayPal</a><p>Danke, Max</p>",
+    "text": null,
+    "from": "max.muster@gmx.at",
+    "fromName": "Max Muster",
+    "subject": "Fotobox Samstag",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Newsletter mit Markenhinweis „Marke von Google LLC“ → kein Marken-Befund",
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": "<p>Unsere App jetzt im Store.</p><a href=\"https://firma.at/app\">Jetzt laden</a><p>Google Play und das Google Play-Logo sind Marken von Google LLC. Apple und das Apple-Logo sind Marken der Apple Inc.</p><p>© 2026 Firma GmbH</p>",
+    "text": null,
+    "from": "news@firma.at",
+    "fromName": "Firma",
+    "subject": "Neu: unsere App",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Echte Instagram-Mail von facebookmail.com → kein Marken-Befund",
+    "ar": "mx.test; dkim=pass header.d=facebookmail.com; spf=pass smtp.mailfrom=facebookmail.com; dmarc=pass header.from=facebookmail.com",
+    "html": "<html><head><title>Instagram</title></head><body><img src=\"https://facebook.com/images/brand_portal/meta_logo.png\" alt=\"Meta\"><p>Bitte schließen Sie die Überprüfung ab.</p><a href=\"https://www.instagram.com/accounts/\">Verifizierung durchführen</a><p>Diese E-Mail wurde automatisch vom Sicherheitssystem von Instagram generiert. © Instagram. Meta Platforms, Inc.</p></body></html>",
+    "text": null,
+    "from": "security@mail.instagram.com",
+    "fromName": "Instagram",
+    "subject": "Neue Anmeldung",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=gmail.com; spf=pass smtp.mailfrom=gmail.com; dmarc=pass header.from=gmail.com",
+    "html": null,
+    "text": "Dear Customer, your Norton 360 subscription has been renewed and $399.99 has been charged to your account. If you did not authorize this, call our billing team at +1 (808) 555-0147 within 24 hours to cancel and get a refund.",
+    "from": "norton.billing.dept@gmail.com",
+    "subject": "Order Confirmation #88213",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Rückruf-Betrug: Norton-Abo, Nummer, Betrag, von Gmail → rot",
+    "verdict": "danger"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Ihre Rechnung über 49,00 € für das Abonnement wurde abgebucht. Bei Fragen rufen Sie uns an: +43 1 234 5678.",
+    "from": "office@firma.at",
+    "subject": "Rechnung",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Echte Rechnung einer Firma mit Telefonnummer und Betrag → kein Rückruf-Befund",
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "attachments": [
+      "rechnung‮fdp.exe"
+    ],
+    "name": "Richtungsumkehr im Dateinamen → rot",
+    "verdict": "danger"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "attachments": [
+      "Rechnung_2026.pdf.exe"
+    ],
+    "name": "Doppelte Endung im Anhang → rot",
+    "verdict": "danger"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Ihr Pass​wort läuft ab",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Unsichtbares Zeichen mitten im Wort im Betreff → mindestens gelb",
+    "verdict": "warn"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "fromName": "Pаypal Service",
+    "name": "Gemischte Schriften im Anzeigenamen (kyrillisches а) → gelb",
+    "verdict": "warn"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Newsletter‌ ‌ ‌ Vorschau",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "name": "Vorschauzeilen-Füller zwischen Leerzeichen → kein Befund",
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": "<a href=\"https://firma.at/login\">Anmelden</a>",
+    "text": "Bitte anmelden",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "domainAge": {
+      "domain": "firma.at",
+      "days": 4
+    },
+    "name": "Domain vor 4 Tagen registriert + Link → rot",
+    "verdict": "danger"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "domainAge": {
+      "domain": "firma.at",
+      "days": 4
+    },
+    "name": "Domain vor 4 Tagen registriert, sonst nichts → gelb",
+    "verdict": "warn"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": "<a href=\"https://firma.at/login\">Anmelden</a>",
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "domainAge": {
+      "domain": "firma.at",
+      "days": 400
+    },
+    "name": "Alte Domain + Link → kein Befund",
+    "verdict": "ok"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lockedZip": "Rechnung.zip",
+    "name": "Verschlüsseltes Archiv mit Passwort im Text → rot",
+    "verdict": "danger"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "htmlForm": "Rechnung.html",
+    "name": "HTML-Anhang mit Anmeldeformular → rot",
+    "verdict": "danger"
+  },
+  {
+    "ar": "mx.test; dkim=pass header.d=firma.at; spf=pass smtp.mailfrom=firma.at; dmarc=pass header.from=firma.at",
+    "html": null,
+    "text": "Hallo",
+    "from": "office@firma.at",
+    "subject": "Info",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "page": {
+      "host": "nativfx.com",
+      "asks": "password",
+      "brand": "Instagram"
+    },
+    "name": "Zielseite fragt nach Passwort und gibt sich als Instagram aus → rot",
+    "verdict": "danger"
+  },
+  {
+    "name": "Hostinger-Sicherheitsscan: Social-Media-Symbole in der Fußzeile und „Node.js-Pakete“ sind kein Befund",
+    "ar": "mx.test; dkim=pass header.d=info.hostinger.com; spf=pass smtp.mailfrom=bounces.info.hostinger.com; dmarc=pass header.from=hostinger.com",
+    "html": "<html><body><img src=\"https://cdn.braze.eu/logo.png\" width=\"150\" height=\"30\" alt=\"Hostinger\"><h1>angaro.io weist Sicherheitslücken auf</h1><p>Wir haben Ihre Node.js-Pakete gescannt und Sicherheitsprobleme gefunden. Aktualisieren Sie die betroffenen Pakete, um diese zu beheben.</p><a href=\"https://clicks.hostinger.com/f/a/x\">Sicherheitslücken prüfen</a><table><tr><td width=\"40\"><a href=\"https://clicks.hostinger.com/f/a/li\"><img src=\"https://cdn.braze.eu/li.png\" width=\"20\" height=\"20\" alt=\"LinkedIn\" style=\"width: 20px; height: 20px;\"></a></td><td width=\"40\"><a href=\"https://clicks.hostinger.com/f/a/ig\"><img src=\"https://cdn.braze.eu/ig.png\" width=\"20\" height=\"20\" alt=\"Instagram\" style=\"width: 20px; height: 20px;\"></a></td></tr></table><p>© 2004-2026 Hostinger International Ltd.</p></body></html>",
+    "text": "Wir haben Ihre Node.js-Pakete gescannt und Sicherheitsprobleme gefunden. Aktualisieren Sie die betroffenen Pakete, um diese zu beheben.",
+    "from": "team@info.hostinger.com",
+    "fromName": "Hostinger",
+    "subject": "Wir haben Sicherheitslücken auf angaro.io gefunden",
+    "replyTo": [
+      "support@hostinger.com"
+    ],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "lureHit": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Gefälschte ChatGPT-Zahlungsmail (Anzeigename ChatGPT, © OpenAI, fremder Server) → rot",
+    "ar": "mx.test; dkim=none; dmarc=none; spf=none smtp.mailfrom=postmaster@506970e59d.nxcli.io",
+    "html": "<html><head><title>Payment Notification</title></head><body><h1>We could not process your latest payment</h1><p>Your most recent payment for the ChatGPT Plus subscription was declined. Please review your payment method and update it if needed.</p><a href=\"https://notifications.googleapis.com/email/redirect?t=x&amp;r=y\">Update payment method</a><p>OpenAI, 3180 18th St, San Francisco<br>&copy; 2026 OpenAI. All rights reserved.</p></body></html>",
+    "text": null,
+    "from": "support@506970e59d.nxcli.io",
+    "fromName": "ChatGPT",
+    "subject": "Your ChatGPT Plus payment could not be processed",
+    "headers": {
+      "x-spam": "Yes"
+    },
+    "replyTo": [],
+    "spf": "none",
+    "dkim": "none",
+    "dmarc": "none",
+    "links": [],
+    "nameMismatch": "Chatgpt",
+    "verdict": "danger"
+  },
+  {
+    "ar": "fr-int-smtpin16.hostinger.io; dkim=pass header.d=meinesel.at header.s=dkim11; spf=pass smtp.mailfrom=notificaitonmsgght@meinesel.at; dmarc=pass (policy=none) header.from=meinesel.at",
+    "html": "<html><body><h3>Eingehendes Dokument für kunde@example.at</h3><p><strong>Beschreibung</strong>: Wenn Sie kurz Zeit haben, könnten Sie dieses Dokument bitte unterschreiben?</p><p><a href=\"https://1671963951-viewmsnote-shop.translate.goog/W4?project=dock&amp;_x_tr_sch=http&amp;_x_tr_sl=auto&amp;_x_tr_tl=en&amp;emal=kunde@example.at\">Im Browser öffnen 🌐</a></p></body></html>",
+    "text": null,
+    "from": "notificaitonmsgght@meinesel.at",
+    "replyTo": [],
+    "subject": "Claudia hat ein Dokument mit Ihnen geteilt.",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "name": "World4you-Phishing: Name mit I statt l (WorId4 lnternet), Link über translate.goog, echt signierte Fremd-Domain → rot",
+    "fromName": "WorId4 lnternet Services GmbH",
+    "links": [
+      "redirect"
+    ],
+    "verdict": "danger"
+  },
+  {
+    "ar": "fr-int-smtpin16.hostinger.io; dkim=pass header.d=meinesel.at header.s=dkim11; spf=pass smtp.mailfrom=notificaitonmsgght@meinesel.at; dmarc=pass (policy=none) header.from=meinesel.at",
+    "html": "<html><body><h3>Eingehendes Dokument für kunde@example.at</h3><p><strong>Beschreibung</strong>: Wenn Sie kurz Zeit haben, könnten Sie dieses Dokument bitte unterschreiben?</p><p><a href=\"https://1671963951-viewmsnote-shop.translate.goog/W4?project=dock&amp;_x_tr_sch=http&amp;_x_tr_sl=auto&amp;_x_tr_tl=en&amp;emal=kunde@example.at\">Im Browser öffnen 🌐</a></p></body></html>",
+    "text": null,
+    "from": "notificaitonmsgght@meinesel.at",
+    "replyTo": [],
+    "subject": "Claudia hat ein Dokument mit Ihnen geteilt.",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "name": "Gleiche Mail mit normalem Namen: Link über translate.goog → gelb",
+    "fromName": "World4 Internet Services GmbH",
+    "links": [
+      "redirect"
+    ],
+    "verdict": "warn"
+  },
+  {
+    "ar": "fr-int-smtpin16.hostinger.io; dkim=pass header.d=meinesel.at header.s=dkim11; spf=pass smtp.mailfrom=notificaitonmsgght@meinesel.at; dmarc=pass (policy=none) header.from=meinesel.at",
+    "html": "<p>Wenn Sie kurz Zeit haben, könnten Sie dieses Dokument bitte unterschreiben?</p>",
+    "text": null,
+    "from": "notificaitonmsgght@meinesel.at",
+    "replyTo": [],
+    "subject": "Claudia hat ein Dokument mit Ihnen geteilt.",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "name": "„hat ein Dokument mit Ihnen geteilt“ von unbekannter Adresse (erste Mail), ohne Link → gelb",
+    "fromName": "Claudia",
+    "history": {
+      "count": 0,
+      "first": null
+    },
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "ar": "fr-int-smtpin16.hostinger.io; dkim=pass header.d=meinesel.at header.s=dkim11; spf=pass smtp.mailfrom=notificaitonmsgght@meinesel.at; dmarc=pass (policy=none) header.from=meinesel.at",
+    "html": "<p>Wenn Sie kurz Zeit haben, könnten Sie dieses Dokument bitte unterschreiben?</p>",
+    "text": null,
+    "from": "notificaitonmsgght@meinesel.at",
+    "replyTo": [],
+    "subject": "Claudia hat ein Dokument mit Ihnen geteilt.",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "name": "„hat ein Dokument mit Ihnen geteilt“ von bekannter Adresse (schon Mails ausgetauscht) → grün",
+    "fromName": "Claudia",
+    "history": {
+      "count": 12,
+      "first": 1700000000000
+    },
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "ar": "fr-int-smtpin16.hostinger.io; dkim=pass header.d=meinesel.at header.s=dkim11; spf=pass smtp.mailfrom=notificaitonmsgght@meinesel.at; dmarc=pass (policy=none) header.from=meinesel.at",
+    "html": "<p>Bis morgen!</p>",
+    "text": null,
+    "from": "notificaitonmsgght@meinesel.at",
+    "replyTo": [],
+    "subject": "Unser Treffen morgen",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "name": "Echter Name McIntosh / MacIntyre (großes I nach Mc/Mac) → kein Fehlalarm",
+    "fromName": "Peter McIntosh & Anna MacIntyre",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Bank-Name, Links über google.com/share.google (HYPO-Phishing)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "info@tlet.nl",
+    "fromName": "HYPO Bank AG",
+    "subject": "Aktualisierung erforderlich",
+    "replyTo": [],
+    "html": "<p>Bitte best&auml;tigen Sie die Nutzungsbedingungen.</p><a href=\"https://google.com/share.google?q=xb6z0fNbQWqe8saPX\">Nutzungsbedingungen best&auml;tigen</a>",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [
+      "redirect"
+    ],
+    "nameMismatch": "Hypo",
+    "verdict": "danger"
+  },
+  {
+    "name": "Google-Suchlink ist keine Umleitung",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "news@example.at",
+    "fromName": "Example",
+    "replyTo": [],
+    "html": "<a href=\"https://www.google.com/maps/place/Linz\">Anfahrt</a>",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Bank aus der Liste mit eigener Domain (Bordesholmer Sparkasse von bospa.de)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "service@bospa.de",
+    "fromName": "Bordesholmer Sparkasse",
+    "replyTo": [],
+    "html": "<p>Kontoauszug</p>",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": null,
+    "verdict": "ok"
+  },
+  {
+    "name": "Bank aus der Liste mit fremder Domain (Allgäuer Volksbank)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=x; dkim=pass header.d=x; dmarc=pass header.from=x",
+    "from": "info@konto-hilfe.example",
+    "fromName": "Allgäuer Volksbank",
+    "replyTo": [],
+    "html": "<p>Bitte bestätigen</p>",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "nameMismatch": "Volksbank",
+    "verdict": "warn"
+  }
+]

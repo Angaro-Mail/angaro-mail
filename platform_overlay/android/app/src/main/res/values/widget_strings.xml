@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_mail_name">Angaro Mail</string>
+    <string name="widget_mail_desc">Unread mail and Safety Check warnings.</string>
+    <string name="widget_calendar_name">Angaro Calendar</string>
+    <string name="widget_calendar_desc">Your next events – from all calendars.</string>
+    <string name="widget_month_name">Angaro Month</string>
+    <string name="widget_month_desc">The whole month with your events.</string>
+</resources>

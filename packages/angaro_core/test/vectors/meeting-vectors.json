@@ -1,0 +1,14 @@
+[
+  {"text": "Microsoft Teams-Besprechung\nJetzt an der Besprechung teilnehmen <https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZjE2%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d>\nBesprechungs-ID: 123", "expect": [{"p": "teams", "url": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZjE2%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d"}]},
+  {"text": "Join Zoom Meeting\nhttps://us02web.zoom.us/j/81234567890?pwd=AbCdEf123.1\n\nMeeting ID: 812 3456 7890\nhttps://us02web.zoom.us/j/81234567890?pwd=AbCdEf123.1", "expect": [{"p": "zoom", "url": "https://us02web.zoom.us/j/81234567890?pwd=AbCdEf123.1"}]},
+  {"text": "Mit Google Meet teilnehmen: https://meet.google.com/abc-defg-hij.", "expect": [{"p": "meet", "url": "https://meet.google.com/abc-defg-hij"}]},
+  {"text": "Webex: https://acme.webex.com/acme/j.php?MTID=m1234abcd und Telefon", "expect": [{"p": "webex", "url": "https://acme.webex.com/acme/j.php?MTID=m1234abcd"}]},
+  {"text": "Teams via Safe Links https://eur02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fteams.microsoft.com%2Fl%2Fmeetup-join%2F19%253ameeting_X%2540thread.v2%2F0&data=05", "expect": [{"p": "teams", "url": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_X%40thread.v2/0"}]},
+  {"text": "GoTo: https://meet.goto.com/123456789 – oder Jitsi https://meet.jit.si/AngaroTeam", "expect": [{"p": "goto", "url": "https://meet.goto.com/123456789"}, {"p": "jitsi", "url": "https://meet.jit.si/AngaroTeam"}]},
+  {"text": "Teams privat: https://teams.live.com/meet/9876543210?p=xyz", "expect": [{"p": "teams", "url": "https://teams.live.com/meet/9876543210?p=xyz"}]},
+  {"text": "Zoom-Hilfe https://support.zoom.us/hc/de und https://zoom.us/download – kein Meeting", "expect": []},
+  {"text": "Google https://www.google.com/url?q=https://meet.google.com/xyz-abcd-efg&sa=D", "expect": [{"p": "meet", "url": "https://meet.google.com/xyz-abcd-efg"}]},
+  {"text": "Phishing: https://zoom.us.evil.com/j/123456789", "expect": []},
+  {"text": "Persönlicher Raum https://zoom.us/my/daniel.painter", "expect": [{"p": "zoom", "url": "https://zoom.us/my/daniel.painter"}]},
+  {"text": "Whereby: https://whereby.com/angaro-support)", "expect": [{"p": "whereby", "url": "https://whereby.com/angaro-support"}]}
+]

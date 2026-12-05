@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Angaro Kalender: Tag + nächster Termin (klein) oder Terminliste – CalendarWidgetProvider -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg_cream" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/weekday" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#C2412D" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.05" android:maxLines="1"/>
+            <TextView android:id="@+id/daynum" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:fontFamily="serif" android:textColor="#16133A" android:textSize="40sp" android:includeFontPadding="false"/>
+            <ImageView android:id="@+id/daynum_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="fitStart" android:adjustViewBounds="true" android:visibility="gone" android:contentDescription="@null"/>
+        </LinearLayout>
+        <TextView android:id="@+id/plus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top"
+            android:padding="4dp" android:text="+" android:textColor="#16133A" android:textSize="20sp" android:textStyle="bold"/>
+    </LinearLayout>
+    <TextView android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:textColor="#6247FF" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.06" android:maxLines="1"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
+    <TextView android:id="@+id/day1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="#5B6080" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.04" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/ev1" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/ev1_bar" android:layout_width="4dp" android:layout_height="32dp" android:layout_marginEnd="8dp"
+            android:background="#3A7BD5" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/ev1_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#16133A" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/ev1_when" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#5B6080" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/day2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="#5B6080" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.04" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/ev2" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/ev2_bar" android:layout_width="4dp" android:layout_height="32dp" android:layout_marginEnd="8dp"
+            android:background="#3A7BD5" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/ev2_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#16133A" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/ev2_when" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#5B6080" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/day3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="#5B6080" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.04" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/ev3" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/ev3_bar" android:layout_width="4dp" android:layout_height="32dp" android:layout_marginEnd="8dp"
+            android:background="#3A7BD5" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/ev3_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#16133A" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/ev3_when" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#5B6080" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/day4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="#5B6080" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.04" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/ev4" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/ev4_bar" android:layout_width="4dp" android:layout_height="32dp" android:layout_marginEnd="8dp"
+            android:background="#3A7BD5" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/ev4_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#16133A" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/ev4_when" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#5B6080" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/day5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="#5B6080" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.04" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/ev5" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/ev5_bar" android:layout_width="4dp" android:layout_height="32dp" android:layout_marginEnd="8dp"
+            android:background="#3A7BD5" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/ev5_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#16133A" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/ev5_when" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#5B6080" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/day6" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="#5B6080" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.04" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/ev6" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/ev6_bar" android:layout_width="4dp" android:layout_height="32dp" android:layout_marginEnd="8dp"
+            android:background="#3A7BD5" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/ev6_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#16133A" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/ev6_when" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#5B6080" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
+        <TextView android:id="@+id/none" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:textColor="#5B6080" android:textSize="13sp" android:textStyle="bold" android:visibility="gone"/>
+    </LinearLayout>
+    <TextView android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#5B6080" android:textSize="12sp" android:textStyle="bold" android:visibility="gone"/>
+    <TextView android:id="@+id/new_event" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:background="@drawable/widget_button_gold" android:gravity="center" android:paddingTop="8dp" android:paddingBottom="8dp"
+        android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:visibility="gone"/>
+</LinearLayout>

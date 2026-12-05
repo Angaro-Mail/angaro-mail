@@ -1,0 +1,2222 @@
+// Kalender in der App – wie im Webmailer: Monat und Liste, Tagesleiste rechts,
+// Termine anlegen/ändern/löschen, Einladungen beantworten, Feiertage rot.
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:url_launcher/url_launcher.dart';
+import '../services/microsoft.dart';
+import '../services/zoom.dart';
+import '../services/google_meet.dart';
+import '../services/errors.dart';
+
+import '../app.dart';
+import '../l10n/tr.dart';
+import '../ui/composer_screen.dart';
+import '../ui/format.dart';
+import '../ui/kit.dart';
+import '../ui/message_view.dart' show mailRoute;
+import '../ui/settings_screen.dart';
+import '../ui/style.dart';
+import 'calendar_data.dart';
+import 'holidays.dart';
+import 'place.dart';
+import 'dart:async';
+
+import 'package:angaro_core/angaro_core.dart'
+    show
+        Address,
+        CloudException,
+        CloudService,
+        Extension,
+        MailStore,
+        findMeetings,
+        classifyMeeting,
+        MeetingLink,
+        GraphException,
+        ZoomException,
+        GoogleMeetException;
+
+import '../ui/ai.dart';
+import '../ui/pro_screen.dart';
+
+String _two(int v) => v.toString().padLeft(2, '0');
+String _time(int ms) {
+  final d = DateTime.fromMillisecondsSinceEpoch(ms);
+  return '${_two(d.hour)}:${_two(d.minute)}';
+}
+
+DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
+
+/// „16. Nov. – 22. Nov. 2026“
+String _weekTitle(DateTime start) {
+  final end = _addDays(start, 6);
+  return '${dayMonth(start)} – ${dayMonth(end)} ${end.year}';
+}
+
+/// Montag vor dem Ersten (Englisch: Sonntag)
+DateTime _gridStart(DateTime month) {
+  final first = DateTime(month.year, month.month, 1);
+  final startDow = Tr.lang == 'en' ? DateTime.sunday : DateTime.monday;
+  return _addDays(first, -((first.weekday - startDow + 7) % 7));
+}
+
+String whenText(CalEvent e) {
+  if (e.allDay && e.startDate != null) {
+    final s = parseDay(e.startDate!);
+    final last = _addDays(parseDay(e.endDate ?? e.startDate!), -1);
+    return dayKey(last).compareTo(dayKey(s)) > 0 ? '${dayWithYear(s)} – ${dayWithYear(last)} · ${tr('ganztägig')}' : '${dayWithYear(s)} · ${tr('ganztägig')}';
+  }
+  final s = DateTime.fromMillisecondsSinceEpoch(e.start);
+  final en = DateTime.fromMillisecondsSinceEpoch(e.end);
+  return dayKey(s) == dayKey(en) || e.end <= e.start
+      ? '${dayWithYear(s)}, ${clockTime(s)} – ${clockTime(en)}'
+      : '${dayWithYear(s)}, ${clockTime(s)} – ${dayMonth(en)}, ${clockTime(en)}';
+}
+
+/// Öffnet den Kalender als eigene Seite (Handy/Tablet); am Desktop zeigt ihn die Hauptansicht.
+class CalendarScreen extends StatelessWidget {
+  const CalendarScreen({super.key});
+
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CalendarScreen()));
+
+  @override
+  Widget build(BuildContext context) => AngaroBackdrop(
+          child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: const SafeArea(bottom: false, child: CalendarView(standalone: true)),
+      ));
+}
+
+class CalendarView extends StatefulWidget {
+  const CalendarView({super.key, this.standalone = false, this.onMenu});
+
+  final bool standalone;
+  final VoidCallback? onMenu;
+
+  @override
+  State<CalendarView> createState() => _CalendarViewState();
+}
+
+class _Edit {
+  _Edit(this.ev, this.calId, this.prev);
+
+  final CalEvent ev;
+  final String calId;
+  final UiEvent? prev;
+}
+
+class _CalendarViewState extends State<CalendarView> {
+  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+
+  /// Montag der angezeigten Woche (Wochenansicht)
+  late DateTime _week = _weekStart(DateTime.now());
+  String _view = 'month';
+  String _day = dayKey(DateTime.now());
+  List<UiEvent> _events = [];
+  List<String> _errors = [];
+  bool _loading = true;
+  UiEvent? _selected;
+  _Edit? _edit;
+  bool _busy = false;
+  bool _connecting = false;
+
+  /// „Kalender verbinden“: direkt die Kalender aller Mail-Konten suchen (ohne Umweg über die Einstellungen)
+  Future<void> _connectAll() async {
+    final c = AppScope.read(context);
+    if (!c.cloud.isSignedIn) {
+      await SettingsScreen.open(context, initial: 'calendar');
+      _load();
+      return;
+    }
+    setState(() => _connecting = true);
+    final errs = <String>[];
+    var ok = 0;
+    for (final acc in c.accounts.where((x) => !x.isPop)) {
+      try {
+        await _repo.connect(acc.email);
+        ok++;
+      } catch (e) {
+        errs.add('${acc.email}: $e');
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _connecting = false;
+      _errors = errs;
+    });
+    if (ok > 0) _load();
+  }
+
+  String _err = '';
+  int _gen = 0;
+
+  CalendarRepo get _repo => CalendarRepo(AppScope.read(context));
+
+  (DateTime, DateTime) get _range {
+    if (_view == 'list') {
+      final n = DateTime.now();
+      final s = DateTime(n.year, n.month, n.day);
+      return (s, _addDays(s, 90));
+    }
+    if (_view == 'week') return (_week, _addDays(_week, 7));
+    final s = _gridStart(_month);
+    return (s, _addDays(s, 42));
+  }
+
+  static DateTime _weekStart(DateTime d) => DateTime(d.year, d.month, d.day - (d.weekday - 1));
+
+  /// Zurück/Vor: Monat oder Woche
+  void _step(int dir) {
+    setState(() {
+      if (_view == 'week') {
+        _week = _addDays(_week, 7 * dir);
+        _day = dayKey(_week);
+      } else {
+        _month = DateTime(_month.year, _month.month + dir);
+      }
+    });
+    _load();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final gen = ++_gen;
+    setState(() => _loading = true);
+    final (from, to) = _range;
+    try {
+      final (ev, errs) = await _repo.loadRange(from, to);
+      if (!mounted || gen != _gen) return;
+      setState(() {
+        _events = ev;
+        _errors = errs;
+      });
+    } catch (e) {
+      if (mounted && gen == _gen) setState(() => _errors = ['$e']);
+    } finally {
+      if (mounted && gen == _gen) setState(() => _loading = false);
+    }
+  }
+
+  /// Termine plus Geburtstage aus den Kontakten (Einstellung „Geburtstage im Kalender anzeigen“)
+  List<UiEvent> get _shown {
+    final (from, to) = _range;
+    final b = _repo.birthdaysFor(from, to);
+    return b.isEmpty ? _events : [...b, ..._events];
+  }
+
+  Map<String, List<UiEvent>> get _byDay {
+    final m = <String, List<UiEvent>>{};
+    for (final e in _shown) {
+      for (final k in e.ev.days()) {
+        (m[k] ??= []).add(e);
+      }
+    }
+    return m;
+  }
+
+  Map<String, String> _holidays(DateTime from, DateTime to) => _repo.holidaysFor(from, to, Tr.lang, PlatformDispatcher.instance.locale.countryCode);
+
+  bool get _wide => MediaQuery.sizeOf(context).width >= 900;
+
+  void _newEvent([String? k]) {
+    final key = k ?? _day;
+    final d = parseDay(key);
+    final now = DateTime.now();
+    final startH = key == dayKey(now) ? (now.hour + 1).clamp(0, 22) : 9;
+    final start = DateTime(d.year, d.month, d.day, startH).millisecondsSinceEpoch;
+    final cfg = _repo.settings();
+    final cals = _repo.writable();
+    _openSide(() {
+      _selected = null;
+      _edit =
+          _Edit(CalEvent(uid: newEventUid(), start: start, end: start + 3600000), cals.any((c) => c.id == cfg.defaultCal) ? cfg.defaultCal : angaroCal, null);
+    });
+  }
+
+  /// Seitenleiste öffnen – am Handy als eigene Seite
+  void _openSide(VoidCallback change) {
+    setState(change);
+    if (!_wide) {
+      // wie beim Öffnen einer Mail: kurz einblenden mit leichtem Heranzoomen
+      Navigator.of(context)
+          .push(mailRoute(Builder(
+        builder: (ctx) => AngaroBackdrop(
+            child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(child: StatefulBuilder(builder: (ctx, set) => _side(ctx, close: () => Navigator.of(ctx).maybePop(), rebuild: set))),
+        )),
+      )))
+          .then((_) {
+        if (mounted) {
+          setState(() {
+            _edit = null;
+            _selected = null;
+          });
+        }
+      });
+    }
+  }
+
+  void _openEdit(UiEvent u) {
+    CalEvent ev = u.ev.copy()..recurrenceId = null;
+    if (isAngaroCal(u.calId) && u.ev.rrule != null && u.id != null) {
+      final master = AppScope.read(context).store.doc('events', u.id!);
+      if (master != null) ev = CalEvent.fromJson(master);
+    }
+    setState(() => _edit = _Edit(ev, u.calId, u));
+  }
+
+  /// Einladungen/Absagen an Teilnehmende – Rückmeldung als kurzer Hinweis unten
+  Future<void> _invite(String? from, CalEvent? ev, CalEvent? prev) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final n = await _repo.sendInvites(from, ev, prev, whenText);
+      if (n > 0)
+        messenger?.showSnackBar(SnackBar(content: Text(ev == null ? tr('Absage an {n} gesendet', {'n': n}) : tr('Einladung an {n} gesendet', {'n': n}))));
+    } catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(tr('Termin gespeichert, aber die Einladung konnte nicht gesendet werden: {v}', {'v': friendlyError(e)}))));
+    }
+  }
+
+  Future<bool> _act(Future<void> Function() fn) async {
+    setState(() {
+      _busy = true;
+      _err = '';
+    });
+    try {
+      await fn();
+      await _load();
+      return true;
+    } catch (e) {
+      if (mounted) setState(() => _err = e is Exception ? e.toString().replaceFirst('Exception: ', '') : '$e');
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    final c = AppScope.of(context); // bei Änderungen (Abgleich) neu zeichnen
+    // Widget „Neuer Termin“ angetippt
+    if (c.pendingNewEvent) {
+      c.pendingNewEvent = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _newEvent();
+      });
+    }
+    final main = _main(context);
+    // als eigene Seite liefert die Seite den Hintergrund – ein zweiter darunter ergäbe eine Kante unter der Statusleiste
+    if (!_wide) return widget.standalone ? main : AngaroBackdrop(child: main);
+    return ColoredBox(
+      color: a.pane,
+      child: Row(children: [
+        Expanded(child: main),
+        Container(
+          width: 360,
+          decoration: BoxDecoration(color: a.bg, border: Border(left: BorderSide(color: a.border))),
+          child: _side(context),
+        ),
+      ]),
+    );
+  }
+
+  // ---------------------------------------------------------------- Hauptbereich
+
+  Widget _main(BuildContext context) {
+    final a = AngaroColors.of(context);
+    final (from, to) = _range;
+    final hol = _holidays(from, to);
+    final byDay = _byDay;
+    final today = dayKey(DateTime.now());
+    final cfg = _repo.settings();
+    final title = switch (_view) {
+      'month' => monthYear(_month),
+      'week' => _weekTitle(_week),
+      _ => tr('Demnächst'),
+    };
+
+    final more = PopupMenuButton<String>(
+      tooltip: tr('Mehr'),
+      icon: Icon(Icons.more_horiz_rounded, color: a.text),
+      onSelected: (v) async {
+        if (v == 'settings') {
+          await SettingsScreen.open(context, initial: 'calendar');
+          _load();
+        }
+      },
+      itemBuilder: (_) => [PopupMenuItem(value: 'settings', child: Text(tr('Kalender-Einstellungen')))],
+    );
+    // Unterkalender ein-/ausblenden (eigene, Konten, Abos, Geburtstage, Feiertage)
+    final layers = IconButton(
+      tooltip: tr('Kalender'),
+      icon: Icon(Icons.layers_outlined, color: a.text),
+      onPressed: () async {
+        await showModalBottomSheet<void>(context: context, showDragHandle: true, isScrollControlled: true, builder: (_) => const _SubCalendarsSheet());
+        if (mounted) _load();
+      },
+    );
+    final narrowHead = MediaQuery.sizeOf(context).width < 560;
+    // Kopf: oben Titel mit „Neuer Termin“ und Menü rechts daneben, darunter Heute-Navigation links und Ansicht rechts
+    final headPadded = Padding(
+      padding: EdgeInsets.fromLTRB(12, widget.standalone ? 0 : 8, 12, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // als eigene Seite: Kopf wie bei Kontakte (Zurück links, Monat mittig, Neuer Termin + Menü rechts)
+        if (!widget.standalone)
+          Row(children: [
+            if (widget.onMenu != null) IconButton(icon: Icon(Icons.menu_rounded, color: a.text), onPressed: widget.onMenu) else const SizedBox(width: 4),
+            // Monatsname bekommt den ganzen freien Platz (nicht mit einem Abstandhalter teilen)
+            Expanded(
+                child: Row(children: [
+              Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(26, color: a.text))),
+              if (_loading)
+                const Padding(padding: EdgeInsets.only(left: 10), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
+            ])),
+            narrowHead
+                ? IconButton.filled(
+                    tooltip: tr('Neuer Termin'),
+                    style: IconButton.styleFrom(backgroundColor: a.accent, foregroundColor: a.onAccent),
+                    icon: const Icon(Icons.add_rounded),
+                    onPressed: () => _newEvent(),
+                  )
+                : PillButton(label: tr('Neuer Termin'), icon: Icons.add_rounded, kind: PillKind.primary, small: true, onPressed: () => _newEvent()),
+            layers,
+            more,
+          ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          if (_view != 'list') ...[
+            IconButton(
+              tooltip: _view == 'week' ? tr('Vorherige Woche') : tr('Vorheriger Monat'),
+              icon: Icon(Icons.chevron_left_rounded, color: a.sub),
+              onPressed: () => _step(-1),
+            ),
+            PillButton(
+              label: tr('Heute'),
+              small: true,
+              onPressed: () {
+                final n = DateTime.now();
+                setState(() {
+                  _month = DateTime(n.year, n.month);
+                  _week = _weekStart(n);
+                  _day = dayKey(n);
+                });
+                _load();
+              },
+            ),
+            IconButton(
+              tooltip: _view == 'week' ? tr('Nächste Woche') : tr('Nächster Monat'),
+              icon: Icon(Icons.chevron_right_rounded, color: a.sub),
+              onPressed: () => _step(1),
+            ),
+          ],
+          const Spacer(),
+          Segmented<String>(
+            items: [('month', tr('Monat')), ('week', tr('Woche')), ('list', tr('Liste'))],
+            value: _view,
+            onChanged: (v) {
+              setState(() {
+                // Woche: die Woche des gewählten Tags (bzw. des angezeigten Monats)
+                if (v == 'week') {
+                  final d = parseDay(_day);
+                  _week = _weekStart(d.month == _month.month ? d : _month);
+                } else if (v == 'month' && _view == 'week') {
+                  _month = DateTime(_week.year, _week.month);
+                }
+                _view = v;
+              });
+              _load();
+            },
+          ),
+        ]),
+      ]),
+    );
+    // Kopf am selben Platz wie auf allen Seiten (ohne zusätzlichen Innenabstand)
+    final head = widget.standalone
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            PageHead(
+              title: title,
+              onBack: () => Navigator.of(context).maybePop(),
+              actions: [
+                if (_loading)
+                  const Padding(padding: EdgeInsets.only(right: 6), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
+                IconButton(tooltip: tr('Neuer Termin'), icon: const Icon(Icons.add_rounded), onPressed: () => _newEvent()),
+                layers,
+                more,
+              ],
+            ),
+            headPadded,
+          ])
+        : headPadded;
+
+    final hints = <Widget>[
+      if (_errors.isNotEmpty)
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: const Color(0xFFFBEAE6), borderRadius: BorderRadius.circular(10)),
+          child: Text(_errors.join(' · '), style: const TextStyle(color: Color(0xFF8A2F1F), fontSize: 13)),
+        ),
+      if (!cfg.accounts.values.any((x) => x.enabled))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(tr('Tipp: Verbinde die Kalender deiner Mail-Konten, dann siehst du alle Termine hier.'), style: TextStyle(color: a.sub, fontSize: 13)),
+            TextButton(
+              onPressed: _connecting ? null : _connectAll,
+              child: Text(_connecting ? tr('Suche Kalender …') : tr('Kalender verbinden')),
+            ),
+          ]),
+        ),
+    ];
+
+    Widget chip(UiEvent e) {
+      final declined = e.mine == 'DECLINED' || e.ev.status == 'CANCELLED';
+      return GestureDetector(
+        onTap: () => _openSide(() {
+          _selected = e;
+          _edit = null;
+          _day = e.ev.days().first;
+        }),
+        child: Container(
+          margin: const EdgeInsets.only(top: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(
+            color: e.color.withValues(alpha: .14),
+            borderRadius: BorderRadius.circular(5),
+            border: Border(left: BorderSide(color: e.color, width: 3)),
+          ),
+          child: Text(
+            '${e.ev.allDay ? '' : '${_time(e.ev.start)} '}${e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              color: a.text,
+              decoration: declined ? TextDecoration.lineThrough : null,
+              fontStyle: e.mine == 'NEEDS-ACTION' ? FontStyle.italic : null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget body;
+    if (_view == 'month') {
+      final start = _gridStart(_month);
+      final compact = !_wide && MediaQuery.sizeOf(context).width < 600;
+      body = Column(children: [
+        Row(children: [
+          for (var i = 0; i < 7; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(weekdayShort(_addDays(start, i).weekday - 1),
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: a.sub)),
+              ),
+            ),
+        ]),
+        Expanded(
+          child: Column(children: [
+            for (var w = 0; w < 6; w++)
+              Expanded(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (var i = 0; i < 7; i++)
+                    () {
+                      final d = _addDays(start, w * 7 + i);
+                      final k = dayKey(d);
+                      final list = byDay[k] ?? const <UiEvent>[];
+                      final out = d.month != _month.month;
+                      final sel = k == _day;
+                      final isHol = hol.containsKey(k);
+                      return Expanded(
+                        child: InkWell(
+                          onTap: () => _openSide(() {
+                            _day = k;
+                            _selected = null;
+                            _edit = null;
+                          }),
+                          onDoubleTap: () => _newEvent(k),
+                          child: Container(
+                            margin: const EdgeInsets.all(1),
+                            padding: const EdgeInsets.fromLTRB(5, 4, 5, 2),
+                            decoration: BoxDecoration(
+                              color: sel ? a.sel : (out ? a.bg.withValues(alpha: .5) : Colors.transparent),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: sel ? a.accent : a.border.withValues(alpha: .6)),
+                            ),
+                            clipBehavior: Clip.hardEdge,
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Row(children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                  decoration: k == today ? BoxDecoration(color: a.accent, borderRadius: BorderRadius.circular(999)) : null,
+                                  child: Text('${d.day}',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: k == today ? Colors.white : (isHol ? const Color(0xFFB3412E) : (out ? a.sub : a.text)),
+                                      )),
+                                ),
+                                if (isHol && !compact) ...[
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(hol[k]!,
+                                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: Color(0xFFB3412E))),
+                                  ),
+                                ],
+                              ]),
+                              if (compact)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Wrap(spacing: 3, runSpacing: 3, children: [
+                                    for (final e in list.take(4))
+                                      Container(width: 6, height: 6, decoration: BoxDecoration(color: e.color, shape: BoxShape.circle)),
+                                  ]),
+                                )
+                              else ...[
+                                for (final e in list.take(3)) chip(e),
+                                if (list.length > 3) Text('+${list.length - 3}', style: TextStyle(fontSize: 11, color: a.sub)),
+                              ],
+                            ]),
+                          ),
+                        ),
+                      );
+                    }(),
+                ]),
+              ),
+          ]),
+        ),
+      ]);
+      body = Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12), child: body);
+    } else if (_view == 'week') {
+      // Wochenansicht: breit sieben Spalten, am Handy die Tage untereinander (jeder Tag eine Karte)
+      final days = [for (var i = 0; i < 7; i++) _addDays(_week, i)];
+      void openDay(String k) => _openSide(() {
+            _day = k;
+            _selected = null;
+            _edit = null;
+          });
+      Widget dayHead(DateTime d, {bool big = false}) {
+        final k = dayKey(d);
+        final isToday = k == today;
+        return Row(children: [
+          Container(
+            width: big ? 34 : 28,
+            height: big ? 34 : 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: isToday ? a.accent : a.accent.withValues(alpha: .10), shape: BoxShape.circle),
+            child: Text('${d.day}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: big ? 14 : 12.5, color: isToday ? a.onAccent : a.text)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: weekdayShort(d.weekday - 1), style: TextStyle(fontWeight: FontWeight.w800, color: isToday ? a.accent : a.text)),
+                if (hol.containsKey(k)) TextSpan(text: ' · ${hol[k]}', style: const TextStyle(color: Color(0xFFB3412E), fontSize: 12)),
+              ]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ]);
+      }
+
+      if (_wide || MediaQuery.sizeOf(context).width >= 760) {
+        body = Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final d in days)
+              Expanded(
+                child: InkWell(
+                  onTap: () => openDay(dayKey(d)),
+                  onDoubleTap: () => _newEvent(dayKey(d)),
+                  child: Container(
+                    margin: const EdgeInsets.all(3),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: dayKey(d) == _day ? a.sel : a.pane,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: dayKey(d) == _day ? a.accent : a.border.withValues(alpha: .6)),
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      dayHead(d),
+                      const SizedBox(height: 6),
+                      Expanded(
+                        child: ListView(padding: EdgeInsets.zero, children: [
+                          for (final e in byDay[dayKey(d)] ?? const <UiEvent>[]) chip(e),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+          ]),
+        );
+      } else {
+        body = ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 24), children: [
+          for (final d in days)
+            ListCard(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              selected: dayKey(d) == _day,
+              onTap: () => openDay(dayKey(d)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                dayHead(d, big: true),
+                if ((byDay[dayKey(d)] ?? const []).isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 42, top: 2),
+                    child: Text(tr('Keine Termine'), style: TextStyle(color: a.sub, fontSize: 13)),
+                  )
+                else ...[
+                  const SizedBox(height: 8),
+                  for (final e in byDay[dayKey(d)]!)
+                    _EventRow(
+                        e: e,
+                        onTap: () => _openSide(() {
+                              _selected = e;
+                              _edit = null;
+                              _day = dayKey(d);
+                            })),
+                ],
+              ]),
+            ),
+        ]);
+      }
+    } else {
+      final keys = <String>{
+        for (final e in _shown)
+          for (final k in e.ev.days())
+            if (k.compareTo(today) >= 0) k,
+        for (final k in hol.keys)
+          if (k.compareTo(today) >= 0 && k.compareTo(dayKey(to)) <= 0) k,
+      }.toList()
+        ..sort();
+      body = keys.isEmpty && !_loading
+          ? Padding(padding: const EdgeInsets.all(20), child: Text(tr('Keine Termine in den nächsten 90 Tagen.'), style: TextStyle(color: a.sub)))
+          : ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+              for (final k in keys.take(120)) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 14, bottom: 6),
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: longDay(parseDay(k)), style: TextStyle(fontWeight: FontWeight.w800, color: k == today ? a.accent : a.text)),
+                    if (hol.containsKey(k)) TextSpan(text: ' · ${hol[k]}', style: const TextStyle(color: Color(0xFFB3412E))),
+                  ])),
+                ),
+                for (final e in byDay[k] ?? const <UiEvent>[])
+                  _EventRow(
+                      e: e,
+                      onTap: () => _openSide(() {
+                            _selected = e;
+                            _edit = null;
+                            _day = k;
+                          })),
+              ],
+            ]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [head, ...hints, Expanded(child: body)]);
+  }
+
+  // ---------------------------------------------------------------- Seitenleiste
+
+  Widget _side(BuildContext context, {VoidCallback? close, StateSetter? rebuild}) {
+    final refresh = rebuild ?? setState;
+    void back() {
+      if (close != null) {
+        close();
+      } else {
+        refresh(() {
+          _selected = null;
+          _edit = null;
+        });
+      }
+    }
+
+    final edit = _edit;
+    if (edit != null) {
+      return _EventEditor(
+        key: ValueKey(edit),
+        draft: edit,
+        cals: _repo.writable(),
+        busy: _busy,
+        err: _err,
+        onCancel: () {
+          setState(() {
+            _edit = null;
+            _err = '';
+          });
+          if (_selected == null) back();
+          refresh(() {});
+        },
+        onSave: (ev, calId, from) async {
+          ev.sequence = ev.sequence + (edit.prev != null ? 1 : 0);
+          final prevEv = edit.prev?.ev;
+          if (await _act(() => _repo.save(calId, ev, edit.prev))) {
+            setState(() {
+              _edit = null;
+              _selected = null;
+              _day = ev.days().first;
+            });
+            back();
+            // Einladungen nach dem Speichern – ein Fehler lässt den Termin bestehen
+            if (from != null) unawaited(_invite(from, ev, prevEv));
+          }
+          refresh(() {});
+        },
+        onDelete: edit.prev == null
+            ? null
+            : () async {
+                final prevEv = edit.prev!.ev;
+                if (await _act(() => _repo.delete(edit.prev!))) {
+                  setState(() {
+                    _edit = null;
+                    _selected = null;
+                  });
+                  back();
+                  unawaited(_invite(null, null, prevEv));
+                }
+                refresh(() {});
+              },
+      );
+    }
+    final sel = _selected;
+    if (sel != null) {
+      return _EventDetails(
+        u: sel,
+        busy: _busy,
+        err: _err,
+        onBack: back,
+        onEdit: sel.readOnly ? null : () => refresh(() => _openEdit(sel)),
+        onAnswer: (ps) async {
+          await _act(() => _repo.answer(sel, ps));
+          refresh(() {});
+        },
+      );
+    }
+    final a = AngaroColors.of(context);
+    final list = _byDay[_day] ?? const <UiEvent>[];
+    final d = parseDay(_day);
+    final hol = _holidays(d, d)[_day];
+    final dayList = ListView(padding: EdgeInsets.fromLTRB(18, close != null ? 4 : 16, 18, 24), children: [
+      // als eigene Seite steht der Tag im Kopf (wie bei Kontakte), sonst als Überschrift
+      if (close == null) Text(longDay(d), style: serif(25, color: a.text, weight: FontWeight.w700)),
+      if (hol != null)
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(hol, style: const TextStyle(color: Color(0xFFB3412E), fontWeight: FontWeight.w600))),
+      const SizedBox(height: 12),
+      if (list.isEmpty) Text(tr('Keine Termine.'), style: TextStyle(color: a.sub)),
+      for (final e in list) _EventRow(e: e, onTap: () => refresh(() => _selected = e)),
+      const SizedBox(height: 12),
+      Align(
+          alignment: Alignment.centerLeft,
+          child: PillButton(
+              label: '+ ${tr('Neuer Termin')}',
+              small: true,
+              onPressed: () {
+                final cals = _repo.writable();
+                final cfg = _repo.settings();
+                final now = DateTime.now();
+                final startH = _day == dayKey(now) ? (now.hour + 1).clamp(0, 22) : 9;
+                final start = DateTime(d.year, d.month, d.day, startH).millisecondsSinceEpoch;
+                refresh(() => _edit = _Edit(CalEvent(uid: newEventUid(), start: start, end: start + 3600000),
+                    cals.any((c) => c.id == cfg.defaultCal) ? cfg.defaultCal : angaroCal, null));
+              })),
+    ]);
+    return close == null
+        ? dayList
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            PageHead(title: longDay(d), onBack: close),
+            Expanded(child: dayList),
+          ]);
+  }
+}
+
+class _EventRow extends StatelessWidget {
+  const _EventRow({required this.e, required this.onTap});
+
+  final UiEvent e;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    final declined = e.mine == 'DECLINED' || e.ev.status == 'CANCELLED';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: a.pane,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: a.border)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Container(width: 4, color: e.color),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary,
+                        style: TextStyle(fontWeight: FontWeight.w700, color: a.text, decoration: declined ? TextDecoration.lineThrough : null)),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${e.ev.allDay ? tr('ganztägig') : '${_time(e.ev.start)} – ${_time(e.ev.end)}'}${e.ev.location.isEmpty ? '' : ' · ${e.ev.location}'}',
+                      style: TextStyle(fontSize: 13, color: a.sub),
+                    ),
+                    if (e.mine == 'NEEDS-ACTION') ...[const SizedBox(height: 4), TagChip(tr('Antwort offen'), tone: TagTone.warn)],
+                    if (e.mine == 'DECLINED') ...[const SizedBox(height: 4), TagChip(tr('Abgelehnt'))],
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EventDetails extends StatelessWidget {
+  const _EventDetails({required this.u, required this.busy, required this.err, required this.onBack, required this.onAnswer, this.onEdit});
+
+  final UiEvent u;
+  final bool busy;
+  final String err;
+  final VoidCallback onBack;
+  final VoidCallback? onEdit;
+  final void Function(String partstat) onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    final e = u.ev;
+    final canAnswer = u.mine != null && e.organizer != null;
+    final meeting = findMeetings([e.url, e.location, e.description]).firstOrNull;
+    final psLabel = {'ACCEPTED': tr('Zugesagt'), 'DECLINED': tr('Abgelehnt'), 'TENTATIVE': tr('Vielleicht'), 'NEEDS-ACTION': tr('Keine Antwort')};
+    final psIcon = {'ACCEPTED': '✓', 'DECLINED': '✕', 'TENTATIVE': '?', 'NEEDS-ACTION': '·'};
+    void compose(String email) => ComposerScreen.open(context, prefillTo: [Address(email)]);
+    // Kopf wie bei Kontakte: Zurück links, „Termin“ mittig, Bearbeiten rechts
+    final head = PageHead(title: tr('Termin'), onBack: onBack, actions: [
+      if (onEdit != null) PillButton(label: tr('Bearbeiten'), icon: Icons.edit_outlined, small: true, onPressed: onEdit),
+    ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      head,
+      Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 18, 24), children: [
+        SelectableText(e.summary.isEmpty ? tr('(ohne Titel)') : e.summary,
+            style: serif(24, color: a.text).copyWith(decoration: u.mine == 'DECLINED' || e.status == 'CANCELLED' ? TextDecoration.lineThrough : null)),
+        if (e.status == 'CANCELLED')
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('Dieser Termin wurde abgesagt.'), style: const TextStyle(color: Color(0xFF8A2F1F)))),
+        const SizedBox(height: 8),
+        Text(whenText(e), style: TextStyle(color: a.text, fontWeight: FontWeight.w600)),
+        if (e.rrule != null) Text(tr('Wiederholt sich'), style: TextStyle(color: a.sub, fontSize: 13)),
+        const SizedBox(height: 8),
+        Row(children: [
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: u.color, shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          Flexible(child: Text(u.calName, style: TextStyle(color: a.sub))),
+        ]),
+        // Online-Besprechung: Link aus URL, Ort oder Beschreibung (Teams, Zoom, Meet …)
+        if (meeting != null || e.url != null) ...[
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PillButton(
+                label: meeting != null ? tr('Mit {v} beitreten', {'v': meeting.name}) : tr('Online beitreten'),
+                icon: Icons.videocam_outlined,
+                kind: PillKind.gold,
+                small: true,
+                onPressed: () => launchUrl(Uri.parse(meeting?.url ?? e.url!), mode: LaunchMode.externalApplication)),
+          ),
+        ],
+        if (e.location.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.place_outlined, size: 16, color: a.sub),
+            const SizedBox(width: 6),
+            Expanded(child: SelectableText(e.location, style: TextStyle(color: a.text))),
+          ]),
+          // Karte und Wetter zum Beginn am Ort
+          if (u.calId != 'birthdays') EventPlace(location: e.location, start: DateTime.fromMillisecondsSinceEpoch(e.start), allDay: e.allDay),
+        ],
+        if (canAnswer) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: a.chip, borderRadius: BorderRadius.circular(14), border: Border.all(color: a.border)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(u.mine == 'NEEDS-ACTION' ? tr('Nimmst du teil?') : tr('Deine Antwort: {a}', {'a': psLabel[u.mine] ?? ''}),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: a.text)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final (ps, label) in [('ACCEPTED', tr('Zusagen|Termin')), ('TENTATIVE', tr('Vielleicht|Termin')), ('DECLINED', tr('Absagen'))])
+                  PillButton(label: label, small: true, kind: u.mine == ps ? PillKind.primary : PillKind.ghost, onPressed: busy ? null : () => onAnswer(ps)),
+              ]),
+            ]),
+          ),
+        ],
+        if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, style: const TextStyle(color: Color(0xFF8A2F1F)))),
+        if (e.description.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          SelectableText(e.description, style: TextStyle(color: a.text, height: 1.5)),
+        ],
+        if (e.organizer != null) ...[
+          const SizedBox(height: 16),
+          Text(tr('Organisator'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6, color: a.sub)),
+          TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+            onPressed: () => compose(e.organizer!.email),
+            child: Text(e.organizer!.name.isEmpty ? e.organizer!.email : e.organizer!.name),
+          ),
+        ],
+        if (e.attendees.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(tr('Teilnehmende ({n})', {'n': e.attendees.length}),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6, color: a.sub)),
+          for (final p in e.attendees)
+            Row(children: [
+              SizedBox(width: 18, child: Text(psIcon[p.partstat ?? 'NEEDS-ACTION'] ?? '·', style: TextStyle(color: a.sub))),
+              TextButton(onPressed: () => compose(p.email), child: Text(p.name.isEmpty ? p.email : p.name)),
+            ]),
+        ],
+        // Geburtstage brauchen keine Besprechungsnotizen
+        if (u.calId != 'birthdays') _MeetingNotes(key: ValueKey('${e.uid}-${e.start}'), e: e),
+      ]))
+    ]);
+  }
+}
+
+/// Eigene Besprechungsnotizen zu einem Termin (verschlüsselt synchronisiert, nur für dich) + PEYK-Auswertung
+class _MeetingNotes extends StatefulWidget {
+  const _MeetingNotes({super.key, required this.e});
+
+  final CalEvent e;
+
+  @override
+  State<_MeetingNotes> createState() => _MeetingNotesState();
+}
+
+class _MeetingNotesState extends State<_MeetingNotes> {
+  late final String _id = CloudService.meetingNoteId(widget.e.uid, widget.e.start);
+  final _text = TextEditingController();
+  Timer? _timer;
+  String _state = '';
+  bool _busy = false;
+  String _error = '';
+  ({String summary, List<String> todos, String mail})? _res;
+
+  late final MailStore _store = AppScope.read(context).store;
+
+  @override
+  void initState() {
+    super.initState();
+    _text.text = _store.doc('meeting_notes', _id)?['text'] as String? ?? '';
+  }
+
+  @override
+  void dispose() {
+    if (_timer?.isActive ?? false) {
+      _timer!.cancel();
+      _save();
+    }
+    _timer?.cancel();
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final store = _store;
+    final v = _text.text.trim();
+    if (v.isEmpty) {
+      store.deleteDoc('meeting_notes', _id);
+    } else {
+      store.putDoc('meeting_notes', _id, {
+        'uid': widget.e.uid,
+        'start': widget.e.start,
+        'title': widget.e.summary,
+        'text': _text.text,
+        'updated': DateTime.now().millisecondsSinceEpoch,
+      });
+    }
+    if (mounted) setState(() => _state = tr('Gespeichert – auf allen Geräten'));
+  }
+
+  List<CalPerson> _people() {
+    final own = {for (final a in AppScope.read(context).accounts) a.email.toLowerCase()};
+    return [
+      if (widget.e.organizer != null) widget.e.organizer!,
+      ...widget.e.attendees,
+    ].where((p) => !own.contains(p.email.toLowerCase())).toList();
+  }
+
+  Future<void> _evaluate() async {
+    final c = AppScope.read(context);
+    if (_text.text.trim().isEmpty || !await requirePro(context, Extension.ai) || !mounted) return;
+    if (!await AiConsent.ensure(context) || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    try {
+      final r = await c.cloud.meeting(
+        notes: _text.text,
+        title: widget.e.summary,
+        date: whenText(widget.e),
+        attendees: [for (final p in _people()) p.name.isEmpty ? p.email : p.name],
+        lang: Tr.lang,
+        senderName: c.accounts.firstOrNull?.displayName,
+      );
+      if (mounted) setState(() => _res = r);
+    } on CloudException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    final people = _people();
+    final res = _res;
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('Besprechungsnotizen').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6, color: a.sub)),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _text,
+          minLines: 4,
+          maxLines: 12,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(hintText: tr('Stichworte während oder nach dem Termin …')),
+          onChanged: (_) {
+            setState(() => _state = tr('Wird gespeichert …'));
+            _timer?.cancel();
+            _timer = Timer(const Duration(milliseconds: 900), _save);
+          },
+        ),
+        const SizedBox(height: 6),
+        Row(children: [
+          Expanded(child: Text(_state.isEmpty ? tr('Nur für dich sichtbar, verschlüsselt') : _state, style: TextStyle(fontSize: 12.5, color: a.sub))),
+          PillButton(
+            label: tr('Auswerten'),
+            icon: Icons.auto_awesome_rounded,
+            small: true,
+            busy: _busy,
+            onPressed: _busy || _text.text.trim().isEmpty ? null : _evaluate,
+          ),
+        ]),
+        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: const TextStyle(color: Color(0xFF8A2F1F)))),
+        if (res != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(a.accent.withValues(alpha: .05), a.pane),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Color.alphaBlend(a.accent.withValues(alpha: .30), a.border)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SelectableText(res.summary, style: TextStyle(height: 1.5, color: a.text)),
+              if (res.todos.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(tr('Aufgaben'), style: TextStyle(fontWeight: FontWeight.w700, color: a.text)),
+                for (final t in res.todos) Padding(padding: const EdgeInsets.only(top: 4), child: Text('•  $t', style: TextStyle(color: a.text, height: 1.4))),
+              ],
+              if (res.mail.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                PillButton(
+                  label: people.isEmpty ? tr('Als Mail schreiben') : tr('Mail an Teilnehmende ({n})', {'n': people.length}),
+                  kind: PillKind.gold,
+                  small: true,
+                  onPressed: () => ComposerScreen.open(
+                    context,
+                    prefillTo: [for (final p in people) Address(p.email, p.name)],
+                    prefillSubject: tr('Notizen: {title}', {'title': widget.e.summary.isEmpty ? tr('(ohne Titel)') : widget.e.summary}),
+                    prefillBody: '${res.mail}\n',
+                  ),
+                ),
+              ],
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+class _EventEditor extends StatefulWidget {
+  const _EventEditor(
+      {super.key, required this.draft, required this.cals, required this.busy, required this.err, required this.onCancel, required this.onSave, this.onDelete});
+
+  final _Edit draft;
+  final List<WritableCal> cals;
+  final bool busy;
+  final String err;
+  final VoidCallback onCancel;
+
+  /// [from]: Konto, von dem Einladungen gehen (null = keine Personen möglich)
+  final void Function(CalEvent ev, String calId, String? from) onSave;
+  final VoidCallback? onDelete;
+
+  @override
+  State<_EventEditor> createState() => _EventEditorState();
+}
+
+class _EventEditorState extends State<_EventEditor> {
+  late final CalEvent e0 = widget.draft.ev;
+  late final _summary = TextEditingController(text: e0.summary);
+  late final _location = TextEditingController(text: e0.location);
+  late final _notes = TextEditingController(text: e0.description);
+  late final Set<String> _own = {for (final a in AppScope.read(context).accounts) a.email.toLowerCase()};
+  // Personen einladen nur bei eigenen Terminen (nicht bei Einladungen anderer)
+  late final bool _canInvite = AppScope.read(context).accounts.isNotEmpty && (e0.organizer == null || _own.contains(e0.organizer!.email));
+  // Eingeladene Personen als Liste unter dem Feld; das Feld dient nur zum Hinzufügen
+  late final List<CalPerson> _guests = [
+    for (final p in e0.attendees)
+      if (!_own.contains(p.email)) p
+  ];
+  late final _people = TextEditingController()..addListener(_takePeople);
+  bool _taking = false;
+
+  /// Fertige Adressen (vor einem Komma) in die Liste übernehmen; [all] = auch den Rest
+  bool _takePeople({bool all = false}) {
+    if (_taking) return true;
+    final text = _people.text;
+    if (!all && !RegExp(r'[,;\n]').hasMatch(text)) return true;
+    final parts = text.split(RegExp(r'[,;\n]'));
+    final rest = all ? '' : parts.removeLast();
+    final bad = <String>[];
+    for (final raw in parts) {
+      if (raw.trim().isEmpty) continue;
+      final list = ComposerScreen.parseAddresses(raw);
+      if (list == null || list.isEmpty) {
+        bad.add(raw.trim());
+        continue;
+      }
+      final a = list.first;
+      final email = a.email.toLowerCase();
+      if (_own.contains(email) || _guests.any((g) => g.email == email)) continue;
+      _guests.add(CalPerson(a.name ?? '', email, 'NEEDS-ACTION'));
+    }
+    _taking = true;
+    final next = [...bad, if (rest.trim().isNotEmpty) rest.trimLeft()].join(', ');
+    _people.value = TextEditingValue(text: next, selection: TextSelection.collapsed(offset: next.length));
+    _taking = false;
+    if (mounted) setState(() {});
+    return bad.isEmpty;
+  }
+
+  late String _from = AppScope.read(context).accounts.where((a) => a.email.toLowerCase() == e0.organizer?.email).firstOrNull?.email ??
+      AppScope.read(context).accounts.first.email;
+  late bool _allDay = e0.allDay;
+  late DateTime _start =
+      e0.allDay && e0.startDate != null ? parseDay(e0.startDate!).add(const Duration(hours: 9)) : DateTime.fromMillisecondsSinceEpoch(e0.start);
+  late DateTime _end =
+      e0.allDay && e0.endDate != null ? _addDays(parseDay(e0.endDate!), -1).add(const Duration(hours: 10)) : DateTime.fromMillisecondsSinceEpoch(e0.end);
+  late String _calId = widget.cals.any((c) => c.id == widget.draft.calId) ? widget.draft.calId : angaroCal;
+  late String _repeat = RegExp(r'FREQ=(\w+)').firstMatch(e0.rrule ?? '')?.group(1) ?? '';
+  String _localErr = '';
+  bool _confirmDel = false;
+  bool _teamsBusy = false;
+  bool _zoomBusy = false;
+  bool _meetBusy = false;
+
+  /// Nur eine Online-Besprechung je Termin: Link in „Ort oder Link“, bei einem echten Ort in die Notizen
+  MeetingLink? get _currentMeeting => findMeetings([_location.text, _notes.text]).firstOrNull;
+
+  void _putLink(String url, String name) {
+    final loc = _location.text.trim();
+    if (loc.isEmpty || classifyMeeting(loc) != null) {
+      _location.text = url;
+    } else {
+      _notes.text = '${_notes.text.trim()}\n\n$name: $url'.trim();
+    }
+  }
+
+  void _removeLink(String url) => setState(() {
+        if (_location.text.contains(url)) _location.text = _location.text.replaceFirst(url, '').trim();
+        _notes.text = _notes.text.split('\n').where((l) => !l.contains(url)).join('\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+      });
+
+  /// Erweiterung Google Meet: Besprechungsraum anlegen, Link landet im Termin
+  Future<void> _addMeet() async {
+    final c = AppScope.read(context);
+    setState(() => _meetBusy = true);
+    try {
+      final url = await GoogleMeet.of(c).createMeeting();
+      if (!mounted) return;
+      setState(() {
+        _putLink(url, 'Google Meet');
+        _localErr = '';
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _localErr = e is GoogleMeetException && e.code == 'reconnect'
+            ? tr('Die Verbindung zu Google ist abgelaufen. Bitte unter Einstellungen → Erweiterungen neu verbinden.')
+            : tr('Meet-Besprechung konnte nicht angelegt werden ({v})', {'v': e is GoogleMeetException ? e.code : '$e'}));
+      }
+    } finally {
+      if (mounted) setState(() => _meetBusy = false);
+    }
+  }
+
+  /// Erweiterung Zoom: Besprechung anlegen, Beitreten-Link landet im Termin
+  Future<void> _addZoom() async {
+    final c = AppScope.read(context);
+    setState(() => _zoomBusy = true);
+    try {
+      final title = _summary.text.trim().isEmpty ? tr('Besprechung') : _summary.text.trim();
+      final end = _end.isAfter(_start) ? _end : _start.add(const Duration(hours: 1));
+      final url = await Zoom.of(c).createMeeting(topic: title, start: _start, minutes: end.difference(_start).inMinutes.clamp(1, 1440));
+      if (!mounted) return;
+      setState(() {
+        _putLink(url, tr('Zoom-Besprechung'));
+        _localErr = '';
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _localErr = e is ZoomException && e.code == 'reconnect'
+            ? tr('Die Verbindung zu Zoom ist abgelaufen. Bitte unter Einstellungen → Erweiterungen neu verbinden.')
+            : tr('Zoom-Besprechung konnte nicht angelegt werden ({v})', {'v': e is ZoomException ? e.code : '$e'}));
+      }
+    } finally {
+      if (mounted) setState(() => _zoomBusy = false);
+    }
+  }
+
+  Future<void> _addTeams() async {
+    final c = AppScope.read(context);
+    setState(() => _teamsBusy = true);
+    try {
+      final g = Microsoft.of(c);
+      if (g.load()?['teams'] != true) await Microsoft.connect(c, teams: true);
+      final title = _summary.text.trim().isEmpty ? tr('Besprechung') : _summary.text.trim();
+      final url = await g.createTeamsMeeting(subject: title, start: _start, end: _end.isAfter(_start) ? _end : _start.add(const Duration(hours: 1)));
+      if (url == null) throw const GraphException('teams');
+      if (!mounted) return;
+      setState(() {
+        _putLink(url, tr('Microsoft Teams-Besprechung'));
+        _localErr = '';
+      });
+    } on GraphException catch (e) {
+      if (mounted) {
+        setState(() => _localErr =
+            e.status == 401 || e.status == 403 || e.code.contains('Forbidden') || e.code.contains('MSA') || e.code.contains('Authentication')
+                ? tr('Teams-Besprechungen gehen nur mit Firmen- oder Schulkonten von Microsoft.')
+                : tr('Teams-Besprechung konnte nicht angelegt werden ({v})', {'v': e.code}));
+      }
+    } catch (e) {
+      if (mounted) setState(() => _localErr = tr('Teams-Besprechung konnte nicht angelegt werden ({v})', {'v': '$e'}));
+    } finally {
+      if (mounted) setState(() => _teamsBusy = false);
+    }
+  }
+
+  bool get _recurringRemote => widget.draft.prev != null && !isAngaroCal(widget.draft.prev!.calId) && widget.draft.prev!.ev.rrule != null;
+
+  @override
+  void dispose() {
+    _summary.dispose();
+    _location.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate(bool start) async {
+    final cur = start ? _start : _end;
+    final d = await showDatePicker(context: context, initialDate: cur, firstDate: DateTime(2000), lastDate: DateTime(2100));
+    if (d == null) return;
+    setState(() {
+      final next = DateTime(d.year, d.month, d.day, cur.hour, cur.minute);
+      if (start) {
+        final dur = _end.difference(_start);
+        _start = next;
+        _end = next.add(dur.isNegative ? Duration.zero : dur);
+      } else {
+        _end = next;
+      }
+    });
+  }
+
+  Future<void> _pickTime(bool start) async {
+    final cur = start ? _start : _end;
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(cur));
+    if (t == null) return;
+    setState(() {
+      final next = DateTime(cur.year, cur.month, cur.day, t.hour, t.minute);
+      if (start) {
+        final dur = _end.difference(_start);
+        _start = next;
+        _end = next.add(dur.isNegative ? Duration.zero : dur);
+      } else {
+        _end = next;
+      }
+    });
+  }
+
+  void _submit() {
+    final ev = e0.copy();
+    if (_allDay) {
+      final endD = _end.isBefore(_start) ? _start : _end;
+      final ex = _addDays(DateTime(endD.year, endD.month, endD.day), 1);
+      ev
+        ..allDay = true
+        ..startDate = dayKey(_start)
+        ..endDate = dayKey(ex)
+        ..start = DateTime.utc(_start.year, _start.month, _start.day).millisecondsSinceEpoch
+        ..end = DateTime.utc(ex.year, ex.month, ex.day).millisecondsSinceEpoch;
+    } else {
+      if (_end.isBefore(_start)) {
+        setState(() => _localErr = tr('Das Ende liegt vor dem Beginn.'));
+        return;
+      }
+      ev
+        ..allDay = false
+        ..startDate = null
+        ..endDate = null
+        ..start = _start.millisecondsSinceEpoch
+        ..end = _end.millisecondsSinceEpoch;
+    }
+    final oldFreq = RegExp(r'FREQ=(\w+)').firstMatch(e0.rrule ?? '')?.group(1);
+    ev
+      ..summary = _summary.text.trim()
+      ..location = _location.text.trim()
+      ..description = _notes.text.trim()
+      ..rrule = _repeat.isEmpty ? null : (oldFreq == _repeat ? e0.rrule : 'FREQ=$_repeat');
+    if (_canInvite) {
+      if (_people.text.trim().isNotEmpty && !_takePeople(all: true)) {
+        setState(() => _localErr = tr('Bitte gültige Adressen bei „Personen einladen“ eingeben.'));
+        return;
+      }
+      final acc = AppScope.read(context).accounts.firstWhere((a) => a.email == _from, orElse: () => AppScope.read(context).accounts.first);
+      ev
+        ..attendees = [
+          for (final g in _guests) CalPerson(g.name, g.email, e0.attendees.where((x) => x.email == g.email).firstOrNull?.partstat ?? 'NEEDS-ACTION'),
+        ]
+        ..organizer = _guests.isEmpty ? null : CalPerson(acc.displayName, acc.email.toLowerCase());
+    }
+    widget.onSave(ev, _calId, _canInvite ? _from : null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    Widget label(String t) => Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 6),
+          child: Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: a.text)),
+        );
+    Widget dateBtn(String text, VoidCallback onTap) => OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
+          child: Text(text, style: TextStyle(color: a.text)),
+        );
+    // Kopf wie bei Kontakte: Abbrechen links, Titel mittig, Speichern rechts
+    // neuer Termin: sobald ein Titel getippt ist, steht er oben statt „Neuer Termin“
+    final head = ListenableBuilder(
+        listenable: _summary,
+        builder: (_, __) => PageHead(
+              title: widget.draft.prev != null ? tr('Bearbeiten') : (_summary.text.trim().isEmpty ? tr('Neuer Termin') : _summary.text.trim()),
+              // „Abbrechen“ als runder Schließen-Knopf (Platz wie „Zurück“)
+              leading: CloseButton(onPressed: widget.onCancel),
+              actions: [
+                ListenableBuilder(
+                  listenable: Listenable.merge([_summary, _people]),
+                  builder: (_, __) => PillButton(
+                    label: _canInvite && (_guests.isNotEmpty || _people.text.trim().isNotEmpty) ? tr('Speichern und einladen') : tr('Speichern'),
+                    small: true,
+                    kind: PillKind.primary,
+                    busy: widget.busy,
+                    onPressed: _summary.text.trim().isEmpty || _recurringRemote ? null : _submit,
+                  ),
+                ),
+              ],
+            ));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      head,
+      Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(18, 4, 18, 28), children: [
+        if (_recurringRemote)
+          Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(tr('Terminserien aus dem Kalender deines Anbieters bitte dort bearbeiten. Löschen geht hier.'), style: TextStyle(color: a.sub))),
+        if (_localErr.isNotEmpty || widget.err.isNotEmpty)
+          Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_localErr.isNotEmpty ? _localErr : widget.err, style: const TextStyle(color: Color(0xFF8A2F1F)))),
+        label(tr('Titel')),
+        TextField(controller: _summary, autofocus: widget.draft.prev == null),
+        const SizedBox(height: 6),
+        ToggleRow(title: tr('ganztägig'), value: _allDay, onChanged: (v) => setState(() => _allDay = v)),
+        label(tr('Beginn')),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          dateBtn(dayWithYear(_start), () => _pickDate(true)),
+          if (!_allDay) dateBtn(clockTime(_start), () => _pickTime(true)),
+        ]),
+        label(tr('Ende')),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          dateBtn(dayWithYear(_end), () => _pickDate(false)),
+          if (!_allDay) dateBtn(clockTime(_end), () => _pickTime(false)),
+        ]),
+        label(tr('Ort oder Link')),
+        // angelegter Besprechungslink ist fest – ändern nur über „Entfernen“
+      ListenableBuilder(
+        listenable: _location,
+        builder: (context, _) {
+          final m = classifyMeeting(_location.text.trim());
+          return m != null
+              ? TextField(controller: _location, readOnly: true, enableInteractiveSelection: true, style: TextStyle(color: AngaroColors.of(context).sub))
+              : PlaceField(controller: _location);
+        },
+      ),
+        // Erweiterungen Microsoft und Zoom: Besprechung anlegen, Link landet im Termin
+        if (AppScope.of(context).isPro &&
+            (Microsoft.connected(AppScope.of(context)) || Zoom.connected(AppScope.of(context)) || GoogleMeet.connected(AppScope.of(context))))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_location, _notes]),
+              builder: (context, _) => _currentMeeting != null
+                  ? Row(children: [
+                      Icon(Icons.videocam_outlined, size: 18, color: AngaroColors.of(context).sub),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(_currentMeeting!.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+                      PillButton(label: tr('Entfernen'), small: true, kind: PillKind.ghost, onPressed: () => _removeLink(_currentMeeting!.url)),
+                    ])
+                  : Wrap(spacing: 8, runSpacing: 8, children: [
+                      if (Microsoft.connected(AppScope.of(context)))
+                        PillButton(label: tr('Teams-Besprechung hinzufügen'), icon: Icons.groups_outlined, small: true, busy: _teamsBusy, onPressed: _addTeams),
+                      if (Zoom.connected(AppScope.of(context)))
+                        PillButton(label: tr('Zoom-Besprechung hinzufügen'), icon: Icons.videocam_outlined, small: true, busy: _zoomBusy, onPressed: _addZoom),
+                      if (GoogleMeet.connected(AppScope.of(context)))
+                        PillButton(
+                            label: tr('Meet-Besprechung hinzufügen'), icon: Icons.video_call_outlined, small: true, busy: _meetBusy, onPressed: _addMeet),
+                    ]),
+            ),
+          ),
+        if (_canInvite) ...[
+          label(tr('Personen einladen')),
+          _PeopleField(controller: _people, onDone: () => _takePeople(all: true)),
+          for (final g in _guests) _GuestRow(person: g, onRemove: () => setState(() => _guests.removeWhere((x) => x.email == g.email))),
+          ListenableBuilder(
+            listenable: _people,
+            builder: (context, _) {
+              final accounts = AppScope.of(context).accounts;
+              if ((_guests.isEmpty && _people.text.trim().isEmpty) || accounts.length < 2) return const SizedBox.shrink();
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                label(tr('Einladung senden von')),
+                AngaroSelect<String>(
+                  value: _from,
+                  items: [
+                    for (final acc in accounts)
+                      SelectItem(acc.email, acc.displayName.isEmpty ? acc.email : '${acc.displayName} · ${acc.email}',
+                          leading: Container(width: 10, height: 10, decoration: BoxDecoration(color: Color(acc.colorValue), shape: BoxShape.circle))),
+                  ],
+                  onChanged: (v) => setState(() => _from = v),
+                ),
+              ]);
+            },
+          ),
+        ],
+        label(tr('Kalender')),
+        AngaroSelect<String>(
+          value: _calId,
+          items: [
+            for (final c in widget.cals)
+              SelectItem(c.id, c.name, leading: Container(width: 10, height: 10, decoration: BoxDecoration(color: c.color, shape: BoxShape.circle))),
+          ],
+          onChanged: (v) => setState(() => _calId = v),
+        ),
+        label(tr('Wiederholen')),
+        AngaroSelect<String>(
+          value: _repeat,
+          items: [
+            SelectItem('', tr('Nie')),
+            SelectItem('DAILY', tr('Täglich')),
+            SelectItem('WEEKLY', tr('Wöchentlich')),
+            SelectItem('MONTHLY', tr('Monatlich')),
+            SelectItem('YEARLY', tr('Jährlich')),
+          ],
+          onChanged: (v) => setState(() => _repeat = v),
+        ),
+        label(tr('Notizen')),
+        TextField(controller: _notes, minLines: 3, maxLines: 8),
+        if (widget.onDelete != null) ...[
+          const SizedBox(height: 16),
+          if (_confirmDel)
+            // Frage oben, beide Schaltflächen nebeneinander darunter
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(e0.rrule != null ? tr('Die ganze Serie löschen?') : tr('Termin wirklich löschen?'), style: const TextStyle(color: Color(0xFF8A2F1F))),
+              const SizedBox(height: 8),
+              Row(children: [
+                PillButton(label: tr('Löschen'), small: true, kind: PillKind.danger, onPressed: widget.busy ? null : widget.onDelete),
+                const SizedBox(width: 8),
+                PillButton(label: tr('Abbrechen'), small: true, onPressed: () => setState(() => _confirmDel = false)),
+              ]),
+            ])
+          else
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PillButton(
+                  label: tr('Löschen'),
+                  icon: Icons.delete_outline_rounded,
+                  small: true,
+                  kind: PillKind.danger,
+                  onPressed: () => setState(() => _confirmDel = true)),
+            ),
+        ],
+      ]))
+    ]);
+  }
+}
+
+/// Kalender-Einstellungen (wie im Webmailer): abgelehnte Termine, Feiertage, Konto-Kalender, Standard, Übertragen
+class CalendarSettingsPane extends StatefulWidget {
+  const CalendarSettingsPane({super.key});
+
+  @override
+  State<CalendarSettingsPane> createState() => _CalendarSettingsPaneState();
+}
+
+class _CalendarSettingsPaneState extends State<CalendarSettingsPane> {
+  final _busy = <String>{};
+  final _errs = <String, String>{};
+  final _feedUrl = TextEditingController();
+  bool _feedBusy = false;
+  String? _feedErr;
+  bool _shareBusy = false;
+  bool _shareBusyOnly = false;
+  String? _shareErr;
+
+  Future<void> _share(Future<void> Function() fn) async {
+    setState(() {
+      _shareBusy = true;
+      _shareErr = null;
+    });
+    try {
+      await fn();
+    } catch (e) {
+      _shareErr = e is CloudException ? e.message : '$e';
+    } finally {
+      if (mounted) setState(() => _shareBusy = false);
+    }
+  }
+
+  /// Kalender per Link teilen (webcal): Adresse, kopieren, neue Adresse, beenden
+  List<Widget> _shareSection(BuildContext context, CalendarRepo repo, CalendarSettings cfg, AngaroColors a, Widget Function(String) hint) {
+    final c = AppScope.read(context);
+    if (!c.cloud.isSignedIn) return [hint(tr('Melde dich mit deinem Angaro-Konto an, um diese Einstellung zu nutzen.'))];
+    final url = cfg.shareUrl;
+    return [
+      hint(tr(
+          'Teile deinen Angaro-Kalender per Link – etwa mit Familie oder im Team. Wer den Link kennt, kann die Termine in Apple Kalender, Google Kalender oder Outlook abonnieren.')),
+      hint(tr('Dafür liegen die geteilten Termine unverschlüsselt bei Angaro. Du kannst den Link jederzeit ändern oder das Teilen beenden.')),
+      ToggleRow(
+        title: tr('Nur „Belegt“ zeigen'),
+        subtitle: tr('Ohne Titel, Ort und Notizen – andere sehen nur, wann du Zeit hast.'),
+        value: cfg.shared ? cfg.shareBusyOnly : _shareBusyOnly,
+        onChanged: _shareBusy ? null : (v) => cfg.shared ? _share(() => repo.setShareBusyOnly(v)) : setState(() => _shareBusyOnly = v),
+      ),
+      const SizedBox(height: 8),
+      if (!cfg.shared)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PillButton(
+            label: tr('Link zum Abonnieren erstellen'),
+            icon: Icons.link_rounded,
+            kind: PillKind.primary,
+            busy: _shareBusy,
+            onPressed: () => _share(() => repo.startShare(busyOnly: _shareBusyOnly)),
+          ),
+        )
+      else ...[
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: a.chip, borderRadius: BorderRadius.circular(14), border: Border.all(color: a.border)),
+          child: SelectableText(url!.replaceFirst(RegExp(r'^https?:'), 'webcal:'), style: TextStyle(color: a.text, fontSize: 13)),
+        ),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          PillButton(
+            label: tr('Kopieren'),
+            icon: Icons.copy_rounded,
+            small: true,
+            kind: PillKind.primary,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: url.replaceFirst(RegExp(r'^https?:'), 'webcal:')));
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Link kopiert'))));
+            },
+          ),
+          PillButton(
+            label: tr('Im Kalender öffnen'),
+            icon: Icons.event_available_rounded,
+            small: true,
+            onPressed: () => launchUrl(Uri.parse(url.replaceFirst(RegExp(r'^https?:'), 'webcal:')), mode: LaunchMode.externalApplication),
+          ),
+          PillButton(
+            label: tr('Neuer Link'),
+            icon: Icons.refresh_rounded,
+            small: true,
+            busy: _shareBusy,
+            onPressed: () => _share(() => repo.startShare(busyOnly: cfg.shareBusyOnly)),
+          ),
+          PillButton(
+            label: tr('Nicht mehr teilen'),
+            small: true,
+            kind: PillKind.danger,
+            onPressed: _shareBusy ? null : () => _share(repo.stopShare),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        hint(tr('„Neuer Link“ macht den bisherigen ungültig.')),
+      ],
+      if (_shareErr != null) hint(_shareErr!),
+    ];
+  }
+
+  @override
+  void dispose() {
+    _feedUrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _subscribe(CalendarRepo repo) async {
+    if (_feedUrl.text.trim().isEmpty) return;
+    setState(() {
+      _feedBusy = true;
+      _feedErr = null;
+    });
+    try {
+      await repo.subscribe(_feedUrl.text);
+      _feedUrl.clear();
+    } catch (_) {
+      if (mounted) setState(() => _feedErr = tr('Unter dieser Adresse wurde kein Kalender gefunden.'));
+    } finally {
+      if (mounted) setState(() => _feedBusy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppScope.of(context);
+    final a = AngaroColors.of(context);
+    final repo = CalendarRepo(c);
+    final cfg = repo.settings();
+    final country = cfg.holidayCountry ?? guessCountry(Tr.lang, PlatformDispatcher.instance.locale.countryCode) ?? '';
+    final writable = repo.writable();
+    Widget h(String t) => SectionLabel(t);
+    Widget hint(String t) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(t, style: TextStyle(color: a.sub, fontSize: 13, height: 1.4)));
+
+    return KitPane(children: [
+      h(tr('Abgelehnte Termine')),
+      RadioGroup<String>(
+        groupValue: cfg.declined,
+        onChanged: (v) => repo.saveSettings(cfg..declined = v ?? 'show'),
+        child: Column(children: [
+          RadioListTile<String>(value: 'show', dense: true, contentPadding: EdgeInsets.zero, title: Text(tr('Im Kalender als abgelehnt anzeigen'))),
+          RadioListTile<String>(value: 'hide', dense: true, contentPadding: EdgeInsets.zero, title: Text(tr('Nicht im Kalender eintragen'))),
+        ]),
+      ),
+      h(tr('Geburtstage')),
+      hint(tr(
+          'Geburtstage deiner Kontakte erscheinen als ganztägige Einträge im Kalender – nur hier, nichts wird in andere Kalender übertragen. Ein-, ausblenden und Farbe ändern direkt im Kalender über das Kalender-Symbol.')),
+      h(tr('Feiertage')),
+      hint(tr('Woher kommst du? Wir zeigen die gesetzlichen Feiertage deines Landes. Ein- und ausblenden direkt im Kalender über das Kalender-Symbol.')),
+      Row(children: [
+        Expanded(
+          child: AngaroSelect<String>(
+            value: holidayCountries.contains(country) ? country : null,
+            label: tr('Land'),
+            items: [for (final x in holidayCountries) SelectItem(x, _countryName(x))],
+            onChanged: (v) => repo.saveSettings(cfg..holidays = {...?cfg.holidays, 'country': v, 'region': null}),
+          ),
+        ),
+        if (country == 'DE') ...[
+          const SizedBox(width: 12),
+          Expanded(
+            // Standard „Bundesweit“; gewählt steht die Abkürzung im Feld (MV statt Mecklenburg-Vorpommern)
+            child: AngaroSelect<String>(
+              value: cfg.holidayRegion ?? '',
+              label: tr('Bundesland'),
+              items: [
+                SelectItem('', tr('Bundesweit')),
+                for (final e in deStates.entries) SelectItem(e.key, e.value, short: e.key),
+              ],
+              onChanged: (v) => repo.saveSettings(cfg..holidays = {...?cfg.holidays, 'country': 'DE', 'region': v.isEmpty ? null : v}),
+            ),
+          ),
+        ],
+      ]),
+      h(tr('Kalender der Mail-Konten')),
+      hint(tr('Termine aus den Kalendern deiner Mail-Konten erscheinen im Angaro-Kalender und lassen sich dort bearbeiten.')),
+      if (!c.cloud.isSignedIn)
+        hint(tr('Melde dich mit deinem Angaro-Konto an, um diese Einstellung zu nutzen.'))
+      else
+        for (final acc in c.accounts.where((x) => !x.isPop)) ...[
+          ToggleRow(
+            title: acc.email,
+            subtitle: _busy.contains(acc.email) ? tr('Suche Kalender …') : tr('Termine aus dem Kalender dieses Kontos (CalDAV) im Angaro-Kalender anzeigen.'),
+            value: cfg.accounts[acc.email]?.enabled == true,
+            onChanged: _busy.contains(acc.email)
+                ? null
+                : (on) async {
+                    setState(() => _errs.remove(acc.email));
+                    if (!on) {
+                      repo.disconnect(acc.email);
+                      return;
+                    }
+                    setState(() => _busy.add(acc.email));
+                    try {
+                      await repo.connect(acc.email);
+                    } catch (e) {
+                      if (mounted) setState(() => _errs[acc.email] = '$e');
+                    } finally {
+                      if (mounted) setState(() => _busy.remove(acc.email));
+                    }
+                  },
+          ),
+          if (_errs[acc.email] != null) hint(_errs[acc.email]!),
+          if (cfg.accounts[acc.email]?.enabled == true)
+            Padding(
+              padding: const EdgeInsets.only(left: 48, bottom: 8),
+              child: Column(children: [
+                for (final cal in cfg.accounts[acc.email]!.calendars)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: cal.visible,
+                    secondary: Container(width: 10, height: 10, decoration: BoxDecoration(color: hexColor(cal.color), shape: BoxShape.circle)),
+                    title: Text(cal.readOnly ? '${cal.name} (${tr('nur lesen')})' : cal.name),
+                    onChanged: (v) {
+                      cal.visible = v ?? true;
+                      repo.saveSettings(cfg);
+                    },
+                  ),
+              ]),
+            ),
+        ],
+      h(tr('Abonnierte Kalender (Webcal)')),
+      hint(tr(
+          'Kalender per Adresse abonnieren – z. B. Schulferien, Sportverein, Müllabfuhr oder Firmenkalender. Nur lesen, wird automatisch aktualisiert und läuft zusätzlich zu den Kalendern deiner Mail-Konten.')),
+      if (!c.cloud.isSignedIn)
+        hint(tr('Melde dich mit deinem Angaro-Konto an, um diese Einstellung zu nutzen.'))
+      else ...[
+        for (final f in cfg.subscriptions)
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: f.visible,
+            title: Row(children: [
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: hexColor(f.color), shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Flexible(child: Text(f.name, overflow: TextOverflow.ellipsis)),
+            ]),
+            subtitle: Text(f.url, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: a.sub, fontSize: 12)),
+            secondary: IconButton(
+              tooltip: tr('Entfernen'),
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () => repo.removeFeed(f.id),
+            ),
+            onChanged: (v) {
+              f.visible = v ?? true;
+              repo.saveSettings(cfg);
+            },
+          ),
+        Row(children: [
+          Expanded(
+            child: TextField(
+              controller: _feedUrl,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: InputDecoration(hintText: tr('Adresse (webcal:// oder https://…/kalender.ics)')),
+              onSubmitted: (_) => _subscribe(repo),
+            ),
+          ),
+          const SizedBox(width: 10),
+          PillButton(label: tr('Abonnieren'), small: true, kind: PillKind.primary, onPressed: _feedBusy ? null : () => _subscribe(repo)),
+        ]),
+        if (_feedBusy) Padding(padding: const EdgeInsets.only(top: 8), child: hint(tr('Suche Kalender …'))),
+        if (_feedErr != null) Padding(padding: const EdgeInsets.only(top: 8), child: hint(_feedErr!)),
+      ],
+      h(tr('Kalender teilen')),
+      ..._shareSection(context, repo, cfg, a, hint),
+      h(tr('Neue Termine und Einladungen in')),
+      AngaroSelect<String>(
+        value: writable.any((w) => w.id == cfg.defaultCal) ? cfg.defaultCal : angaroCal,
+        items: [
+          for (final w in writable) SelectItem(w.id, w.id == angaroCal ? tr('Angaro-Kalender (verschlüsselt, auf allen Geräten)') : w.name),
+        ],
+        onChanged: (v) => repo.saveSettings(cfg..defaultCal = v),
+      ),
+      h(tr('Angaro-Termine nach außen übertragen')),
+      hint(tr(
+          'Auf Wunsch erscheinen Termine aus dem Angaro-Kalender zusätzlich in einem Kalender deiner Mail-Konten – z. B. iCloud, dann siehst du sie auch im Apple Kalender auf iPhone, iPad und Mac.')),
+      if (writable.length < 2)
+        hint(tr('Verbinde zuerst oben den Kalender eines Mail-Kontos (z. B. iCloud).'))
+      else
+        AngaroSelect<String>(
+          value: cfg.mirrorTo != null && writable.any((w) => w.id == cfg.mirrorTo) ? cfg.mirrorTo : '',
+          items: [
+            SelectItem('', tr('Nicht übertragen')),
+            for (final w in writable.skip(1)) SelectItem(w.id, w.name),
+          ],
+          onChanged: (v) => repo.saveSettings(cfg..mirrorTo = v.isEmpty ? null : v),
+        ),
+    ]);
+  }
+
+  static String _countryName(String code) =>
+      const {
+        'AT': 'Österreich',
+        'DE': 'Deutschland',
+        'CH': 'Schweiz',
+        'LI': 'Liechtenstein',
+        'IT': 'Italia',
+        'FR': 'France',
+        'ES': 'España',
+        'BR': 'Brasil',
+        'NL': 'Nederland',
+        'PL': 'Polska',
+        'TR': 'Türkiye',
+        'UA': 'Україна',
+        'CZ': 'Česko',
+        'SE': 'Sverige',
+        'DK': 'Danmark',
+      }[code] ??
+      code;
+}
+
+/// Farben zur Auswahl für Kalender (wie im Webmailer)
+const calPalette = ['#6247ff', '#3a7bd5', '#3aa6b9', '#2e9e6a', '#c9a227', '#d9822b', '#d0573b', '#d4537e', '#8e5bd0', '#5f6b7a'];
+
+/// Unterkalender: ein-/ausblenden, Farbe ändern (Punkt antippen), eigene Kalender anlegen, umbenennen, entfernen.
+/// Gilt auf allen Geräten (Einstellungen „calendar“).
+class _SubCalendarsSheet extends StatefulWidget {
+  const _SubCalendarsSheet();
+
+  @override
+  State<_SubCalendarsSheet> createState() => _SubCalendarsSheetState();
+}
+
+class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
+  Future<String?> _pickColor(String current) => showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(tr('Farbe')),
+          content: Wrap(spacing: 12, runSpacing: 12, children: [
+            for (final hex in calPalette)
+              Semantics(
+                button: true,
+                selected: hex == current.toLowerCase(),
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(ctx, hex),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colorOfHex(hex),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: hex == current.toLowerCase() ? Theme.of(ctx).colorScheme.onSurface : Colors.transparent, width: 3),
+                    ),
+                    child: hex == current.toLowerCase() ? const Icon(Icons.check_rounded, color: Colors.white) : null,
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      );
+
+  /// Name (und Farbe) für einen neuen oder bestehenden eigenen Kalender
+  Future<(String, String)?> _editSub({String name = '', String color = '#3a7bd5', required bool isNew}) async {
+    final ctrl = TextEditingController(text: name);
+    var col = color;
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => AlertDialog(
+          title: Text(isNew ? tr('Neuer Kalender') : tr('Kalender umbenennen')),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(labelText: tr('Name'), hintText: tr('z. B. Arbeit, Familie, Sport'))),
+            const SizedBox(height: 16),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              for (final hex in calPalette)
+                GestureDetector(
+                  onTap: () => set(() => col = hex),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: colorOfHex(hex),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: hex == col ? Theme.of(ctx).colorScheme.onSurface : Colors.transparent, width: 2.5),
+                    ),
+                  ),
+                ),
+            ]),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(isNew ? tr('Anlegen') : tr('Speichern'))),
+          ],
+        ),
+      ),
+    );
+    final n = ctrl.text.trim();
+    ctrl.dispose();
+    return r == true && n.isNotEmpty ? (n, col) : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppScope.of(context);
+    final a = AngaroColors.of(context);
+    final repo = CalendarRepo(c);
+    final cfg = repo.settings();
+    void save() {
+      repo.saveSettings(cfg);
+      setState(() {});
+    }
+
+    Widget row(String hex, String name, bool on, ValueChanged<bool> set, {ValueChanged<String>? color, Widget? more}) => ListTile(
+          dense: true,
+          contentPadding: const EdgeInsets.only(left: 8, right: 4),
+          leading: IconButton(
+            tooltip: color == null ? null : tr('Farbe ändern'),
+            onPressed: color == null
+                ? null
+                : () async {
+                    final v = await _pickColor(hex);
+                    if (v != null) color(v);
+                  },
+            icon: Container(width: 18, height: 18, decoration: BoxDecoration(color: colorOfHex(hex), shape: BoxShape.circle)),
+          ),
+          title: Text(name, style: TextStyle(color: a.text, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (more != null) more,
+            Checkbox(value: on, onChanged: (v) => set(v ?? false)),
+          ]),
+          onTap: () => set(!on),
+        );
+    final accounts = [
+      for (final acc in c.accounts)
+        if (cfg.accounts[acc.email]?.enabled == true) (acc.email, cfg.accounts[acc.email]!.calendars),
+    ];
+    final subs = cfg.angaroSubs;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .85),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(8, 0, 8, 16), children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Text(tr('Kalender'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: a.text)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(tr('Farbpunkt antippen, um die Farbe zu ändern.'), style: TextStyle(color: a.sub, fontSize: 12.5)),
+          ),
+          row(cfg.angaroHex, tr('Angaro-Kalender'), cfg.showAngaro, (v) {
+            cfg.showAngaro = v;
+            save();
+          }, color: (h) {
+            cfg.angaroHex = h;
+            save();
+          }),
+          for (final x in subs)
+            row(x.color, x.name, x.visible, (v) {
+              cfg.angaroSubs = [for (final y in subs) y.id == x.id ? (y..visible = v) : y];
+              save();
+            }, color: (h) {
+              cfg.angaroSubs = [for (final y in subs) y.id == x.id ? (y..color = h) : y];
+              save();
+            },
+                more: PopupMenuButton<String>(
+                  tooltip: tr('Mehr'),
+                  icon: Icon(Icons.more_horiz_rounded, color: a.sub),
+                  onSelected: (v) async {
+                    if (v == 'rename') {
+                      final r = await _editSub(name: x.name, color: x.color, isNew: false);
+                      if (r == null) return;
+                      cfg.angaroSubs = [
+                        for (final y in subs)
+                          y.id == x.id
+                              ? (y
+                                ..name = r.$1
+                                ..color = r.$2)
+                              : y
+                      ];
+                      save();
+                    } else if (v == 'delete') {
+                      repo.removeSub(x.id);
+                      setState(() {});
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'rename', child: Text(tr('Umbenennen'))),
+                    PopupMenuItem(value: 'delete', child: Text(tr('Entfernen (Termine wandern in den Angaro-Kalender)'))),
+                  ],
+                )),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: PillButton(
+                label: tr('Neuer Kalender'),
+                icon: Icons.add_rounded,
+                small: true,
+                onPressed: () async {
+                  final r = await _editSub(color: calPalette[(subs.length + 1) % calPalette.length], isNew: true);
+                  if (r == null) return;
+                  cfg.angaroSubs = [...subs, AngaroSub(id: newEventUid().substring(0, 8), name: r.$1, color: r.$2)];
+                  save();
+                },
+              ),
+            ),
+          ),
+          for (final (email, cals) in accounts) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 2), child: SectionLabel(email)),
+            for (final cal in cals)
+              row(cal.color ?? '#5f6b7a', cal.name, cal.visible, (v) {
+                cal.visible = v;
+                save();
+              }, color: (h) {
+                cal.color = h;
+                save();
+              }),
+          ],
+          if (cfg.subscriptions.isNotEmpty) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 2), child: SectionLabel(tr('Abonnierte Kalender (Webcal)'))),
+            for (final f in cfg.subscriptions)
+              row(f.color, f.name, f.visible, (v) {
+                f.visible = v;
+                save();
+              }, color: (h) {
+                f.color = h;
+                save();
+              }),
+          ],
+          const Divider(height: 20),
+          row(cfg.birthdayColor, tr('Geburtstage'), cfg.showBirthdays, (v) {
+            cfg.birthdays = {...?cfg.birthdays, 'show': v};
+            save();
+          }, color: (h) {
+            cfg.birthdays = {...?cfg.birthdays, 'color': h};
+            save();
+          }),
+          row('#b4412b', tr('Feiertage'), cfg.showHolidays, (v) {
+            cfg.holidays = {...?cfg.holidays, 'show': v};
+            save();
+          }),
+        ]),
+      ),
+    );
+  }
+}
+
+/// „Personen einladen“: Adressen mit Vorschlägen aus Kontakten und bisherigen Mails
+class _PeopleField extends StatefulWidget {
+  const _PeopleField({required this.controller, this.onDone});
+
+  final TextEditingController controller;
+  final VoidCallback? onDone;
+
+  @override
+  State<_PeopleField> createState() => _PeopleFieldState();
+}
+
+class _PeopleFieldState extends State<_PeopleField> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.read(context).store;
+    final controller = widget.controller;
+    return RawAutocomplete<Address>(
+      textEditingController: controller,
+      focusNode: _focus,
+      optionsBuilder: (value) {
+        final current = value.text.split(RegExp(r'[,;]')).last.trim();
+        if (current.length < 2) return const [];
+        return store.suggestAddresses(current);
+      },
+      displayStringForOption: (a) {
+        final parts = controller.text.split(RegExp(r'[,;]'))..removeLast();
+        return '${[...parts.map((p) => p.trim()).where((p) => p.isNotEmpty), a.toString()].join(', ')}, ';
+      },
+      fieldViewBuilder: (context, ctrl, focus, onSubmit) => TextField(
+        controller: ctrl,
+        focusNode: focus,
+        keyboardType: TextInputType.emailAddress,
+        autocorrect: false,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => widget.onDone?.call(),
+        onTapOutside: (_) {
+          widget.onDone?.call();
+          focus.unfocus();
+        },
+        decoration: InputDecoration(hintText: tr('Name oder Adresse')),
+      ),
+      optionsViewBuilder: (context, onSelected, options) => Align(
+        alignment: Alignment.topLeft,
+        child: Material(
+          elevation: 4,
+          borderRadius: BorderRadius.circular(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420, maxHeight: 260),
+            child: ListView(shrinkWrap: true, padding: const EdgeInsets.symmetric(vertical: 6), children: [
+              for (final a in options)
+                ListTile(dense: true, title: Text(a.name ?? a.email), subtitle: a.name == null ? null : Text(a.email), onTap: () => onSelected(a)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Eingeladene Person im Termin: Name, Adresse, Antwort und Entfernen
+class _GuestRow extends StatelessWidget {
+  const _GuestRow({required this.person, required this.onRemove});
+
+  final CalPerson person;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    final ps = person.partstat ?? 'NEEDS-ACTION';
+    final (label, tone) = switch (ps) {
+      'ACCEPTED' => (tr('Zugesagt'), TagTone.ok),
+      'DECLINED' => (tr('Abgesagt'), TagTone.warn),
+      'TENTATIVE' => (tr('Vielleicht'), TagTone.gold),
+      _ => (tr('Offen'), TagTone.neutral),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(person.name.isEmpty ? person.email : person.name,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            if (person.name.isNotEmpty) Text(person.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: a.sub, fontSize: 13)),
+          ]),
+        ),
+        TagChip(label, tone: tone),
+        IconButton(tooltip: tr('Entfernen'), icon: const Icon(Icons.close_rounded, size: 18), onPressed: onRemove),
+      ]),
+    );
+  }
+}

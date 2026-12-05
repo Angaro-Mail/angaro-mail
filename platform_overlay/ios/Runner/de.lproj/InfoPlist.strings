@@ -1,0 +1,7 @@
+/* Erlaubnis-Texte von iOS – erzeugt, Quelle: platform_overlay, kopiert von tool/configure_platforms.dart */
+"NSFaceIDUsageDescription" = "Angaro öffnet den Tresor mit Face ID.";
+"NSContactsUsageDescription" = "Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag aus deinem Adressbuch.";
+"NSPhotoLibraryUsageDescription" = "Angaro hängt Fotos an Mails an, die du auswählst.";
+"NSRemindersUsageDescription" = "Angaro legt Mails auf deinen Wunsch als Erinnerung an – mit Datum und Link zurück zur Mail.";
+"NSRemindersFullAccessUsageDescription" = "Angaro legt Mails auf deinen Wunsch als Erinnerung an – mit Datum und Link zurück zur Mail.";
+"NSCameraUsageDescription" = "Angaro erkennt mit der Kamera E-Mail-Adressen, die du einscannen möchtest – direkt auf dem Gerät.";

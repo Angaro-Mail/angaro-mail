@@ -1,0 +1,7 @@
+/* Erlaubnis-Texte von iOS – erzeugt, Quelle: platform_overlay, kopiert von tool/configure_platforms.dart */
+"NSFaceIDUsageDescription" = "Angaro відкриває сейф за допомогою Face ID.";
+"NSContactsUsageDescription" = "Angaro переносить з адресної книги контакти з адресою пошти або днем народження.";
+"NSPhotoLibraryUsageDescription" = "Angaro додає до листів вибрані тобою фото.";
+"NSRemindersUsageDescription" = "Angaro на ваше прохання додає листи до Нагадувань – з датою та посиланням на лист.";
+"NSRemindersFullAccessUsageDescription" = "Angaro на ваше прохання додає листи до Нагадувань – з датою та посиланням на лист.";
+"NSCameraUsageDescription" = "Angaro розпізнає камерою адреси електронної пошти, які ти хочеш відсканувати, – прямо на пристрої.";

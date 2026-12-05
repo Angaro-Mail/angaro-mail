@@ -1,0 +1,18 @@
+[
+  ["anna@gmail.con", "anna@gmail.com"],
+  ["anna@gmial.com", "anna@gmail.com"],
+  ["anna@gmail", "anna@gmail.com"],
+  ["max@gmx.ar", "max@gmx.at"],
+  ["max@outlok.com", "max@outlook.com"],
+  ["max@hotmial.de", "max@hotmail.de"],
+  ["max@icloud.cmo", "max@icloud.com"],
+  ["chef@firma.con", "chef@firma.com"],
+  ["anna@gmail.com", null],
+  ["office@diefotobox.at", null],
+  ["kunde@gmx.net", null],
+  ["kunde@gmx.de", null],
+  ["info@web.de", null],
+  ["x@mein-verein.at", null],
+  ["markus.hofer@hofer.example", "markus.hoffer@hofer.example", ["markus.hoffer@hofer.example"]],
+  ["markus.hoffer@hofer.example", null, ["markus.hoffer@hofer.example"]]
+]

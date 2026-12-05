@@ -1,0 +1,7 @@
+/* Erlaubnis-Texte von iOS – erzeugt, Quelle: platform_overlay, kopiert von tool/configure_platforms.dart */
+"NSFaceIDUsageDescription" = "Angaro åbner boksen med Face ID.";
+"NSContactsUsageDescription" = "Angaro henter kontakter med e-mailadresse eller fødselsdag fra din adressebog.";
+"NSPhotoLibraryUsageDescription" = "Angaro vedhæfter de billeder, du vælger, til dine mails.";
+"NSRemindersUsageDescription" = "Angaro føjer e-mails til Påmindelser, når du beder om det – med dato og link tilbage til e-mailen.";
+"NSRemindersFullAccessUsageDescription" = "Angaro føjer e-mails til Påmindelser, når du beder om det – med dato og link tilbage til e-mailen.";
+"NSCameraUsageDescription" = "Angaro bruger kameraet til at genkende e-mailadresser, du vil scanne – direkte på enheden.";

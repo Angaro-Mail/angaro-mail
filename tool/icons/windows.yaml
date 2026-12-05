@@ -1,0 +1,9 @@
+# App-Symbol für Windows
+flutter_launcher_icons:
+  image_path: assets/brand/icon-rounded.png
+  android: false
+  ios: false
+  windows:
+    generate: true
+    image_path: assets/brand/icon-rounded.png
+    icon_size: 256

@@ -1,0 +1,168 @@
+name: angaro
+description: "Angaro – E-Mail für iOS, macOS, Windows und Android."
+publish_to: none
+version: 1.0.52+261
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  angaro_core:
+    path: packages/angaro_core
+
+  # Plattform-Integration
+  path_provider: ^2.1.5
+  flutter_secure_storage: ^11.2.0
+  flutter_local_notifications: ^23.0.3
+  # Eigene Kopie mit UIScene-Fix (Original stürzt unter iOS 27 beim Start ab)
+  flutter_contacts:
+    path: packages/flutter_contacts
+  quick_actions: ^1.1.0
+  app_badge_plus: ^1.3.4
+  local_auth: '>=2.3.0 <4.0.0'
+  # Push (iOS, macOS, Android) – Inhalt verschlüsselt, siehe lib/services/push.dart
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+  workmanager: ^0.10.10
+  file_picker: ^13.3.0
+  url_launcher: ^6.3.2
+  # Windows: im Infobereich weiterlaufen, mit Windows starten, nur eine Instanz
+  # ab 0.6 auf nativeapi; wir nutzen die mitgelieferte 0.5-kompatible API (legacy.dart)
+  window_manager: ^0.7.0
+  tray_manager: ^0.9.0
+  windows_single_instance: '>=1.0.1 <2.0.0'
+  ffi: ^2.1.0
+  # „Mit Google/Microsoft anmelden“ (Browser-Anmeldung, Rückleitung in die App)
+  flutter_web_auth_2: ^6.0.0
+
+  # Angaro Pro: In-App-Käufe (App Store / Google Play) über RevenueCat
+  purchases_flutter: ^11.0.0
+  timezone: ^0.11.0
+
+  # Darstellung von HTML-Mails (reines Dart, läuft auf allen Plattformen)
+  # Firmenlogos als SVG (BIMI) wie im Browser
+  flutter_svg: '>=2.0.10 <4.0.0'
+  flutter_widget_from_html_core: ^0.17.4
+
+  # Formatierung beim Schreiben (fett, kursiv, Größe, Farbe …) und Umwandlung in HTML
+  flutter_quill: '>=11.4.2 <12.0.0'
+  vsc_quill_delta_to_html: ^1.0.5
+  in_app_review: ^2.0.12
+  # Widgets am Home-Bildschirm (iPhone/iPad: WidgetKit, Android: AppWidget)
+  home_widget: ^0.10.0
+  receive_sharing_intent: ^1.9.0
+  open_filex: ^5.0.0
+  zxing2: ^0.2.4
+  image: ^4.5.0
+  desktop_drop: ^0.8.0
+  pdfrx: ^3.1.0
+  passkeys: ^2.24.2
+  webview_flutter: ^4.14.1
+  material_ui: ^1.11.1
+
+  cupertino_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # App-Icons für alle Plattformen: dart run flutter_launcher_icons
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/mark.png
+    - assets/brand/mark-light.png
+    - assets/brand/logo-mail-inverted.png
+    - assets/brand/logo-mail-dark.png
+    - assets/brand/angaro-avatar.png
+    - assets/brand/angaro-zeichen.png
+    - assets/brand/angaro-bote.webp
+    - assets/brand/icon-a-160.png
+    - assets/brand/icon-gold-160.png
+    - assets/brand/icon-glossy-160.png
+    - assets/brand/icon-rounded-glossy.png
+    - assets/brand/icon-rounded-gold.png
+    - assets/brand/icon-night-160.png
+    - assets/brand/icon-violet-160.png
+    - assets/brand/icon-rounded-night.png
+    - assets/brand/icon-rounded-violet.png
+    - assets/brand/tray.ico
+    - assets/brand/tray-new.ico
+    - assets/sounds/
+    - assets/fonts/licenses/
+  # Gleiche Schriften wie angaro.io (SIL Open Font License, siehe assets/fonts/OFL-*.txt)
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-400.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-500.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-600.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-700.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-800.ttf
+          weight: 800
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-500.ttf
+          weight: 500
+        - asset: assets/fonts/Fraunces-600.ttf
+          weight: 600
+        - asset: assets/fonts/Fraunces-700.ttf
+          weight: 700
+    # Wählbare Schriften für Überschriften (Einstellungen → Design), Gewicht 600, Latein/Kyrillisch/Griechisch
+    - family: HeadingRoboto
+      fonts:
+        - asset: assets/fonts/Roboto-600.ttf
+          weight: 600
+    - family: HeadingOpenSans
+      fonts:
+        - asset: assets/fonts/OpenSans-600.ttf
+          weight: 600
+    - family: HeadingNotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-600.ttf
+          weight: 600
+    - family: HeadingUbuntu
+      fonts:
+        - asset: assets/fonts/Ubuntu-600.ttf
+          weight: 600
+    - family: HeadingQuicksand
+      fonts:
+        - asset: assets/fonts/Quicksand-600.ttf
+          weight: 600
+    - family: HeadingTitilliumWeb
+      fonts:
+        - asset: assets/fonts/TitilliumWeb-600.ttf
+          weight: 600
+    - family: HeadingComfortaa
+      fonts:
+        - asset: assets/fonts/Comfortaa-600.ttf
+          weight: 600
+    # Name des KI-Assistenten „Peyk“
+    - family: Georama
+      fonts:
+        - asset: assets/fonts/Georama-600.ttf
+          weight: 600
+
+flutter_launcher_icons:
+  image_path: assets/brand/app-icon-1024.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  macos:
+    generate: true
+    image_path: assets/brand/icon-rounded.png
+  windows:
+    generate: true
+    image_path: assets/brand/icon-rounded.png
+    icon_size: 256
