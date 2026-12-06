@@ -1467,6 +1467,8 @@ const ptTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Ligação ao Slack inválida – volte a ligar em Definições → Extensões',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Ao comprar, aceitas os termos de utilização e tomas conhecimento da política de privacidade.',
   'Glanz': 'Brilho',
+  'Immer für diesen Absender': 'Sempre para este remetente',
+  'Bilder immer anzeigen von': 'Mostrar sempre imagens de',
   'Violett': 'Violeta',
   'Blau': 'Azul',
   'Türkis': 'Turquesa',

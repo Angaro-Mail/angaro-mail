@@ -1467,6 +1467,8 @@ const ukTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Під’єднання до Slack недійсне – під’єднайте знову в Налаштування → Розширення',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Здійснюючи покупку, ти приймаєш умови використання й береш до відома політику конфіденційності.',
   'Glanz': 'Глянець',
+  'Immer für diesen Absender': 'Завжди для цього відправника',
+  'Bilder immer anzeigen von': 'Завжди показувати зображення від',
   'Violett': 'Фіолетова',
   'Blau': 'Синя',
   'Türkis': 'Бірюзова',

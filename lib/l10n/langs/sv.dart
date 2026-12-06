@@ -1467,6 +1467,8 @@ const svTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Slack-anslutningen är ogiltig – anslut igen under Inställningar → Tillägg',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Genom köpet godkänner du användarvillkoren och tar del av integritetspolicyn.',
   'Glanz': 'Glans',
+  'Immer für diesen Absender': 'Alltid för den här avsändaren',
+  'Bilder immer anzeigen von': 'Visa alltid bilder från',
   'Violett': 'Violett',
   'Blau': 'Blå',
   'Türkis': 'Turkos',

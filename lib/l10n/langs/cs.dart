@@ -1467,6 +1467,8 @@ const csTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Připojení ke Slacku je neplatné – připojte znovu v Nastavení → Rozšíření',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Nákupem přijímáš podmínky používání a bereš na vědomí zásady ochrany osobních údajů.',
   'Glanz': 'Lesk',
+  'Immer für diesen Absender': 'Vždy pro tohoto odesílatele',
+  'Bilder immer anzeigen von': 'Vždy zobrazovat obrázky od',
   'Violett': 'Fialová',
   'Blau': 'Modrá',
   'Türkis': 'Tyrkysová',

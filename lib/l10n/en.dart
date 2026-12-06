@@ -1467,6 +1467,8 @@ const en = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Slack connection invalid – reconnect under Settings → Extensions',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'By purchasing, you accept the terms of use and acknowledge the privacy policy.',
   'Glanz': 'Gloss',
+  'Immer für diesen Absender': 'Always for this sender',
+  'Bilder immer anzeigen von': 'Always show images from',
   'Violett': 'Violet',
   'Blau': 'Blue',
   'Türkis': 'Turquoise',

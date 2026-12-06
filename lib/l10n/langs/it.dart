@@ -1467,6 +1467,8 @@ const itTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Connessione a Slack non valida – ricollega in Impostazioni → Estensioni',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Con l’acquisto accetti le condizioni d’uso e prendi atto dell’informativa sulla privacy.',
   'Glanz': 'Lucido',
+  'Immer für diesen Absender': 'Sempre per questo mittente',
+  'Bilder immer anzeigen von': 'Mostra sempre le immagini di',
   'Violett': 'Viola',
   'Blau': 'Blu',
   'Türkis': 'Turchese',

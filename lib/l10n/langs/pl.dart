@@ -1467,6 +1467,8 @@ const plTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Połączenie ze Slackiem nieważne – połącz ponownie w Ustawienia → Rozszerzenia',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Dokonując zakupu, akceptujesz warunki korzystania i przyjmujesz do wiadomości politykę prywatności.',
   'Glanz': 'Połysk',
+  'Immer für diesen Absender': 'Zawsze dla tego nadawcy',
+  'Bilder immer anzeigen von': 'Zawsze pokazuj obrazy od',
   'Violett': 'Fioletowa',
   'Blau': 'Niebieska',
   'Türkis': 'Turkusowa',

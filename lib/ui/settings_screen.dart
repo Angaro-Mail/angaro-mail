@@ -1102,6 +1102,21 @@ class _DesignPane extends StatelessWidget {
         value: privacy['loadRemoteImages'] != true,
         onChanged: (v) => c.setSettingsDoc('privacy', {...privacy, 'loadRemoteImages': !v}),
       ),
+      // Absender mit „Bilder immer anzeigen“ (aus der Hinweisleiste in der Mail)
+      if (privacy['loadRemoteImages'] != true && c.imageSenders.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(tr('Bilder immer anzeigen von'), style: TextStyle(color: a.sub, fontSize: 13.5, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final e in c.imageSenders)
+            InputChip(
+              label: Text(e, style: const TextStyle(fontSize: 13)),
+              onDeleted: () => c.setImageSender(e, false),
+              deleteButtonTooltipMessage: tr('Entfernen'),
+            ),
+        ]),
+        const SizedBox(height: 8),
+      ],
       // Safety Check mit Peyk (Pro, Standard: aus)
       if (c.isPro)
         ToggleRow(

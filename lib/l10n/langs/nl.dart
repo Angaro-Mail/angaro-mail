@@ -1467,6 +1467,8 @@ const nlTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Slack-verbinding ongeldig – verbind opnieuw via Instellingen → Extensies',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Met de aankoop accepteer je de gebruiksvoorwaarden en neem je kennis van de privacyverklaring.',
   'Glanz': 'Glans',
+  'Immer für diesen Absender': 'Altijd voor deze afzender',
+  'Bilder immer anzeigen von': 'Afbeeldingen altijd tonen van',
   'Violett': 'Violet',
   'Blau': 'Blauw',
   'Türkis': 'Turquoise',

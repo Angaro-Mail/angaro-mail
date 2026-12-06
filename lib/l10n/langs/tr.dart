@@ -1467,6 +1467,8 @@ const trTexts = <String, String>{
   'Slack-Verbindung ungültig – unter Einstellungen → Erweiterungen neu verbinden': 'Slack bağlantısı geçersiz – Ayarlar → Uzantılar’dan yeniden bağlan',
   'Mit dem Kauf akzeptierst du die Nutzungsbedingungen und nimmst die Datenschutzerklärung zur Kenntnis.': 'Satın alarak kullanım koşullarını kabul etmiş ve gizlilik politikasını okumuş olursun.',
   'Glanz': 'Parlak',
+  'Immer für diesen Absender': 'Bu gönderen için her zaman',
+  'Bilder immer anzeigen von': 'Görselleri her zaman göster:',
   'Violett': 'Mor',
   'Blau': 'Mavi',
   'Türkis': 'Turkuaz',

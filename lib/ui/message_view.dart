@@ -475,6 +475,11 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     final c = AppScope.read(context);
     final ready = preloadedContent.remove((widget.messageRef, _allowRemote));
     _content = (ready != null ? Future.value(ready) : c.service.content(widget.messageRef, allowRemote: _allowRemote)).then((m) async {
+      // „Bilder von diesem Absender immer anzeigen“ – nie bei roten Mails
+      if (!_allowRemote && m.hasRemoteImages && m.trust?.verdict != TrustVerdict.danger && c.imagesFor(m.summary.from.email)) {
+        _allowRemote = true;
+        m = await c.service.content(widget.messageRef, allowRemote: true);
+      }
       // Schutz-Statistik: nur Summen je Tag, siehe ProtectStats
       ProtectStats(c.cloud.store).countMail('${widget.messageRef.accountId}/${widget.messageRef.folderPath}/${widget.messageRef.uid}',
           trackers: m.trackers, scripts: m.scripts, links: TrustInfo.trackingLinkCount(m.html), warned: m.trust?.verdict == TrustVerdict.warn, danger: m.trust?.verdict == TrustVerdict.danger);
@@ -774,10 +779,19 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
             if (!quarantined && _trustOf(c, content)?.verdict != TrustVerdict.danger)
               for (final m in findMeetings([content.html, content.plainText])) _MeetingBanner(link: m),
             if (content.hasRemoteImages && !_allowRemote && !quarantined)
-              RemoteBanner(onAllow: () => setState(() {
-                    _allowRemote = true;
-                    _load();
-                  })),
+              RemoteBanner(
+                onAllow: () => setState(() {
+                  _allowRemote = true;
+                  _load();
+                }),
+                onAlways: content.summary.from.email.isEmpty || _trustOf(c, content)?.verdict == TrustVerdict.danger
+                    ? null
+                    : () => setState(() {
+                          c.setImageSender(content.summary.from.email, true);
+                          _allowRemote = true;
+                          _load();
+                        }),
+              ),
             // Paketverfolgung – nie bei gelben/roten oder gesperrten Mails (Phishing mit „Ihr Paket …“)
             if (!quarantined && _trustOf(c, content)?.verdict != TrustVerdict.danger && _trustOf(c, content)?.verdict != TrustVerdict.warn)
               for (final p in _parcelsOf(content, summary)) ParcelCard(parcel: p),
@@ -2567,15 +2581,21 @@ class ParcelCard extends StatelessWidget {
 }
 
 class RemoteBanner extends StatelessWidget {
-  const RemoteBanner({required this.onAllow});
+  const RemoteBanner({required this.onAllow, this.onAlways});
 
   final VoidCallback onAllow;
+
+  /// „Immer für diesen Absender“ (fehlt bei roten Mails)
+  final VoidCallback? onAlways;
 
   @override
   Widget build(BuildContext context) => _Banner(
         icon: Icons.image_outlined,
         text: tr('Externe Bilder wurden zum Schutz deiner Privatsphäre blockiert.'),
-        actions: [PillButton(label: tr('Anzeigen'), small: true, onPressed: onAllow)],
+        actions: [
+          PillButton(label: tr('Anzeigen'), small: true, onPressed: onAllow),
+          if (onAlways != null) PillButton(label: tr('Immer für diesen Absender'), small: true, onPressed: onAlways),
+        ],
       );
 }
 

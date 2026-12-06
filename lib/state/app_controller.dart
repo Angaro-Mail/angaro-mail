@@ -1720,6 +1720,24 @@ class AppController extends ChangeNotifier {
   /// Externe Bilder sofort laden (Tracking-Schutz aus)
   bool get loadRemoteImages => settingsDoc('privacy')['loadRemoteImages'] == true;
 
+  /// Absender, deren Bilder immer geladen werden (Adressen kleingeschrieben, Datenschutz → „imageSenders“, auch im Webmailer)
+  List<String> get imageSenders => [
+        for (final e in (settingsDoc('privacy')['imageSenders'] as List?) ?? const [])
+          if (e is String && e.isNotEmpty) e.toLowerCase(),
+      ];
+
+  /// Bilder dieser Mail sofort laden: Tracking-Schutz aus oder Absender in der Liste
+  bool imagesFor(String? email) => loadRemoteImages || (email != null && imageSenders.contains(email.trim().toLowerCase()));
+
+  /// Absender zur Liste „Bilder immer anzeigen“ hinzufügen oder entfernen
+  void setImageSender(String email, bool always) {
+    final e = email.trim().toLowerCase();
+    if (e.isEmpty) return;
+    final list = imageSenders.where((x) => x != e).toList();
+    if (always) list.insert(0, e);
+    setSettingsDoc('privacy', {...settingsDoc('privacy'), 'imageSenders': list.take(500).toList()});
+  }
+
   /// Firmenlogos statt Initialen
   bool get showLogos => settingsDoc('privacy')['showLogos'] != false;
 
