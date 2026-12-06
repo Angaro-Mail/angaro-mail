@@ -367,15 +367,30 @@ int _iosPasskeys() {
   return n;
 }
 
-/// Zusätzliche App-Symbole (Angaro Pro): Gold, Nacht, Lila – je ein Symbolsatz im Asset-Katalog,
+/// Zusätzliche App-Symbole (Angaro Pro): Violett, Blau, Türkis, Grün, Orange – je ein Symbolsatz im Asset-Katalog,
 /// Xcode trägt sie über ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES selbst in die Info.plist ein.
-const _altIcons = {'AppIconGlossy': 'app-icon-glossy-1024.png', 'AppIconGold': 'app-icon-gold-1024.png', 'AppIconNight': 'app-icon-night-1024.png', 'AppIconViolet': 'app-icon-violet-1024.png'};
+const _altIcons = {
+  'AppIconViolet': 'app-icon-violet-1024.png',
+  'AppIconBlue': 'app-icon-blue-1024.png',
+  'AppIconTurquoise': 'app-icon-turquoise-1024.png',
+  'AppIconGreen': 'app-icon-green-1024.png',
+  'AppIconOrange': 'app-icon-orange-1024.png',
+};
 
 int _iosGoldIcon() {
   final catalog = Directory('ios/Runner/Assets.xcassets');
   if (!catalog.existsSync()) return 0;
   var n = 0;
   final names = <String>[];
+  // alte Symbolsätze (Glanz, Gold, Nacht) entfernen
+  for (final d in catalog.listSync().whereType<Directory>()) {
+    final name = d.uri.pathSegments.where((s) => s.isNotEmpty).last.replaceAll('.appiconset', '');
+    if (d.path.endsWith('.appiconset') && name.startsWith('AppIcon') && name != 'AppIcon' && !_altIcons.containsKey(name)) {
+      d.deleteSync(recursive: true);
+      stdout.writeln('entfernt: ${d.path}');
+      n++;
+    }
+  }
   _altIcons.forEach((name, file) {
     final png = File('assets/brand/$file');
     if (!png.existsSync()) return;

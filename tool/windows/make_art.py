@@ -64,16 +64,14 @@ def wizard(w: int, h: int) -> Image.Image:
 
 
 def small(w: int, h: int) -> Image.Image:
-    # rechts oben auf den weißen Seiten: das „A“ auf Weiß
-    icon = Image.open(BRAND / 'app-icon-1024.png').convert('RGB')
-    a = icon.crop((200, 240, 820, 740))  # nur das Zeichen, ohne Rand
-    side = round(min(w, h) * 0.92)
+    # rechts oben auf den weißen Seiten: das „A“ (freigestellte Vorlage) auf Weiß
+    a = Image.open(BRAND / 'src/app-icon-a.png').convert('RGBA')
+    a = a.crop(a.getbbox())
+    side = round(min(w, h) * 0.86)
     a = a.resize((side, round(side * a.height / a.width)), Image.LANCZOS)
-    out = Image.new('RGB', (w, h), (255, 255, 255))
-    # Hintergrund des Symbols (Creme) in Weiß überführen
-    mask = Image.eval(a.convert('L'), lambda v: 255 if v < 238 else 0).filter(ImageFilter.GaussianBlur(0.6))
-    out.paste(a, ((w - a.width) // 2, (h - a.height) // 2), mask)
-    return out
+    out = Image.new('RGBA', (w, h), (255, 255, 255, 255))
+    out.alpha_composite(a, ((w - a.width) // 2, (h - a.height) // 2))
+    return out.convert('RGB')
 
 
 def rounded_icon() -> Image.Image:

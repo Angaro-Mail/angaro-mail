@@ -1079,7 +1079,7 @@ class _DesignPane extends StatelessWidget {
           for (final v in AppIcon.variants)
             _IconChoice(
               asset: AppIcon.preview[v]!,
-              label: switch (v) { 'glossy' => tr('Glanz'), 'gold' => tr('Gold'), 'night' => tr('Nacht'), 'violet' => tr('Lila'), _ => tr('Standard') },
+              label: switch (v) { 'violet' => tr('Violett'), 'blue' => tr('Blau'), 'turquoise' => tr('Türkis'), 'green' => tr('Grün'), 'orange' => tr('Orange'), _ => tr('Standard') },
               selected: c.appIcon == v,
               locked: v != 'standard' && !c.isPro,
               onTap: () async {

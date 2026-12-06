@@ -1,7 +1,7 @@
 name: angaro
 description: "Angaro – E-Mail für iOS, macOS, Windows und Android."
 publish_to: none
-version: 1.0.52+264
+version: 1.0.52+265
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -84,14 +84,16 @@ flutter:
     - assets/brand/angaro-avatar.png
     - assets/brand/angaro-bote.webp
     - assets/brand/icon-a-160.png
-    - assets/brand/icon-gold-160.png
-    - assets/brand/icon-glossy-160.png
-    - assets/brand/icon-rounded-glossy.png
-    - assets/brand/icon-rounded-gold.png
-    - assets/brand/icon-night-160.png
     - assets/brand/icon-violet-160.png
-    - assets/brand/icon-rounded-night.png
+    - assets/brand/icon-blue-160.png
+    - assets/brand/icon-turquoise-160.png
+    - assets/brand/icon-green-160.png
+    - assets/brand/icon-orange-160.png
     - assets/brand/icon-rounded-violet.png
+    - assets/brand/icon-rounded-blue.png
+    - assets/brand/icon-rounded-turquoise.png
+    - assets/brand/icon-rounded-green.png
+    - assets/brand/icon-rounded-orange.png
     - assets/brand/tray.ico
     - assets/brand/tray-new.ico
     - assets/sounds/

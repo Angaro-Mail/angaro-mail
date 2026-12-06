@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// App-Symbole: Standard für alle, Gold, Nacht und Lila mit Angaro Pro –
+/// App-Symbole (Dezember 2026): Standard (A auf Weiß) für alle, Violett, Blau, Türkis, Grün und Orange mit Angaro Pro –
 /// iPhone/iPad als zusätzliches App-Symbol, am Mac im Dock.
 class AppIcon {
   AppIcon._();
@@ -10,16 +10,23 @@ class AppIcon {
   static const _ch = MethodChannel('angaro/app_icon');
   static String? _applied;
 
-  /// Auswahl: standard, glossy (Glanz), gold, night, violet
-  static const variants = ['standard', 'glossy', 'gold', 'night', 'violet'];
-  static const _ios = {'glossy': 'AppIconGlossy', 'gold': 'AppIconGold', 'night': 'AppIconNight', 'violet': 'AppIconViolet'};
-  static const _mac = {'glossy': 'assets/brand/icon-rounded-glossy.png', 'gold': 'assets/brand/icon-rounded-gold.png', 'night': 'assets/brand/icon-rounded-night.png', 'violet': 'assets/brand/icon-rounded-violet.png'};
+  /// Auswahl (alte Werte wie gold/night/glossy fallen auf standard zurück)
+  static const variants = ['standard', 'violet', 'blue', 'turquoise', 'green', 'orange'];
+  static const _ios = {'violet': 'AppIconViolet', 'blue': 'AppIconBlue', 'turquoise': 'AppIconTurquoise', 'green': 'AppIconGreen', 'orange': 'AppIconOrange'};
+  static const _mac = {
+    'violet': 'assets/brand/icon-rounded-violet.png',
+    'blue': 'assets/brand/icon-rounded-blue.png',
+    'turquoise': 'assets/brand/icon-rounded-turquoise.png',
+    'green': 'assets/brand/icon-rounded-green.png',
+    'orange': 'assets/brand/icon-rounded-orange.png',
+  };
   static const preview = {
     'standard': 'assets/brand/icon-a-160.png',
-    'glossy': 'assets/brand/icon-glossy-160.png',
-    'gold': 'assets/brand/icon-gold-160.png',
-    'night': 'assets/brand/icon-night-160.png',
     'violet': 'assets/brand/icon-violet-160.png',
+    'blue': 'assets/brand/icon-blue-160.png',
+    'turquoise': 'assets/brand/icon-turquoise-160.png',
+    'green': 'assets/brand/icon-green-160.png',
+    'orange': 'assets/brand/icon-orange-160.png',
   };
 
   static bool get supported => Platform.isIOS || Platform.isMacOS;
