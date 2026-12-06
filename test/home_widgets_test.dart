@@ -24,10 +24,10 @@ void main() {
     expect(HomeWidgets.monthGridStart(DateTime(2027, 4, 20)), DateTime(2027, 3, 29));
   });
 
-  test('Widget-Stil: Standard Lila-Blau, „Gold“ klassisch, Farbwelt und Schrift aus dem Design', () {
+  test('Widget-Stil: Standard Magenta-Violett, „Gold“ klassisch, Farbwelt und Schrift aus dem Design', () {
     final std = HomeWidgets.styleOf(const AppearanceSettings());
-    expect(std['accent'], '#6247ff');
-    expect(std['bgDark'], '#16133a');
+    expect(std['accent'], '#b517e0');
+    expect(std['bgDark'], '#1c0d33');
     expect(std['bgLight'], isNot('#fbf7ef'));
     final gold = HomeWidgets.styleOf(const AppearanceSettings(palette: 'gold'));
     expect(gold['accent'], '#b98535');

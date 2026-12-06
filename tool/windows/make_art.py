@@ -48,10 +48,9 @@ def wizard(w: int, h: int) -> Image.Image:
     bg = Image.composite(Image.new('RGB', (w, h), GOLD), bg, glow)
 
     canvas = bg.convert('RGBA')
-    horse = fit(Image.open(BRAND / 'mark-light.png').convert('RGBA'), round(w * 0.94))
-    canvas.alpha_composite(horse, (round((w - horse.width) / 2), round(h * 0.36 - horse.height / 2)))
-    word = fit(Image.open(BRAND / 'wordmark-light.png').convert('RGBA'), round(w * 0.84))
-    canvas.alpha_composite(word, (round((w - word.width) / 2), round(h * 0.60)))
+    # Logo „angaro mail“ (helle Version für dunklen Grund) – das einzige Logo neben dem runden
+    logo = fit(Image.open(BRAND / 'logo-mail-inverted.png').convert('RGBA'), round(w * 0.86))
+    canvas.alpha_composite(logo, (round((w - logo.width) / 2), round(h * 0.45 - logo.height / 2)))
 
     # feine Goldlinie + Adresse unten
     d = ImageDraw.Draw(canvas)

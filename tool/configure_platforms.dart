@@ -1070,13 +1070,13 @@ int _launchScreens() {
   if (res.existsSync()) {
     final img = File('assets/brand/launch-mark@3x.png');
     final dst = File('${res.path}/drawable-nodpi/launch_mark.png');
-    if (img.existsSync() && !dst.existsSync()) {
+    if (img.existsSync() && (!dst.existsSync() || dst.lengthSync() != img.lengthSync())) {
       dst.parent.createSync(recursive: true);
       img.copySync(dst.path);
       n++;
     }
     const xml = '''<?xml version="1.0" encoding="utf-8"?>
-<!-- Startbildschirm: Angaro-Zeichen auf hellem Lila (tool/configure_platforms.dart) -->
+<!-- Startbildschirm: Logo „angaro mail“ auf hellem Lila (tool/configure_platforms.dart) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><color android:color="#F2EFFA" /></item>
     <item android:width="220dp" android:height="200dp" android:gravity="center">

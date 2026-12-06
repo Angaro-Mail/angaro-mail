@@ -2245,7 +2245,7 @@ class _CustomColors extends StatelessWidget {
   final bool unlocked;
   final double? tileWidth;
 
-  static const _defAccent = '#6247ff', _defSide = '#16133a';
+  static const _defAccent = '#b517e0', _defSide = '#1c0d33';
 
   @override
   Widget build(BuildContext context) {

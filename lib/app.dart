@@ -49,14 +49,14 @@ class AngaroApp extends StatelessWidget {
     // Eigene Farben (Pro) – immer lesbar gemacht, wie im Webmailer
     final custom = look.palette == 'custom';
     final accent = custom
-        ? Color(hexToArgb(readableAccent(look.accent ?? '#6247ff')))
+        ? Color(hexToArgb(readableAccent(look.accent ?? '#b517e0')))
         : AngaroColors.accents[look.palette] ?? AngaroColors.accents['angaro']!;
     final light = b == Brightness.light;
     final side0 = custom
         ? Color(hexToArgb(readableSide(look.side ?? '#13233a')))
         : AngaroColors.sides[look.palette] ?? AngaroColors.sides['angaro']!;
     // Helle Farbwelten (Wolke, Salbei, Sand, Rosé): im Dunkelmodus tiefe, passend getönte Spalte statt Grau
-    final side = !custom && !light && side0.computeLuminance() > .5 ? Color.lerp(const Color(0xFF16133A), accent, .18)! : side0;
+    final side = !custom && !light && side0.computeLuminance() > .5 ? Color.lerp(const Color(0xFF1C0D33), accent, .18)! : side0;
     // Helle eigene Spaltenfarbe (z. B. Weiß): dunkle Schrift statt Abdunkeln – wie im Webmailer
     // auch die hellen Farbwelten (Wolke, Salbei, Sand, Rosé)
     final sideLight = custom ? sideIsLight(look.side ?? '#13233a') : side.computeLuminance() > .5;

@@ -241,7 +241,7 @@ class AppearanceSettings {
 
   /// Farbwelten: id → Grundfarbe. "angaro" ist gratis.
   static const paletteColors = {
-    'angaro': 0xFF6247FF, // Lila-Blau aus dem neuen Logo
+    'angaro': 0xFFB517E0, // Magenta-Violett aus dem Logo
     'gold': 0xFFB98535, // klassisch: Navy mit Gold
     'wald': 0xFF1D9E75,
     'sonnenuntergang': 0xFFE8693C,

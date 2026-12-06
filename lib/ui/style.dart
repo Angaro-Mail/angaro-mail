@@ -53,7 +53,7 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
 
   /// Linke Spalte je Farbwelt: tiefer Ton passend zur Akzentfarbe (wie PALETTE_SIDES im Webmailer)
   static const sides = <String, Color>{
-    'angaro': Color(0xFF16133A), // Nachtblau-Lila zum neuen Logo
+    'angaro': Color(0xFF1C0D33), // tiefes Pflaumen-Lila zum Logo (Dezember 2026)
     'gold': Color(0xFF13233A), // klassisch: Navy mit Gold
     'wald': Color(0xFF10291F),
     'sonnenuntergang': Color(0xFF2E1B16),
@@ -69,7 +69,7 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
 
   /// Akzentfarben je Farbwelt (wie PALETTES im Webmailer)
   static const accents = <String, Color>{
-    'angaro': Color(0xFF6247FF), // Lila-Blau aus dem neuen Logo
+    'angaro': Color(0xFFB517E0), // Magenta-Violett aus dem Logo („mail“)
     'gold': Color(0xFFB98535),
     'wald': Color(0xFF1D9E75),
     'sonnenuntergang': Color(0xFFE8693C),

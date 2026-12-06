@@ -254,7 +254,7 @@ class HomeWidgets {
   static Map<String, Object?> styleOf(AppearanceSettings a) {
     final custom = a.palette == 'custom';
     final accent = custom
-        ? Color(hexToArgb(readableAccent(a.accent ?? '#6247ff')))
+        ? Color(hexToArgb(readableAccent(a.accent ?? '#b517e0')))
         : AngaroColors.accents[a.palette] ?? AngaroColors.accents['angaro']!;
     final side = custom
         ? Color(hexToArgb(readableSide(a.side ?? '#13233a')))
@@ -266,7 +266,7 @@ class HomeWidgets {
     final bgDark = a.pureBlack
         ? const Color(0xFF000000)
         : (custom ? sideIsLight(a.side ?? '#13233a') : side.computeLuminance() > .5) // helle Spalte → Navy, getönt
-            ? Color.lerp(const Color(0xFF16133A), accent, .18)!
+            ? Color.lerp(const Color(0xFF1C0D33), accent, .18)!
             : side;
     final font = fontOf(a);
     return {
