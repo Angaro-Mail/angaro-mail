@@ -12,6 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../calendar/calendar_data.dart';
+import '../calendar/calendar_view.dart' show CalendarScreen, whenText;
+import '../calendar/mail_event.dart';
 import '../state/app_controller.dart';
 import 'actions.dart';
 import 'ai.dart';
@@ -792,6 +794,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                           _load();
                         }),
               ),
+            // Termin (.ics-Anhang oder Terminbestätigung im Text) → „Im Kalender eintragen“ – nie bei roten oder gesperrten Mails
+            if (!quarantined && _trustOf(c, content)?.verdict != TrustVerdict.danger)
+              _MailEventCard(key: ValueKey('ev:${summary.ref.uid}'), content: content),
             // Paketverfolgung – nie bei gelben/roten oder gesperrten Mails (Phishing mit „Ihr Paket …“)
             if (!quarantined && _trustOf(c, content)?.verdict != TrustVerdict.danger && _trustOf(c, content)?.verdict != TrustVerdict.warn)
               for (final p in _parcelsOf(content, summary)) ParcelCard(parcel: p),
@@ -2531,6 +2536,94 @@ class _MeetingBanner extends StatelessWidget {
           ),
         ],
       );
+}
+
+/// Termin in der Mail: angehängte .ics-Datei oder Terminbestätigung im Text. „Im Kalender eintragen“ öffnet
+/// den Kalender mit dem vorausgefüllten Termin – eingetragen wird erst nach „Speichern“.
+class _MailEventCard extends StatefulWidget {
+  const _MailEventCard({super.key, required this.content});
+
+  final MessageContent content;
+
+  @override
+  State<_MailEventCard> createState() => _MailEventCardState();
+}
+
+class _MailEventCardState extends State<_MailEventCard> {
+  CalEvent? _ev;
+  bool _fromIcs = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_find());
+  }
+
+  Future<void> _find() async {
+    final m = widget.content;
+    final ics = m.attachments.where((a) => a.mimeType.toLowerCase().startsWith('text/calendar') || a.mimeType.toLowerCase() == 'application/ics' || a.fileName.toLowerCase().endsWith('.ics')).firstOrNull;
+    if (ics != null && (ics.size ?? 0) < 500000) {
+      try {
+        final bytes = ics.bytes ?? await AppScope.read(context).service.attachment(m.summary.ref, ics.fetchId);
+        final ev = bytes == null ? null : eventFromIcs(utf8.decode(bytes, allowMalformed: true));
+        if (ev != null && mounted) {
+          if (ev.summary.isEmpty) ev.summary = m.summary.subject;
+          setState(() {
+            _ev = ev;
+            _fromIcs = true;
+          });
+          return;
+        }
+      } catch (_) {/* dann aus dem Text versuchen */}
+    }
+    final text = (m.plainText != null && m.plainText!.trim().isNotEmpty) ? m.plainText! : MimeUtils.htmlToText(m.html ?? '');
+    final ev = eventFromText(m.summary.subject, text);
+    if (ev != null && mounted) setState(() => _ev = ev);
+  }
+
+  void _add() {
+    final ev = _ev;
+    if (ev == null) return;
+    // Hinweis auf die Mail im Termin, damit man später weiß, woher er kommt
+    if (ev.description.isEmpty) ev.description = tr('Aus der Mail „{v}“', {'v': widget.content.summary.subject});
+    final c = AppScope.read(context);
+    c.pendingEventDraft = ev;
+    if (MediaQuery.sizeOf(context).width >= 1100) {
+      c.setPage('calendar');
+    } else {
+      CalendarScreen.open(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ev = _ev;
+    if (ev == null) return const SizedBox.shrink();
+    final k = AngaroColors.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(14), border: Border.all(color: k.border)),
+      child: Row(children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: k.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)),
+          child: Icon(Icons.event_available_outlined, size: 21, color: k.accent),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(_fromIcs ? tr('Termin in der Mail') : tr('Termin erkannt'), style: TextStyle(fontSize: 12, color: k.sub, fontWeight: FontWeight.w600)),
+            Text(ev.summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
+            Text([whenText(ev), if (ev.location.isNotEmpty) ev.location].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        PillButton(label: tr('Im Kalender eintragen'), small: true, kind: PillKind.primary, onPressed: _add),
+      ]),
+    );
+  }
 }
 
 /// Paket erkannt: Versanddienst, Sendungsnummer (lange drücken = kopieren), „Verfolgen“ öffnet die Seite des Versanddienstes

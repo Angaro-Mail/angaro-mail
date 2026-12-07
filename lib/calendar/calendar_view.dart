@@ -239,6 +239,22 @@ class _CalendarViewState extends State<CalendarView> {
     });
   }
 
+  /// Termin-Entwurf (aus einer Mail) im Editor öffnen – Tag dorthin springen
+  void _newEventFrom(CalEvent ev) {
+    final cfg = _repo.settings();
+    final cals = _repo.writable();
+    final d = DateTime.fromMillisecondsSinceEpoch(ev.start);
+    setState(() {
+      _day = dayKey(d);
+      _month = DateTime(d.year, d.month);
+      _week = _weekStart(d);
+    });
+    _openSide(() {
+      _selected = null;
+      _edit = _Edit(ev, cals.any((c) => c.id == cfg.defaultCal) ? cfg.defaultCal : angaroCal, null);
+    });
+  }
+
   /// Seitenleiste öffnen – am Handy als eigene Seite
   void _openSide(VoidCallback change) {
     setState(change);
@@ -310,6 +326,14 @@ class _CalendarViewState extends State<CalendarView> {
       c.pendingNewEvent = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _newEvent();
+      });
+    }
+    // „Im Kalender eintragen“ aus einer Mail: Termin zum Prüfen im Editor öffnen
+    final draft = c.pendingEventDraft;
+    if (draft is CalEvent) {
+      c.pendingEventDraft = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _newEventFrom(draft);
       });
     }
     final main = _main(context);

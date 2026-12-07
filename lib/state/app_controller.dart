@@ -890,6 +890,9 @@ class AppController extends ChangeNotifier {
   /// Widget „Neuer Termin“: der Kalender öffnet gleich den Editor
   bool pendingNewEvent = false;
 
+  /// „Im Kalender eintragen“ aus einer Mail: Termin-Entwurf (CalEvent), den der Kalender gleich im Editor öffnet
+  Object? pendingEventDraft;
+
   /// Über eine Benachrichtigung geöffnet: Posteingang zeigen, die Mail notfalls erst abholen
   /// (sie kann neuer sein als der letzte Abgleich) und dann genau diese Mail öffnen.
   Future<void> openFromNotification(MessageRef ref) async {
