@@ -124,7 +124,8 @@ class _MessageListState extends State<MessageList> {
           _Header(
               filter: _filter,
               onFilter: (v) => setState(() => _q = v),
-              onMenu: widget.onMenu, pills: isInbox || sel is FolderSelection ? _KindPills(selection: sel) : null),
+              onMenu: widget.onMenu,
+              pills: isInbox || (sel is FolderSelection && !c.isDraftsFolder(sel.accountId, sel.path)) ? _KindPills(selection: sel) : null),
           Expanded(
         // Herunterziehen: kurz vibrieren und abrufen – ohne eigenen Kreis in der Mitte (rechts oben dreht sich schon einer)
         child: RefreshIndicator(

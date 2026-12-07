@@ -777,6 +777,10 @@ class AppController extends ChangeNotifier {
     if (s is FolderSelection && store.folder(s.accountId, s.path)?.role == FolderRole.inbox) {
       s = InboxSelection(accountId: s.accountId);
     }
+    // Entwürfe sind nie ungelesen → dort immer „Alle“
+    if (s is FolderSelection && s.kind != MailKind.all && isDraftsFolder(s.accountId, s.path)) {
+      s = FolderSelection(s.accountId, s.path);
+    }
     if (s == selection) {
       // Gleicher Ordner wie zuvor, aber aus Kalender/Zusagen/Kontakten zurück → trotzdem neu zeichnen
       // (sonst blieb die Ansicht beim Tippen auf „Mail“ stehen, z. B. am iPad)
@@ -791,6 +795,9 @@ class AppController extends ChangeNotifier {
     _reload();
     if (s is InboxSelection || s is FolderSelection) unawaited(refresh(silent: true));
   }
+
+  /// Entwürfe-Ordner: keine Auswahl „Alle/Ungelesen“, die Liste zeigt immer alle
+  bool isDraftsFolder(String accountId, String path) => store.folder(accountId, path)?.role == FolderRole.drafts;
 
   void selectKind(MailKind k) {
     final sel = selection;
