@@ -210,7 +210,26 @@ class _ComposerScreenState extends State<ComposerScreen> {
       _cc.text = draft.summary.cc.join(', ');
       _showCc = draft.summary.cc.isNotEmpty;
       _subject.text = draft.summary.subject;
-      _body.text = (draft.plainText ?? MimeUtils.htmlToText(draft.html ?? '')).trimRight();
+      // Zeilenenden vereinheitlichen (Mails speichern \r\n) – sonst wird das Zitat nicht erkannt und nicht als Karte gezeigt
+      var text = (draft.plainText ?? MimeUtils.htmlToText(draft.html ?? '')).replaceAll('\r\n', '\n').trimRight();
+      if ((draft.html ?? '').contains('angaro-signature')) {
+        // Gestaltete Signatur: ihre Textfassung („-- “ bis zum Zitat) aus dem Text nehmen und wieder als Vorschau zeigen
+        final s0 = text.indexOf('\n\n-- \n');
+        if (s0 >= 0) {
+          var e = text.length;
+          for (final m in MessageComposer.quoteMarkers) {
+            final i = text.indexOf(m, s0 + 1);
+            if (i >= 0 && i < e) e = i;
+          }
+          text = text.substring(0, s0) + text.substring(e);
+        }
+        _sigHtml = _htmlSig(c, 'accounts', account.email);
+      } else {
+        // Text-Signatur merken, damit „Signatur“ sie austauschen kann statt eine zweite einzufügen
+        final sig = account.signature?.trim();
+        if (sig != null && sig.isNotEmpty && text.contains('\n\n-- \n$sig')) _signatureText = sig;
+      }
+      _body.text = text;
       _loadDraftAttachments(c, draft);
     } else {
       _applySignature(account.signature, html: _htmlSig(c, 'accounts', account.email));
