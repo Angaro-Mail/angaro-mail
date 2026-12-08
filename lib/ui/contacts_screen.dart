@@ -672,9 +672,20 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                   final l = await _pickLabel(keys, r.label, name);
                   if (l != null) setState(() => r.label = l);
                 },
+                // gleiche Schrift wie die Felder: leer grauer Platzhalter, sonst kleiner Feldname oben und Wert darunter
                 child: Row(children: [
-                  Expanded(child: Text(r.label.isEmpty ? tr('Bezeichnung') : name(r.label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
-                  const Icon(Icons.expand_more_rounded, size: 18),
+                  Expanded(
+                    child: r.label.isEmpty
+                        ? Text(tr('Bezeichnung'), maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: AngaroColors.of(context).sub))
+                        : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Text(tr('Bezeichnung'), maxLines: 1, overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AngaroColors.of(context).sub)),
+                            Text(name(r.label), maxLines: 1, overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: AngaroColors.of(context).text)),
+                          ]),
+                  ),
+                  Icon(Icons.expand_more_rounded, size: 18, color: AngaroColors.of(context).sub),
                 ]),
               ),
             ),
@@ -858,6 +869,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                     ),
                   ]),
                 ),
+                const SizedBox(height: 6),
                 const SizedBox(height: 6),
                 // Bild wählen über das Kamera-Symbol am Bild; hier nur noch Entfernen
                 if (_photo != null) TextButton(onPressed: () => setState(() => _photo = null), child: Text(tr('Bild entfernen'))),
