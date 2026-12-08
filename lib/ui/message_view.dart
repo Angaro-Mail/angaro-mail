@@ -2600,28 +2600,37 @@ class _MailEventCardState extends State<_MailEventCard> {
     final ev = _ev;
     if (ev == null) return const SizedBox.shrink();
     final k = AngaroColors.of(context);
+    final info = Row(children: [
+      Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(color: k.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)),
+        child: Icon(Icons.event_available_outlined, size: 21, color: k.accent),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(_fromIcs ? tr('Termin in der Mail') : tr('Termin erkannt'), style: TextStyle(fontSize: 12, color: k.sub, fontWeight: FontWeight.w600)),
+          Text(ev.summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
+          Text([whenText(ev), if (ev.location.isNotEmpty) ev.location].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
+        ]),
+      ),
+    ]);
+    Widget button({bool wide = false}) => PillButton(label: tr('Im Kalender eintragen'), small: !wide, expand: wide, kind: PillKind.primary, onPressed: _add);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
       decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(14), border: Border.all(color: k.border)),
-      child: Row(children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(color: k.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)),
-          child: Icon(Icons.event_available_outlined, size: 21, color: k.accent),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(_fromIcs ? tr('Termin in der Mail') : tr('Termin erkannt'), style: TextStyle(fontSize: 12, color: k.sub, fontWeight: FontWeight.w600)),
-            Text(ev.summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
-            Text([whenText(ev), if (ev.location.isNotEmpty) ev.location].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
-          ]),
-        ),
-        const SizedBox(width: 8),
-        PillButton(label: tr('Im Kalender eintragen'), small: true, kind: PillKind.primary, onPressed: _add),
-      ]),
+      // Schmal (Handy): Schaltfläche in voller Breite unter dem Termin, damit Titel und Datum Platz haben
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                info,
+                const SizedBox(height: 10),
+                button(wide: true),
+              ])
+            : Row(children: [Expanded(child: info), const SizedBox(width: 8), button()]),
+      ),
     );
   }
 }
