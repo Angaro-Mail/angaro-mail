@@ -614,18 +614,27 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
               decoration: InputDecoration(labelText: tr('Telefon (eine pro Zeile)'), prefixIcon: Icon(Icons.phone_outlined)),
             ),
             const SizedBox(height: 12),
-            ListTile(
-              tileColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              leading: const Icon(Icons.cake_outlined),
-              title: Text(_birthday == null
-                  ? tr('Geburtstag hinzufügen')
-                  : '${dateWords[Tr.lang]?.dayFirst ?? false ? '${_birthday!.day}${dateWords[Tr.lang]!.dot ? '.' : ''} ${monthName(_birthday!.month)}' : '${monthName(_birthday!.month)} ${_birthday!.day}'}${_birthday!.year == null ? '' : ' ${_birthday!.year}'}'),
-              subtitle: _birthday == null ? null : Text(tr('Erinnerung am Tag um 9:00 Uhr')),
-              trailing: _birthday == null
-                  ? null
-                  : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _birthday = null)),
+            // Geburtstag: gleiches Aussehen wie die Textfelder darüber (weiß, Rand, Symbol links)
+            InkWell(
+              borderRadius: BorderRadius.circular(16),
               onTap: _pickBirthday,
+              child: InputDecorator(
+                isEmpty: _birthday == null,
+                decoration: InputDecoration(
+                  labelText: _birthday == null ? tr('Geburtstag hinzufügen') : null,
+                  prefixIcon: const Icon(Icons.cake_outlined),
+                  suffixIcon: _birthday == null
+                      ? null
+                      : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _birthday = null)),
+                ),
+                child: _birthday == null
+                    ? null
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text('${dateWords[Tr.lang]?.dayFirst ?? false ? '${_birthday!.day}${dateWords[Tr.lang]!.dot ? '.' : ''} ${monthName(_birthday!.month)}' : '${monthName(_birthday!.month)} ${_birthday!.day}'}${_birthday!.year == null ? '' : ' ${_birthday!.year}'}'),
+                        const SizedBox(height: 2),
+                        Text(tr('Erinnerung am Tag um 9:00 Uhr'), style: TextStyle(fontSize: 12.5, color: AngaroColors.of(context).sub)),
+                      ]),
+              ),
             ),
             const SizedBox(height: 12),
             TextField(controller: _notes, minLines: 2, maxLines: 6, decoration: InputDecoration(labelText: tr('Notizen'))),
