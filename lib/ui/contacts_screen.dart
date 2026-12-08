@@ -859,11 +859,8 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                   ]),
                 ),
                 const SizedBox(height: 6),
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  TextButton(onPressed: _pickPhoto, child: Text(_photo == null ? tr('Bild hinzufügen') : tr('Bild ändern'))),
-                  if (_photo != null)
-                    TextButton(onPressed: () => setState(() => _photo = null), child: Text(tr('Bild entfernen'))),
-                ]),
+                // Bild wählen über das Kamera-Symbol am Bild; hier nur noch Entfernen
+                if (_photo != null) TextButton(onPressed: () => setState(() => _photo = null), child: Text(tr('Bild entfernen'))),
                 Text(tr('Erscheint bei allen Mails dieses Kontakts – statt Initialen oder Firmenlogo.'),
                     textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AngaroColors.of(context).sub)),
               ]),
