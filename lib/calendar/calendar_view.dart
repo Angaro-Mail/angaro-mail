@@ -256,6 +256,41 @@ class _CalendarViewState extends State<CalendarView> {
 
   Map<String, String> _holidays(DateTime from, DateTime to) => _repo.holidaysFor(from, to, Tr.lang, PlatformDispatcher.instance.locale.countryCode);
 
+  /// Ansicht wählen (schmal): Pille mit Menü direkt darunter
+  Widget _viewPill(AngaroColors a) {
+    final views = [('day', tr('Tag')), ('week', tr('Woche')), ('workweek', tr('Arbeitswoche')), ('month', tr('Monat')), ('list', tr('Agenda'))];
+    final cur = views.firstWhere((v) => v.$1 == _view, orElse: () => views[3]).$2;
+    return PopupMenuButton<String>(
+      tooltip: tr('Monat'),
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      color: a.pane,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: a.border)),
+      onSelected: _setView,
+      itemBuilder: (_) => [
+        for (final (v, l) in views)
+          PopupMenuItem(
+            value: v,
+            height: 44,
+            child: Row(children: [
+              SizedBox(width: 26, child: v == _view ? Icon(Icons.check_rounded, size: 18, color: a.accent) : null),
+              Text(l, style: TextStyle(color: a.text, fontWeight: v == _view ? FontWeight.w700 : FontWeight.w500)),
+            ]),
+          ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(color: a.pane, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.border)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(cur, style: TextStyle(color: a.text, fontWeight: FontWeight.w600, fontSize: 14)),
+          const SizedBox(width: 4),
+          Icon(Icons.expand_more_rounded, size: 18, color: a.sub),
+        ]),
+      ),
+    );
+  }
+
   bool get _wide => MediaQuery.sizeOf(context).width >= 900;
 
   bool _canMove(UiEvent e) => !e.readOnly && e.ev.rrule == null && e.ev.recurrenceId == null && !e.calId.startsWith('birthdays');
@@ -521,15 +556,11 @@ class _CalendarViewState extends State<CalendarView> {
               if (_loading)
                 const Padding(padding: EdgeInsets.only(left: 10), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
             ])),
-            narrowHead
-                ? IconButton.filled(
-                    tooltip: tr('Neuer Termin'),
-                    style: IconButton.styleFrom(backgroundColor: a.accent, foregroundColor: a.onAccent),
-                    icon: const Icon(Icons.add_rounded),
-                    onPressed: () => _newEvent(),
-                  )
-                : PillButton(label: tr('Neuer Termin'), icon: Icons.add_rounded, kind: PillKind.primary, small: true, onPressed: () => _newEvent()),
-            search,
+            // schmal: „Neuer Termin“ und Suche stehen unten neben der Ansicht – der Monatsname bleibt lesbar
+            if (!narrowHead) ...[
+              PillButton(label: tr('Neuer Termin'), icon: Icons.add_rounded, kind: PillKind.primary, small: true, onPressed: () => _newEvent()),
+              search,
+            ],
             layers,
             more,
           ]),
@@ -562,20 +593,18 @@ class _CalendarViewState extends State<CalendarView> {
           ],
           const Spacer(),
           // Ansicht: Tag, Woche, Arbeitswoche, Monat, Liste (schmal als Auswahl)
-          narrowHead
-              ? AngaroSelect<String>(
-                  value: _view,
-                  items: [
-                    SelectItem('day', tr('Tag')),
-                    SelectItem('week', tr('Woche')),
-                    SelectItem('workweek', tr('Arbeitswoche')),
-                    SelectItem('month', tr('Monat')),
-                    SelectItem('list', tr('Liste')),
-                  ],
-                  onChanged: (v) => _setView(v),
-                )
-              : Segmented<String>(
-                  items: [('day', tr('Tag')), ('week', tr('Woche')), ('workweek', tr('Arbeitswoche')), ('month', tr('Monat')), ('list', tr('Liste'))],
+          if (narrowHead) ...[
+            _viewPill(a),
+            search,
+            IconButton.filled(
+              tooltip: tr('Neuer Termin'),
+              style: IconButton.styleFrom(backgroundColor: a.accent, foregroundColor: a.onAccent),
+              icon: const Icon(Icons.add_rounded),
+              onPressed: () => _newEvent(),
+            ),
+          ] else
+              Segmented<String>(
+                  items: [('day', tr('Tag')), ('week', tr('Woche')), ('workweek', tr('Arbeitswoche')), ('month', tr('Monat')), ('list', tr('Agenda'))],
                   value: _view,
                   onChanged: _setView,
                 ),
@@ -591,8 +620,10 @@ class _CalendarViewState extends State<CalendarView> {
               actions: [
                 if (_loading)
                   const Padding(padding: EdgeInsets.only(right: 6), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
-                IconButton(tooltip: tr('Neuer Termin'), icon: const Icon(Icons.add_rounded), onPressed: () => _newEvent()),
-                search,
+                if (!narrowHead) ...[
+                  IconButton(tooltip: tr('Neuer Termin'), icon: const Icon(Icons.add_rounded), onPressed: () => _newEvent()),
+                  search,
+                ],
                 layers,
                 more,
               ],

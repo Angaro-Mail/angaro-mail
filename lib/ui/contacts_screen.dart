@@ -657,12 +657,17 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
       for (final r in rows)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          // Bezeichnung genau so hoch wie das Eingabefeld daneben
+          child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // Bezeichnung (Privat, Geschäftlich, Firma, Mobil …)
             SizedBox(
               width: 128,
               child: OutlinedButton(
-                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    backgroundColor: Theme.of(context).inputDecorationTheme.fillColor,
+                    side: BorderSide(color: AngaroColors.of(context).border),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 onPressed: () async {
                   final l = await _pickLabel(keys, r.label, name);
                   if (l != null) setState(() => r.label = l);
@@ -690,7 +695,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                     rows.remove(r);
                     r.ctrl.dispose();
                   })),
-          ]),
+          ])),
         ),
       Align(
         alignment: Alignment.centerLeft,
@@ -799,20 +804,22 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
             icon: Icon(_favorite ? Icons.star_rounded : Icons.star_outline_rounded),
             onPressed: () => setState(() => _favorite = !_favorite),
           ),
+          // QR-Code und Löschen im Menü – so bleibt der Titel lesbar
           if (existing != null)
-            IconButton(
-              tooltip: tr('QR-Code'),
-              icon: const Icon(Icons.qr_code_2_rounded),
-              onPressed: () => showContactQr(context, existing),
-            ),
-          if (existing != null)
-            IconButton(
-              tooltip: tr('Löschen'),
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () {
-                AppScope.read(context).data.deleteContact(existing.id);
-                _close();
+            PopupMenuButton<String>(
+              tooltip: tr('Weitere'),
+              icon: const Icon(Icons.more_horiz_rounded),
+              onSelected: (v) {
+                if (v == 'qr') showContactQr(context, existing);
+                if (v == 'del') {
+                  AppScope.read(context).data.deleteContact(existing.id);
+                  _close();
+                }
               },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'qr', child: Row(children: [const Icon(Icons.qr_code_2_rounded, size: 20), const SizedBox(width: 12), Text(tr('QR-Code'))])),
+                PopupMenuItem(value: 'del', child: Row(children: [const Icon(Icons.delete_outline, size: 20, color: Color(0xFFB3412E)), const SizedBox(width: 12), Text(tr('Löschen'), style: const TextStyle(color: Color(0xFFB3412E)))])),
+              ],
             ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
