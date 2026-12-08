@@ -1134,6 +1134,7 @@ class MailStore {
 
   void _indexContactEmails(String id, Map<String, Object?> data) {
     _db.execute('DELETE FROM address_book_emails WHERE contact_id = ?', [id]);
+    if (data['deletedAt'] != null) return; // im Papierkorb: zählt nicht als Kontakt
     for (final e in (data['emails'] as List? ?? const []).cast<String>()) {
       if (e.trim().isEmpty) continue;
       _db.execute('INSERT OR IGNORE INTO address_book_emails (email, contact_id) VALUES (?, ?)',
@@ -1154,6 +1155,7 @@ class MailStore {
     final out = <Address>[];
     final seen = <String>{};
     for (final (_, data) in docs('contacts')) {
+      if (data['deletedAt'] != null) continue;
       final name = '${data['firstName'] ?? ''} ${data['lastName'] ?? ''}'.trim();
       for (final e in (data['emails'] as List? ?? const []).cast<String>()) {
         final hay = '$name $e'.toLowerCase();

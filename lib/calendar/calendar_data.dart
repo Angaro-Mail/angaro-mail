@@ -3,6 +3,8 @@
 // (CalDAV über angaro.io/api/cal), Einstellungen in „settings/calendar“.
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tzlib;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -86,6 +88,10 @@ class CalEvent {
     this.recurrenceId,
     this.url,
     this.cal,
+    this.alarms = const [],
+    this.show,
+    this.tz,
+    this.exdates = const [],
   });
 
   factory CalEvent.fromJson(Map<String, Object?> j) => CalEvent(
@@ -106,6 +112,10 @@ class CalEvent {
         recurrenceId: (j['recurrenceId'] as num?)?.toInt(),
         url: j['url'] as String?,
         cal: j['cal'] as String?,
+        alarms: [for (final x in (j['alarms'] as List? ?? const [])) if (x is num) x.toInt()],
+        show: j['show'] as String?,
+        tz: j['tz'] as String?,
+        exdates: [for (final x in (j['exdates'] as List? ?? const [])) if (x is num) x.toInt()],
       );
 
   final String uid;
@@ -132,6 +142,18 @@ class CalEvent {
   int? recurrenceId;
   String? url;
 
+  /// Erinnerungen: Minuten vor Beginn (0 = zu Beginn)
+  List<int> alarms;
+
+  /// Anzeige als: busy, free, tentative, oof (null = beschäftigt)
+  String? show;
+
+  /// Zeitzone des Termins (IANA), null = Gerätezeit
+  String? tz;
+
+  /// Ausgelassene Vorkommen einer Serie (Beginn in ms)
+  List<int> exdates;
+
   Map<String, Object?> toJson() => {
         'uid': uid,
         'summary': summary,
@@ -150,6 +172,10 @@ class CalEvent {
         if (recurrenceId != null) 'recurrenceId': recurrenceId,
         'url': url,
         if (cal != null) 'cal': cal,
+        if (alarms.isNotEmpty) 'alarms': alarms,
+        if (show != null) 'show': show,
+        if (tz != null) 'tz': tz,
+        if (exdates.isNotEmpty) 'exdates': exdates,
       };
 
   CalEvent copy() => CalEvent.fromJson(toJson());
@@ -186,36 +212,202 @@ class CalEvent {
 
 DateTime parseDay(String k) => DateTime(int.parse(k.substring(0, 4)), int.parse(k.substring(5, 7)), int.parse(k.substring(8, 10)));
 
-/// Vorkommen einer Serie im Zeitraum (DAILY/WEEKLY/MONTHLY/YEARLY, INTERVAL, COUNT, UNTIL) – wie sie Angaro anlegt
+extension on DateTime {
+  /// Tag als 00:00 UTC in ms (EXDATE bei ganztägigen Serien)
+  int toUtcDay() => DateTime.utc(year, month, day).millisecondsSinceEpoch;
+}
+
+/// ISO-Kalenderwoche (Montag als erster Tag, Woche mit dem ersten Donnerstag ist KW 1)
+int isoWeek(DateTime d) {
+  final day = DateTime.utc(d.year, d.month, d.day);
+  final thursday = day.add(Duration(days: 4 - day.weekday));
+  final first = DateTime.utc(thursday.year, 1, 1);
+  return 1 + thursday.difference(first).inDays ~/ 7;
+}
+
+/// Überschneidet sich [e] mit einem anderen (beschäftigten) Termin? Ganztägige, freie und abgelehnte zählen nicht.
+UiEvent? conflictOf(CalEvent e, Iterable<UiEvent> others, {String? ignoreUid}) {
+  if (e.allDay || e.show == 'free') return null;
+  for (final o in others) {
+    final x = o.ev;
+    if (x.allDay || x.uid == (ignoreUid ?? e.uid) || x.show == 'free' || o.mine == 'DECLINED' || x.status == 'CANCELLED') continue;
+    if (x.start < e.end && x.end > e.start) return o;
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ Zeitzonen
+
+/// Häufige Zeitzonen für die Auswahl im Editor
+const commonZones = [
+  'Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich', 'Europe/Rome', 'Europe/Paris', 'Europe/Madrid', 'Europe/Lisbon', 'Europe/London', 'Europe/Dublin',
+  'Europe/Amsterdam', 'Europe/Brussels', 'Europe/Warsaw', 'Europe/Prague', 'Europe/Stockholm', 'Europe/Copenhagen', 'Europe/Helsinki', 'Europe/Athens',
+  'Europe/Istanbul', 'Europe/Kyiv', 'Europe/Moscow', 'Atlantic/Reykjavik', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+  'America/Toronto', 'America/Mexico_City', 'America/Sao_Paulo', 'America/Buenos_Aires', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Lagos',
+  'Asia/Dubai', 'Asia/Kolkata', 'Asia/Bangkok', 'Asia/Singapore', 'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Tokyo', 'Asia/Seoul',
+  'Australia/Perth', 'Australia/Sydney', 'Pacific/Auckland', 'UTC',
+];
+
+bool _tzReady = false;
+
+/// IANA-Zone (null = unbekannt)
+tzlib.Location? zoneOf(String? name) {
+  if (name == null || name.isEmpty) return null;
+  if (!_tzReady) {
+    tzdata.initializeTimeZones();
+    _tzReady = true;
+  }
+  try {
+    return tzlib.getLocation(name == 'Europe/Kyiv' && !tzlib.timeZoneDatabase.locations.containsKey(name) ? 'Europe/Kiev' : name);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Wanduhrzeit in [zone] → Zeitpunkt (ms)
+int zonedMs(DateTime wall, String zone) {
+  final l = zoneOf(zone);
+  if (l == null) return wall.millisecondsSinceEpoch;
+  return tzlib.TZDateTime(l, wall.year, wall.month, wall.day, wall.hour, wall.minute).millisecondsSinceEpoch;
+}
+
+/// Zeitpunkt (ms) → Wanduhrzeit in [zone] (als lokales DateTime zum Bearbeiten)
+DateTime zonedWall(int ms, String zone) {
+  final l = zoneOf(zone);
+  if (l == null) return DateTime.fromMillisecondsSinceEpoch(ms);
+  final t = tzlib.TZDateTime.fromMillisecondsSinceEpoch(l, ms);
+  return DateTime(t.year, t.month, t.day, t.hour, t.minute);
+}
+
+/// Wiederholungsregel (RFC 5545, Teilmenge wie Angaro sie anlegt): FREQ, INTERVAL, BYDAY (Wochentage bzw. n-ter Wochentag im Monat), COUNT, UNTIL
+class RRule {
+  RRule({this.freq = 'WEEKLY', this.interval = 1, List<int>? byDay, this.nth, this.count, this.until}) : byDay = byDay ?? [];
+
+  static const days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+
+  /// DAILY, WEEKLY, MONTHLY, YEARLY
+  String freq;
+  int interval;
+
+  /// Wochentage 1 (Mo) … 7 (So) – bei WEEKLY
+  List<int> byDay;
+
+  /// n-ter Wochentag im Monat (1–4, -1 = letzter) – bei MONTHLY, Wochentag in [byDay]
+  int? nth;
+  int? count;
+
+  /// letzter Tag (lokal)
+  DateTime? until;
+
+  static RRule? parse(String? rule) {
+    if (rule == null || rule.isEmpty) return null;
+    final p = {for (final part in rule.split(';')) if (part.contains('=')) part.split('=')[0].toUpperCase(): part.split('=')[1].toUpperCase()};
+    final r = RRule(freq: p['FREQ'] ?? 'DAILY', interval: math.max(1, int.tryParse(p['INTERVAL'] ?? '1') ?? 1), count: int.tryParse(p['COUNT'] ?? ''));
+    final u = p['UNTIL'];
+    if (u != null && u.length >= 8) r.until = DateTime(int.parse(u.substring(0, 4)), int.parse(u.substring(4, 6)), int.parse(u.substring(6, 8)));
+    for (final d in (p['BYDAY'] ?? '').split(',')) {
+      final m = RegExp(r'^([+-]?\d)?(MO|TU|WE|TH|FR|SA|SU)$').firstMatch(d.trim());
+      if (m == null) continue;
+      r.byDay.add(days.indexOf(m.group(2)!) + 1);
+      if (m.group(1) != null) r.nth = int.parse(m.group(1)!);
+    }
+    return r;
+  }
+
+  /// Einfache Regel (täglich/wöchentlich/monatlich/jährlich ohne Extras)?
+  bool simpleFor(DateTime start) =>
+      interval == 1 && count == null && until == null && nth == null && (byDay.isEmpty || (freq == 'WEEKLY' && byDay.length == 1 && byDay.first == start.weekday));
+
+  String build({bool allDay = false}) {
+    final parts = ['FREQ=$freq'];
+    if (interval > 1) parts.add('INTERVAL=$interval');
+    if (freq == 'WEEKLY' && byDay.isNotEmpty) parts.add('BYDAY=${([...byDay]..sort()).map((d) => days[d - 1]).join(',')}');
+    if (freq == 'MONTHLY' && nth != null && byDay.isNotEmpty) parts.add('BYDAY=$nth${days[byDay.first - 1]}');
+    if (count != null) {
+      parts.add('COUNT=$count');
+    } else if (until != null) {
+      final u = until!;
+      final d = '${u.year}${u.month.toString().padLeft(2, '0')}${u.day.toString().padLeft(2, '0')}';
+      if (allDay) {
+        parts.add('UNTIL=$d');
+      } else {
+        final z = DateTime(u.year, u.month, u.day, 23, 59, 59).toUtc();
+        parts.add('UNTIL=${z.year}${z.month.toString().padLeft(2, '0')}${z.day.toString().padLeft(2, '0')}T${z.hour.toString().padLeft(2, '0')}${z.minute.toString().padLeft(2, '0')}${z.second.toString().padLeft(2, '0')}Z');
+      }
+    }
+    return parts.join(';');
+  }
+
+  /// n-ter Wochentag des Datums (für „Am gleichen Wochentag“): 1–4 oder -1 (letzter)
+  static int nthOf(DateTime d) {
+    final n = (d.day + 6) ~/ 7;
+    return d.add(const Duration(days: 7)).month != d.month ? -1 : n;
+  }
+
+  /// Vorkommen ab [s0] (in Reihenfolge, ohne COUNT/UNTIL)
+  Iterable<DateTime> occurrences(DateTime s0) sync* {
+    DateTime at(int y, int m, int d) => DateTime(y, m, d, s0.hour, s0.minute);
+    if (freq == 'WEEKLY' && byDay.isNotEmpty) {
+      final sorted = [...byDay]..sort();
+      final monday = DateTime(s0.year, s0.month, s0.day - (s0.weekday - 1));
+      for (var w = 0; w < 5000; w += interval) {
+        for (final d in sorted) {
+          final x = at(monday.year, monday.month, monday.day + w * 7 + d - 1);
+          if (!x.isBefore(s0)) yield x;
+        }
+      }
+      return;
+    }
+    if (freq == 'MONTHLY' && nth != null && byDay.isNotEmpty) {
+      final wd = byDay.first;
+      for (var m = 0; m < 5000; m += interval) {
+        final first = DateTime(s0.year, s0.month + m, 1);
+        DateTime x;
+        if (nth! > 0) {
+          final off = (wd - first.weekday + 7) % 7;
+          x = at(first.year, first.month, 1 + off + (nth! - 1) * 7);
+          if (x.month != first.month) continue;
+        } else {
+          final last = DateTime(first.year, first.month + 1, 0);
+          x = at(last.year, last.month, last.day - (last.weekday - wd + 7) % 7);
+        }
+        if (!x.isBefore(s0)) yield x;
+      }
+      return;
+    }
+    for (var i = 0; i < 5000; i++) {
+      final n = i * interval;
+      final s = switch (freq) {
+        'WEEKLY' => at(s0.year, s0.month, s0.day + 7 * n),
+        'MONTHLY' => at(s0.year, s0.month + n, s0.day),
+        'YEARLY' => at(s0.year + n, s0.month, s0.day),
+        _ => at(s0.year, s0.month, s0.day + n),
+      };
+      // 31. im Monat ohne 31. Tag: überspringen (wie RFC 5545)
+      if ((freq == 'MONTHLY' || freq == 'YEARLY') && s.day != s0.day) continue;
+      yield s;
+    }
+  }
+}
+
+/// Vorkommen einer Serie im Zeitraum (DAILY/WEEKLY/MONTHLY/YEARLY, INTERVAL, BYDAY, COUNT, UNTIL) – wie sie Angaro anlegt
 List<CalEvent> expand(CalEvent e, DateTime from, DateTime to) {
   bool hits(CalEvent x) => x.endLocal.isAfter(from) && x.startLocal.isBefore(to);
-  final rule = e.rrule;
-  if (rule == null || rule.isEmpty) return hits(e) ? [e] : [];
-  final p = {for (final part in rule.split(';')) if (part.contains('=')) part.split('=')[0].toUpperCase(): part.split('=')[1]};
-  final freq = p['FREQ'] ?? 'DAILY';
-  final interval = math.max(1, int.tryParse(p['INTERVAL'] ?? '1') ?? 1);
-  final count = int.tryParse(p['COUNT'] ?? '');
-  DateTime? until;
-  final u = p['UNTIL'];
-  if (u != null && u.length >= 8) until = DateTime(int.parse(u.substring(0, 4)), int.parse(u.substring(4, 6)), int.parse(u.substring(6, 8)), 23, 59, 59);
+  final r = RRule.parse(e.rrule);
+  if (r == null) return hits(e) ? [e] : [];
+  final until = r.until == null ? null : DateTime(r.until!.year, r.until!.month, r.until!.day, 23, 59, 59);
   final s0 = e.startLocal;
   final dur = e.endLocal.difference(s0);
   final out = <CalEvent>[];
-  for (var i = 0; i < 5000; i++) {
-    if (count != null && i >= count) break;
-    final n = i * interval;
-    final s = switch (freq) {
-      'WEEKLY' => DateTime(s0.year, s0.month, s0.day + 7 * n, s0.hour, s0.minute),
-      'MONTHLY' => DateTime(s0.year, s0.month + n, s0.day, s0.hour, s0.minute),
-      'YEARLY' => DateTime(s0.year + n, s0.month, s0.day, s0.hour, s0.minute),
-      _ => DateTime(s0.year, s0.month, s0.day + n, s0.hour, s0.minute),
-    };
-    // 31. im Monat ohne 31. Tag: überspringen (wie RFC 5545)
-    if ((freq == 'MONTHLY' || freq == 'YEARLY') && s.day != s0.day) continue;
+  var i = 0;
+  for (final s in r.occurrences(s0)) {
+    if (r.count != null && i >= r.count!) break;
+    i++;
     if (until != null && s.isAfter(until)) break;
     if (!s.isBefore(to)) break;
-    final x = e.copy()
-      ..recurrenceId = s.millisecondsSinceEpoch;
+    // ausgelassenes Vorkommen (gelöscht oder verschoben)
+    if (e.exdates.contains(e.allDay ? DateTime.utc(s.year, s.month, s.day).millisecondsSinceEpoch : s.millisecondsSinceEpoch)) continue;
+    final x = e.copy()..recurrenceId = s.millisecondsSinceEpoch;
     if (e.allDay && e.startDate != null) {
       x.startDate = dayKey(s);
       x.endDate = dayKey(s.add(dur));
@@ -358,6 +550,19 @@ class CalendarSettings {
   }
 
   bool get showHolidays => holidays?['show'] != false;
+
+  /// Arbeitstage (1 = Montag … 7 = Sonntag) und Arbeitszeit („08:00“–„17:00“) – Arbeitswoche, Schattierung
+  List<int> get workDays {
+    final v = _raw['workDays'];
+    final l = v is List ? [for (final x in v) if (x is int && x >= 1 && x <= 7) x] : <int>[];
+    return l.isEmpty ? const [1, 2, 3, 4, 5] : (l..sort());
+  }
+
+  set workDays(List<int> v) => _raw['workDays'] = v;
+  String get workStart => _raw['workStart'] is String ? _raw['workStart'] as String : '08:00';
+  set workStart(String v) => _raw['workStart'] = v;
+  String get workEnd => _raw['workEnd'] is String ? _raw['workEnd'] as String : '17:00';
+  set workEnd(String v) => _raw['workEnd'] = v;
 
   /// Unterkalender „Angaro“ (eigene Termine) ein-/ausgeblendet – im Kalender umschaltbar
   bool get showAngaro => _raw['angaroVisible'] != false;
@@ -620,7 +825,7 @@ class CalendarRepo {
   /// Neu oder geändert – im Angaro-Kalender oder per CalDAV
   Future<void> save(String calId, CalEvent ev, UiEvent? prev) async {
     // Wechsel zwischen Angaro-Unterkalendern: nur das Feld „cal“ ändert sich, nicht löschen
-    if (prev != null && prev.calId != calId && !(isAngaroCal(prev.calId) && isAngaroCal(calId))) await delete(prev);
+    if (prev != null && prev.calId != calId && !(isAngaroCal(prev.calId) && isAngaroCal(calId))) await delete(prev, trash: false);
     if (isAngaroCal(calId)) {
       final id = prev != null && isAngaroCal(prev.calId) && prev.id != null ? prev.id! : angaroIdFor(ev.uid);
       ev.cal = angaroSubOf(calId);
@@ -640,6 +845,62 @@ class CalendarRepo {
       'overwrite': !same,
     });
     unawaited(HomeWidgets.calendarChanged(c, force: true));
+    c.scheduleEventReminders();
+  }
+
+  // ------------------------------------------------------------ Papierkorb (30 Tage, alle Geräte)
+
+  /// Gelöschter Termin: Kopie mit Kalender und Zeitpunkt (Webmailer nutzt dieselbe Sammlung „cal_trash“)
+  void _toTrash(UiEvent e) {
+    final ev = e.ev.copy()..recurrenceId = null;
+    // Serie im Angaro-Kalender: den Haupttermin sichern, nicht das Vorkommen
+    if (isAngaroCal(e.calId) && e.id != null) {
+      final m = c.store.doc('events', e.id!);
+      if (m != null) {
+        c.store.putDoc('cal_trash', newEventUid(), {'event': m, 'calId': e.calId, 'deletedAt': DateTime.now().millisecondsSinceEpoch});
+        return;
+      }
+    }
+    c.store.putDoc('cal_trash', newEventUid(), {'event': ev.toJson(), 'calId': e.calId, 'deletedAt': DateTime.now().millisecondsSinceEpoch});
+  }
+
+  /// Papierkorb (neueste zuerst); älter als 30 Tage wird endgültig entfernt
+  List<(String, CalEvent, String, DateTime)> trash() {
+    final limit = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
+    final out = <(String, CalEvent, String, DateTime)>[];
+    for (final (id, j) in c.store.docs('cal_trash')) {
+      final at = (j['deletedAt'] as num?)?.toInt() ?? 0;
+      if (at < limit || j['event'] is! Map) {
+        c.store.deleteDoc('cal_trash', id);
+        continue;
+      }
+      out.add((id, CalEvent.fromJson((j['event'] as Map).cast()), j['calId'] as String? ?? angaroCal, DateTime.fromMillisecondsSinceEpoch(at)));
+    }
+    return out..sort((a, b) => b.$4.compareTo(a.$4));
+  }
+
+  /// Wiederherstellen: in den alten Kalender (gibt es ihn nicht mehr → Angaro-Kalender)
+  Future<void> restore(String trashId) async {
+    final t = trash().where((x) => x.$1 == trashId).firstOrNull;
+    if (t == null) return;
+    final cal = writable().any((w) => w.id == t.$3) ? t.$3 : angaroCal;
+    await save(cal, t.$2, null);
+    c.store.deleteDoc('cal_trash', trashId);
+  }
+
+  void purge(String trashId) => c.store.deleteDoc('cal_trash', trashId);
+
+  /// Nur ein Vorkommen einer Serie im Angaro-Kalender löschen (EXDATE im Haupttermin)
+  Future<void> deleteOccurrence(UiEvent e) async {
+    if (!isAngaroCal(e.calId) || e.id == null) return delete(e);
+    final j = c.store.doc('events', e.id!);
+    if (j == null) return;
+    final m = CalEvent.fromJson(j);
+    m.exdates = {...m.exdates, e.ev.allDay && e.ev.startDate != null ? parseDay(e.ev.startDate!).toUtcDay() : e.ev.start}.toList();
+    c.store.putDoc('events', e.id!, m.toJson());
+    c.dataChanged();
+    await _mirrorPut(m);
+    unawaited(syncShare());
   }
 
   /// Unterkalender entfernen – seine Termine wandern in den Angaro-Kalender (nichts geht verloren)
@@ -654,7 +915,8 @@ class CalendarRepo {
     c.dataChanged();
   }
 
-  Future<void> delete(UiEvent e) async {
+  Future<void> delete(UiEvent e, {bool trash = true}) async {
+    if (trash) _toTrash(e);
     if (isAngaroCal(e.calId) && e.id != null) {
       c.store.deleteDoc('events', e.id!);
       c.dataChanged();
@@ -664,6 +926,7 @@ class CalendarRepo {
     }
     if (e.account != null && e.href != null) await c.cloud.webCal('delete', e.account!, {'href': e.href, 'etag': e.etag});
     unawaited(HomeWidgets.calendarChanged(c, force: true));
+    c.scheduleEventReminders();
   }
 
   /// Eigener Termin mit Personen: Einladungen per Mail (iMIP) über den Webmailer-Dienst verschicken.

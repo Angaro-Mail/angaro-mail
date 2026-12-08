@@ -17,12 +17,16 @@ class MailNotifications {
   final _plugin = FlutterLocalNotificationsPlugin();
   final _taps = StreamController<MessageRef>.broadcast();
   final _birthdayTaps = StreamController<String>.broadcast();
+  final _eventTaps = StreamController<String>.broadcast();
   final _reportTaps = StreamController<String>.broadcast();
 
   FlutterLocalNotificationsPlugin get plugin => _plugin;
 
   /// Angetippte Geburtstags-Erinnerung → Kontakt-ID.
   Stream<String> get birthdayTaps => _birthdayTaps.stream;
+
+  /// Termin-Erinnerung angetippt → UID des Termins
+  Stream<String> get eventTaps => _eventTaps.stream;
 
   /// Schutz-Bericht angetippt → Payload
   Stream<String> get reportTaps => _reportTaps.stream;
@@ -110,6 +114,10 @@ class MailNotifications {
           } else if (response.actionId != birthdayOkAction) {
             _birthdayTaps.add(id);
           }
+          return;
+        }
+        if (p != null && p.startsWith('event:')) {
+          _eventTaps.add(p.substring(6));
           return;
         }
         if (p != null && p.startsWith('protect_report')) {

@@ -15,9 +15,26 @@ class UserData {
 
   // ---------------------------------------------------------- Kontakte
 
+  /// Aktive Kontakte (ohne Papierkorb)
   List<Contact> contacts() =>
-      [for (final (id, j) in store.docs('contacts')) Contact.fromJson(id, j)]
+      [for (final (id, j) in store.docs('contacts')) if (j['deletedAt'] == null) Contact.fromJson(id, j)]
         ..sort((a, b) => a.sortKey.compareTo(b.sortKey));
+
+  /// Papierkorb: gelöschte Kontakte der letzten 30 Tage (ältere werden hier endgültig entfernt)
+  List<Contact> trashedContacts({DateTime? now}) {
+    final limit = (now ?? DateTime.now()).subtract(const Duration(days: 30));
+    final out = <Contact>[];
+    for (final (id, j) in store.docs('contacts')) {
+      if (j['deletedAt'] == null) continue;
+      final c = Contact.fromJson(id, j);
+      if (c.deletedAt!.isBefore(limit)) {
+        store.deleteDoc('contacts', id);
+      } else {
+        out.add(c);
+      }
+    }
+    return out..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
+  }
 
   Contact? contact(String id) {
     final j = store.doc('contacts', id);
@@ -30,7 +47,24 @@ class UserData {
   }
 
   void saveContact(Contact c) => store.putDoc('contacts', c.id, c.copyWith().toJson());
-  void deleteContact(String id) => store.deleteDoc('contacts', id);
+  /// In den Papierkorb (30 Tage wiederherstellbar)
+  void deleteContact(String id) {
+    final c = contact(id);
+    if (c == null) return;
+    saveContact(c.copyWith(deletedAt: DateTime.now()));
+  }
+
+  void restoreContact(String id) {
+    final c = contact(id);
+    if (c != null) saveContact(c.copyWith(restore: true));
+  }
+
+  /// Endgültig löschen (aus dem Papierkorb)
+  void purgeContact(String id) => store.deleteDoc('contacts', id);
+
+  /// Eigene Visitenkarte: welcher Kontakt bin ich (settings/my_card, gleich im Webmailer)
+  String? get myCardId => store.doc('settings', 'my_card')?['id'] as String?;
+  set myCardId(String? id) => store.putDoc('settings', 'my_card', {'id': id});
 
   List<UpcomingBirthday> upcomingBirthdays({int days = 30, DateTime? now}) =>
       Birthdays.upcoming(contacts(), days: days, now: now);

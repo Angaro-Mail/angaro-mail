@@ -106,8 +106,42 @@ class _ContactImportScreenState extends State<ContactImportScreen> {
         birthday = Birthday(e.day, e.month, e.year != null && e.year! > 1800 ? e.year : null);
         break;
       }
-      final emails = [for (final m in c.emails) if (m.address.trim().isNotEmpty) m.address.trim()];
+      final emails = <String>[], emailLabels = <String>[];
+      for (final m in c.emails) {
+        if (m.address.trim().isEmpty) continue;
+        emails.add(m.address.trim());
+        emailLabels.add(switch (m.label) {
+          fc.EmailLabel.home => 'home',
+          fc.EmailLabel.work => 'work',
+          fc.EmailLabel.custom => m.customLabel.trim(),
+          fc.EmailLabel.other => 'other',
+          _ => '',
+        });
+      }
       if (emails.isEmpty && birthday == null) continue; // nur Telefonnummer → nicht übernehmen
+      final phones = <String>[], phoneLabels = <String>[];
+      for (final p in c.phones) {
+        if (p.number.trim().isEmpty) continue;
+        phones.add(p.number.trim());
+        phoneLabels.add(switch (p.label) {
+          fc.PhoneLabel.mobile || fc.PhoneLabel.iPhone || fc.PhoneLabel.workMobile => 'mobile',
+          fc.PhoneLabel.home => 'home',
+          fc.PhoneLabel.work => 'work',
+          fc.PhoneLabel.companyMain => 'company',
+          fc.PhoneLabel.faxHome || fc.PhoneLabel.faxWork || fc.PhoneLabel.faxOther => 'fax',
+          fc.PhoneLabel.custom => p.customLabel.trim(),
+          fc.PhoneLabel.other => 'other',
+          _ => '',
+        });
+      }
+      final addresses = [
+        for (final a in c.addresses)
+          PostalAddress(
+            label: switch (a.label) { fc.AddressLabel.home => 'home', fc.AddressLabel.work => 'work', fc.AddressLabel.custom => a.customLabel.trim(), _ => 'other' },
+            street: a.street.trim(), zip: a.postalCode.trim(), city: a.city.trim(), region: a.state.trim(), country: a.country.trim(),
+          ),
+      ].where((a) => !a.isEmpty).toList();
+      final org = c.organizations.isEmpty ? null : c.organizations.first;
       var first = c.name.first.trim(), last = c.name.last.trim();
       final company = c.organizations.isEmpty ? '' : c.organizations.first.company.trim();
       if (first.isEmpty && last.isEmpty && company.isEmpty) first = c.displayName.trim();
@@ -123,7 +157,12 @@ class _ContactImportScreenState extends State<ContactImportScreen> {
         lastName: last,
         company: company,
         emails: emails,
-        phones: [for (final p in c.phones) if (p.number.trim().isNotEmpty) p.number.trim()],
+        phones: phones,
+        emailLabels: emailLabels,
+        phoneLabels: phoneLabels,
+        addresses: addresses,
+        department: org?.department.trim() ?? '',
+        position: org?.title.trim() ?? '',
         birthday: birthday,
         photo: photo,
       ));
@@ -147,7 +186,8 @@ class _ContactImportScreenState extends State<ContactImportScreen> {
         } catch (_) {}
       }
       found.add(ImportedContact(firstName: f.firstName, lastName: f.lastName, company: f.company, emails: f.emails,
-          phones: f.phones, birthday: f.birthday, photo: photo));
+          phones: f.phones, birthday: f.birthday, photo: photo, emailLabels: f.emailLabels, phoneLabels: f.phoneLabels,
+          addresses: f.addresses, department: f.department, position: f.position, anniversary: f.anniversary, notes: f.notes, tags: f.tags));
     }
     if (!mounted) return;
     setState(() {

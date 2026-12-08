@@ -47,7 +47,7 @@ class BirthdayPrefs {
 ///
 /// Alle Plattformen (auch Windows) unterstützen geplante Benachrichtigungen;
 /// sie erscheinen also auch, wenn Angaro gerade nicht läuft. Bei jeder Änderung
-/// am Adressbuch wird neu geplant. iOS erlaubt höchstens 64 – wir nutzen 50.
+/// am Adressbuch wird neu geplant. iOS erlaubt höchstens 64 – Geburtstage nutzen 20, Termine 36.
 class BirthdayReminders {
   BirthdayReminders(this._plugin);
 
@@ -55,7 +55,7 @@ class BirthdayReminders {
 
   /// Eigener ID-Bereich, damit sich nichts mit Mail-Benachrichtigungen überschneidet.
   static const _idBase = 0x40000000;
-  static const _max = 50;
+  static const _max = 20; // iOS: 64 geplante Mitteilungen je App – Termine nutzen 36
 
   /// Ton je Einstellung; Android: je Ton ein eigener Kanal (der Ton eines Kanals ist danach fest)
   static NotificationDetails _details(String tone) {
@@ -108,7 +108,7 @@ class BirthdayReminders {
   Future<void> reschedule(List<Contact> contacts, {DateTime? now, BirthdayPrefs prefs = const BirthdayPrefs()}) async {
     final t = now ?? DateTime.now();
     // Alle eigenen IDs freigeben – auch solche aus früheren App-Starts.
-    for (var i = 0; i < _max; i++) {
+    for (var i = 0; i < 50; i++) { // früher bis zu 50 geplant
       await _plugin.cancel(id: _idBase + i);
     }
     if (!prefs.enabled) return;

@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart' show FixedExtentScrollController;
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:angaro_core/angaro_core.dart';
 
 import '../app.dart';
@@ -143,6 +144,7 @@ class ContactsScreen extends StatefulWidget {
 class _ContactsScreenState extends State<ContactsScreen> {
   String _query = '';
   int _tab = 0; // 0 Alle · 1 Kontakte · 2 Geburtstage
+  String _group = ''; // Gruppe als Filter ('' = alle)
   final _fab = FabScrollState();
 
   @override
@@ -155,12 +157,14 @@ class _ContactsScreenState extends State<ContactsScreen> {
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
     final q = _query.toLowerCase();
-    bool hit(Contact x) => q.isEmpty || '${x.displayName} ${x.company} ${x.emails.join()}'.toLowerCase().contains(q);
+    bool hit(Contact x) => q.isEmpty || x.searchText.contains(q);
     // Kontakte ohne reine Geburtstagseinträge; Geburtstage = alle mit Geburtstag, nach dem nächsten Termin
     final birthdayView = _tab == 2;
     final byFirst = c.store.kvGet('contacts.sort') == 'first';
     String key(Contact x) => (byFirst ? (x.firstName.isNotEmpty ? x.firstName : x.displayName) : x.sortKey).toLowerCase();
-    final list = c.contacts.where((x) => (_tab == 0 || !x.isBirthdayOnly) && hit(x)).toList();
+    final groups = <String>{for (final x in c.contacts) ...x.tags}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    if (_group.isNotEmpty && !groups.contains(_group)) _group = '';
+    final list = c.contacts.where((x) => (_tab == 0 || !x.isBirthdayOnly) && hit(x) && (_group.isEmpty || x.tags.contains(_group))).toList();
     if (byFirst) list.sort((a, b) => key(a).compareTo(key(b)));
     final allBirthdays = Birthdays.upcoming(c.contacts.where(hit), days: 366);
     final favorites = list.where((x) => x.favorite).toList();
@@ -171,6 +175,12 @@ class _ContactsScreenState extends State<ContactsScreen> {
         automaticallyImplyLeading: !widget.embedded,
         title: Text(tr('Kontakte')),
         actions: [
+          // Eigene digitale Visitenkarte (QR-Code)
+          IconButton(
+            tooltip: tr('Meine Visitenkarte'),
+            icon: const Icon(Icons.qr_code_2_rounded),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyCardScreen())),
+          ),
           if (c.contacts.isNotEmpty)
             IconButton(
               tooltip: tr('Kontakte aufräumen'),
@@ -183,6 +193,13 @@ class _ContactsScreenState extends State<ContactsScreen> {
                 if (!context.mounted) return;
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContactsCleanupScreen()));
               },
+            ),
+          // Papierkorb: gelöschte Kontakte 30 Tage wiederherstellbar
+          if (c.data.trashedContacts().isNotEmpty)
+            IconButton(
+              tooltip: tr('Papierkorb'),
+              icon: const Icon(Icons.restore_from_trash_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContactsTrashScreen())),
             ),
           if (!c.cloud.isSignedIn)
             Padding(
@@ -216,6 +233,27 @@ class _ContactsScreenState extends State<ContactsScreen> {
             onChanged: (v) => setState(() => _tab = v),
           ),
         ),
+        // Gruppen als Filter – mit gewählter Gruppe „An Gruppe schreiben“ (Verteiler)
+        if (!birthdayView && groups.isNotEmpty)
+          SizedBox(
+            height: 44,
+            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), children: [
+              for (final g in groups)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FilterChip(label: Text(g), selected: _group == g, onSelected: (on) => setState(() => _group = on ? g : '')),
+                ),
+              if (_group.isNotEmpty)
+                ActionChip(
+                  avatar: const Icon(Icons.send_rounded, size: 16),
+                  label: Text(tr('An Gruppe schreiben')),
+                  onPressed: () => ComposerScreen.open(context, prefillTo: [
+                    for (final x in list)
+                      if (x.emails.isNotEmpty) Address(x.emails.first, x.displayName),
+                  ]),
+                ),
+            ]),
+          ),
         Expanded(child: NotificationListener<ScrollNotification>(
         onNotification: _fab.onScroll,
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 96), children: [
@@ -398,10 +436,15 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
   late final TextEditingController _first;
   late final TextEditingController _last;
   late final TextEditingController _company;
-  late final TextEditingController _emails;
-  late final TextEditingController _phones;
+  late final TextEditingController _department;
+  late final TextEditingController _position;
+  late final List<_Row> _emails;
+  late final List<_Row> _phones;
+  late final List<_AdrRow> _addresses;
   late final TextEditingController _notes;
+  late List<String> _tags;
   Birthday? _birthday;
+  Birthday? _anniversary;
   bool _favorite = false;
   String? _photo;
 
@@ -414,10 +457,18 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
     _first = TextEditingController(text: c?.firstName ?? (names.isEmpty ? '' : names.first));
     _last = TextEditingController(text: c?.lastName ?? (names.length > 1 ? names.sublist(1).join(' ') : ''));
     _company = TextEditingController(text: c?.company ?? '');
-    _emails = TextEditingController(text: c?.emails.join('\n') ?? p?.email ?? '');
-    _phones = TextEditingController(text: c?.phones.join('\n') ?? '');
+    _department = TextEditingController(text: c?.department ?? '');
+    _position = TextEditingController(text: c?.position ?? '');
+    _emails = c == null
+        ? [_Row(p?.email ?? '', '')]
+        : [for (var i = 0; i < c.emails.length; i++) _Row(c.emails[i], c.emailLabel(i))];
+    if (_emails.isEmpty) _emails.add(_Row('', ''));
+    _phones = c == null || c.phones.isEmpty ? [_Row('', 'mobile')] : [for (var i = 0; i < c.phones.length; i++) _Row(c.phones[i], c.phoneLabel(i))];
+    _addresses = [for (final a in c?.addresses ?? const <PostalAddress>[]) _AdrRow(a)];
     _notes = TextEditingController(text: c?.notes ?? '');
+    _tags = [...?c?.tags];
     _birthday = c?.birthday;
+    _anniversary = c?.anniversary;
     _favorite = c?.favorite ?? false;
     _photo = c?.photo;
   }
@@ -452,25 +503,43 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
 
   @override
   void dispose() {
-    for (final x in [_first, _last, _company, _emails, _phones, _notes]) {
+    for (final x in [_first, _last, _company, _department, _position, _notes]) {
       x.dispose();
+    }
+    for (final r in [..._emails, ..._phones]) {
+      r.ctrl.dispose();
+    }
+    for (final a in _addresses) {
+      a.dispose();
     }
     super.dispose();
   }
 
-  List<String> _lines(TextEditingController t) =>
-      t.text.split(RegExp(r'[\n,;]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+  /// Zeilen mit Inhalt → (Werte, Bezeichnungen); mehrere Adressen in einem Feld (Komma, Strichpunkt) werden aufgeteilt
+  (List<String>, List<String>) _values(List<_Row> rows, {bool split = false}) {
+    final v = <String>[], l = <String>[];
+    for (final r in rows) {
+      for (final x in (split ? r.ctrl.text.split(RegExp(r'[\n,;]')) : [r.ctrl.text])) {
+        if (x.trim().isEmpty || v.contains(x.trim())) continue;
+        v.add(x.trim());
+        l.add(r.label);
+      }
+    }
+    return (v, l);
+  }
 
   Future<void> _save() async {
     final data = AppScope.read(context).data;
     final base = widget.contact ?? Contact();
-    final emails = _lines(_emails), phones = _lines(_phones);
+    final (emails, emailLabels) = _values(_emails, split: true);
+    final (phones, phoneLabels) = _values(_phones);
+    final addresses = [for (final a in _addresses) if (!a.value.isEmpty) a.value];
     final company = _company.text.trim(), notes = _notes.text.trim();
     // Nur Name + Geburtstag → eindeutig ein Geburtstag. Mit weiteren Angaben fragen –
     // bei neuen Einträgen und wenn der Geburtstag gerade erst dazukam.
     var birthdayOnly = false;
     if (_birthday != null) {
-      if (Contact.onlyNameAndBirthday(birthday: _birthday, emails: emails, phones: phones, company: company, notes: notes, photo: _photo)) {
+      if (Contact.onlyNameAndBirthday(birthday: _birthday, emails: emails, phones: phones, company: company, notes: notes, photo: _photo, addresses: addresses)) {
         birthdayOnly = true;
       } else if (widget.contact == null || widget.contact!.birthday == null) {
         final r = await showDialog<bool>(
@@ -496,13 +565,21 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
       firstName: _first.text.trim(),
       lastName: _last.text.trim(),
       company: company,
+      department: _department.text.trim(),
+      position: _position.text.trim(),
       emails: emails,
       phones: phones,
+      emailLabels: emailLabels,
+      phoneLabels: phoneLabels,
+      addresses: addresses,
       birthday: _birthday,
+      anniversary: _anniversary,
       notes: notes,
+      tags: _tags,
       favorite: _favorite,
       photo: _photo,
       birthdayOnly: birthdayOnly,
+      dav: widget.contact?.dav,
     ));
     _close();
   }
@@ -511,6 +588,192 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
     final r = await showDialog<Birthday?>(context: context, builder: (_) => _BirthdayDialog(initial: _birthday));
     if (r != null) setState(() => _birthday = r.day == 0 ? null : r);
   }
+
+  Future<void> _pickAnniversary() async {
+    final r = await showDialog<Birthday?>(context: context, builder: (_) => _BirthdayDialog(initial: _anniversary));
+    if (r != null) setState(() => _anniversary = r.day == 0 ? null : r);
+  }
+
+  /// Neue Gruppe eintippen oder vorhandene wählen
+  Future<void> _addTag() async {
+    final known = <String>{for (final c in AppScope.read(context).contacts) ...c.tags}..removeAll(_tags);
+    final ctrl = TextEditingController();
+    final r = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Gruppe hinzufügen')),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(labelText: tr('Name der Gruppe'), hintText: tr('z. B. Familie, Team')),
+              onSubmitted: (v) => Navigator.pop(ctx, v)),
+          if (known.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(spacing: 6, runSpacing: 6, children: [for (final t in known) ActionChip(label: Text(t), onPressed: () => Navigator.pop(ctx, t))]),
+          ],
+        ]),
+        actions: [DialogActions(children: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(tr('Hinzufügen'))),
+        ])],
+      ),
+    );
+    final t = r?.trim() ?? '';
+    if (t.isNotEmpty && !_tags.any((x) => x.toLowerCase() == t.toLowerCase())) setState(() => _tags = [..._tags, t]);
+  }
+
+  /// Bezeichnung wählen (feste oder eigene)
+  Future<String?> _pickLabel(List<String> keys, String current, String Function(String) name) async {
+    final r = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(child: ListView(shrinkWrap: true, children: [
+        for (final k in keys) ListTile(title: Text(name(k)), trailing: k == current ? const Icon(Icons.check_rounded) : null, onTap: () => Navigator.pop(ctx, k)),
+        ListTile(leading: const Icon(Icons.edit_outlined), title: Text(tr('Eigene Bezeichnung …')), onTap: () => Navigator.pop(ctx, '\u0000')),
+      ])),
+    );
+    if (r != '\u0000' || !mounted) return r;
+    final ctrl = TextEditingController(text: keys.contains(current) ? '' : current);
+    final own = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Eigene Bezeichnung …')),
+        content: TextField(controller: ctrl, autofocus: true, maxLength: 30, onSubmitted: (v) => Navigator.pop(ctx, v)),
+        actions: [DialogActions(children: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(tr('Übernehmen'))),
+        ])],
+      ),
+    );
+    return own?.trim().isEmpty ?? true ? null : own!.trim();
+  }
+
+  /// Liste von E-Mail-Adressen oder Telefonnummern mit Bezeichnung je Zeile
+  Widget _rows(List<_Row> rows, {required bool phone}) {
+    final keys = phone ? ContactLabels.phone : ContactLabels.email;
+    String name(String k) => phone ? phoneLabelName(k) : emailLabelName(k);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final r in rows)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            // Bezeichnung (Privat, Geschäftlich, Firma, Mobil …)
+            SizedBox(
+              width: 128,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                onPressed: () async {
+                  final l = await _pickLabel(keys, r.label, name);
+                  if (l != null) setState(() => r.label = l);
+                },
+                child: Row(children: [
+                  Expanded(child: Text(r.label.isEmpty ? tr('Bezeichnung') : name(r.label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
+                  const Icon(Icons.expand_more_rounded, size: 18),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: r.ctrl,
+                keyboardType: phone ? TextInputType.phone : TextInputType.emailAddress,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: phone ? tr('Telefon') : tr('E-Mail'),
+                  prefixIcon: Icon(phone ? Icons.phone_outlined : Icons.alternate_email),
+                ),
+              ),
+            ),
+            if (rows.length > 1)
+              IconButton(tooltip: tr('Entfernen'), icon: const Icon(Icons.remove_circle_outline), onPressed: () => setState(() {
+                    rows.remove(r);
+                    r.ctrl.dispose();
+                  })),
+          ]),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => setState(() => rows.add(_Row('', phone ? (rows.isEmpty ? 'mobile' : 'work') : (rows.isEmpty ? 'home' : 'work')))),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: Text(phone ? tr('Telefonnummer hinzufügen') : tr('E-Mail-Adresse hinzufügen')),
+        ),
+      ),
+    ]);
+  }
+
+  /// Postadressen (Privat, Firma …)
+  Widget _addressBlock() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final a in _addresses)
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AngaroColors.of(context).border)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Icon(Icons.place_outlined, size: 20, color: AngaroColors.of(context).sub),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () async {
+                    final l = await _pickLabel(ContactLabels.address, a.label, addressLabelName);
+                    if (l != null) setState(() => a.label = l);
+                  },
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(a.label.isEmpty ? tr('Bezeichnung') : addressLabelName(a.label), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const Icon(Icons.expand_more_rounded, size: 18),
+                  ]),
+                ),
+                const Spacer(),
+                IconButton(tooltip: tr('Entfernen'), icon: const Icon(Icons.remove_circle_outline), onPressed: () => setState(() {
+                      _addresses.remove(a);
+                      a.dispose();
+                    })),
+              ]),
+              TextField(controller: a.street, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: tr('Straße und Hausnummer'))),
+              const SizedBox(height: 10),
+              Row(children: [
+                SizedBox(width: 110, child: TextField(controller: a.zip, decoration: InputDecoration(labelText: tr('PLZ')))),
+                const SizedBox(width: 10),
+                Expanded(child: TextField(controller: a.city, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: tr('Ort')))),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: TextField(controller: a.region, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: tr('Bundesland')))),
+                const SizedBox(width: 10),
+                Expanded(child: TextField(controller: a.country, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: tr('Land')))),
+              ]),
+            ]),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _addresses.add(_AdrRow(PostalAddress(label: _addresses.any((x) => x.label == 'home') ? 'work' : 'home')))),
+            icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+            label: Text(tr('Adresse hinzufügen')),
+          ),
+        ),
+      ]);
+
+  /// Datumsfeld wie die anderen Felder (Geburtstag, Jahrestag)
+  Widget _dateField({required IconData icon, required String empty, required Birthday? value, required VoidCallback onTap, required VoidCallback onClear, String? hint}) => InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: InputDecorator(
+          isEmpty: value == null,
+          decoration: InputDecoration(
+            labelText: value == null ? empty : null,
+            prefixIcon: Icon(icon),
+            suffixIcon: value == null ? null : IconButton(icon: const Icon(Icons.close), onPressed: onClear),
+          ),
+          child: value == null
+              ? null
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(birthdayDate(value)),
+                  if (hint != null) ...[
+                    const SizedBox(height: 2),
+                    Text(hint, style: TextStyle(fontSize: 12.5, color: AngaroColors.of(context).sub)),
+                  ],
+                ]),
+        ),
+      );
 
   void _close() {
     final done = widget.onDone;
@@ -533,6 +796,12 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
             icon: Icon(_favorite ? Icons.star_rounded : Icons.star_outline_rounded),
             onPressed: () => setState(() => _favorite = !_favorite),
           ),
+          if (existing != null)
+            IconButton(
+              tooltip: tr('QR-Code'),
+              icon: const Icon(Icons.qr_code_2_rounded),
+              onPressed: () => showContactQr(context, existing),
+            ),
           if (existing != null)
             IconButton(
               tooltip: tr('Löschen'),
@@ -561,7 +830,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                     _photo != null && Contact.photoBytes(_photo) != null
                         ? ClipOval(child: Image.memory(Contact.photoBytes(_photo)!, width: 88, height: 88, fit: BoxFit.cover, gaplessPlayback: true))
                         : SenderAvatar(
-                            Address(_lines(_emails).firstOrNull ?? existing?.id ?? 'neu',
+                            Address(_emails.map((r) => r.ctrl.text.trim()).where((e) => e.isNotEmpty).firstOrNull ?? existing?.id ?? 'neu',
                                 '${_first.text} ${_last.text}'.trim().isNotEmpty ? '${_first.text} ${_last.text}'.trim() : _company.text),
                             radius: 44),
                     Positioned(
@@ -598,44 +867,31 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
             const SizedBox(height: 12),
             TextField(controller: _company, decoration: InputDecoration(labelText: tr('Firma'), prefixIcon: Icon(Icons.business_outlined))),
             const SizedBox(height: 12),
-            TextField(
-              controller: _emails,
-              minLines: 1,
-              maxLines: 4,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(labelText: tr('E-Mail (eine pro Zeile)'), prefixIcon: Icon(Icons.alternate_email)),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _phones,
-              minLines: 1,
-              maxLines: 4,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: tr('Telefon (eine pro Zeile)'), prefixIcon: Icon(Icons.phone_outlined)),
-            ),
-            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: TextField(controller: _department, decoration: InputDecoration(labelText: tr('Abteilung')))),
+              const SizedBox(width: 12),
+              Expanded(child: TextField(controller: _position, decoration: InputDecoration(labelText: tr('Position')))),
+            ]),
+            const SizedBox(height: 16),
+            _rows(_emails, phone: false),
+            const SizedBox(height: 4),
+            _rows(_phones, phone: true),
+            const SizedBox(height: 4),
+            _addressBlock(),
+            const SizedBox(height: 8),
             // Geburtstag: gleiches Aussehen wie die Textfelder darüber (weiß, Rand, Symbol links)
-            InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: _pickBirthday,
-              child: InputDecorator(
-                isEmpty: _birthday == null,
-                decoration: InputDecoration(
-                  labelText: _birthday == null ? tr('Geburtstag hinzufügen') : null,
-                  prefixIcon: const Icon(Icons.cake_outlined),
-                  suffixIcon: _birthday == null
-                      ? null
-                      : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _birthday = null)),
-                ),
-                child: _birthday == null
-                    ? null
-                    : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text('${dateWords[Tr.lang]?.dayFirst ?? false ? '${_birthday!.day}${dateWords[Tr.lang]!.dot ? '.' : ''} ${monthName(_birthday!.month)}' : '${monthName(_birthday!.month)} ${_birthday!.day}'}${_birthday!.year == null ? '' : ' ${_birthday!.year}'}'),
-                        const SizedBox(height: 2),
-                        Text(tr('Erinnerung am Tag um 9:00 Uhr'), style: TextStyle(fontSize: 12.5, color: AngaroColors.of(context).sub)),
-                      ]),
-              ),
-            ),
+            _dateField(icon: Icons.cake_outlined, empty: tr('Geburtstag hinzufügen'), value: _birthday, onTap: _pickBirthday,
+                onClear: () => setState(() => _birthday = null), hint: tr('Erinnerung am Tag um 9:00 Uhr')),
+            const SizedBox(height: 12),
+            _dateField(icon: Icons.favorite_border_rounded, empty: tr('Jahrestag hinzufügen'), value: _anniversary, onTap: _pickAnniversary,
+                onClear: () => setState(() => _anniversary = null)),
+            const SizedBox(height: 12),
+            // Gruppen (Familie, Team …) – beim Schreiben als Verteiler wählbar
+            Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Icon(Icons.group_outlined, size: 20, color: AngaroColors.of(context).sub),
+              for (final t in _tags) InputChip(label: Text(t), onDeleted: () => setState(() => _tags = [..._tags]..remove(t))),
+              ActionChip(avatar: const Icon(Icons.add_rounded, size: 18), label: Text(tr('Gruppe hinzufügen')), onPressed: _addTag),
+            ]),
             const SizedBox(height: 12),
             TextField(controller: _notes, minLines: 2, maxLines: 6, decoration: InputDecoration(labelText: tr('Notizen'))),
           ]),
@@ -643,6 +899,113 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
       ),
     ));
   }
+}
+
+/// Papierkorb der Kontakte: wiederherstellen oder endgültig löschen (nach 30 Tagen automatisch)
+class ContactsTrashScreen extends StatefulWidget {
+  const ContactsTrashScreen({super.key});
+
+  @override
+  State<ContactsTrashScreen> createState() => _ContactsTrashScreenState();
+}
+
+class _ContactsTrashScreenState extends State<ContactsTrashScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final c = AppScope.of(context);
+    final list = c.data.trashedContacts();
+    final k = AngaroColors.of(context);
+    return AngaroBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: Text(tr('Papierkorb')), actions: [
+        if (list.isNotEmpty)
+          TextButton(
+            onPressed: () => setState(() {
+              for (final x in list) {
+                c.data.purgeContact(x.id);
+              }
+            }),
+            child: Text(tr('Papierkorb leeren')),
+          ),
+      ]),
+      body: ListView(padding: const EdgeInsets.all(12), children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+          child: Text(tr('Gelöschte Kontakte bleiben 30 Tage hier und werden dann endgültig entfernt.'), style: TextStyle(color: k.sub, fontSize: 13)),
+        ),
+        if (list.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Text(tr('Der Papierkorb ist leer.'), textAlign: TextAlign.center, style: TextStyle(color: k.sub))),
+        for (final x in list)
+          ListCard(
+            margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(children: [
+              SenderAvatar(Address(x.emails.firstOrNull ?? x.id, x.displayName), radius: 18, photo: Contact.photoBytes(x.photo)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(x.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: k.text))),
+              TextButton(onPressed: () => setState(() => c.data.restoreContact(x.id)), child: Text(tr('Wiederherstellen'))),
+              IconButton(tooltip: tr('Endgültig löschen'), icon: const Icon(Icons.delete_forever_outlined), onPressed: () => setState(() => c.data.purgeContact(x.id))),
+            ]),
+          ),
+      ]),
+    ));
+  }
+}
+
+/// Eine Zeile im Editor: Wert + Bezeichnung
+class _Row {
+  _Row(String text, this.label) : ctrl = TextEditingController(text: text);
+  final TextEditingController ctrl;
+  String label;
+}
+
+/// Eine Postadresse im Editor
+class _AdrRow {
+  _AdrRow(PostalAddress a)
+      : label = a.label,
+        street = TextEditingController(text: a.street),
+        zip = TextEditingController(text: a.zip),
+        city = TextEditingController(text: a.city),
+        region = TextEditingController(text: a.region),
+        country = TextEditingController(text: a.country);
+  String label;
+  final TextEditingController street, zip, city, region, country;
+  PostalAddress get value => PostalAddress(label: label, street: street.text.trim(), zip: zip.text.trim(), city: city.text.trim(), region: region.text.trim(), country: country.text.trim());
+  void dispose() {
+    for (final c in [street, zip, city, region, country]) {
+      c.dispose();
+    }
+  }
+}
+
+/// Anzeigenamen der Bezeichnungen (eigene Bezeichnungen wie eingegeben)
+String emailLabelName(String k) => switch (k) {
+      'home' => tr('Privat'),
+      'work' => tr('Geschäftlich'),
+      'company' => tr('Firma'),
+      'other' => tr('Andere'),
+      _ => k,
+    };
+String phoneLabelName(String k) => switch (k) {
+      'mobile' => tr('Mobil'),
+      'home' => tr('Privat'),
+      'work' => tr('Geschäftlich'),
+      'company' => tr('Firma'),
+      'fax' => tr('Fax'),
+      'other' => tr('Andere'),
+      _ => k,
+    };
+String addressLabelName(String k) => switch (k) {
+      'home' => tr('Privatadresse'),
+      'work' => tr('Firmenadresse'),
+      'other' => tr('Andere'),
+      _ => k,
+    };
+
+/// Datum eines Geburtstags/Jahrestags in der Sprache der App
+String birthdayDate(Birthday b) {
+  final w = dateWords[Tr.lang];
+  final dm = w?.dayFirst ?? false ? '${b.day}${w!.dot ? '.' : ''} ${monthName(b.month)}' : '${monthName(b.month)} ${b.day}';
+  return b.year == null ? dm : '$dm ${b.year}';
 }
 
 /// Tag + Monat Pflicht, Jahr optional (viele kennen das Jahr nicht).
@@ -913,3 +1276,103 @@ class _ContactsCleanupScreenState extends State<ContactsCleanupScreen> {
 
 /// Bild quadratisch zuschneiden und verkleinern (PNG) – für Kontakt- und Profilbilder
 Future<Uint8List> squarePng(Uint8List bytes, int n) => _ContactEditScreenState.squarePngOf(bytes, n);
+
+/// QR-Code eines Kontakts (vCard) – mit der Kamera scannen speichert ihn als Kontakt
+class ContactQr extends StatelessWidget {
+  const ContactQr({super.key, required this.contact, this.size = 220});
+
+  final Contact contact;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+          child: QrImageView(data: VcfExport.write(contact, compact: true), size: size, backgroundColor: Colors.white, errorCorrectionLevel: QrErrorCorrectLevel.M),
+        ),
+        const SizedBox(height: 8),
+        Text(tr('Mit der Kamera scannen, um den Kontakt zu speichern.'), textAlign: TextAlign.center, style: TextStyle(color: AngaroColors.of(context).sub, fontSize: 12.5)),
+      ]);
+}
+
+Future<void> showContactQr(BuildContext context, Contact c) {
+  final app = AppScope.read(context);
+  final data = app.data;
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(displayNameOf(c)),
+      content: ContactQr(contact: c),
+      actions: [
+        if (data.myCardId != c.id)
+          TextButton(
+            onPressed: () {
+              data.myCardId = c.id;
+              app.dataChanged();
+              Navigator.pop(ctx);
+            },
+            child: Text(tr('Als meine Visitenkarte verwenden')),
+          ),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Schließen'))),
+      ],
+    ),
+  );
+}
+
+String displayNameOf(Contact c) {
+  final n = '${c.firstName} ${c.lastName}'.trim();
+  return n.isNotEmpty ? n : (c.company.isNotEmpty ? c.company : (c.emails.firstOrNull ?? ''));
+}
+
+/// Eigene digitale Visitenkarte: Kontakt wählen, QR-Code zeigen
+class MyCardScreen extends StatelessWidget {
+  const MyCardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppScope.of(context);
+    final a = AngaroColors.of(context);
+    final list = c.contacts.where((x) => !x.birthdayOnly).toList()..sort((x, y) => displayNameOf(x).toLowerCase().compareTo(displayNameOf(y).toLowerCase()));
+    final me = list.where((x) => x.id == c.data.myCardId).firstOrNull;
+    return AngaroBackdrop(
+        child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: Text(tr('Meine Visitenkarte'))),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text(tr('Deine digitale Visitenkarte – andere scannen den QR-Code mit der Kamera und speichern dich direkt als Kontakt.'), style: TextStyle(color: a.sub, fontSize: 13.5, height: 1.4)),
+        const SizedBox(height: 14),
+        AngaroSelect<String>(
+          value: me?.id,
+          label: tr('Als meine Visitenkarte verwenden'),
+          items: [for (final x in list) SelectItem(x.id, x.emails.isEmpty ? displayNameOf(x) : '${displayNameOf(x)} · ${x.emails.first}')],
+          onChanged: (v) {
+            c.data.myCardId = v;
+            c.dataChanged();
+          },
+        ),
+        const SizedBox(height: 18),
+        if (me == null)
+          Text(tr('Lege einen Kontakt mit deinen eigenen Angaben an und wähle dort „Als meine Visitenkarte verwenden“.'), style: TextStyle(color: a.sub))
+        else
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: ListCard(
+                child: Column(children: [
+                  Text(displayNameOf(me), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: a.text)),
+                  if (me.position.isNotEmpty || me.company.isNotEmpty)
+                    Text([me.position, me.company].where((s) => s.isNotEmpty).join(' · '), style: TextStyle(color: a.sub)),
+                  if (me.emails.isNotEmpty) Text(me.emails.first, style: TextStyle(color: a.sub)),
+                  if (me.phones.isNotEmpty) Text(me.phones.first, style: TextStyle(color: a.sub)),
+                  const SizedBox(height: 14),
+                  ContactQr(contact: me),
+                ]),
+              ),
+            ),
+          ),
+      ]),
+    ));
+  }
+}
+

@@ -17,6 +17,8 @@ import '../services/home_widgets.dart';
 import '../services/app_lock.dart';
 import '../services/push.dart';
 import '../services/birthday_reminders.dart';
+import '../services/event_reminders.dart';
+import '../calendar/calendar_data.dart' show CalendarRepo;
 import '../services/focus.dart';
 import '../services/notifications.dart';
 import '../services/purchases.dart';
@@ -96,7 +98,7 @@ class AwaitingSelection extends MailboxSelection {
 /// Zentraler App-Zustand. Liest ausschließlich aus dem lokalen Cache und
 /// lädt neu, sobald der Cache eine Änderung meldet.
 class AppController extends ChangeNotifier {
-  AppController(this.service, {required this.cloud, required this.data, this.birthdays, this.weekly}) {
+  AppController(this.service, {required this.cloud, required this.data, this.birthdays, this.weekly, this.events}) {
     purchases = PurchaseService(cloud);
     // Freigegebene Profilbilder anderer Angaro-Nutzer: neu geladen → Absenderbilder neu zeichnen
     SharedAvatars.instance.baseUrl = cloud.api.baseUrl;
@@ -105,6 +107,7 @@ class AppController extends ChangeNotifier {
     SyncEngine.gate = _notWhileScrolling;
     _storeSub = service.store.changes.listen((c) {
       if (c.docs == 'contacts' || c.docs == 'settings') _scheduleBirthdays();
+      if (c.docs == 'events' || c.docs == 'settings') scheduleEventReminders();
       if (c.docs == 'events' || c.docs == 'settings') _scheduleWidgetCalendar();
       if (c.docs == 'commitments') _scheduleCommitments();
       if (c.docs == 'contacts') _applyFocus();
@@ -139,6 +142,7 @@ class AppController extends ChangeNotifier {
     // Live-Abgleich: anderes Gerät hat Einstellungen geändert → sofort abgleichen (Design, Liste, Schrift …)
     PushNotifications.instance.onSyncRequested = () => unawaited(syncCloud());
     _scheduleBirthdays();
+    scheduleEventReminders(delay: const Duration(seconds: 8));
     scheduleWeeklyReport();
     // Angezeigte Fehler (Sync, Senden …) auch ins Diagnose-Protokoll für „Problem melden“
     errors.addListener(() {
@@ -157,6 +161,9 @@ class AppController extends ChangeNotifier {
   final CloudService cloud;
   final UserData data;
   final BirthdayReminders? birthdays;
+
+  /// Erinnerungen an Termine (Kalender)
+  final EventReminders? events;
   final WeeklyReport? weekly;
   late final PurchaseService purchases;
   late final ScheduledSender sender;
@@ -1390,6 +1397,22 @@ class AppController extends ChangeNotifier {
     if (w == null) return;
     _weeklyTimer?.cancel();
     _weeklyTimer = Timer(const Duration(seconds: 3), () => w.reschedule(cloud.store, enabled: weeklyReportOn).catchError((Object _) {}));
+  }
+
+  Timer? _eventTimer;
+
+  /// Termin-Erinnerungen der nächsten 14 Tage neu planen (alle Kalender: Angaro, Konten, Abos)
+  void scheduleEventReminders({Duration delay = const Duration(seconds: 4)}) {
+    final r = events;
+    if (r == null) return;
+    _eventTimer?.cancel();
+    _eventTimer = Timer(delay, () async {
+      try {
+        final now = DateTime.now();
+        final (list, _) = await CalendarRepo(this).loadRange(now, now.add(const Duration(days: EventReminders.days)));
+        await r.reschedule([for (final u in list) u.ev], now: now);
+      } catch (_) {/* nächster Versuch bei der nächsten Änderung */}
+    });
   }
 
   void _scheduleBirthdays() {

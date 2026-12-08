@@ -2,6 +2,69 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+/// Bezeichnungen für E-Mail-Adressen, Telefonnummern und Postadressen. Feste Schlüssel werden übersetzt angezeigt,
+/// alles andere ist eine eigene Bezeichnung und erscheint wie eingegeben.
+class ContactLabels {
+  ContactLabels._();
+  static const email = ['home', 'work', 'company', 'other'];
+  static const phone = ['mobile', 'home', 'work', 'company', 'fax', 'other'];
+  static const address = ['home', 'work', 'other'];
+
+  /// vCard-TYPE → Schlüssel
+  static String fromVcf(String params, {bool phone = false}) {
+    final p = params.toUpperCase();
+    if (phone && p.contains('FAX')) return 'fax';
+    if (phone && (p.contains('CELL') || p.contains('MOBILE'))) return 'mobile';
+    if (p.contains('WORK')) return 'work';
+    if (p.contains('HOME')) return 'home';
+    return '';
+  }
+
+  /// Schlüssel → vCard-TYPE (eigene Bezeichnungen als X-ABLabel bleiben außen vor)
+  static String toVcf(String label, {bool phone = false}) => switch (label) {
+        'home' => 'HOME',
+        'work' || 'company' => 'WORK',
+        'mobile' => 'CELL',
+        'fax' => 'FAX',
+        _ => phone ? 'VOICE' : 'INTERNET',
+      };
+}
+
+/// Postadresse (privat, Firma …)
+class PostalAddress {
+  const PostalAddress({this.label = '', this.street = '', this.zip = '', this.city = '', this.region = '', this.country = ''});
+
+  final String label;
+  final String street;
+  final String zip;
+  final String city;
+  final String region;
+  final String country;
+
+  bool get isEmpty => [street, zip, city, region, country].every((s) => s.trim().isEmpty);
+
+  /// Mehrzeilig für die Anzeige
+  String get text => [street.trim(), '${zip.trim()} ${city.trim()}'.trim(), region.trim(), country.trim()].where((s) => s.isNotEmpty).join('\n');
+
+  Map<String, Object?> toJson() => {'label': label, 'street': street, 'zip': zip, 'city': city, 'region': region, 'country': country};
+
+  factory PostalAddress.fromJson(Map<String, Object?> j) => PostalAddress(
+        label: j['label'] as String? ?? '',
+        street: j['street'] as String? ?? '',
+        zip: j['zip'] as String? ?? '',
+        city: j['city'] as String? ?? '',
+        region: j['region'] as String? ?? '',
+        country: j['country'] as String? ?? '',
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is PostalAddress && other.label == label && other.street == street && other.zip == zip && other.city == city && other.region == region && other.country == country;
+
+  @override
+  int get hashCode => Object.hash(label, street, zip, city, region, country);
+}
+
 /// Ein Eintrag im Angaro-Adressbuch (wird verschlüsselt abgeglichen).
 class Contact {
   Contact({
@@ -11,11 +74,20 @@ class Contact {
     this.company = '',
     this.emails = const [],
     this.phones = const [],
+    this.emailLabels = const [],
+    this.phoneLabels = const [],
+    this.addresses = const [],
+    this.department = '',
+    this.position = '',
     this.birthday,
+    this.anniversary,
     this.notes = '',
+    this.tags = const [],
     this.favorite = false,
     this.photo,
     this.birthdayOnly = false,
+    this.deletedAt,
+    this.dav,
     DateTime? modifiedAt,
   })  : id = id ?? newUuid(),
         modifiedAt = modifiedAt ?? DateTime.now();
@@ -26,8 +98,23 @@ class Contact {
   final String company;
   final List<String> emails;
   final List<String> phones;
+
+  /// Bezeichnung je E-Mail-Adresse bzw. Telefonnummer (gleiche Reihenfolge; '' = ohne)
+  final List<String> emailLabels;
+  final List<String> phoneLabels;
+
+  /// Postadressen (privat, Firma …)
+  final List<PostalAddress> addresses;
+  final String department;
+  final String position;
   final Birthday? birthday;
+
+  /// Jahrestag (z. B. Hochzeitstag) – Jahr optional
+  final Birthday? anniversary;
   final String notes;
+
+  /// Gruppen (Familie, Team …) – auch als Verteiler beim Schreiben
+  final List<String> tags;
   final bool favorite;
 
   /// Eigenes Bild (Foto bzw. Firmenlogo) als data:-URL, klein (≈128 px). Hat Vorrang vor
@@ -37,15 +124,26 @@ class Contact {
   /// Nur für die Geburtstagserinnerung gespeichert (Liste „Geburtstage“, nicht „Kontakte“)
   final bool birthdayOnly;
 
+  /// Im Papierkorb seit (null = aktiv). Nach 30 Tagen endgültig gelöscht.
+  final DateTime? deletedAt;
+
+  bool get isDeleted => deletedAt != null;
+
+  /// Abgleich mit dem Adressbuch des Mail-Kontos (CardDAV, im Webmailer) – unverändert mitführen
+  final Map<String, Object?>? dav;
+
+  String emailLabel(int i) => i < emailLabels.length ? emailLabels[i] : '';
+  String phoneLabel(int i) => i < phoneLabels.length ? phoneLabels[i] : '';
+
   /// Gehört zu den Geburtstagen statt zu den Kontakten: ausdrücklich so gespeichert – oder nur
   /// Name + Geburtstag ohne Adresse, Telefon und Firma (ältere Einträge).
   bool get isBirthdayOnly =>
-      birthday != null && (birthdayOnly || (emails.isEmpty && phones.isEmpty && company.trim().isEmpty));
+      birthday != null && (birthdayOnly || (emails.isEmpty && phones.isEmpty && company.trim().isEmpty && addresses.isEmpty));
 
   /// Nur Name und Geburtstag eingegeben → eindeutig ein Geburtstag
   static bool onlyNameAndBirthday({required Birthday? birthday, required List<String> emails, required List<String> phones,
-          required String company, required String notes, String? photo}) =>
-      birthday != null && emails.isEmpty && phones.isEmpty && company.trim().isEmpty && notes.trim().isEmpty && photo == null;
+          required String company, required String notes, String? photo, List<PostalAddress> addresses = const []}) =>
+      birthday != null && emails.isEmpty && phones.isEmpty && company.trim().isEmpty && notes.trim().isEmpty && photo == null && addresses.isEmpty;
   final DateTime modifiedAt;
 
   /// Bilddaten aus [photo] (oder null)
@@ -69,19 +167,35 @@ class Contact {
 
   String get sortKey => (lastName.isNotEmpty ? lastName : displayName).toLowerCase();
 
+  /// Alles, was die Suche durchsucht
+  String get searchText => [
+        firstName, lastName, company, department, position, notes, ...emails, ...phones, ...tags,
+        for (final a in addresses) a.text,
+      ].join(' ').toLowerCase();
+
   Contact copyWith({
     String? firstName,
     String? lastName,
     String? company,
     List<String>? emails,
     List<String>? phones,
+    List<String>? emailLabels,
+    List<String>? phoneLabels,
+    List<PostalAddress>? addresses,
+    String? department,
+    String? position,
     Birthday? birthday,
     bool clearBirthday = false,
+    Birthday? anniversary,
+    bool clearAnniversary = false,
     String? notes,
+    List<String>? tags,
     bool? favorite,
     String? photo,
     bool clearPhoto = false,
     bool? birthdayOnly,
+    DateTime? deletedAt,
+    bool restore = false,
   }) =>
       Contact(
         id: id,
@@ -90,11 +204,20 @@ class Contact {
         company: company ?? this.company,
         emails: emails ?? this.emails,
         phones: phones ?? this.phones,
+        emailLabels: emailLabels ?? this.emailLabels,
+        phoneLabels: phoneLabels ?? this.phoneLabels,
+        addresses: addresses ?? this.addresses,
+        department: department ?? this.department,
+        position: position ?? this.position,
         birthday: clearBirthday ? null : (birthday ?? this.birthday),
+        anniversary: clearAnniversary ? null : (anniversary ?? this.anniversary),
         notes: notes ?? this.notes,
+        tags: tags ?? this.tags,
         favorite: favorite ?? this.favorite,
         photo: clearPhoto ? null : (photo ?? this.photo),
         birthdayOnly: birthdayOnly ?? this.birthdayOnly,
+        deletedAt: restore ? null : (deletedAt ?? this.deletedAt),
+        dav: dav,
       );
 
   Map<String, Object?> toJson() => {
@@ -103,26 +226,46 @@ class Contact {
         'company': company,
         'emails': emails,
         'phones': phones,
+        if (emailLabels.any((l) => l.isNotEmpty)) 'emailLabels': emailLabels,
+        if (phoneLabels.any((l) => l.isNotEmpty)) 'phoneLabels': phoneLabels,
+        if (addresses.isNotEmpty) 'addresses': [for (final a in addresses) a.toJson()],
+        if (department.isNotEmpty) 'department': department,
+        if (position.isNotEmpty) 'position': position,
         'birthday': birthday?.toJson(),
+        if (anniversary != null) 'anniversary': anniversary!.toJson(),
         'notes': notes,
+        if (tags.isNotEmpty) 'tags': tags,
         'favorite': favorite,
         if (photo != null) 'photo': photo,
         if (birthdayOnly) 'birthdayOnly': true,
+        if (deletedAt != null) 'deletedAt': deletedAt!.millisecondsSinceEpoch,
+        if (dav != null) 'dav': dav,
         'modifiedAt': modifiedAt.millisecondsSinceEpoch,
       };
+
+  static List<String> _strings(Object? v) => [for (final x in (v as List? ?? const [])) if (x is String) x];
 
   factory Contact.fromJson(String id, Map<String, Object?> j) => Contact(
         id: id,
         firstName: j['firstName'] as String? ?? '',
         lastName: j['lastName'] as String? ?? '',
         company: j['company'] as String? ?? '',
-        emails: (j['emails'] as List?)?.cast<String>() ?? const [],
-        phones: (j['phones'] as List?)?.cast<String>() ?? const [],
+        emails: _strings(j['emails']),
+        phones: _strings(j['phones']),
+        emailLabels: _strings(j['emailLabels']),
+        phoneLabels: _strings(j['phoneLabels']),
+        addresses: [for (final a in (j['addresses'] as List? ?? const [])) if (a is Map) PostalAddress.fromJson(a.cast())],
+        department: j['department'] as String? ?? '',
+        position: j['position'] as String? ?? '',
         birthday: j['birthday'] == null ? null : Birthday.fromJson(j['birthday'] as Map<String, Object?>),
+        anniversary: j['anniversary'] is Map ? Birthday.fromJson((j['anniversary'] as Map).cast()) : null,
         notes: j['notes'] as String? ?? '',
+        tags: _strings(j['tags']),
         favorite: j['favorite'] as bool? ?? false,
         birthdayOnly: j['birthdayOnly'] == true,
         photo: j['photo'] is String && (j['photo'] as String).startsWith('data:image/') ? j['photo'] as String : null,
+        deletedAt: j['deletedAt'] is int ? DateTime.fromMillisecondsSinceEpoch(j['deletedAt'] as int) : null,
+        dav: j['dav'] is Map ? (j['dav'] as Map).cast<String, Object?>() : null,
         modifiedAt: j['modifiedAt'] == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(j['modifiedAt'] as int),
@@ -271,6 +414,14 @@ class ImportedContact {
     this.phones = const [],
     this.birthday,
     this.photo,
+    this.emailLabels = const [],
+    this.phoneLabels = const [],
+    this.addresses = const [],
+    this.department = '',
+    this.position = '',
+    this.anniversary,
+    this.notes = '',
+    this.tags = const [],
   });
 
   final String firstName;
@@ -280,6 +431,14 @@ class ImportedContact {
   final List<String> phones;
   final Birthday? birthday;
   final String? photo; // data:image/png;base64,…
+  final List<String> emailLabels;
+  final List<String> phoneLabels;
+  final List<PostalAddress> addresses;
+  final String department;
+  final String position;
+  final Birthday? anniversary;
+  final String notes;
+  final List<String> tags;
 
   bool get hasEmail => emails.any((e) => e.trim().isNotEmpty);
 
@@ -338,9 +497,10 @@ class VcfImport {
     final out = <ImportedContact>[];
     final cards = _unfold(text).split(RegExp('BEGIN:VCARD', caseSensitive: false)).skip(1);
     for (final card in cards) {
-      var first = '', last = '', fn = '', company = '';
-      final emails = <String>[], phones = <String>[];
-      Birthday? birthday;
+      var first = '', last = '', fn = '', company = '', department = '', position = '', notes = '';
+      final emails = <String>[], phones = <String>[], emailLabels = <String>[], phoneLabels = <String>[], tags = <String>[];
+      final addresses = <PostalAddress>[];
+      Birthday? birthday, anniversary;
       String? photo;
       for (final raw in card.split('\n')) {
         final i = raw.indexOf(':');
@@ -360,12 +520,38 @@ class VcfImport {
             fn = _esc(value).trim();
           case 'EMAIL':
             final e = _esc(value).replaceFirst(RegExp('^mailto:', caseSensitive: false), '').trim().toLowerCase();
-            if (e.contains('@') && !emails.contains(e)) emails.add(e);
+            if (e.contains('@') && !emails.contains(e)) {
+              emails.add(e);
+              emailLabels.add(ContactLabels.fromVcf(params));
+            }
           case 'TEL':
             final t = _esc(value).replaceFirst(RegExp('^tel:', caseSensitive: false), '').trim();
-            if (t.isNotEmpty && !phones.contains(t)) phones.add(t);
+            if (t.isNotEmpty && !phones.contains(t)) {
+              phones.add(t);
+              phoneLabels.add(ContactLabels.fromVcf(params, phone: true));
+            }
+          case 'ADR':
+            // Postfach;erweitert;Straße;Ort;Region;PLZ;Land
+            final a = value.split(RegExp(r'(?<!\\);')).map(_esc).toList();
+            String at(int i) => i < a.length ? a[i].trim() : '';
+            final adr = PostalAddress(label: ContactLabels.fromVcf(params), street: [at(2), at(1)].where((x) => x.isNotEmpty).join(', '),
+                city: at(3), region: at(4), zip: at(5), country: at(6));
+            if (!adr.isEmpty) addresses.add(adr);
           case 'ORG':
-            company = _esc(value.split(';').first).trim();
+            final o = value.split(';');
+            company = _esc(o.first).trim();
+            if (o.length > 1) department = _esc(o[1]).trim();
+          case 'TITLE':
+            position = _esc(value).trim();
+          case 'NOTE':
+            notes = _esc(value).trim();
+          case 'CATEGORIES':
+            for (final t in value.split(',').map(_esc).map((x) => x.trim())) {
+              if (t.isNotEmpty && !tags.contains(t)) tags.add(t);
+            }
+          case 'ANNIVERSARY':
+          case 'X-ANNIVERSARY':
+            anniversary = _birthday(value);
           case 'BDAY':
             birthday = _birthday(value);
           case 'PHOTO':
@@ -384,7 +570,9 @@ class VcfImport {
         first = p.join(' ');
       }
       if (first.isEmpty && last.isEmpty && company.isEmpty && emails.isEmpty) continue;
-      out.add(ImportedContact(firstName: first, lastName: last, company: company, emails: emails, phones: phones, birthday: birthday, photo: photo));
+      out.add(ImportedContact(firstName: first, lastName: last, company: company, emails: emails, phones: phones, birthday: birthday, photo: photo,
+          emailLabels: emailLabels, phoneLabels: phoneLabels, addresses: addresses, department: department, position: position,
+          anniversary: anniversary, notes: notes, tags: tags.where((t) => t.toLowerCase() != 'favoriten' && t.toLowerCase() != 'favorites').toList()));
     }
     return out;
   }
@@ -400,37 +588,50 @@ class ContactImport {
 
   static String _key(String first, String last) => '$first $last'.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  static Contact _of(ImportedContact f) => Contact(
-        firstName: f.firstName.trim(),
-        lastName: f.lastName.trim(),
-        company: f.company.trim(),
-        emails: [for (final e in f.emails) if (e.trim().isNotEmpty) e.trim()],
-        phones: [for (final p in f.phones) if (p.trim().isNotEmpty) p.trim()],
-        birthday: f.birthday,
-        photo: f.photo,
-        birthdayOnly: !f.hasEmail,
-      );
+  static Contact _of(ImportedContact f) {
+    final emails = <String>[], emailLabels = <String>[], phones = <String>[], phoneLabels = <String>[];
+    for (var i = 0; i < f.emails.length; i++) {
+      if (f.emails[i].trim().isEmpty) continue;
+      emails.add(f.emails[i].trim());
+      emailLabels.add(i < f.emailLabels.length ? f.emailLabels[i] : '');
+    }
+    for (var i = 0; i < f.phones.length; i++) {
+      if (f.phones[i].trim().isEmpty) continue;
+      phones.add(f.phones[i].trim());
+      phoneLabels.add(i < f.phoneLabels.length ? f.phoneLabels[i] : '');
+    }
+    return Contact(
+      firstName: f.firstName.trim(),
+      lastName: f.lastName.trim(),
+      company: f.company.trim(),
+      emails: emails,
+      phones: phones,
+      emailLabels: emailLabels,
+      phoneLabels: phoneLabels,
+      addresses: f.addresses,
+      department: f.department,
+      position: f.position,
+      birthday: f.birthday,
+      anniversary: f.anniversary,
+      notes: f.notes,
+      tags: f.tags,
+      photo: f.photo,
+      birthdayOnly: !f.hasEmail,
+    );
+  }
 
   /// [merged] mit der ID von [keep] (beim Zusammenführen kann sonst die ID des neuen Eintrags gewinnen)
-  static Contact _withId(Contact keep, Contact merged) => Contact(
-        id: keep.id,
-        firstName: merged.firstName,
-        lastName: merged.lastName,
-        company: merged.company,
-        emails: merged.emails,
-        phones: merged.phones,
-        birthday: merged.birthday,
-        notes: merged.notes,
-        favorite: merged.favorite,
-        photo: merged.photo,
-        birthdayOnly: merged.birthdayOnly,
-      );
+  static Contact _withId(Contact keep, Contact merged) => Contact.fromJson(keep.id, merged.toJson());
 
   static bool _same(Contact a, Contact b) =>
       a.firstName == b.firstName && a.lastName == b.lastName && a.company == b.company &&
       a.emails.join('\n') == b.emails.join('\n') && a.phones.join('\n') == b.phones.join('\n') &&
       a.birthday?.day == b.birthday?.day && a.birthday?.month == b.birthday?.month && a.birthday?.year == b.birthday?.year &&
-      a.photo == b.photo && a.birthdayOnly == b.birthdayOnly;
+      a.photo == b.photo && a.birthdayOnly == b.birthdayOnly &&
+      a.emailLabels.join('\n') == b.emailLabels.join('\n') && a.phoneLabels.join('\n') == b.phoneLabels.join('\n') &&
+      a.addresses.length == b.addresses.length && [for (var i = 0; i < a.addresses.length; i++) a.addresses[i] == b.addresses[i]].every((x) => x) &&
+      a.department == b.department && a.position == b.position && a.notes == b.notes && a.tags.join('\n') == b.tags.join('\n') &&
+      a.anniversary?.day == b.anniversary?.day && a.anniversary?.month == b.anniversary?.month && a.anniversary?.year == b.anniversary?.year;
 
   /// Gleicher Name oder gleiche E-Mail = derselbe Kontakt → Angaben ergänzen statt doppelt anlegen.
   /// Einträge ohne E-Mail und ohne Geburtstag werden übersprungen.
@@ -546,18 +747,47 @@ class ContactDuplicates {
     final sorted = [...group]..sort((a, b) => _score(b).compareTo(_score(a)));
     final main = sorted.first;
     String pick(String Function(Contact) f) => sorted.map(f).firstWhere((s) => s.trim().isNotEmpty, orElse: () => '');
-    final emails = <String>[];
+    final emails = <String>[], emailLabels = <String>[];
     for (final c in sorted) {
-      for (final e in c.emails) {
-        if (e.trim().isNotEmpty && !emails.any((x) => x.toLowerCase() == e.trim().toLowerCase())) emails.add(e.trim());
+      for (var i = 0; i < c.emails.length; i++) {
+        final e = c.emails[i].trim();
+        final at = emails.indexWhere((x) => x.toLowerCase() == e.toLowerCase());
+        if (e.isEmpty) continue;
+        if (at < 0) {
+          emails.add(e);
+          emailLabels.add(c.emailLabel(i));
+        } else if (emailLabels[at].isEmpty) {
+          emailLabels[at] = c.emailLabel(i);
+        }
       }
     }
-    final phones = <String>[];
-    final seenPhones = <String>{};
+    final phones = <String>[], phoneLabels = <String>[];
+    final seenPhones = <String>[];
     for (final c in sorted) {
-      for (final p in c.phones) {
+      for (var i = 0; i < c.phones.length; i++) {
+        final p = c.phones[i];
         final k = _phone(p).isEmpty ? p.trim() : _phone(p);
-        if (p.trim().isNotEmpty && seenPhones.add(k)) phones.add(p.trim());
+        if (p.trim().isEmpty) continue;
+        final at = seenPhones.indexOf(k);
+        if (at < 0) {
+          seenPhones.add(k);
+          phones.add(p.trim());
+          phoneLabels.add(c.phoneLabel(i));
+        } else if (phoneLabels[at].isEmpty) {
+          phoneLabels[at] = c.phoneLabel(i);
+        }
+      }
+    }
+    final addresses = <PostalAddress>[];
+    for (final c in sorted) {
+      for (final a in c.addresses) {
+        if (!addresses.any((x) => x.text.toLowerCase() == a.text.toLowerCase())) addresses.add(a);
+      }
+    }
+    final tags = <String>[];
+    for (final c in sorted) {
+      for (final t in c.tags) {
+        if (!tags.any((x) => x.toLowerCase() == t.toLowerCase())) tags.add(t);
       }
     }
     final notes = <String>[];
@@ -572,11 +802,52 @@ class ContactDuplicates {
       company: pick((c) => c.company),
       emails: emails,
       phones: phones,
+      emailLabels: emailLabels,
+      phoneLabels: phoneLabels,
+      addresses: addresses,
+      department: pick((c) => c.department),
+      position: pick((c) => c.position),
+      tags: tags,
+      anniversary: sorted.map((c) => c.anniversary).firstWhere((b) => b != null, orElse: () => null),
       notes: notes.join('\n\n'),
       favorite: group.any((c) => c.favorite),
       photo: photo,
       birthday: birthday,
       birthdayOnly: group.every((c) => c.birthdayOnly),
     );
+  }
+}
+
+/// vCard 3.0 eines Kontakts schreiben (gleich wie der Webmailer) – z. B. für den QR-Code der Visitenkarte.
+class VcfExport {
+  static String _esc(String s) => s.replaceAll('\\', '\\\\').replaceAll(';', '\;').replaceAll(',', '\\,').replaceAll(RegExp(r'\r?\n'), '\\n');
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  /// [compact]: ohne Notizen, Gruppen und Jahrestag (kleiner QR-Code)
+  static String write(Contact c, {bool compact = false}) {
+    final fn = '${c.firstName} ${c.lastName}'.trim().isNotEmpty ? '${c.firstName} ${c.lastName}'.trim() : (c.company.isNotEmpty ? c.company : (c.emails.firstOrNull ?? ''));
+    final l = <String>['BEGIN:VCARD', 'VERSION:3.0', 'UID:${c.id}', 'N:${_esc(c.lastName)};${_esc(c.firstName)};;;', 'FN:${_esc(fn)}'];
+    if (c.company.isNotEmpty || c.department.isNotEmpty) l.add('ORG:${_esc(c.company)}${c.department.isNotEmpty ? ';${_esc(c.department)}' : ''}');
+    if (c.position.isNotEmpty) l.add('TITLE:${_esc(c.position)}');
+    for (var i = 0; i < c.emails.length; i++) {
+      final t = ContactLabels.toVcf(c.emailLabel(i));
+      l.add('EMAIL;TYPE=INTERNET${t != 'INTERNET' ? ',$t' : ''}${i == 0 ? ',PREF' : ''}:${c.emails[i]}');
+    }
+    for (var i = 0; i < c.phones.length; i++) {
+      l.add('TEL;TYPE=${ContactLabels.toVcf(c.phoneLabel(i), phone: true)}:${_esc(c.phones[i])}');
+    }
+    for (final a in c.addresses) {
+      l.add('ADR;TYPE=${a.label == 'work' ? 'WORK' : a.label == 'home' ? 'HOME' : 'OTHER'}:;;${_esc(a.street)};${_esc(a.city)};${_esc(a.region)};${_esc(a.zip)};${_esc(a.country)}');
+    }
+    final b = c.birthday;
+    if (b != null) l.add(b.year != null ? 'BDAY:${b.year}-${_two(b.month)}-${_two(b.day)}' : 'BDAY:--${_two(b.month)}${_two(b.day)}');
+    if (!compact) {
+      final a = c.anniversary;
+      if (a != null) l.add(a.year != null ? 'ANNIVERSARY:${a.year}-${_two(a.month)}-${_two(a.day)}' : 'ANNIVERSARY:--${_two(a.month)}${_two(a.day)}');
+      if (c.notes.isNotEmpty) l.add('NOTE:${_esc(c.notes)}');
+      if (c.tags.isNotEmpty) l.add('CATEGORIES:${c.tags.map(_esc).join(',')}');
+    }
+    l.add('END:VCARD');
+    return '${l.join('\r\n')}\r\n';
   }
 }

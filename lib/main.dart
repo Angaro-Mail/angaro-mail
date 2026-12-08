@@ -22,6 +22,7 @@ import 'services/update_check.dart';
 import 'ui/weekly_report_screen.dart';
 import 'ui/composer_screen.dart';
 import 'ui/contacts_screen.dart';
+import 'calendar/calendar_view.dart' show CalendarScreen;
 import 'l10n/tr.dart';
 import 'package:quick_actions/quick_actions.dart';
 
@@ -117,6 +118,16 @@ Future<void> main(List<String> args) async {
     final contact = AppRuntime.env.data.contact(id);
     final ctx = AngaroApp.navigatorKey.currentContext;
     if (contact != null && ctx != null) ContactEditScreen.open(ctx, contact: contact);
+  });
+  // Termin-Erinnerung angetippt: Kalender öffnen
+  MailNotifications.instance.eventTaps.listen((_) {
+    final ctx = AngaroApp.navigatorKey.currentContext;
+    if (ctx == null) return;
+    if (MediaQuery.sizeOf(ctx).width >= 1100) {
+      AppRuntime.controller.setPage('calendar');
+    } else {
+      unawaited(CalendarScreen.open(ctx));
+    }
   });
   // „Glückwunsch senden“ in der Geburtstags-Erinnerung: Auswahl Mail/WhatsApp/Nachricht wie in der App
   void greet(String id) {

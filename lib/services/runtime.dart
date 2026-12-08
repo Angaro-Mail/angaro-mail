@@ -6,6 +6,7 @@ import 'package:angaro_core/angaro_core.dart';
 import '../app.dart';
 import '../state/app_controller.dart';
 import 'birthday_reminders.dart';
+import 'event_reminders.dart';
 import 'desktop_tray.dart';
 import 'environment.dart';
 import 'errors.dart';
@@ -52,6 +53,7 @@ class AppRuntime {
       cloud: e.cloud,
       data: e.data,
       birthdays: BirthdayReminders(MailNotifications.instance.plugin),
+      events: EventReminders(MailNotifications.instance.plugin),
       weekly: WeeklyReport(MailNotifications.instance.plugin),
     );
     controller.addListener(_guard);
