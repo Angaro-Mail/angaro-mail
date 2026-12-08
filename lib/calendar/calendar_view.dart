@@ -1158,7 +1158,7 @@ class _EventDetails extends StatelessWidget {
         Text(whenText(e), style: TextStyle(color: a.text, fontWeight: FontWeight.w600)),
         // Termin in einer anderen Zeitzone: dortige Uhrzeit dazu
         if (!e.allDay && zoneOf(e.tz) != null && zonedWall(e.start, e.tz!).hour != DateTime.fromMillisecondsSinceEpoch(e.start).hour)
-          Text('${e.tz!.replaceAll('_', ' ')}: ${clockTime(zonedWall(e.start, e.tz!))} – ${clockTime(zonedWall(e.end, e.tz!))}', style: TextStyle(color: a.sub, fontSize: 13)),
+          Text('${zoneName(e.tz!, Tr.lang)}: ${clockTime(zonedWall(e.start, e.tz!))} – ${clockTime(zonedWall(e.end, e.tz!))}', style: TextStyle(color: a.sub, fontSize: 13)),
         if (e.rrule != null) Text(tr('Wiederholt sich'), style: TextStyle(color: a.sub, fontSize: 13)),
         const SizedBox(height: 8),
         Row(children: [
@@ -1919,7 +1919,8 @@ class _EventEditorState extends State<_EventEditor> {
             value: _tz,
             items: [
               SelectItem('', tr('Gerätezeit')),
-              for (final z in {...commonZones, if (_tz.isNotEmpty) _tz}) SelectItem(z, z.replaceAll('_', ' ')),
+              for (final z in ({...commonZones, if (_tz.isNotEmpty) _tz}.toList()..sort((x, y) => zoneName(x, Tr.lang).compareTo(zoneName(y, Tr.lang)))))
+                SelectItem(z, zoneName(z, Tr.lang)),
             ],
             onChanged: (v) => setState(() {
               // gleiche Wanduhrzeit, neue Zone
@@ -1979,22 +1980,19 @@ class _EventEditorState extends State<_EventEditor> {
         ),
         if (_repeat == 'CUSTOM') _customRule(a),
         label(tr('Erinnerung')),
-        Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          for (final m in [..._alarms]..sort())
-            InputChip(
-              avatar: const Icon(Icons.notifications_active_outlined, size: 16),
+        // Erinnerungen zum Antippen: gewählte sind hervorgehoben (mehrere möglich)
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final m in ({...(_allDay ? const [0, 1440, 2880, 10080] : const [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080]), ..._alarms}.toList()..sort()))
+            FilterChip(
+              showCheckmark: false,
+              avatar: _alarms.contains(m) ? Icon(Icons.notifications_active_rounded, size: 16, color: a.accent) : null,
               label: Text(alarmLabel(m, allDay: _allDay)),
-              onDeleted: () => setState(() => _alarms = [..._alarms]..remove(m)),
+              selected: _alarms.contains(m),
+              selectedColor: a.accent.withValues(alpha: .16),
+              side: BorderSide(color: _alarms.contains(m) ? a.accent : a.border),
+              shape: const StadiumBorder(),
+              onSelected: (on) => setState(() => _alarms = on ? {..._alarms, m}.toList() : ([..._alarms]..remove(m))),
             ),
-          PopupMenuButton<int>(
-            tooltip: tr('Erinnerung hinzufügen'),
-            onSelected: (m) => setState(() => _alarms = {..._alarms, m}.toList()),
-            itemBuilder: (_) => [
-              for (final m in (_allDay ? const [0, 1440, 2880, 10080] : const [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080]))
-                if (!_alarms.contains(m)) PopupMenuItem(value: m, child: Text(alarmLabel(m, allDay: _allDay))),
-            ],
-            child: Chip(avatar: const Icon(Icons.add_rounded, size: 16), label: Text(_alarms.isEmpty ? tr('Erinnerung hinzufügen') : tr('Weitere'))),
-          ),
         ]),
         label(tr('Anzeigen als')),
         AngaroSelect<String>(

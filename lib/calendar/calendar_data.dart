@@ -12,6 +12,7 @@ import '../l10n/tr.dart';
 import '../services/home_widgets.dart';
 import '../state/app_controller.dart';
 import 'holidays.dart';
+export 'zones.dart';
 
 const angaroCal = 'angaro';
 const angaroColor = Color(0xFF6247FF);
@@ -237,16 +238,6 @@ UiEvent? conflictOf(CalEvent e, Iterable<UiEvent> others, {String? ignoreUid}) {
 }
 
 // ------------------------------------------------------------ Zeitzonen
-
-/// Häufige Zeitzonen für die Auswahl im Editor
-const commonZones = [
-  'Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich', 'Europe/Rome', 'Europe/Paris', 'Europe/Madrid', 'Europe/Lisbon', 'Europe/London', 'Europe/Dublin',
-  'Europe/Amsterdam', 'Europe/Brussels', 'Europe/Warsaw', 'Europe/Prague', 'Europe/Stockholm', 'Europe/Copenhagen', 'Europe/Helsinki', 'Europe/Athens',
-  'Europe/Istanbul', 'Europe/Kyiv', 'Europe/Moscow', 'Atlantic/Reykjavik', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
-  'America/Toronto', 'America/Mexico_City', 'America/Sao_Paulo', 'America/Buenos_Aires', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Lagos',
-  'Asia/Dubai', 'Asia/Kolkata', 'Asia/Bangkok', 'Asia/Singapore', 'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Tokyo', 'Asia/Seoul',
-  'Australia/Perth', 'Australia/Sydney', 'Pacific/Auckland', 'UTC',
-];
 
 bool _tzReady = false;
 

@@ -1333,7 +1333,7 @@ class MyCardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
     final a = AngaroColors.of(context);
-    final list = c.contacts.where((x) => !x.birthdayOnly).toList()..sort((x, y) => displayNameOf(x).toLowerCase().compareTo(displayNameOf(y).toLowerCase()));
+    final list = c.contacts.where((x) => !x.birthdayOnly || x.id == c.data.myCardId).toList()..sort((x, y) => displayNameOf(x).toLowerCase().compareTo(displayNameOf(y).toLowerCase()));
     final me = list.where((x) => x.id == c.data.myCardId).firstOrNull;
     return AngaroBackdrop(
         child: Scaffold(
