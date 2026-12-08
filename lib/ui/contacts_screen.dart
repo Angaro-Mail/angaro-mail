@@ -474,7 +474,30 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
     _anniversary = c?.anniversary;
     _favorite = c?.favorite ?? false;
     _photo = c?.photo;
+    _initial = _sig;
   }
+
+  /// Stand beim Öffnen – „Sichern“ erscheint erst, wenn sich etwas geändert hat
+  late final String _initial;
+  String get _sig => [
+        _first.text.trim(), _last.text.trim(), _company.text.trim(), _department.text.trim(), _position.text.trim(), _notes.text.trim(),
+        for (final r in [..._emails, ..._phones]) '${r.label}=${r.ctrl.text.trim()}',
+        '#${_emails.length}/${_phones.length}',
+        for (final a in _addresses) a.value.toJson().toString(),
+        _tags.join('|'), _birthday?.toJson().toString(), _anniversary?.toJson().toString(), '$_favorite', _photo?.length, _photo?.hashCode,
+      ].join('\u0001');
+
+  /// Geändert? Neu (auch vorausgefüllt, z. B. „Zu Kontakten“): sobald etwas drinsteht
+  bool get _dirty => widget.contact == null
+      ? [_first, _last, _company, ..._emails.map((r) => r.ctrl), ..._phones.map((r) => r.ctrl)].any((x) => x.text.trim().isNotEmpty) || _birthday != null
+      : _sig != _initial;
+
+  /// alle Textfelder – bei jeder Eingabe neu prüfen
+  Listenable get _fields => Listenable.merge([
+        _first, _last, _company, _department, _position, _notes,
+        for (final r in [..._emails, ..._phones]) r.ctrl,
+        for (final a in _addresses) ...[a.street, a.zip, a.city, a.region, a.country],
+      ]);
 
   /// Bild wählen → quadratisch zuschneiden, auf 160 px verkleinern (PNG, als data:-URL im Kontakt)
   Future<void> _pickPhoto() async {
@@ -832,9 +855,15 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                 PopupMenuItem(value: 'del', child: Row(children: [const Icon(Icons.delete_outline, size: 20, color: Color(0xFFB3412E)), const SizedBox(width: 12), Text(tr('Löschen'), style: const TextStyle(color: Color(0xFFB3412E)))])),
               ],
             ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton(onPressed: _save, child: Text(tr('Sichern'))),
+          // nur bei Änderungen
+          ListenableBuilder(
+            listenable: _fields,
+            builder: (ctx, child) => !_dirty
+                ? const SizedBox(width: 8)
+                : Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilledButton(onPressed: _save, child: Text(tr('Sichern'))),
+                  ),
           ),
         ],
       ),
