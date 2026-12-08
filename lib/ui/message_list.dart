@@ -2120,7 +2120,7 @@ class _TrustRingState extends State<TrustRing> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final verdict = widget.verdict;
     final color = switch (verdict) {
-      TrustVerdict.warn => const Color(0xFFD49B0B),
+      TrustVerdict.warn => const Color(0xFFF2A100), // kräftiges Gelb-Orange – das frühere Senfgelb ging neben dem Logo-Rand unter
       TrustVerdict.danger => const Color(0xFFD7261E),
       _ => null,
     };
@@ -2134,7 +2134,21 @@ class _TrustRingState extends State<TrustRing> with SingleTickerProviderStateMix
         height: widget.size,
         child: Stack(clipBehavior: Clip.none, children: [
           widget.child,
-          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 2.5))))),
+          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 3))))),
+          // Auffällig: ruhiges Abzeichen mit „!“ (ohne Puls) – nur der Ring allein war zu unauffällig
+          if (verdict == TrustVerdict.warn)
+            Positioned(
+              right: -5,
+              bottom: -5,
+              child: IgnorePointer(
+                child: Container(
+                  width: badge,
+                  height: badge,
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: k.pane, width: 2)),
+                  child: const Icon(Icons.priority_high_rounded, size: 13, color: Colors.white),
+                ),
+              ),
+            ),
           if (verdict == TrustVerdict.danger)
             Positioned(
               right: -5,
