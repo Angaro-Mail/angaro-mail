@@ -287,7 +287,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
         ] else ...[
         if (favorites.isNotEmpty) ...[
           _Section(tr('Favoriten')),
-          for (final x in favorites) _ContactTile(contact: x),
+          for (final x in favorites) _ContactTile(contact: x, lastFirst: !byFirst),
         ],
         Row(children: [
           Expanded(child: _Section(q.isEmpty ? tr('Alle ({length})', {'length': list.length}) : tr('Treffer'))),
@@ -321,7 +321,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
-        for (final x in list) _ContactTile(contact: x),
+        for (final x in list) _ContactTile(contact: x, lastFirst: !byFirst),
         ],
       ]),
       )),
@@ -380,9 +380,12 @@ class _Section extends StatelessWidget {
 }
 
 class _ContactTile extends StatelessWidget {
-  const _ContactTile({required this.contact});
+  const _ContactTile({required this.contact, this.lastFirst = false});
 
   final Contact contact;
+
+  /// Sortiert nach Nachname: „Nachname Vorname“ anzeigen
+  final bool lastFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -401,7 +404,7 @@ class _ContactTile extends StatelessWidget {
         Expanded(
           // ohne zweite Zeile keine leere Unterzeile – sonst sitzt der Name über der Mitte des Bilds
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(contact.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
+            Text(lastFirst && contact.firstName.isNotEmpty && contact.lastName.isNotEmpty ? '${contact.lastName} ${contact.firstName}' : contact.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: k.text)),
             if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
           ]),
@@ -1297,23 +1300,12 @@ class ContactQr extends StatelessWidget {
 }
 
 Future<void> showContactQr(BuildContext context, Contact c) {
-  final app = AppScope.read(context);
-  final data = app.data;
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(displayNameOf(c)),
       content: ContactQr(contact: c),
       actions: [
-        if (data.myCardId != c.id)
-          TextButton(
-            onPressed: () {
-              data.myCardId = c.id;
-              app.dataChanged();
-              Navigator.pop(ctx);
-            },
-            child: Text(tr('Als meine Visitenkarte verwenden')),
-          ),
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Schließen'))),
       ],
     ),
