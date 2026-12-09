@@ -569,7 +569,7 @@ class IntegrationsView extends StatelessWidget {
           trailing: !supported
               ? TagChip(tr('Nur Apple'))
               : !pro
-                  ? const TagChip('Pro', tone: TagTone.gold)
+                  ? const ProPill()
                   : Switch.adaptive(value: value, onChanged: onChanged),
         );
     return KitPane(children: [
@@ -602,7 +602,7 @@ class IntegrationsView extends StatelessWidget {
         subtitle: msConnected ? tr('Verbunden') : tr('Einmal verbinden – gilt auf allen deinen Geräten. Die Anmeldung bleibt verschlüsselt bei dir.'),
         subtitleLines: 3,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: msConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -635,7 +635,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: zoomConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -653,7 +653,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: meetConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -671,7 +671,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: todoistConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -689,7 +689,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: evernoteConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -707,7 +707,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: notionConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -725,7 +725,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: dropboxConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -743,7 +743,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: driveConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -761,7 +761,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: boxConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -779,7 +779,7 @@ class IntegrationsView extends StatelessWidget {
         subtitleLines: 3,
         divider: false,
         trailing: !pro
-            ? const TagChip('Pro', tone: TagTone.gold)
+            ? const ProPill()
             : PillButton(
                 label: slackConnected ? tr('Trennen') : tr('Verbinden'),
                 small: true,
@@ -1354,7 +1354,7 @@ class _NotifyPaneState extends State<_NotifyPane> {
     final pro = c.has(Extension.focus);
     final f = c.focusPrefs;
     final q = f.quiet;
-    Widget proTag() => const Padding(padding: EdgeInsets.only(left: 8), child: TagChip('Pro', tone: TagTone.gold));
+    Widget proTag() => const Padding(padding: EdgeInsets.only(left: 8), child: const ProPill());
     Future<void> pickTime(bool from) async {
       final parts = (from ? q.from : q.to).split(':');
       final t = await showTimePicker(
@@ -1827,7 +1827,7 @@ class _SignaturesScreen extends StatelessWidget {
       // Standard-Signatur je Mail-Konto – direkt hier (wie im Webmailer), nicht mehr nur unter „Konten“
       for (final acc in c.accounts) _AccountSignature(key: ValueKey(acc.id), account: acc),
       const SizedBox(height: 18),
-      Row(children: [SectionLabel(tr('Weitere Signaturen')), const SizedBox(width: 8), const TagChip('Pro', tone: TagTone.gold)]),
+      Row(children: [SectionLabel(tr('Weitere Signaturen')), const SizedBox(width: 8), const ProPill()]),
       if (!unlocked) const _ProBanner(),
       Text(tr('Wählst du beim Schreiben über „Signatur“ aus.'), style: TextStyle(color: a.sub, fontSize: 13.5)),
       const SizedBox(height: 8),

@@ -145,7 +145,7 @@ class ComposePane extends StatelessWidget {
       Row(children: [
         SectionLabel(tr('Senden rückgängig')),
         const SizedBox(width: 8),
-        const TagChip('Pro', tone: TagTone.gold),
+        const ProPill(),
       ]),
       if (!pro) const _ProNote(),
       _Hint(tr('Nach dem Senden bleibt kurz Zeit, die Mail zurückzuholen – etwa wenn der Anhang fehlt.')),
@@ -307,7 +307,7 @@ class _PgpSectionState extends State<_PgpSection> {
       Row(children: [
         SectionLabel(tr('Verschlüsselung (PGP)')),
         const SizedBox(width: 8),
-        const TagChip('Pro', tone: TagTone.gold),
+        const ProPill(),
       ]),
       if (!pro) const _ProNote(),
       _Hint(tr('Ende-zu-Ende verschlüsselte Mails nach dem OpenPGP-Standard – kompatibel mit Thunderbird, Proton, GnuPG und anderen.')),
@@ -434,7 +434,7 @@ class _SharedFilesState extends State<_SharedFiles> {
       Row(children: [
         SectionLabel(tr('Deine geteilten Dateien')),
         const SizedBox(width: 8),
-        const TagChip('Pro', tone: TagTone.gold),
+        const ProPill(),
       ]),
       if (live == null)
         const Padding(padding: EdgeInsets.all(8), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
@@ -1092,19 +1092,19 @@ class SendersPane extends StatelessWidget {
     return KitPane(children: [
       if (!c.isPro) const _ProNote(),
       _Hint(tr('Blockierte Absender landen im Spam-Ordner, stummgeschaltete melden sich nicht. Gilt auf allen deinen Geräten.')),
-      Row(children: [SectionLabel(tr('Blockierte Absender')), const SizedBox(width: 8), const TagChip('Pro', tone: TagTone.gold)]),
+      Row(children: [SectionLabel(tr('Blockierte Absender')), const SizedBox(width: 8), const ProPill()]),
       if (blocked.isEmpty) _Hint(tr('Niemand blockiert.')),
       for (final e in blocked)
         row(Icons.block_rounded, e, null, tr('Blockierung aufheben'), () => c.blockSender(e, false)),
       const SizedBox(height: 14),
-      Row(children: [SectionLabel(tr('Automatisch aufräumen')), const SizedBox(width: 8), const TagChip('Pro', tone: TagTone.gold)]),
+      Row(children: [SectionLabel(tr('Automatisch aufräumen')), const SizedBox(width: 8), const ProPill()]),
       if (c.expiringSenders.isEmpty) _Hint(tr('Keine Absender.')),
       for (final e in (c.expiringSenders.entries.toList()..sort((a, b) => a.key.compareTo(b.key))))
         row(Icons.timer_outlined, e.key,
             e.value.delete ? tr('nach {n} Tagen löschen', {'n': e.value.days}) : tr('nach {n} Tagen archivieren', {'n': e.value.days}),
             tr('Nicht mehr aufräumen'), () => c.setExpire(e.key, null)),
       const SizedBox(height: 14),
-      Row(children: [SectionLabel(tr('Stummgeschaltete Absender')), const SizedBox(width: 8), const TagChip('Pro', tone: TagTone.gold)]),
+      Row(children: [SectionLabel(tr('Stummgeschaltete Absender')), const SizedBox(width: 8), const ProPill()]),
       if (muted.isEmpty) _Hint(tr('Niemand stummgeschaltet.')),
       for (final m in muted)
         row(Icons.notifications_off_outlined, m.key,

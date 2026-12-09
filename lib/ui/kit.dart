@@ -162,6 +162,31 @@ class TagChip extends StatelessWidget {
 
 enum TagTone { neutral, ok, gold, warn }
 
+/// Pro-Pille: auffällig – Verlauf aus der Farbwelt ins Rosa, Stern, leichtes Leuchten (überall in der App gleich)
+class ProPill extends StatelessWidget {
+  const ProPill({super.key, this.small = false});
+
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: small ? 7 : 9, vertical: small ? 2 : 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        gradient: LinearGradient(colors: [a.accent, Color.lerp(a.accent, const Color(0xFFFF4FA3), .65)!]),
+        boxShadow: [BoxShadow(color: a.accent.withValues(alpha: .40), blurRadius: 10, offset: const Offset(0, 2))],
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.star_rounded, size: small ? 11 : 13, color: Colors.white),
+        const SizedBox(width: 3),
+        Text('PRO', style: TextStyle(color: Colors.white, fontSize: small ? 10 : 11, fontWeight: FontWeight.w800, letterSpacing: .8, height: 1.2)),
+      ]),
+    );
+  }
+}
+
 /// Schalter mit fettem Titel und grauer Erklärung darunter (wie „Externe Bilder blockieren“).
 class ToggleRow extends StatelessWidget {
   const ToggleRow({super.key, required this.title, this.subtitle, required this.value, required this.onChanged, this.locked = false});

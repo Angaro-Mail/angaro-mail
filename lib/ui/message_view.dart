@@ -1833,11 +1833,7 @@ class SenderMenu extends StatelessWidget {
           Flexible(child: Text(label, style: TextStyle(color: color ?? k.text))),
           if (badge && !pro) ...[
             const SizedBox(width: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-              decoration: BoxDecoration(color: k.accent, borderRadius: BorderRadius.circular(999)),
-              child: const Text('Pro', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
-            ),
+            const ProPill(small: true),
           ],
         ]);
     final now = DateTime.now().millisecondsSinceEpoch;
