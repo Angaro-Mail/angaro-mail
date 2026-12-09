@@ -104,7 +104,9 @@ class RichBody extends ChangeNotifier {
   /// ohne Formatierung null – dann geht die Mail wie bisher als reiner Text raus.
   String? html({int? end}) {
     final delta = controller.document.toDelta();
-    final cut = end == null || end >= delta.length ? delta : delta.slice(0, end);
+    // Achtung: delta.length zählt Abschnitte, nicht Zeichen – deshalb die Textlänge selbst ermitteln
+    final chars = delta.operations.fold<int>(0, (n, op) => n + (op.length ?? 0));
+    final cut = end == null || end >= chars ? delta : delta.slice(0, end);
     if (!cut.operations.any((op) => op.attributes?.isNotEmpty ?? false)) return null;
     // leere Zeilen am Ende weglassen (Abstand zur Signatur setzt die Mail selbst)
     return _toHtml(cut).replaceFirst(RegExp(r'(<div><br\s*/?></div>|<br\s*/?>|\s)+$'), '');
