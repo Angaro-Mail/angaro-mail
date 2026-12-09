@@ -1649,4 +1649,6 @@ const nlTexts = <String, String>{
   'Von diesem Absender immer anzeigen': 'Altijd tonen van deze afzender',
   'Probe-Erinnerung in 1 Minute': 'Testherinnering over 1 minuut',
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Komt over een minuut – er zijn {n} meldingen gepland.',
+  '{names} haben {when} Geburtstag': '{names} zijn {when} jarig',
+  '{a} und {b}': '{a} en {b}',
 };

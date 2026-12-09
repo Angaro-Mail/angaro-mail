@@ -1649,4 +1649,6 @@ const en = <String, String>{
   'Von diesem Absender immer anzeigen': 'Always show from this sender',
   'Probe-Erinnerung in 1 Minute': 'Test reminder in 1 minute',
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Arrives in a minute – {n} notifications are scheduled.',
+  '{names} haben {when} Geburtstag': '{names} have birthdays {when}',
+  '{a} und {b}': '{a} and {b}',
 };

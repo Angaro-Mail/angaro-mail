@@ -1649,4 +1649,6 @@ const ptTexts = <String, String>{
   'Von diesem Absender immer anzeigen': 'Mostrar sempre deste remetente',
   'Probe-Erinnerung in 1 Minute': 'Lembrete de teste em 1 minuto',
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Chega dentro de um minuto – estão agendadas {n} notificações.',
+  '{names} haben {when} Geburtstag': '{names} fazem anos {when}',
+  '{a} und {b}': '{a} e {b}',
 };

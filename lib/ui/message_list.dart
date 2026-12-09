@@ -852,7 +852,18 @@ class _BirthdayStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
     final b = items.first;
-    final more = items.length > 1 ? tr(' und {v} weitere', {'v': items.length - 1}) : '';
+    // mehrere am selben Tag: „Anna, Ben und Clara haben heute Geburtstag“ (ohne Alter, ohne Gratulieren)
+    final same = items.where((x) => x.daysAway == b.daysAway).toList();
+    final group = same.length > 1;
+    final rest = items.length - (group ? same.length : 1);
+    final more = rest > 0 ? tr(' und {v} weitere', {'v': rest}) : '';
+    final names = group
+        ? tr('{a} und {b}', {'a': same.take(same.length - 1).map((x) => x.contact.displayName).join(', '), 'b': same.last.contact.displayName})
+        : '';
+    final when = switch (b.daysAway) { 0 => tr('heute'), 1 => tr('morgen'), _ => tr('in {daysAway} Tagen', {'daysAway': b.daysAway}) };
+    // Namen fett: Platzhalter im übersetzten Satz suchen (Stellung je Sprache verschieden)
+    final groupText = tr('{names} haben {when} Geburtstag', {'when': when, 'names': '\u0000'});
+    final cut = groupText.indexOf('\u0000');
     // gut sichtbar: Verlauf in der Farbwelt (Akzent → Rosa) mit Rand und weichem Schatten, wie eine Karte.
     // Wischen zeigt wie bei Mails eine Schaltfläche „Ausblenden“ (weit durchwischen blendet direkt aus).
     final hide = SwipeAction(Icons.visibility_off_outlined, tr('Ausblenden'), const Color(0xFF7B8597), () async => onDismiss(items),
@@ -888,7 +899,21 @@ class _BirthdayStrip extends StatelessWidget {
               const SizedBox(width: 12),
               // Name oben, darunter etwas kleiner „hat heute Geburtstag“ / „wird morgen 36 Jahre“
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                child: group
+                    ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text.rich(
+                          TextSpan(style: TextStyle(color: k.text, fontWeight: FontWeight.w500, fontSize: 15), children: [
+                            if (cut > 0) TextSpan(text: groupText.substring(0, cut)),
+                            TextSpan(text: names, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            TextSpan(text: cut >= 0 ? groupText.substring(cut + 1) : groupText),
+                          ]),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (more.isNotEmpty)
+                          Text(more.trim(), style: TextStyle(color: k.text.withValues(alpha: .78), fontWeight: FontWeight.w500, fontSize: 13)),
+                      ])
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text(b.contact.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: k.text, fontWeight: FontWeight.w700, fontSize: 15.5)),
                   const SizedBox(height: 1),
@@ -896,7 +921,7 @@ class _BirthdayStrip extends StatelessWidget {
                       style: TextStyle(color: k.text.withValues(alpha: .78), fontWeight: FontWeight.w500, fontSize: 13)),
                 ]),
               ),
-              if (b.isToday)
+              if (b.isToday && !group)
                 FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AngaroColors.of(context).accent, foregroundColor: Colors.white,

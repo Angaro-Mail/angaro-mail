@@ -1649,4 +1649,6 @@ const plTexts = <String, String>{
   'Von diesem Absender immer anzeigen': 'Zawsze pokazuj od tego nadawcy',
   'Probe-Erinnerung in 1 Minute': 'Przypomnienie testowe za 1 minutę',
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Przyjdzie za minutę – zaplanowano {n} powiadomień.',
+  '{names} haben {when} Geburtstag': '{names} mają {when} urodziny',
+  '{a} und {b}': '{a} i {b}',
 };

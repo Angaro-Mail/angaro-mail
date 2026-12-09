@@ -1649,4 +1649,6 @@ const svTexts = <String, String>{
   'Von diesem Absender immer anzeigen': 'Visa alltid från den här avsändaren',
   'Probe-Erinnerung in 1 Minute': 'Testpåminnelse om 1 minut',
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Kommer om en minut – {n} notiser är schemalagda.',
+  '{names} haben {when} Geburtstag': '{names} fyller år {when}',
+  '{a} und {b}': '{a} och {b}',
 };

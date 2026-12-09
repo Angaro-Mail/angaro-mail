@@ -1649,4 +1649,6 @@ const daTexts = <String, String>{
   'Von diesem Absender immer anzeigen': 'Vis altid fra denne afsender',
   'Probe-Erinnerung in 1 Minute': 'Testpåmindelse om 1 minut',
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Kommer om et minut – {n} notifikationer er planlagt.',
+  '{names} haben {when} Geburtstag': '{names} har fødselsdag {when}',
+  '{a} und {b}': '{a} og {b}',
 };
