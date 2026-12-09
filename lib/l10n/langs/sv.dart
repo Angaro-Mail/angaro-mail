@@ -1644,4 +1644,5 @@ const svTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Skanna med kameran för att spara kontakten.',
   'Visitenkarte teilen': 'Dela visitkort',
   'Als vCard laden': 'Ladda ner som vCard',
+  'hat {when} Geburtstag': 'fyller år {when}',
 };

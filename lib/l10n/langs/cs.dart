@@ -1644,4 +1644,5 @@ const csTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Naskenuj fotoaparátem a ulož kontakt.',
   'Visitenkarte teilen': 'Sdílet vizitku',
   'Als vCard laden': 'Stáhnout jako vCard',
+  'hat {when} Geburtstag': 'má {when} narozeniny',
 };

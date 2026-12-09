@@ -34,6 +34,16 @@ String birthdayLabel(UpcomingBirthday b) {
   return b.age == null ? tr('Geburtstag {when}', {'when': when}) : tr('wird {when} {age} Jahre', {'when': when, 'age': b.age});
 }
 
+/// Zweite Zeile im Hinweis: „hat heute Geburtstag“ oder „wird morgen 36 Jahre“
+String birthdayLine(UpcomingBirthday b) {
+  final when = switch (b.daysAway) {
+    0 => tr('heute'),
+    1 => tr('morgen'),
+    _ => tr('in {daysAway} Tagen', {'daysAway': b.daysAway}),
+  };
+  return b.age == null ? tr('hat {when} Geburtstag', {'when': when}) : tr('wird {when} {age} Jahre', {'when': when, 'age': b.age});
+}
+
 /// Glückwunsch-Mail vorbereiten.
 /// Glückwunsch schicken – per Mail, WhatsApp oder Nachricht (SMS/iMessage), oder Text kopieren.
 Future<void> congratulate(BuildContext context, Contact c) async {

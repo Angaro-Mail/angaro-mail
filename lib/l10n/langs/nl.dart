@@ -1644,4 +1644,5 @@ const nlTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Scan met de camera om het contact op te slaan.',
   'Visitenkarte teilen': 'Visitekaartje delen',
   'Als vCard laden': 'Downloaden als vCard',
+  'hat {when} Geburtstag': 'is {when} jarig',
 };

@@ -1644,4 +1644,5 @@ const trTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Kişiyi kaydetmek için kamerayla tara.',
   'Visitenkarte teilen': 'Kartviziti paylaş',
   'Als vCard laden': 'vCard olarak indir',
+  'hat {when} Geburtstag': '{when} doğum günü',
 };

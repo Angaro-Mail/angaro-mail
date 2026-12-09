@@ -1644,4 +1644,5 @@ const ptTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Leia com a câmara para guardar o contacto.',
   'Visitenkarte teilen': 'Partilhar cartão de visita',
   'Als vCard laden': 'Transferir como vCard',
+  'hat {when} Geburtstag': 'faz anos {when}',
 };

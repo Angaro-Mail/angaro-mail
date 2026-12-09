@@ -1644,4 +1644,5 @@ const daTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Scan med kameraet for at gemme kontakten.',
   'Visitenkarte teilen': 'Del visitkort',
   'Als vCard laden': 'Hent som vCard',
+  'hat {when} Geburtstag': 'har fødselsdag {when}',
 };

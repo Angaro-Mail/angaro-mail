@@ -1644,4 +1644,5 @@ const plTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Zeskanuj aparatem, aby zapisać kontakt.',
   'Visitenkarte teilen': 'Udostępnij wizytówkę',
   'Als vCard laden': 'Pobierz jako vCard',
+  'hat {when} Geburtstag': 'ma urodziny {when}',
 };

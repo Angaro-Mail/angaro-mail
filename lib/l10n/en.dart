@@ -1644,4 +1644,5 @@ const en = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Scan with the camera to save the contact.',
   'Visitenkarte teilen': 'Share business card',
   'Als vCard laden': 'Download as vCard',
+  'hat {when} Geburtstag': 'has a birthday {when}',
 };

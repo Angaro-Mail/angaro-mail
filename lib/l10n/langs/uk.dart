@@ -1644,4 +1644,5 @@ const ukTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Скануй камерою, щоб зберегти контакт.',
   'Visitenkarte teilen': 'Поділитися візитівкою',
   'Als vCard laden': 'Завантажити як vCard',
+  'hat {when} Geburtstag': '{when} святкує день народження',
 };

@@ -886,9 +886,15 @@ class _BirthdayStrip extends StatelessWidget {
             child: Row(children: [
               Text(b.isToday ? '🎂' : '🎁', style: const TextStyle(fontSize: 24)),
               const SizedBox(width: 12),
+              // Name oben, darunter etwas kleiner „hat heute Geburtstag“ / „wird morgen 36 Jahre“
               Expanded(
-                child: Text('${b.contact.displayName} ${birthdayLabel(b)}$more',
-                    style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(b.contact.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: k.text, fontWeight: FontWeight.w700, fontSize: 15.5)),
+                  const SizedBox(height: 1),
+                  Text('${birthdayLine(b)}$more', maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: k.text.withValues(alpha: .78), fontWeight: FontWeight.w500, fontSize: 13)),
+                ]),
               ),
               if (b.isToday)
                 FilledButton(

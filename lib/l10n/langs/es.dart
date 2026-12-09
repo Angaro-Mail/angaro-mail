@@ -1644,4 +1644,5 @@ const esTexts = <String, String>{
   'Mit der Kamera scannen, um den Kontakt zu speichern.': 'Escanea con la cámara para guardar el contacto.',
   'Visitenkarte teilen': 'Compartir tarjeta de visita',
   'Als vCard laden': 'Descargar como vCard',
+  'hat {when} Geburtstag': 'cumple años {when}',
 };

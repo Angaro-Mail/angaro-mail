@@ -36,6 +36,13 @@ class HomeShell extends StatefulWidget {
   static const wideBreakpoint = 1100.0;
   static const mediumBreakpoint = 720.0;
 
+  /// Liste und Mail nebeneinander? Am Handy (auch quer) nie – sonst wird die Liste zu schmal
+  static bool split(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    if ((Platform.isIOS || Platform.isAndroid) && size.shortestSide < 600) return false;
+    return size.width >= mediumBreakpoint;
+  }
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
@@ -147,7 +154,7 @@ class _HomeShellState extends State<HomeShell> {
     final c = AppScope.read(context);
     if (c.pendingNotificationOpen != ref) return; // schon erledigt
     c.pendingNotificationOpen = null;
-    if (MediaQuery.sizeOf(context).width >= HomeShell.mediumBreakpoint) return; // Lesebereich daneben zeigt sie
+    if (HomeShell.split(context)) return; // Lesebereich daneben zeigt sie
     final nav = Navigator.of(context);
     nav.popUntil((r) => r.isFirst);
     nav.push(mailRoute(MessageScreen(messageRef: ref)));
@@ -341,7 +348,7 @@ class _HomeShellState extends State<HomeShell> {
     _loadWidths();
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= HomeShell.wideBreakpoint;
-    final medium = width >= HomeShell.mediumBreakpoint;
+    final medium = HomeShell.split(context);
 
     final look = c.appearance.palette == 'custom' ? c.appearance : null;
     final list0 = MessageList(
