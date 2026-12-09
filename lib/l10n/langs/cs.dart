@@ -1645,4 +1645,6 @@ const csTexts = <String, String>{
   'Visitenkarte teilen': 'Sdílet vizitku',
   'Als vCard laden': 'Stáhnout jako vCard',
   'hat {when} Geburtstag': 'má {when} narozeniny',
+  'Nur diesmal anzeigen': 'Zobrazit jen tentokrát',
+  'Von diesem Absender immer anzeigen': 'Od tohoto odesílatele vždy zobrazit',
 };

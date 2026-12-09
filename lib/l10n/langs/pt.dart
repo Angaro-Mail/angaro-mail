@@ -1645,4 +1645,6 @@ const ptTexts = <String, String>{
   'Visitenkarte teilen': 'Partilhar cartão de visita',
   'Als vCard laden': 'Transferir como vCard',
   'hat {when} Geburtstag': 'faz anos {when}',
+  'Nur diesmal anzeigen': 'Mostrar só desta vez',
+  'Von diesem Absender immer anzeigen': 'Mostrar sempre deste remetente',
 };

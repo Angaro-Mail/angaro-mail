@@ -1645,4 +1645,6 @@ const en = <String, String>{
   'Visitenkarte teilen': 'Share business card',
   'Als vCard laden': 'Download as vCard',
   'hat {when} Geburtstag': 'has a birthday {when}',
+  'Nur diesmal anzeigen': 'Show this time',
+  'Von diesem Absender immer anzeigen': 'Always show from this sender',
 };

@@ -1645,4 +1645,6 @@ const nlTexts = <String, String>{
   'Visitenkarte teilen': 'Visitekaartje delen',
   'Als vCard laden': 'Downloaden als vCard',
   'hat {when} Geburtstag': 'is {when} jarig',
+  'Nur diesmal anzeigen': 'Alleen deze keer tonen',
+  'Von diesem Absender immer anzeigen': 'Altijd tonen van deze afzender',
 };

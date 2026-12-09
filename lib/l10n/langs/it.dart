@@ -1645,4 +1645,6 @@ const itTexts = <String, String>{
   'Visitenkarte teilen': 'Condividi biglietto da visita',
   'Als vCard laden': 'Scarica come vCard',
   'hat {when} Geburtstag': 'compie gli anni {when}',
+  'Nur diesmal anzeigen': 'Mostra solo questa volta',
+  'Von diesem Absender immer anzeigen': 'Mostra sempre da questo mittente',
 };

@@ -1645,4 +1645,6 @@ const svTexts = <String, String>{
   'Visitenkarte teilen': 'Dela visitkort',
   'Als vCard laden': 'Ladda ner som vCard',
   'hat {when} Geburtstag': 'fyller år {when}',
+  'Nur diesmal anzeigen': 'Visa bara den här gången',
+  'Von diesem Absender immer anzeigen': 'Visa alltid från den här avsändaren',
 };

@@ -1645,4 +1645,6 @@ const plTexts = <String, String>{
   'Visitenkarte teilen': 'Udostępnij wizytówkę',
   'Als vCard laden': 'Pobierz jako vCard',
   'hat {when} Geburtstag': 'ma urodziny {when}',
+  'Nur diesmal anzeigen': 'Pokaż tylko tym razem',
+  'Von diesem Absender immer anzeigen': 'Zawsze pokazuj od tego nadawcy',
 };

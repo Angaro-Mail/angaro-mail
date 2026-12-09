@@ -1,7 +1,7 @@
 name: angaro
 description: "Angaro – E-Mail für iOS, macOS, Windows und Android."
 publish_to: none
-version: 1.0.54+285
+version: 1.0.54+286
 
 environment:
   sdk: ">=3.6.0 <4.0.0"

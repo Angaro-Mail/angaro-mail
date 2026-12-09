@@ -1645,4 +1645,6 @@ const daTexts = <String, String>{
   'Visitenkarte teilen': 'Del visitkort',
   'Als vCard laden': 'Hent som vCard',
   'hat {when} Geburtstag': 'har fødselsdag {when}',
+  'Nur diesmal anzeigen': 'Vis kun denne gang',
+  'Von diesem Absender immer anzeigen': 'Vis altid fra denne afsender',
 };

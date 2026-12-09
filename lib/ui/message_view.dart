@@ -2691,8 +2691,8 @@ class RemoteBanner extends StatelessWidget {
         icon: Icons.image_outlined,
         text: tr('Externe Bilder wurden zum Schutz deiner Privatsphäre blockiert.'),
         actions: [
-          PillButton(label: tr('Anzeigen'), small: true, onPressed: onAllow),
-          if (onAlways != null) PillButton(label: tr('Immer für diesen Absender'), small: true, onPressed: onAlways),
+          PillButton(label: tr('Nur diesmal anzeigen'), small: true, onPressed: onAllow),
+          if (onAlways != null) PillButton(label: tr('Von diesem Absender immer anzeigen'), small: true, onPressed: onAlways),
         ],
       );
 }

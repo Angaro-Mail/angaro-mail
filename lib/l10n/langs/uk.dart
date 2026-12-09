@@ -1645,4 +1645,6 @@ const ukTexts = <String, String>{
   'Visitenkarte teilen': 'Поділитися візитівкою',
   'Als vCard laden': 'Завантажити як vCard',
   'hat {when} Geburtstag': '{when} святкує день народження',
+  'Nur diesmal anzeigen': 'Показати лише цього разу',
+  'Von diesem Absender immer anzeigen': 'Завжди показувати від цього відправника',
 };

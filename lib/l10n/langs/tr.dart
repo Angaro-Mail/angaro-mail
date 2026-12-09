@@ -1645,4 +1645,6 @@ const trTexts = <String, String>{
   'Visitenkarte teilen': 'Kartviziti paylaş',
   'Als vCard laden': 'vCard olarak indir',
   'hat {when} Geburtstag': '{when} doğum günü',
+  'Nur diesmal anzeigen': 'Yalnızca bu kez göster',
+  'Von diesem Absender immer anzeigen': 'Bu göndericiden hep göster',
 };

@@ -1645,4 +1645,6 @@ const frTexts = <String, String>{
   'Visitenkarte teilen': 'Partager la carte de visite',
   'Als vCard laden': 'Télécharger en vCard',
   'hat {when} Geburtstag': 'fête son anniversaire {when}',
+  'Nur diesmal anzeigen': 'Afficher cette fois',
+  'Von diesem Absender immer anzeigen': 'Toujours afficher pour cet expéditeur',
 };
