@@ -1647,4 +1647,6 @@ const plTexts = <String, String>{
   'hat {when} Geburtstag': 'ma urodziny {when}',
   'Nur diesmal anzeigen': 'Pokaż tylko tym razem',
   'Von diesem Absender immer anzeigen': 'Zawsze pokazuj od tego nadawcy',
+  'Probe-Erinnerung in 1 Minute': 'Przypomnienie testowe za 1 minutę',
+  'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Przyjdzie za minutę – zaplanowano {n} powiadomień.',
 };

@@ -119,8 +119,9 @@ class CommitmentReminders {
   CommitmentReminders(this._plugin);
 
   final FlutterLocalNotificationsPlugin _plugin;
-  static const _idBase = 0x50000000;
-  static const _max = 40;
+  // eigener Bereich (früher 0x50000000 – derselbe wie die Termin-Erinnerungen, die sich gegenseitig löschten)
+  static const _idBase = 0x60000000;
+  static const _max = 16;
 
   static NotificationDetails get _details => NotificationDetails(
         android: AndroidNotificationDetails('reminders', tr('Erinnerungen'), importance: Importance.high),

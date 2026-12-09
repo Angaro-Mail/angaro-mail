@@ -1647,4 +1647,6 @@ const ukTexts = <String, String>{
   'hat {when} Geburtstag': '{when} святкує день народження',
   'Nur diesmal anzeigen': 'Показати лише цього разу',
   'Von diesem Absender immer anzeigen': 'Завжди показувати від цього відправника',
+  'Probe-Erinnerung in 1 Minute': 'Пробне нагадування через 1 хвилину',
+  'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Надійде за хвилину – заплановано {n} сповіщень.',
 };

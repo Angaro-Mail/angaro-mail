@@ -1572,6 +1572,25 @@ class _NotifyPaneState extends State<_NotifyPane> {
             await _n.preview(id);
           },
         ),
+        // Probe: kommt eine geplante Mitteilung auf diesem Gerät an? (z. B. Fokus oder Mitteilungs-Einstellungen)
+        if (c.birthdays != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PillButton(
+              label: tr('Probe-Erinnerung in 1 Minute'),
+              icon: Icons.notifications_active_outlined,
+              small: true,
+              onPressed: () async {
+                await c.birthdays!.test(prefs: c.birthdayPrefs);
+                final n = await c.birthdays!.pending();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Kommt in einer Minute – geplant sind {n} Mitteilungen.', {'n': n}))));
+                }
+              },
+            ),
+          ),
+        ],
       ],
     ]);
   }

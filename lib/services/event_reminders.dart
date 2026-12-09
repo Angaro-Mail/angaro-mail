@@ -7,7 +7,7 @@ import 'birthday_reminders.dart' show BirthdayReminders;
 
 /// Erinnerungen an Termine (VALARM: „15 Minuten vorher“ …) als geplante Mitteilungen.
 ///
-/// Geplant werden die nächsten 14 Tage, höchstens 36 – iOS erlaubt 64 geplante Mitteilungen je App,
+/// Geplant werden die nächsten 14 Tage, höchstens 24 – iOS erlaubt 64 geplante Mitteilungen je App,
 /// den Rest teilen sich Geburtstage und Schutz-Bericht. Neu geplant wird beim Start, nach jeder
 /// Änderung im Kalender und beim Öffnen des Kalenders.
 class EventReminders {
@@ -16,7 +16,7 @@ class EventReminders {
   final FlutterLocalNotificationsPlugin _plugin;
 
   static const _idBase = 0x50000000;
-  static const max = 36;
+  static const max = 24; // iOS: 64 je App – Geburtstage 20, Termine 24, Fristen 16
   static const days = 14;
 
   static NotificationDetails get _details => NotificationDetails(
@@ -57,7 +57,8 @@ class EventReminders {
 
   Future<void> reschedule(List<CalEvent> events, {DateTime? now}) async {
     final t = now ?? DateTime.now();
-    for (var i = 0; i < max; i++) {
+    // bis 40 freigeben: dieser Bereich wurde früher auch von den Fristen benutzt
+    for (var i = 0; i < 40; i++) {
       await _plugin.cancel(id: _idBase + i);
     }
     var n = 0;

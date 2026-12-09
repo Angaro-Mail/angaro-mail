@@ -1647,4 +1647,6 @@ const frTexts = <String, String>{
   'hat {when} Geburtstag': 'fête son anniversaire {when}',
   'Nur diesmal anzeigen': 'Afficher cette fois',
   'Von diesem Absender immer anzeigen': 'Toujours afficher pour cet expéditeur',
+  'Probe-Erinnerung in 1 Minute': 'Rappel test dans 1 minute',
+  'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Arrive dans une minute – {n} notifications sont programmées.',
 };

@@ -1647,4 +1647,6 @@ const trTexts = <String, String>{
   'hat {when} Geburtstag': '{when} doğum günü',
   'Nur diesmal anzeigen': 'Yalnızca bu kez göster',
   'Von diesem Absender immer anzeigen': 'Bu göndericiden hep göster',
+  'Probe-Erinnerung in 1 Minute': '1 dakika sonra deneme hatırlatıcısı',
+  'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Bir dakika içinde gelir – {n} bildirim planlandı.',
 };

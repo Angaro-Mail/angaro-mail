@@ -1647,4 +1647,6 @@ const itTexts = <String, String>{
   'hat {when} Geburtstag': 'compie gli anni {when}',
   'Nur diesmal anzeigen': 'Mostra solo questa volta',
   'Von diesem Absender immer anzeigen': 'Mostra sempre da questo mittente',
+  'Probe-Erinnerung in 1 Minute': 'Promemoria di prova tra 1 minuto',
+  'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Arriva tra un minuto – sono programmate {n} notifiche.',
 };

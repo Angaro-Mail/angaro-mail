@@ -1647,4 +1647,6 @@ const csTexts = <String, String>{
   'hat {when} Geburtstag': 'má {when} narozeniny',
   'Nur diesmal anzeigen': 'Zobrazit jen tentokrát',
   'Von diesem Absender immer anzeigen': 'Od tohoto odesílatele vždy zobrazit',
+  'Probe-Erinnerung in 1 Minute': 'Zkušební připomenutí za 1 minutu',
+  'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Přijde za minutu – naplánováno je {n} oznámení.',
 };

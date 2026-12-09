@@ -1647,4 +1647,6 @@ const esTexts = <String, String>{
   'hat {when} Geburtstag': 'cumple años {when}',
   'Nur diesmal anzeigen': 'Mostrar solo esta vez',
   'Von diesem Absender immer anzeigen': 'Mostrar siempre de este remitente',
+  'Probe-Erinnerung in 1 Minute': 'Recordatorio de prueba en 1 minuto',
+  'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Llega en un minuto: hay {n} notificaciones programadas.',
 };

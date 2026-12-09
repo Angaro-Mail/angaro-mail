@@ -105,6 +105,22 @@ class BirthdayReminders {
     return _zone = all.isNotEmpty ? all.first : tz.UTC;
   }
 
+  /// Probe: in einer Minute eine Geburtstags-Mitteilung (prüft, ob geplante Mitteilungen auf dem Gerät ankommen)
+  Future<void> test({BirthdayPrefs prefs = const BirthdayPrefs()}) async {
+    final t = DateTime.now().add(const Duration(minutes: 1));
+    await _plugin.zonedSchedule(
+      id: _idBase + 0x100,
+      scheduledDate: tz.TZDateTime.from(t, localZone()),
+      notificationDetails: _details(prefs.tone),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      title: tr('🎂 {displayName} hat heute Geburtstag', {'displayName': 'Angaro'}),
+      body: tr('Schick doch ein paar liebe Worte.'),
+    );
+  }
+
+  /// Wie viele Mitteilungen sind gerade geplant (alle Arten)?
+  Future<int> pending() async => (await _plugin.pendingNotificationRequests()).length;
+
   Future<void> reschedule(List<Contact> contacts, {DateTime? now, BirthdayPrefs prefs = const BirthdayPrefs()}) async {
     final t = now ?? DateTime.now();
     // Alle eigenen IDs freigeben – auch solche aus früheren App-Starts.
