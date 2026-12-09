@@ -482,7 +482,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
         _allowRemote = true;
         m = await c.service.content(widget.messageRef, allowRemote: true);
       }
-      // Schutz-Statistik: nur Summen je Tag, siehe ProtectStats
+      // Schutz-Statistik: nur Summen je Tag, siehe ProtectStats (geöffnet = geprüft, auch ohne Pro)
+      ProtectStats(c.cloud.store).countChecked('${widget.messageRef.accountId}/${widget.messageRef.folderPath}/${widget.messageRef.uid}');
       ProtectStats(c.cloud.store).countMail('${widget.messageRef.accountId}/${widget.messageRef.folderPath}/${widget.messageRef.uid}',
           trackers: m.trackers, scripts: m.scripts, links: TrustInfo.trackingLinkCount(m.html), warned: m.trust?.verdict == TrustVerdict.warn, danger: m.trust?.verdict == TrustVerdict.danger);
       c.scheduleWeeklyReport();

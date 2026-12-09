@@ -132,6 +132,10 @@ class AppController extends ChangeNotifier {
     } catch (_) {} // ohne Flutter-Binding (Tests)
     _scheduledTimer = Timer.periodic(const Duration(seconds: 30), (_) => _sendDue());
     _cloudTimer = Timer.periodic(const Duration(minutes: 5), (_) => syncCloud());
+    // Schutz-Statistik fast live: Tageszähler höchstens alle 2 Minuten melden (die Website zeigt sie gleich an)
+    _protectTimer = Timer.periodic(const Duration(minutes: 2), (_) {
+      if (cloud.isSignedIn) unawaited(cloud.reportProtect().catchError((_) {}));
+    });
     // Live-Abgleich: solange die App offen ist, alle 10 s nur den Stand prüfen (winzige Abfrage) – geändert → abgleichen.
     // Ergänzt den stillen Push, den Apple/Google teils erst nach 30–60 s zustellen.
     _liveTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
@@ -195,6 +199,7 @@ class AppController extends ChangeNotifier {
   Timer? _birthdayTimer;
   late final Timer _scheduledTimer;
   late final Timer _cloudTimer;
+  late final Timer _protectTimer;
 
   // ── Safety Check: Bewertungen des Angaro-Teams (ganze Liste, damit keine Absender abgefragt werden) ──
   Map<String, String>? _safetyFlags;
@@ -430,6 +435,8 @@ class AppController extends ChangeNotifier {
     final v = t.verdict;
     if (_quickVerdicts.length > 4000) _quickVerdicts.clear();
     _quickVerdicts[key] = (_safetyGen, v);
+    // Schutz-Statistik „Mails geprüft“: neue Mails zählen, sobald der Safety Check sie in der Liste bewertet hat
+    if (ProtectStats.recent(m.date)) ProtectStats(cloud.store).countChecked('${m.ref.accountId}/${m.ref.folderPath}/${m.ref.uid}');
     return v;
   }
 
@@ -2099,6 +2106,7 @@ class AppController extends ChangeNotifier {
     _birthdayTimer?.cancel();
     _scheduledTimer.cancel();
     _cloudTimer.cancel();
+    _protectTimer.cancel();
     _liveTimer?.cancel();
     _cloudSub.cancel();
     _lostSub.cancel();

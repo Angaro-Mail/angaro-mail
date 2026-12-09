@@ -809,7 +809,7 @@ class CloudService {
     return id;
   }
 
-  /// Schutz-Statistik: anonyme Tagessummen melden (höchstens alle 10 Minuten)
+  /// Schutz-Statistik: anonyme Tagessummen melden (höchstens alle 2 Minuten)
   Future<void> reportProtect() async {
     if (!isSignedIn) return;
     final p = ProtectStats(store);

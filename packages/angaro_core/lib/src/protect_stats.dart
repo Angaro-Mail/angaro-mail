@@ -72,6 +72,36 @@ class ProtectStats {
     store.kvSet('protect.week', jsonEncode({'start': weekStart(), ...w}));
   }
 
+  // schon gezählte Mails (dieser Programmlauf) – erspart das Lesen der Liste bei jedem Aufruf
+  static final _checkedNow = <int>{};
+
+  /// „Mails geprüft“: einmal je Mail und Gerät, sobald der Safety Check sie bewertet hat –
+  /// bei Pro schon in der Liste (nur neue Mails, siehe [recent]), sonst beim Öffnen.
+  /// [key] = Konto/Ordner/UID (nur ein kurzer Hash bleibt auf dem Gerät).
+  void countChecked(String key) {
+    final h = key.hashCode;
+    if (!_checkedNow.add(h)) return;
+    if (_checkedNow.length > 20000) _checkedNow.clear();
+    List<int> seen;
+    try {
+      seen = (jsonDecode(store.kvGet('protect.checkedSeen') ?? '[]') as List).cast<int>();
+    } catch (_) {
+      seen = [];
+    }
+    if (seen.contains(h)) return;
+    store.kvSet('protect.checkedSeen', jsonEncode([...seen.length > 2999 ? seen.sublist(seen.length - 2999) : seen, h]));
+    final all = _read();
+    final days = ((all['days'] as Map?) ?? {}).cast<String, Object?>();
+    final d = ((days[_today()] as Map?) ?? {'pixels': 0, 'scripts': 0, 'warned': 0}).cast<String, Object?>();
+    d['checked'] = (d['checked'] as int? ?? 0) + 1;
+    days[_today()] = d;
+    all['days'] = days;
+    store.kvSet('protect.stats', jsonEncode(all));
+  }
+
+  /// Neue Mail? Nur solche zählen in der Liste – sonst zählte das erste Laden eines Postfachs tausende alte Mails
+  static bool recent(DateTime date) => DateTime.now().difference(date).inHours < 72;
+
   /// Lokale Kennungen (Konto/Ordner/UID) der Mails, die der Safety Check rot markiert hat
   Set<String> dangerKeys() {
     try {
@@ -101,11 +131,11 @@ class ProtectStats {
     return out;
   }
 
-  /// Zu meldende Tage (höchstens alle 10 Minuten); [sent] nach erfolgreicher Meldung aufrufen
+  /// Zu meldende Tage (höchstens alle 2 Minuten); [sent] nach erfolgreicher Meldung aufrufen
   List<Map<String, Object?>>? pending() {
     final all = _read();
     final at = all['sentAt'] as int? ?? 0;
-    if (DateTime.now().millisecondsSinceEpoch - at < 10 * 60 * 1000) return null;
+    if (DateTime.now().millisecondsSinceEpoch - at < 2 * 60 * 1000) return null;
     final days = ((all['days'] as Map?) ?? {}).cast<String, Object?>();
     final out = [
       for (final e in days.entries) {'day': e.key, ...(e.value! as Map).cast<String, Object?>()},
