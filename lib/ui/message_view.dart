@@ -1375,9 +1375,8 @@ class _Banner extends StatelessWidget {
             if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
             Flexible(child: Text(text, style: TextStyle(color: fg, fontSize: 14))),
           ]),
-          if (actions.isNotEmpty) Row(mainAxisSize: MainAxisSize.min, children: [
-            for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), actions[i]],
-          ]),
+          // Schaltflächen umbrechen, wenn sie nicht nebeneinander passen (schmale Handys, lange Texte)
+          if (actions.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: actions),
         ],
       ),
     );
