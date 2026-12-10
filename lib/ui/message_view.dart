@@ -1137,6 +1137,82 @@ class _AiBoxState extends State<_AiBox> {
   String _draft = '';
   String _error = '';
   bool _open = false;
+  bool _attPick = false;
+  ({String name, String text})? _attSum;
+  // null = noch nicht gefragt; (found: false) = nichts erkannt
+  ({bool found, AiInvoice? inv})? _inv;
+  ({bool found, AiEvent? ev})? _ev;
+
+  /// Anhänge, die PEYK lesen kann: PDF, Bild (JPEG/PNG/GIF/WebP) oder Text, höchstens 8 MB
+  List<MailAttachment> get _readable => [
+        for (final a in widget.content.attachments)
+          if ((a.size ?? 0) <= 8 * 1024 * 1024 &&
+              !RegExp(r'\.(asc|sig|p7s)$', caseSensitive: false).hasMatch(a.fileName) &&
+              (a.mimeType.toLowerCase().contains('pdf') ||
+                  a.fileName.toLowerCase().endsWith('.pdf') ||
+                  RegExp(r'^image/(jpeg|png|gif|webp)$').hasMatch(a.mimeType.toLowerCase()) ||
+                  a.mimeType.toLowerCase().startsWith('text/') ||
+                  RegExp(r'\.(txt|csv|md)$', caseSensitive: false).hasMatch(a.fileName)))
+            a,
+      ];
+
+  Future<void> _runExtra(String kind, {MailAttachment? att}) async {
+    final c = AppScope.read(context);
+    if (!await _allowed() || !mounted) return;
+    setState(() {
+      _busy = kind;
+      _error = '';
+      _attPick = false;
+    });
+    try {
+      if (kind == 'att' && att != null) {
+        final bytes = att.bytes ?? await c.service.attachment(widget.content.summary.ref, att.fetchId);
+        if (bytes == null) throw CloudException(400, 'bad_attachment', tr('Der Anhang ist nicht lesbar'));
+        final mime = att.fileName.toLowerCase().endsWith('.pdf') ? 'application/pdf' : att.mimeType;
+        final t = await c.cloud.summarizeAttachment(name: att.fileName, mime: mime, bytes: bytes, lang: Tr.lang);
+        if (mounted) setState(() => _attSum = (name: att.fileName, text: t));
+      } else if (kind == 'inv') {
+        final r = await c.cloud.readInvoice(widget.content, lang: Tr.lang, today: localToday());
+        if (mounted) setState(() => _inv = (found: r != null, inv: r));
+      } else if (kind == 'ev') {
+        final r = await c.cloud.readEvent(widget.content, lang: Tr.lang, today: localToday());
+        if (mounted) setState(() => _ev = (found: r != null, ev: r));
+      }
+    } on CloudException catch (e) {
+      if (mounted) setState(() => _error = tr(e.message));
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  /// Entwurf im Kalender öffnen – eingetragen wird erst nach „Speichern“ (wie „Termin erkannt“)
+  void _openDraft(CalEvent ev) {
+    final c = AppScope.read(context);
+    c.pendingEventDraft = ev;
+    if (MediaQuery.sizeOf(context).width >= 1100) {
+      c.setPage('calendar');
+    } else {
+      CalendarScreen.open(context);
+    }
+  }
+
+  String _money(AiInvoice i) {
+    if (i.amount == null) return '';
+    final v = i.amount!.toStringAsFixed(2);
+    return '${Tr.lang == 'en' ? v : v.replaceAll('.', ',')} ${i.currency}';
+  }
+
+  String _day(String iso) {
+    final d = DateTime.tryParse('${iso}T12:00:00');
+    return d == null ? iso : numericDate(d);
+  }
+
+  void _copy(String v) {
+    Clipboard.setData(ClipboardData(text: v));
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(tr('Kopiert'))));
+  }
 
   @override
   void dispose() {
@@ -1262,7 +1338,40 @@ class _AiBoxState extends State<_AiBox> {
             busy: _busy == 'tr',
             onPressed: _busy != null ? null : () => _translation != null ? setState(() => _translation = null) : _run('tr'),
           ),
+          if (_readable.isNotEmpty)
+            PillButton(
+              label: tr('Anhang zusammenfassen'),
+              small: true,
+              busy: _busy == 'att',
+              onPressed: _busy != null
+                  ? null
+                  : () => _attSum != null
+                      ? setState(() => _attSum = null)
+                      : _readable.length == 1
+                          ? _runExtra('att', att: _readable.first)
+                          : setState(() => _attPick = !_attPick),
+            ),
+          PillButton(
+            label: tr('Rechnung erkennen'),
+            small: true,
+            busy: _busy == 'inv',
+            onPressed: _busy != null ? null : () => _inv != null ? setState(() => _inv = null) : _runExtra('inv'),
+          ),
+          PillButton(
+            label: tr('Termin übernehmen'),
+            small: true,
+            busy: _busy == 'ev',
+            onPressed: _busy != null ? null : () => _ev != null ? setState(() => _ev = null) : _runExtra('ev'),
+          ),
         ]),
+        if (_attPick) ...[
+          const SizedBox(height: 8),
+          Text(tr('Welchen Anhang?'), style: TextStyle(fontSize: 12, color: k.sub)),
+          const SizedBox(height: 4),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final a in _readable) PillButton(label: a.fileName, small: true, icon: Icons.attach_file, onPressed: () => _runExtra('att', att: a)),
+          ]),
+        ],
         const SizedBox(height: 6),
         Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 12, color: k.sub)),
         if (_summary.isNotEmpty) ...[
@@ -1299,6 +1408,77 @@ class _AiBoxState extends State<_AiBox> {
               SelectableText(_translation!.translation, style: TextStyle(height: 1.5, color: k.text)),
             ]),
           ),
+        ],
+        if (_attSum != null) ...[
+          const SizedBox(height: 8),
+          Text('📎 ${_attSum!.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: k.sub)),
+          const SizedBox(height: 4),
+          SelectableText(_attSum!.text, style: TextStyle(height: 1.5, color: k.text)),
+          const SizedBox(height: 4),
+          Text(tr('Nur dieser eine Anhang wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 12, color: k.sub)),
+        ],
+        if (_inv != null) ...[
+          const SizedBox(height: 8),
+          if (!_inv!.found)
+            Text(tr('In dieser Mail ist keine Rechnung zu erkennen.'), style: TextStyle(fontSize: 13, color: k.sub))
+          else
+            _AiCard(children: [
+              Text(_inv!.inv!.payee.isEmpty ? tr('Rechnung') : '${tr('Rechnung')} · ${_inv!.inv!.payee}', style: TextStyle(fontWeight: FontWeight.w700, color: k.text)),
+              const SizedBox(height: 6),
+              if (_inv!.inv!.amount != null) _AiRow(label: tr('Betrag'), value: _money(_inv!.inv!)),
+              if (_inv!.inv!.due != null) _AiRow(label: tr('Fällig am'), value: _day(_inv!.inv!.due!)),
+              if (_inv!.inv!.iban != null) _AiRow(label: 'IBAN', value: _inv!.inv!.iban!.replaceAllMapped(RegExp(r'.{4}'), (m) => '${m[0]} ').trim(), onCopy: () => _copy(_inv!.inv!.iban!)),
+              if (_inv!.inv!.reference != null) _AiRow(label: tr('Verwendungszweck'), value: _inv!.inv!.reference!, onCopy: () => _copy(_inv!.inv!.reference!)),
+              if (_inv!.inv!.invoiceNo != null) _AiRow(label: tr('Rechnungsnummer'), value: _inv!.inv!.invoiceNo!),
+              if (_inv!.inv!.paid) Text('✓ ${tr('Bereits bezahlt bzw. wird abgebucht')}', style: TextStyle(fontSize: 12.5, color: k.sub))
+              else ...[
+                if (_inv!.inv!.note.isNotEmpty) Text(_inv!.inv!.note, style: TextStyle(fontSize: 12.5, color: k.sub)),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: PillButton(
+                    label: tr('Erinnerung im Kalender'),
+                    small: true,
+                    kind: PillKind.gold,
+                    onPressed: () {
+                      final i = _inv!.inv!;
+                      final who = [i.payee, _money(i)].where((v) => v.isNotEmpty).join(' · ');
+                      _openDraft(reminderFromInvoice(
+                        title: tr('Rechnung bezahlen: {v}', {'v': who.isEmpty ? widget.content.summary.subject : who}),
+                        due: i.due,
+                        lines: [
+                          if (i.iban != null) 'IBAN: ${i.iban}',
+                          if (i.reference != null) '${tr('Verwendungszweck')}: ${i.reference}',
+                          if (i.invoiceNo != null) '${tr('Rechnungsnummer')}: ${i.invoiceNo}',
+                          tr('Aus der Mail „{v}“', {'v': widget.content.summary.subject}),
+                        ],
+                      ));
+                    },
+                  ),
+                ),
+              ],
+            ]),
+        ],
+        if (_ev != null) ...[
+          const SizedBox(height: 8),
+          if (!_ev!.found)
+            Text(tr('In dieser Mail ist kein Termin zu erkennen.'), style: TextStyle(fontSize: 13, color: k.sub))
+          else
+            Builder(builder: (context) {
+              final a = _ev!.ev!;
+              final draft = eventFromAi(title: a.title, date: a.date, start: a.start, end: a.end, endDate: a.endDate, location: a.location, description: tr('Aus der Mail „{v}“', {'v': widget.content.summary.subject}));
+              return _AiCard(children: [
+                Text('${tr('Termin')} · ${a.title}', style: TextStyle(fontWeight: FontWeight.w700, color: k.text)),
+                const SizedBox(height: 4),
+                if (draft != null) Text([whenText(draft), if ((a.location ?? '').isNotEmpty) a.location!].join(' · '), style: TextStyle(fontSize: 13.5, color: k.text)),
+                const SizedBox(height: 4),
+                Text(tr('Bitte im Kalender kurz prüfen – PEYK kann sich irren.'), style: TextStyle(fontSize: 12, color: k.sub)),
+                if (draft != null) ...[
+                  const SizedBox(height: 8),
+                  Align(alignment: Alignment.centerLeft, child: PillButton(label: tr('Im Kalender eintragen'), small: true, kind: PillKind.gold, onPressed: () => _openDraft(draft))),
+                ],
+              ]);
+            }),
         ],
         if (_open) ...[
           const SizedBox(height: 8),
@@ -2536,6 +2716,50 @@ class _MeetingBanner extends StatelessWidget {
 
 /// Termin in der Mail: angehängte .ics-Datei oder Terminbestätigung im Text. „Im Kalender eintragen“ öffnet
 /// den Kalender mit dem vorausgefüllten Termin – eingetragen wird erst nach „Speichern“.
+/// Karte für PEYK-Ergebnisse (Rechnung, Termin)
+class _AiCard extends StatelessWidget {
+  const _AiCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(12), border: Border.all(color: k.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
+  }
+}
+
+/// Zeile „Bezeichnung  Wert  [Kopieren]“
+class _AiRow extends StatelessWidget {
+  const _AiRow({required this.label, required this.value, this.onCopy});
+
+  final String label;
+  final String value;
+  final VoidCallback? onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 130, child: Text(label, style: TextStyle(fontSize: 13, color: k.sub))),
+        Expanded(child: SelectableText(value, style: TextStyle(fontSize: 13.5, color: k.text))),
+        if (onCopy != null)
+          TextButton(
+            onPressed: onCopy,
+            style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(0, 28)),
+            child: Text(tr('Kopieren'), style: TextStyle(fontSize: 12.5, color: k.accent, fontWeight: FontWeight.w600)),
+          ),
+      ]),
+    );
+  }
+}
+
 class _MailEventCard extends StatefulWidget {
   const _MailEventCard({super.key, required this.content});
 

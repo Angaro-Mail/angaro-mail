@@ -208,3 +208,59 @@ DateTime? _date(int y, int m, int d) {
   final t = DateTime(y, m, d);
   return t.month == m ? t : null;
 }
+
+// ------------------------------------------------------------------ PEYK
+// Termin bzw. Zahlungserinnerung, die PEYK aus der Mail gelesen hat – als Entwurf für den Kalender-Editor
+// (gleich wie im Webmailer, web/lib/cal/aiEvent.ts). Datum und Uhrzeit sind Ortszeit.
+
+DateTime? _localAt(String day, [String hm = '00:00']) {
+  final d = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(day);
+  final t = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(hm);
+  if (d == null || t == null) return null;
+  return DateTime(int.parse(d[1]!), int.parse(d[2]!), int.parse(d[3]!), int.parse(t[1]!), int.parse(t[2]!));
+}
+
+/// Termin aus PEYK; null, wenn das Datum nicht lesbar ist
+CalEvent? eventFromAi({required String title, required String date, String? start, String? end, String? endDate, String? location, String description = ''}) {
+  if (start != null) {
+    final s = _localAt(date, start);
+    if (s == null) return null;
+    var e = end == null ? null : _localAt(endDate ?? date, end);
+    if (e == null || !e.isAfter(s)) e = s.add(const Duration(hours: 1));
+    return CalEvent(uid: newEventUid(), summary: title, start: s.millisecondsSinceEpoch, end: e.millisecondsSinceEpoch, location: location ?? '', description: description);
+  }
+  final s = _localAt(date);
+  if (s == null) return null;
+  final last = (endDate != null && endDate.compareTo(date) >= 0 ? _localAt(endDate) : null) ?? s;
+  final next = DateTime(last.year, last.month, last.day + 1);
+  return CalEvent(
+    uid: newEventUid(),
+    summary: title,
+    allDay: true,
+    startDate: _dayKey(s),
+    endDate: _dayKey(next),
+    start: s.millisecondsSinceEpoch,
+    end: next.millisecondsSinceEpoch,
+    location: location ?? '',
+    description: description,
+  );
+}
+
+/// Zahlungserinnerung am Fälligkeitstag (vorbei oder ohne Fälligkeit: morgen) um 9:00, Erinnerung zu Beginn
+CalEvent reminderFromInvoice({required String title, String? due, required List<String> lines, DateTime? now}) {
+  final n = now ?? DateTime.now();
+  final today = _dayKey(n);
+  final day = due != null && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(due) && due.compareTo(today) >= 0 ? due : _dayKey(DateTime(n.year, n.month, n.day + 1));
+  final s = _localAt(day, '09:00')!;
+  return CalEvent(
+    uid: newEventUid(),
+    summary: title,
+    start: s.millisecondsSinceEpoch,
+    end: s.add(const Duration(minutes: 15)).millisecondsSinceEpoch,
+    description: lines.where((l) => l.isNotEmpty).join('\n'),
+    alarms: [0],
+  );
+}
+
+/// Heutiges Datum als JJJJ-MM-TT (Ortszeit) – für PEYK, damit „morgen“ oder „Dienstag“ stimmt
+String localToday([DateTime? now]) => _dayKey(now ?? DateTime.now());

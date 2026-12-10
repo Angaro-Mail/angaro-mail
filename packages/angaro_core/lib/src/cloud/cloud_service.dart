@@ -1029,6 +1029,29 @@ class CloudService {
     ];
   }
 
+  /// PEYK: einen Anhang (PDF, Bild, Text bis 8 MB) zusammenfassen
+  Future<String> summarizeAttachment({required String name, required String mime, required Uint8List bytes, required String lang}) async {
+    _requireSession();
+    final r = await _guarded(() => api.post('/v1/ai/attachment', {'name': name, 'mime': mime, 'data': base64Encode(bytes), 'lang': lang}));
+    return r['summary']! as String;
+  }
+
+  /// PEYK: Rechnung aus der Mail lesen (null = keine erkannt)
+  Future<AiInvoice?> readInvoice(MessageContent c, {required String lang, required String today}) async {
+    _requireSession();
+    final r = await _guarded(() => api.post('/v1/ai/extract', {..._aiPayload(c), 'kind': 'invoice', 'lang': lang, 'today': today}));
+    final j = r['invoice'];
+    return j is Map ? AiInvoice.fromJson(j.cast<String, Object?>()) : null;
+  }
+
+  /// PEYK: Termin aus der Mail lesen (null = keiner erkannt); Datum/Uhrzeit sind Ortszeit
+  Future<AiEvent?> readEvent(MessageContent c, {required String lang, required String today}) async {
+    _requireSession();
+    final r = await _guarded(() => api.post('/v1/ai/extract', {..._aiPayload(c), 'kind': 'event', 'lang': lang, 'today': today}));
+    final j = r['event'];
+    return j is Map ? AiEvent.fromJson(j.cast<String, Object?>()) : null;
+  }
+
   /// PEYK: Mail in die App-Sprache [lang] übersetzen
   Future<({String? subject, String translation})> translate(MessageContent c, {required String lang}) async {
     _requireSession();
@@ -1500,3 +1523,53 @@ class CloudService {
 }
 
 /// Stand einer Lesebestätigung: gesendet (✓), geöffnet (✓✓)
+
+/// PEYK: aus einer Mail gelesene Rechnung
+class AiInvoice {
+  const AiInvoice({this.payee = '', this.amount, this.currency = 'EUR', this.due, this.iban, this.reference, this.invoiceNo, this.paid = false, this.note = ''});
+
+  factory AiInvoice.fromJson(Map<String, Object?> j) => AiInvoice(
+        payee: j['payee'] as String? ?? '',
+        amount: (j['amount'] as num?)?.toDouble(),
+        currency: j['currency'] as String? ?? 'EUR',
+        due: j['due'] as String?,
+        iban: j['iban'] as String?,
+        reference: j['reference'] as String?,
+        invoiceNo: j['invoiceNo'] as String?,
+        paid: j['paid'] == true,
+        note: j['note'] as String? ?? '',
+      );
+
+  final String payee;
+  final double? amount;
+  final String currency;
+
+  /// JJJJ-MM-TT
+  final String? due;
+  final String? iban;
+  final String? reference;
+  final String? invoiceNo;
+  final bool paid;
+  final String note;
+}
+
+/// PEYK: aus einer Mail gelesener Termin (Datum JJJJ-MM-TT, Uhrzeiten HH:MM als Ortszeit)
+class AiEvent {
+  const AiEvent({required this.title, required this.date, this.start, this.end, this.endDate, this.location});
+
+  factory AiEvent.fromJson(Map<String, Object?> j) => AiEvent(
+        title: j['title'] as String? ?? '',
+        date: j['date'] as String? ?? '',
+        start: j['start'] as String?,
+        end: j['end'] as String?,
+        endDate: j['endDate'] as String?,
+        location: j['location'] as String?,
+      );
+
+  final String title;
+  final String date;
+  final String? start;
+  final String? end;
+  final String? endDate;
+  final String? location;
+}
