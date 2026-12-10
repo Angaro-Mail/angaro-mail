@@ -1651,4 +1651,8 @@ const en = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Arrives in a minute – {n} notifications are scheduled.',
   '{names} haben {when} Geburtstag': '{names} have birthdays {when}',
   '{a} und {b}': '{a} and {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Disposable addresses aren\'t allowed – please use your regular email address',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'New accounts have tighter limits during the first 7 days – please try again tomorrow',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'API keys are available from the 7th day after sign-up, or right away with a paid plan',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'New accounts can have at most 3 Chapar addresses during the first 7 days',
 };

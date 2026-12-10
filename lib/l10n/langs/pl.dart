@@ -1651,4 +1651,8 @@ const plTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Przyjdzie za minutę – zaplanowano {n} powiadomień.',
   '{names} haben {when} Geburtstag': '{names} mają {when} urodziny',
   '{a} und {b}': '{a} i {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Adresy jednorazowe nie są dozwolone – użyj swojego zwykłego adresu e-mail',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Nowe konta mają przez pierwsze 7 dni węższe limity – spróbuj ponownie jutro',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'Klucze API są dostępne od 7. dnia po rejestracji lub od razu z płatną subskrypcją',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Nowe konta mogą mieć przez pierwsze 7 dni najwyżej 3 adresy Chapar',
 };

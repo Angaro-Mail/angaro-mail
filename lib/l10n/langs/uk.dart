@@ -1651,4 +1651,8 @@ const ukTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Надійде за хвилину – заплановано {n} сповіщень.',
   '{names} haben {when} Geburtstag': '{names} {when} святкують день народження',
   '{a} und {b}': '{a} і {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Одноразові адреси не дозволені – використай свою звичайну адресу',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Нові облікові записи мають суворіші обмеження протягом перших 7 днів – спробуй завтра',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'Ключі API доступні з 7-го дня після реєстрації або одразу з платною підпискою',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Нові облікові записи можуть мати не більше 3 адрес Chapar протягом перших 7 днів',
 };

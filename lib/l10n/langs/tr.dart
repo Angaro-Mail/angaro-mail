@@ -1651,4 +1651,8 @@ const trTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Bir dakika içinde gelir – {n} bildirim planlandı.',
   '{names} haben {when} Geburtstag': '{names} {when} doğum günlerini kutluyor',
   '{a} und {b}': '{a} ve {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Tek kullanımlık adreslere izin verilmez – lütfen normal e-posta adresini kullan',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Yeni hesapların ilk 7 günde daha sıkı sınırları var – lütfen yarın tekrar dene',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'API anahtarları kayıttan sonraki 7. günden itibaren ya da ücretli bir abonelikle hemen kullanılabilir',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Yeni hesaplar ilk 7 günde en fazla 3 Chapar adresine sahip olabilir',
 };

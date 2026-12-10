@@ -1651,4 +1651,8 @@ const esTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Llega en un minuto: hay {n} notificaciones programadas.',
   '{names} haben {when} Geburtstag': '{names} cumplen años {when}',
   '{a} und {b}': '{a} y {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'No se admiten direcciones desechables: usa tu dirección de correo habitual',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Las cuentas nuevas tienen límites más estrictos los primeros 7 días: vuelve a intentarlo mañana',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'Las claves API están disponibles a partir del 7.º día tras el registro o al instante con una suscripción de pago',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Las cuentas nuevas pueden tener como máximo 3 direcciones Chapar durante los primeros 7 días',
 };

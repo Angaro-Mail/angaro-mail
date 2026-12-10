@@ -333,7 +333,7 @@ class _ResetScreenState extends State<_ResetScreen> {
         return;
       }
     } on CloudException catch (e) {
-      _error = e.message;
+      _error = tr(e.message); // Meldungen der Cloud sind deutsch – bekannte werden übersetzt
     } finally {
       AppRuntime.userFlow--;
       if (mounted) setState(() => _busy = false);

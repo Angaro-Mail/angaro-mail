@@ -1651,4 +1651,8 @@ const itTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Arriva tra un minuto – sono programmate {n} notifiche.',
   '{names} haben {when} Geburtstag': '{names} compiono gli anni {when}',
   '{a} und {b}': '{a} e {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Gli indirizzi usa e getta non sono consentiti – usa il tuo indirizzo email abituale',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'I nuovi account hanno limiti più stretti nei primi 7 giorni – riprova domani',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'Le chiavi API sono disponibili dal 7° giorno dopo la registrazione o subito con un abbonamento a pagamento',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'I nuovi account possono avere al massimo 3 indirizzi Chapar nei primi 7 giorni',
 };

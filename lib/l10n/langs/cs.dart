@@ -1651,4 +1651,8 @@ const csTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Přijde za minutu – naplánováno je {n} oznámení.',
   '{names} haben {when} Geburtstag': '{names} mají {when} narozeniny',
   '{a} und {b}': '{a} a {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Jednorázové adresy nejsou povoleny – použij svou běžnou e-mailovou adresu',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Nové účty mají prvních 7 dní přísnější limity – zkus to zítra znovu',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'Klíče API jsou k dispozici od 7. dne po registraci, nebo hned s placeným předplatným',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Nové účty mohou mít prvních 7 dní nejvýše 3 adresy Chapar',
 };

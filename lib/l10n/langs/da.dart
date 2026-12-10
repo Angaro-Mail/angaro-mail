@@ -1651,4 +1651,8 @@ const daTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Kommer om et minut – {n} notifikationer er planlagt.',
   '{names} haben {when} Geburtstag': '{names} har fødselsdag {when}',
   '{a} und {b}': '{a} og {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Engangsadresser er ikke tilladt – brug din normale e-mailadresse',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Nye konti har strammere grænser de første 7 dage – prøv igen i morgen',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'API-nøgler er tilgængelige fra 7. dagen efter tilmelding eller med det samme med et betalt abonnement',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Nye konti kan højst have 3 Chapar-adresser de første 7 dage',
 };

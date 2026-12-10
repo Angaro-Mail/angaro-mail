@@ -1651,4 +1651,8 @@ const ptTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Chega dentro de um minuto – estão agendadas {n} notificações.',
   '{names} haben {when} Geburtstag': '{names} fazem anos {when}',
   '{a} und {b}': '{a} e {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Endereços descartáveis não são permitidos – usa o teu endereço de e-mail habitual',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'As contas novas têm limites mais apertados nos primeiros 7 dias – tenta novamente amanhã',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'As chaves API ficam disponíveis a partir do 7.º dia após o registo ou de imediato com uma assinatura paga',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'As contas novas podem ter no máximo 3 endereços Chapar nos primeiros 7 dias',
 };

@@ -16,7 +16,7 @@ String friendlyError(Object error) {
       code = 'E301';
     } else if (error.message.trim().isNotEmpty) {
       // Meldungen von Angaro Cloud sind schon verständlich formuliert
-      return '${error.message} (${tr('Fehlercode {code}', {'code': 'C${error.status}'})})';
+      return '${tr(error.message)} (${tr('Fehlercode {code}', {'code': 'C${error.status}'})})';
     }
   }
   // Bereits verständlich und übersetzt (mit Servername) – nur den Code anhängen

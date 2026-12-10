@@ -1651,4 +1651,8 @@ const nlTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Komt over een minuut – er zijn {n} meldingen gepland.',
   '{names} haben {when} Geburtstag': '{names} zijn {when} jarig',
   '{a} und {b}': '{a} en {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Wegwerpadressen zijn niet toegestaan – gebruik je gewone e-mailadres',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Nieuwe accounts hebben de eerste 7 dagen strengere limieten – probeer het morgen opnieuw',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'API-sleutels zijn beschikbaar vanaf de 7e dag na registratie, of meteen met een betaald abonnement',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Nieuwe accounts kunnen de eerste 7 dagen maximaal 3 Chapar-adressen hebben',
 };

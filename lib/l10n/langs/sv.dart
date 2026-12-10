@@ -1651,4 +1651,8 @@ const svTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Kommer om en minut – {n} notiser är schemalagda.',
   '{names} haben {when} Geburtstag': '{names} fyller år {when}',
   '{a} und {b}': '{a} och {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Engångsadresser är inte tillåtna – använd din vanliga e-postadress',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Nya konton har snävare gränser de första 7 dagarna – försök igen i morgon',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'API-nycklar finns från den 7:e dagen efter registreringen, eller direkt med ett betalt abonnemang',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Nya konton kan ha högst 3 Chapar-adresser de första 7 dagarna',
 };

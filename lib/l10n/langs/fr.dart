@@ -1651,4 +1651,8 @@ const frTexts = <String, String>{
   'Kommt in einer Minute – geplant sind {n} Mitteilungen.': 'Arrive dans une minute – {n} notifications sont programmées.',
   '{names} haben {when} Geburtstag': '{names} fêtent leur anniversaire {when}',
   '{a} und {b}': '{a} et {b}',
+  'Wegwerf-Adressen sind nicht möglich – bitte nutze deine normale E-Mail-Adresse': 'Les adresses jetables ne sont pas acceptées – utilise ton adresse e-mail habituelle',
+  'Neue Konten haben in den ersten 7 Tagen engere Grenzen – bitte versuche es morgen wieder': 'Les nouveaux comptes ont des limites plus strictes pendant les 7 premiers jours – réessaie demain',
+  'API-Schlüssel gibt es ab dem 7. Tag nach der Registrierung oder sofort mit einem bezahlten Abo': 'Les clés API sont disponibles à partir du 7e jour après l’inscription, ou tout de suite avec un abonnement payant',
+  'Neue Konten haben in den ersten 7 Tagen höchstens 3 Chapar-Adressen': 'Les nouveaux comptes peuvent avoir au maximum 3 adresses Chapar pendant les 7 premiers jours',
 };
