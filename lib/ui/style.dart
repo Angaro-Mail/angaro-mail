@@ -22,7 +22,11 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
     this.sideTint = Colors.white,
     this.glow,
     this.flat = false,
+    this.modern = false,
   });
+
+  /// Oberfläche „Modern“ (Einstellungen → Design): ruhiger Grund, Zeilen statt Karten, Akzent nur für Aktionen
+  final bool modern;
 
   /// Zweite Farbe des Seitenhintergrunds (Verlauf), in Design wählbar; null = wie die Primärfarbe
   final Color? glow;
@@ -35,7 +39,49 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
 
   AngaroColors withBackdrop({Color? glow, bool flat = false}) => AngaroColors(
         bg: bg, pane: pane, side: side, sideInk: sideInk, sideMuted: sideMuted, hover: hover, sel: sel, text: text, sub: sub,
-        border: border, chip: chip, accent: accent, sideTint: sideTint, glow: glow, flat: flat);
+        border: border, chip: chip, accent: accent, sideTint: sideTint, glow: glow, flat: flat, modern: modern);
+
+  /// „Modern“ hell: fast weißer Grund, weiße Flächen, feine Linien – die Farbwelt nur als Akzent
+  static AngaroColors modernLight(Color accent, {Color side = const Color(0xFF1C0D33), bool sideLight = false}) => AngaroColors(
+        bg: const Color(0xFFFBFAFC),
+        pane: Colors.white,
+        side: side,
+        sideInk: sideLight ? _darkInk : const Color(0xFFEFE8F7),
+        sideMuted: sideLight ? _darkMuted : const Color(0xFFB9AACB),
+        sideTint: sideLight ? _darkInk : Colors.white,
+        hover: _mix(accent, .05, const Color(0xFFF7F5FA)),
+        sel: _mix(accent, .10, Colors.white),
+        text: const Color(0xFF17121F),
+        sub: const Color(0xFF6E6779),
+        border: const Color(0xFFEEEBF2),
+        chip: const Color(0xFFF2EFF6),
+        accent: accent,
+        flat: true,
+        modern: true,
+      );
+
+  /// „Modern“ dunkel: fast schwarzes Violett (passend zur Farbwelt getönt)
+  static AngaroColors modernDark(Color accent, {bool pureBlack = false, Color side = const Color(0xFF1C0D33), bool sideLight = false}) {
+    final bg = pureBlack ? Colors.black : _mix(side, .30, const Color(0xFF09060F));
+    final pane = pureBlack ? const Color(0xFF0A0A0A) : _mix(side, .45, const Color(0xFF110C19));
+    return AngaroColors(
+      bg: bg,
+      pane: pane,
+      side: pureBlack ? Colors.black : Color.lerp(side, Colors.black, .35)!,
+      sideInk: sideLight ? _darkInk : const Color(0xFFEFE8F7),
+      sideMuted: sideLight ? const Color(0xFF2B3647) : const Color(0xFFB9AACB),
+      sideTint: sideLight ? _darkInk : Colors.white,
+      hover: _mix(accent, .08, pane),
+      sel: _mix(accent, .18, pane),
+      text: const Color(0xFFF4F0F8),
+      sub: const Color(0xFFA79FB4),
+      border: _mix(Colors.white, .07, bg),
+      chip: _mix(Colors.white, .06, bg),
+      accent: Color.lerp(accent, Colors.white, .12)!,
+      flat: true,
+      modern: true,
+    );
+  }
 
   final Color bg, pane, side, sideInk, sideMuted, hover, sel, text, sub, border, chip, accent;
 
@@ -186,6 +232,7 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
       // Hintergrund-Verlauf (Design → Hintergrund) bleibt auch mit eigener Spaltenfarbe erhalten
       glow: glow,
       flat: flat,
+      modern: modern,
     );
   }
 
@@ -201,7 +248,7 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
       sideMuted: l(sideMuted, other.sideMuted), hover: l(hover, other.hover), sel: l(sel, other.sel),
       text: l(text, other.text), sub: l(sub, other.sub), border: l(border, other.border), chip: l(chip, other.chip),
       accent: l(accent, other.accent), sideTint: t < .5 ? sideTint : other.sideTint,
-      glow: Color.lerp(glow ?? accent, other.glow ?? other.accent, t), flat: t < .5 ? flat : other.flat,
+      glow: Color.lerp(glow ?? accent, other.glow ?? other.accent, t), flat: t < .5 ? flat : other.flat, modern: t < .5 ? modern : other.modern,
     );
   }
 }

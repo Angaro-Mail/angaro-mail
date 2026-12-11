@@ -1672,4 +1672,12 @@ const frTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'La pièce jointe est trop volumineuse (8 Mo max.)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK ne peut pas lire ce type de pièce jointe (PDF, image ou texte)',
   'Der Anhang ist nicht lesbar': 'La pièce jointe est illisible',
+  'Oberfläche': 'Interface',
+  'Modern': 'Moderne',
+  'Verspielt': 'Ludique',
+  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Fond sobre, lignes compactes, couleur uniquement pour les actions.',
+  'Karten, Farbverlauf und leuchtende neue Mails.': 'Cartes, dégradé de couleurs et nouveaux e-mails lumineux.',
+  'Postfächer': 'Boîtes',
+  'Schutz & Privatsphäre': 'Protection et confidentialité',
+  'Tippen, um dein Briefing zu erstellen': 'Touchez pour créer votre briefing',
 };

@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:angaro/ui/settings_screen.dart';
 import 'package:angaro/ui/style.dart';
+// ignore: unused_import
 import 'package:angaro_core/angaro_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';

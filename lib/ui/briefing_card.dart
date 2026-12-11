@@ -100,6 +100,7 @@ class _BriefingCardState extends State<BriefingCard> {
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
     final title = tr('Dein Tagesbriefing');
+    if (k.modern) return _modern(context, k, title);
     final head = Row(children: [
       Icon(Icons.wb_sunny_rounded, size: 18, color: k.accent),
       const SizedBox(width: 8),
@@ -127,7 +128,14 @@ class _BriefingCardState extends State<BriefingCard> {
           padding: EdgeInsets.fromLTRB(14, 6, 6, _mini ? 6 : 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (_mini) InkWell(onTap: _toggle, borderRadius: BorderRadius.circular(12), child: head) else head,
-            if (!_mini) ...[
+            if (!_mini) ..._body(k, lines),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _body(AngaroColors k, List<String> lines) => [
               for (final l in lines)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
@@ -170,11 +178,58 @@ class _BriefingCardState extends State<BriefingCard> {
                 child: Text(tr('Übermittelt werden nur Absender, Betreffe, offene Zusagen und Termine – keine Mail-Texte.'),
                     style: TextStyle(color: k.sub, fontSize: 11.5)),
               ),
-            ],
+      ];
+
+  /// Oberfläche „Modern“: ruhige Karte mit feinem Verlaufsstreifen links; eingeklappt eine Zeile mit Vorschau
+  Widget _modern(BuildContext context, AngaroColors k, String title) {
+    final lines = (_text ?? '').split('\n').map((l) => l.replaceFirst(RegExp(r'^[•\-*]\s*'), '').trim()).where((l) => l.isNotEmpty).toList();
+    final sub = lines.isNotEmpty ? lines.first : tr('Tippen, um dein Briefing zu erstellen');
+    final head = Row(children: [
+      Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(color: Color.alphaBlend(k.accent.withValues(alpha: .12), k.pane), borderRadius: BorderRadius.circular(10)),
+        child: Icon(Icons.auto_awesome_rounded, size: 18, color: k.accent),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: TextStyle(color: k.text, fontWeight: FontWeight.w700, fontSize: 14.5)),
+          if (_mini) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.sub, fontSize: 12.5)),
+        ]),
+      ),
+      Icon(_mini ? Icons.chevron_right_rounded : Icons.expand_less_rounded, color: k.sub),
+    ]);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: k.pane, border: Border.all(color: k.border), borderRadius: BorderRadius.circular(16)),
+          child: Stack(children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 3,
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF7C3AED), k.accent])),
+              ),
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(14, 10, 10, _mini ? 10 : 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  InkWell(onTap: _toggle, borderRadius: BorderRadius.circular(10), child: head),
+                  if (!_mini) ..._body(k, lines),
+                ]),
+              ),
+            ),
           ]),
         ),
       ),
     );
   }
 }
-

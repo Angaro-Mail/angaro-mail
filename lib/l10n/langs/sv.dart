@@ -1672,4 +1672,12 @@ const svTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Bilagan är för stor (högst 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK kan inte läsa den här typen av bilaga (pdf, bild eller text)',
   'Der Anhang ist nicht lesbar': 'Bilagan går inte att läsa',
+  'Oberfläche': 'Gränssnitt',
+  'Modern': 'Modern',
+  'Verspielt': 'Lekfull',
+  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Lugn bakgrund, kompakta rader, färg bara för åtgärder.',
+  'Karten, Farbverlauf und leuchtende neue Mails.': 'Kort, färgtoning och lysande nya mejl.',
+  'Postfächer': 'Brevlådor',
+  'Schutz & Privatsphäre': 'Skydd & integritet',
+  'Tippen, um dein Briefing zu erstellen': 'Tryck för att skapa din briefing',
 };

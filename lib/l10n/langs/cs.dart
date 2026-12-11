@@ -1672,4 +1672,12 @@ const csTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Příloha je příliš velká (max. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'Tento druh přílohy PEYK neumí přečíst (PDF, obrázek nebo text)',
   'Der Anhang ist nicht lesbar': 'Přílohu nelze přečíst',
+  'Oberfläche': 'Rozhraní',
+  'Modern': 'Moderní',
+  'Verspielt': 'Hravý',
+  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Klidné pozadí, kompaktní řádky, barva jen pro akce.',
+  'Karten, Farbverlauf und leuchtende neue Mails.': 'Karty, barevný přechod a zářící nové e-maily.',
+  'Postfächer': 'Schránky',
+  'Schutz & Privatsphäre': 'Ochrana a soukromí',
+  'Tippen, um dein Briefing zu erstellen': 'Klepnutím vytvoříš briefing',
 };

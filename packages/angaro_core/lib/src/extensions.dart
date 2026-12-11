@@ -193,7 +193,10 @@ class ScheduledMail {
 
 /// Design-Einstellungen (Erweiterung "Design-Pakete").
 class AppearanceSettings {
-  const AppearanceSettings({this.palette = 'angaro', this.pureBlack = false, this.accent, this.side, this.font = 'fraunces', this.mid, this.right, this.glow, this.compact = true, this.threads = false});
+  const AppearanceSettings({this.palette = 'angaro', this.pureBlack = false, this.accent, this.side, this.font = 'fraunces', this.mid, this.right, this.glow, this.compact = true, this.threads = false, this.modern = false});
+
+  /// Oberfläche: Modern (ruhig, Off-White, kompakte Zeilen) statt Verspielt (Karten, Verlauf) – für alle, auch ohne Pro
+  final bool modern;
 
   /// Kompakte Mail-Liste: Name + Betreff (bisher). Aus: zusätzlich eine Zeile vom Text der Mail.
   /// Für alle (auch ohne Pro) – deshalb nicht über [effective] zurückgesetzt.
@@ -219,7 +222,7 @@ class AppearanceSettings {
   };
 
   /// [clearMid]/[clearRight]: Spaltenfarbe wieder automatisch
-  AppearanceSettings copyWith({String? palette, bool? pureBlack, String? accent, String? side, String? font, String? mid, String? right, bool clearMid = false, bool clearRight = false, String? glow, bool clearGlow = false, bool? compact, bool? threads}) => AppearanceSettings(
+  AppearanceSettings copyWith({String? palette, bool? pureBlack, String? accent, String? side, String? font, String? mid, String? right, bool clearMid = false, bool clearRight = false, String? glow, bool clearGlow = false, bool? compact, bool? threads, bool? modern}) => AppearanceSettings(
         palette: palette ?? this.palette,
         pureBlack: pureBlack ?? this.pureBlack,
         accent: accent ?? this.accent,
@@ -230,6 +233,7 @@ class AppearanceSettings {
         glow: clearGlow ? null : glow ?? this.glow,
         compact: compact ?? this.compact,
         threads: threads ?? this.threads,
+        modern: modern ?? this.modern,
       );
 
   final String palette;
@@ -277,6 +281,7 @@ class AppearanceSettings {
         if (glow != null) 'glow': glow,
         if (!compact) 'compact': false,
         if (threads) 'threads': true,
+        if (modern) 'ui': 'modern',
       };
 
   factory AppearanceSettings.fromJson(Map<String, Object?> j) => AppearanceSettings(
@@ -289,6 +294,7 @@ class AppearanceSettings {
         right: j['right'] as String?,
         compact: j['compact'] != false,
         threads: j['threads'] == true,
+        modern: j['ui'] == 'modern',
         glow: j['glow'] is String && (j['glow'] == 'none' || RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(j['glow']! as String)) ? j['glow']! as String : null,
       );
 }

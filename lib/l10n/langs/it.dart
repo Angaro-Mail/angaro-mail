@@ -1672,4 +1672,12 @@ const itTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'L’allegato è troppo grande (max. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK non può leggere questo tipo di allegato (PDF, immagine o testo)',
   'Der Anhang ist nicht lesbar': 'L’allegato non è leggibile',
+  'Oberfläche': 'Interfaccia',
+  'Modern': 'Moderno',
+  'Verspielt': 'Giocoso',
+  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Sfondo sobrio, righe compatte, colore solo per le azioni.',
+  'Karten, Farbverlauf und leuchtende neue Mails.': 'Schede, sfumatura di colore ed email nuove luminose.',
+  'Postfächer': 'Caselle',
+  'Schutz & Privatsphäre': 'Protezione e privacy',
+  'Tippen, um dein Briefing zu erstellen': 'Tocca per creare il tuo briefing',
 };
