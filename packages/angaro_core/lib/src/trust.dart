@@ -69,6 +69,9 @@ class TrustInfo {
     this.callback,
     this.hasLinks = false,
     this.hidden,
+    this.throwaway,
+    this.subjectIl,
+    this.foreignLinks = false,
     this.doubleExt,
     this.domainAge,
     this.history,
@@ -125,6 +128,15 @@ class TrustInfo {
 
   /// Versteckte Zeichen: 'bidi' (Richtungsumkehr), 'zw' (unsichtbar in Wörtern), 'mixed' (gemischte Schriften im Namen)
   final String? hidden;
+
+  /// Absender wirkt wie eine Wegwerf-Adresse: 'bulk', 'host', 'zone', 'random' (wie trust.ts)
+  final String? throwaway;
+
+  /// Betreff tarnt Buchstaben (kleines l statt großem I: „lmportant“) – korrigierter Betreff
+  final String? subjectIl;
+
+  /// Alle Links führen zu Domains, die weder dem Absender noch dessen Marke gehören
+  final bool foreignLinks;
 
   /// Die Mail enthält Links (http/https) – egal wohin
   final bool hasLinks;
@@ -382,6 +394,9 @@ class TrustInfo {
         callback: callback,
         hasLinks: hasLinks,
         hidden: hidden,
+        throwaway: throwaway,
+        subjectIl: subjectIl,
+        foreignLinks: foreignLinks,
         doubleExt: doubleExt,
         domainAge: identical(domainAge, _keep) ? this.domainAge : domainAge as ({String domain, int days})?,
         history: identical(history, _keep) ? this.history : history as ({int count, int? first})?,
@@ -512,7 +527,7 @@ class TrustInfo {
       ('B1', brandish && pressure, TrustVerdict.danger),
       ('B2', callback != null, TrustVerdict.danger),
       ('B3', young && (links.isNotEmpty || hasLinks || hit != null || brandish || replyToOther != null || freemailOrg != null || spam), TrustVerdict.danger),
-      ('B4', hidden != null && (hit != null || brandish), TrustVerdict.danger),
+      ('B4', (hidden != null || subjectIl != null) && (hit != null || brandish || throwaway != null), TrustVerdict.danger),
       ('B5', brandClaim != null && (spam || hit != null || fakeReply || !_authOk || brandLink != null || links.isNotEmpty), TrustVerdict.danger),
       ('B6', advance && (fakeReply || spam || replyToOther != null || !_authOk || freemailOrg != null), TrustVerdict.danger),
       ('B7', impostor != null && (!_authOk || replyToOther != null || ibanChanged != null), TrustVerdict.danger),
@@ -524,6 +539,10 @@ class TrustInfo {
       ('B13', freemailOrg != null && (redirects || qr || mismatchLinks || hit != null || pressure || files), TrustVerdict.danger),
       ('B14', files && (!_authOk || brandish || pressure || hit != null), TrustVerdict.danger),
       ('B15', nameMismatch != null && (redirects || qr || !_authOk), TrustVerdict.danger),
+      // Wegwerf-Absender plus Köder, Markenanspruch oder verschleierter Link (Phishing-Korpus 2026)
+      ('B16', throwaway != null && throwaway != 'host' && (hit != null || pressure || brandish || redirects || qr || files), TrustVerdict.danger),
+      // Absender auf einem Hosting-Dienst: rot nur mit Markenanspruch oder Tarnlink
+      ('B17', throwaway == 'host' && (brandish || redirects || qr || files), TrustVerdict.danger),
       // Eigene Regeln des Admins
       ('X:${customDanger?.id ?? ''}', customDanger != null, TrustVerdict.danger),
       // KI-Prüfung (nur wenn eingeschaltet): darf nur verschärfen
@@ -545,7 +564,7 @@ class TrustInfo {
       ('C12', advance, TrustVerdict.warn),
       ('C13', spam, TrustVerdict.warn),
       ('C14', young, TrustVerdict.warn),
-      ('C15', hidden != null, TrustVerdict.warn),
+      ('C15', hidden != null || subjectIl != null, TrustVerdict.warn),
       ('C16', fakeReply && (hit != null || brokenAuth), TrustVerdict.warn),
       // Warnwort: gelb – auch echt signiert; nur bestätigte Marke (BIMI) ohne anderen Befund dämpft es
       ('C17', lureWord != null && !(_authOk && brand != null), TrustVerdict.warn),
@@ -554,6 +573,7 @@ class TrustInfo {
       // Erste Mail von dieser Adresse + Köder im Betreff: Betrüger signieren eigene Domains korrekt
       ('C19', hit != null && hit.where == 'subject' && history?.count == 0 && brand == null && const ['document', 'credential', 'account', 'payment', 'delivery'].contains(hit.cat), TrustVerdict.warn),
       ('C20', !_authOk && mismatchLinks, TrustVerdict.warn),
+      ('C21', throwaway != null && !(throwaway == 'host' && dkim == 'pass'), TrustVerdict.warn),
       ('K2', aiV == 'suspicious', TrustVerdict.warn),
       ('X:${customWarn?.id ?? ''}', customWarn != null, TrustVerdict.warn),
     ];
@@ -757,12 +777,16 @@ class TrustInfo {
     'rebrand.ly', 'ow.ly', 'buff.ly', 'rb.gy', 'shorturl.at', 'linktr.ee', 'tiny.cc', 'v.gd', 'qrco.de', 'shorturl.com', 'urlz.fr',
     'share.google', 'g.co', '1drv.ms', 'we.tl', 't.ly', 's.id', 'cutt.us', 'shorturl.asia',
     'translate.goog', 'firebaseapp.com', 'web.app', 'pages.dev', 'glitch.me', 'weebly.com', 'wixsite.com', 'blogspot.com', 'sites.google.com', 'forms.gle', 'ipfs.io', 'search.app',
+    // kostenlose Speicher-/Hosting-Dienste, über die Phishing-Seiten ausgeliefert werden (Phishing-Korpus 2026)
+    'storage.googleapis.com', 'firebasestorage.googleapis.com', 'firebasestorage.app', 'blob.core.windows.net', 'r2.dev', 'workers.dev',
+    'dweb.link', '000webhostapp.com', 'surge.sh', 'square.site', 'godaddysites.com',
   ];
 
   /// Kurzlink-/Weiterleitungsdienst? (Ziel beim Antippen auflösen)
   static bool isRedirectorHost(String host) => _isRedirector(host.toLowerCase());
 
-  static bool _isRedirector(String host) => [..._redirectors.where((r) => !_redirectOff.contains(r)), ..._redirectAdd].any((r) => host == r || host.endsWith('.$r'));
+  // Google-eigene App-Kurzlinks (photos.app.goo.gl, maps.app.goo.gl) führen nur zu Google selbst
+  static bool _isRedirector(String host) => !RegExp(r'(^|\.)app\.goo\.gl$').hasMatch(host) && [..._redirectors.where((r) => !_redirectOff.contains(r)), ..._redirectAdd].any((r) => host == r || host.endsWith('.$r'));
   /// Weiterleitung über google.com selbst (google.com/share.google?q=…, /url?q=…, /amp/s/…) – wie trust.ts
   static final _googleRedirect = RegExp(r'^\s*https?://(?:www\.)?google\.[a-z.]{2,6}/(?:share\.google|url\?|amp/|search\?[^#]*\bbtnI=)', caseSensitive: false);
   static final _nested = RegExp(r'[?&](?:adurl|url|u|redirect|redirect_uri|target|dest|destination|goto|link|q)=(?:https?%3a|https?:|%2f%2f|//)', caseSensitive: false);
@@ -1170,7 +1194,13 @@ class TrustInfo {
       riskyFiles: [...riskyFilesOf(attachments), ...extraRisky].take(10).toList(),
       doubleExt: doubleExtOf(attachments),
       hasLinks: RegExp(r'''<a\b[^>]*\bhref\s*=\s*["']?https?:''', caseSensitive: false).hasMatch(html ?? '') || RegExp(r'https?://\S', caseSensitive: false).hasMatch(text ?? ''),
-      hidden: hiddenCharsOf(subject, fromName, attachments, plain),
+      hidden: (() {
+        final h = hiddenCharsOf(subject, fromName, attachments, plain);
+        return h == 'il' && ilOwnName(fromName, fromDomain) ? null : h;
+      })(),
+      throwaway: throwawayOf(from, dkim == 'pass'),
+      subjectIl: subjectIlOf(subject),
+      foreignLinks: foreignLinksOf(html, from),
       custom: _custom.isEmpty ? const [] : customHitsOf(_custom, subject: subject, fromName: fromName, from: from, hosts: [for (final t in linkTargets(html)) t.host], text: plain),
       callback: callbackOf(from, plain),
       listId: list == null ? null : (list.length > 200 ? list.substring(0, 200) : list),
@@ -1280,6 +1310,68 @@ class TrustInfo {
     return prev[b.length];
   }
 
+  // Markennamen, die auch als gewöhnliches Wort in Hostnamen vorkommen
+  static const _sublabelOk = {'apple', 'post', 'office', 'live', 'booking', 'mastercard'};
+
+  /// „LinkedIn“ von linkedin.com: das große I gehört zum echten Namen – keine Tarnung (wie trust.ts)
+  static bool ilOwnName(String? name, String fromDomain) {
+    final label = baseDomain(fromDomain).split('.').first;
+    return label.length >= 4 && _fold(name ?? '').replaceAll(RegExp('[^a-z0-9]'), '').contains(label);
+  }
+
+  static const _throwawayZones = ['web.id', 'biz.id', 'my.id', 'eu.com', 'us.com', 'uk.com', 'com.de', 'jp.net', 'biz.ua', 'sa.com', 'za.com', 'ru.com', 'gb.net', 'br.com', 'cn.com'];
+  static const _hostSenders = ['firebaseapp.com', 'web.app', 'appspot.com', 'herokuapp.com', 'azurewebsites.net', 'netlify.app', 'vercel.app', 'pages.dev', 'workers.dev', 'glitch.me', 'onrender.com', 'github.io', 'blogspot.com', 'wixsite.com', 'weebly.com', '000webhostapp.com', 'r2.dev'];
+  static final _rarePairs = 'bq bx cx dx fq fx gq gx hq hx jj jq jx kq kx lx mq mx pq px qb qc qd qe qf qg qh qi qj qk ql qm qn qo qp qq qr qs qt qw qx qy qz sx tq tx vq vw vx wj wq wv wx xb xd xg xj xm xn xq xr xs xw xz yq zq zx'.split(' ').toSet();
+  static int _rareCount(String l) {
+    var n = 0;
+    for (var i = 1; i < l.length; i++) {
+      if (_rarePairs.contains(l.substring(i - 1, i + 1))) n++;
+    }
+    return n;
+  }
+  static double _vowels(String l) => RegExp('[aeiou]').allMatches(l).length / l.length;
+  static bool _randomLabel(String l) => RegExp(r'^[a-z]{8,}$').hasMatch(l) && ((l.length >= 9 && _vowels(l) <= 0.2 && _rareCount(l) >= 1) || _rareCount(l) >= 2);
+
+  /// Wirkt der Absender wie eine Wegwerf-Adresse? Grund oder null – gleiche Regeln wie trust.ts
+  static String? throwawayOf(String? from, [bool dkimPass = false]) {
+    final parts = (from ?? '').trim().toLowerCase().split('@');
+    if (parts.length < 2 || parts[1].isEmpty) return null;
+    final local = parts[0], host = parts[1];
+    final bulk = RegExp(r'^([a-z]{3,12})(?:[.-]\d{1,4})?[.-]\d{4,}$').firstMatch(local);
+    if (bulk != null && (RegExp(r'^noo+reply').hasMatch(bulk[1]!) || _vowels(bulk[1]!) < 0.34)) return 'bulk';
+    if (_hostSenders.any((d) => host == d || host.endsWith('.$d'))) return 'host';
+    if (_throwawayZones.any((d) => host == d || host.endsWith('.$d'))) return 'zone';
+    final labels = host.split('.')..removeLast();
+    if (!dkimPass && labels.any(_randomLabel)) return 'random';
+    return null;
+  }
+
+  static const _esp = ['list-manage.com', 'sendgrid.net', 'mailchimp.com', 'mcsv.net', 'rs6.net', 'hubspotlinks.com', 'hs-sites.com', 'mailgun.org', 'sparkpostmail.com',
+    'exacttarget.com', 'mktossl.com', 'sendinblue.com', 'brevo.com', 'cleverreach.com', 'rapidmail.de', 'klaviyo.com', 'mailjet.com', 'awstrack.me', 'createsend1.com', 'cmail19.com', 'cmail20.com'];
+
+  /// Führen alle Links woandershin als zum Absender (bzw. zu dessen Marke)?
+  static bool foreignLinksOf(String? html, String? from) {
+    final host = from != null && from.contains('@') ? from.split('@')[1].toLowerCase() : '';
+    if (host.isEmpty) return false;
+    final base = baseDomain(host);
+    final brands = _official.values.where((l) => _isOfficial(host, l)).toList();
+    final targets = linkTargets(html).where((t) => !_esp.any((d) => t.host == d || t.host.endsWith('.$d'))).toList();
+    if (targets.isEmpty) return false;
+    final label = base.split('.').first;
+    bool related(String h) {
+      final l = baseDomain(h).split('.').first;
+      return label.length >= 3 && l.length >= 3 && (l.contains(label) || label.contains(l));
+    }
+    return targets.every((t) => baseDomain(t.host) != base && !related(t.host) && !brands.any((l) => _isOfficial(t.host, l)));
+  }
+
+  /// „lmportant“, „lnformation“: kleines l am Wortanfang statt großem I – korrigierter Betreff oder null
+  static String? subjectIlOf(String? subject) {
+    if (subject == null || subject.isEmpty) return null;
+    final out = subject.replaceAllMapped(RegExp('(^|[\\s("\'„“:!\\-])l(?=[bcdfghjkmnpqrstvwxz][a-z])'), (m) => '${m[1]}I');
+    return out == subject ? null : out;
+  }
+
   static bool _isOfficial(String host, List<String> list) => list.any((d) => host == d || host.endsWith('.$d'));
 
   /// Ahmt [host] die Domain einer bekannten Marke nach? Liefert die echte Domain (z. B. „paypal.com“).
@@ -1296,6 +1388,11 @@ class TrustInfo {
     for (final e in _official.entries) {
       final brand = e.key, list = e.value;
       if (list.any((d) => h.startsWith('$d.') || h.contains('.$d.'))) return list.first;
+      // xy.amazon.fremde-domain.com – Marke als eigener Teil vor einer fremden Domain (Phishing-Korpus 2026)
+      if (brand.length >= 4 && !_sublabelOk.contains(brand)) {
+        final parts = h.split('.');
+        if (parts.length > 2 && parts.sublist(0, parts.length - 2).contains(brand)) return list.first;
+      }
       final bs = _skeleton(brand);
       if (brand.length >= 4 && sk == bs && label != brand) return list.first;
       // paypa1-login: ein Teil sieht aus wie die Marke

@@ -1672,4 +1672,6 @@ const frTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'La pièce jointe est trop volumineuse (8 Mo max.)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK ne peut pas lire ce type de pièce jointe (PDF, image ou texte)',
   'Der Anhang ist nicht lesbar': 'La pièce jointe est illisible',
+  'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'L\'expéditeur ressemble à une adresse jetable ({host}) – typique des envois frauduleux de masse.',
+  'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'L\'objet maquille des lettres (l minuscule au lieu de I majuscule) – en réalité : « {text} »',
 };

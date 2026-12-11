@@ -1672,4 +1672,6 @@ const csTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Příloha je příliš velká (max. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'Tento druh přílohy PEYK neumí přečíst (PDF, obrázek nebo text)',
   'Der Anhang ist nicht lesbar': 'Přílohu nelze přečíst',
+  'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Odesílatel vypadá jako jednorázová adresa ({host}) – typické pro hromadné podvodné e-maily.',
+  'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Předmět maskuje písmena (malé l místo velkého I) – ve skutečnosti: „{text}“',
 };

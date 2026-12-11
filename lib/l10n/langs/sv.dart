@@ -1672,4 +1672,6 @@ const svTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Bilagan är för stor (högst 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK kan inte läsa den här typen av bilaga (pdf, bild eller text)',
   'Der Anhang ist nicht lesbar': 'Bilagan går inte att läsa',
+  'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Avsändaren ser ut som en engångsadress ({host}) – typiskt för massutskick från bedragare.',
+  'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Ämnet döljer bokstäver (litet l i stället för stort I) – egentligen: ”{text}”',
 };

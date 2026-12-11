@@ -2239,6 +2239,9 @@ class TrustPanel extends StatelessWidget {
                 : t.hidden == 'il'
                     ? tr('Der Name tarnt Buchstaben (großes I statt kleinem l oder umgekehrt) – er soll wie „{name}“ aussehen, ist es aber nicht.', {'name': TrustInfo.ilFix(summary.from.name) ?? ''})
                     : tr('Der Name mischt lateinische mit kyrillischen oder griechischen Buchstaben – sieht echt aus, ist es aber nicht.')),
+      if (t.subjectIl != null) (false, tr('Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“', {'text': t.subjectIl})),
+      if (t.throwaway != null && !(t.throwaway == 'host' && t.dkim == 'pass'))
+        (false, tr('Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.', {'host': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
       if (t.callback != null)
         (false, t.callback!.brand != null
             ? tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung von {brand}. Nicht anrufen.', {'phone': t.callback!.phone, 'brand': t.callback!.brand})

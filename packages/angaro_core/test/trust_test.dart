@@ -66,6 +66,8 @@ void main() {
       if (c.containsKey('nameMismatch')) expect(t.nameMismatch, c['nameMismatch']);
       if (c.containsKey('riskyFiles')) expect(t.riskyFiles, c['riskyFiles']);
       if (c.containsKey('lookalike')) expect(t.lookalike, c['lookalike']);
+      if (c.containsKey('throwaway')) expect(t.throwaway, c['throwaway']);
+      if (c.containsKey('subjectIl')) expect(t.subjectIl, c['subjectIl']);
       if (c.containsKey('impostor')) expect(t.impostor, c['impostor']);
       if (c.containsKey('ibanChanged')) {
         final x = c['ibanChanged'] as Map?;

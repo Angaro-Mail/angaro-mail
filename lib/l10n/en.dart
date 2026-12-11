@@ -1672,4 +1672,6 @@ const en = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'The attachment is too large (max. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK can’t read this kind of attachment (PDF, image or text)',
   'Der Anhang ist nicht lesbar': 'The attachment can’t be read',
+  'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'The sender looks like a throwaway address ({host}) – a typical setup for mass scam mails.',
+  'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'The subject disguises letters (lowercase l instead of capital I) – it really says “{text}”',
 };

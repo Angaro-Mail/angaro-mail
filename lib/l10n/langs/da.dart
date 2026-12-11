@@ -1672,4 +1672,6 @@ const daTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Vedhæftningen er for stor (maks. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK kan ikke læse denne type vedhæftning (pdf, billede eller tekst)',
   'Der Anhang ist nicht lesbar': 'Vedhæftningen kan ikke læses',
+  'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Afsenderen ligner en engangsadresse ({host}) – typisk for svindel-massemails.',
+  'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Emnet skjuler bogstaver (lille l i stedet for stort I) – egentlig: “{text}”',
 };

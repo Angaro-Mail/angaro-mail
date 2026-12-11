@@ -1672,4 +1672,6 @@ const ptTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'O anexo é demasiado grande (máx. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'O PEYK não consegue ler este tipo de anexo (PDF, imagem ou texto)',
   'Der Anhang ist nicht lesbar': 'O anexo não é legível',
+  'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'O remetente parece um endereço descartável ({host}) – típico de envios fraudulentos em massa.',
+  'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'O assunto disfarça letras (l minúsculo em vez de I maiúsculo) – na verdade: “{text}”',
 };
