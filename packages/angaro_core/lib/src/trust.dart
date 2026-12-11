@@ -1416,6 +1416,18 @@ class TrustInfo {
   static final _anchor = RegExp('<a\\b[^>]*?\\bhref\\s*=\\s*(["\'])(.*?)\\1[^>]*>([\\s\\S]*?)</a>', caseSensitive: false);
 
   /// Alle Linkziele einer Mail (Host, Text, Adresse; ohne Doppelte)
+  /// Alle http(s)-Links einer Mail (ohne Doppelte, höchstens 60) – für Google Web Risk (wie trust.ts)
+  static List<String> linkHrefs(String? html) {
+    if (html == null || html.isEmpty) return const [];
+    final out = <String>{};
+    for (final m in RegExp(r'''<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1''', caseSensitive: false).allMatches(html)) {
+      final href = _decode(m[2]!).trim();
+      if (RegExp(r'^https?://', caseSensitive: false).hasMatch(href)) out.add(href);
+      if (out.length >= 60) break;
+    }
+    return out.toList();
+  }
+
   static List<({String host, String text, String href})> linkTargets(String? html) {
     if (html == null || html.isEmpty) return const [];
     final out = <({String host, String text, String href})>[];

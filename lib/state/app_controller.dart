@@ -269,9 +269,10 @@ class AppController extends ChangeNotifier {
   }
 
   /// Sperrliste: welche Hosts einer Mail (Links, Absender-Domain) sind bekannte Phishing-Seiten?
-  Future<Set<String>> safetyBlocked(Iterable<String> hosts) async {
+  /// [urls]: Links für Google Web Risk (nur Hash-Präfixe verlassen das Gerät)
+  Future<Set<String>> safetyBlocked(Iterable<String> hosts, [Iterable<String> urls = const []]) async {
     if (!isPro || !cloud.isSignedIn) return {};
-    return SafetyLookup.blockedHosts(cloud.api, hosts);
+    return SafetyLookup.blockedHosts(cloud.api, hosts, urls);
   }
 
   /// Anzeigename wie ein Kontakt, aber fremde Adresse (CEO-Fraud) → Name des Kontakts

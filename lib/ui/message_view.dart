@@ -193,7 +193,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
       for (final t in TrustInfo.linkTargets(m.html)) t.host,
       if (m.summary.from.email.contains('@')) m.summary.from.email.split('@')[1],
     ];
-    final blocked = await c.safetyBlocked(hosts);
+    final blocked = await c.safetyBlocked(hosts, TrustInfo.linkHrefs(m.html));
     if (!mounted) return;
     if (blocked.isNotEmpty) setState(() => _blocked = blocked);
     // Marke bestätigt? (BIMI setzt eine echte Signatur voraus)
@@ -311,7 +311,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     ];
     if (results.isEmpty) return;
     final hosts = [for (final r in results) if (r.resolved) TrustInfo.linkHost(r.target)].whereType<String>().toList();
-    final bad = hosts.isEmpty ? <String>{} : await c.safetyBlocked(hosts);
+    final bad = hosts.isEmpty ? <String>{} : await c.safetyBlocked(hosts, [for (final r in results) if (r.resolved) r.target]);
     final found = TrustInfo.resolvedLinks(results, blocked: bad.contains);
     if (mounted && found.isNotEmpty) setState(() => _qr = [..._qr, ...found.where((f) => !_qr.any((q) => q.host == f.host))]);
   }

@@ -1,0 +1,114 @@
+[
+  {
+    "url": "http://a.b.c/1/2.html?param=1",
+    "expr": [
+      "a.b.c/1/2.html?param=1",
+      "a.b.c/1/2.html",
+      "a.b.c/",
+      "a.b.c/1/",
+      "b.c/1/2.html?param=1",
+      "b.c/1/2.html",
+      "b.c/",
+      "b.c/1/"
+    ]
+  },
+  {
+    "url": "http://a.b.c.d.e.f.g/1.html",
+    "expr": [
+      "a.b.c.d.e.f.g/1.html",
+      "a.b.c.d.e.f.g/",
+      "c.d.e.f.g/1.html",
+      "c.d.e.f.g/",
+      "d.e.f.g/1.html",
+      "d.e.f.g/",
+      "e.f.g/1.html",
+      "e.f.g/",
+      "f.g/1.html",
+      "f.g/"
+    ]
+  },
+  {
+    "url": "http://1.2.3.4/1/",
+    "expr": [
+      "1.2.3.4/1/",
+      "1.2.3.4/"
+    ]
+  },
+  {
+    "url": "http://a.b/saw-cgi/eBayISAPI.dll/",
+    "expr": [
+      "a.b/saw-cgi/eBayISAPI.dll/",
+      "a.b/",
+      "a.b/saw-cgi/"
+    ]
+  },
+  {
+    "url": "HTTP://WWW.Example.COM:8080/a/./b/../c//d?x=%41#frag",
+    "expr": [
+      "www.example.com/a/c/d?x=A",
+      "www.example.com/a/c/d",
+      "www.example.com/",
+      "www.example.com/a/",
+      "www.example.com/a/c/",
+      "example.com/a/c/d?x=A",
+      "example.com/a/c/d",
+      "example.com/",
+      "example.com/a/",
+      "example.com/a/c/"
+    ]
+  },
+  {
+    "url": "https://user@evil-hacked.example/login/",
+    "expr": [
+      "evil-hacked.example/login/",
+      "evil-hacked.example/"
+    ]
+  },
+  {
+    "url": "http://host/%25%32%35",
+    "expr": [
+      "host/%25",
+      "host/"
+    ]
+  },
+  {
+    "url": "http://www.gotaport.com/",
+    "expr": [
+      "www.gotaport.com/",
+      "gotaport.com/"
+    ]
+  },
+  {
+    "url": "https://müller.at/über/",
+    "expr": [
+      "m%C3%BCller.at/%C3%BCber/",
+      "m%C3%BCller.at/"
+    ]
+  },
+  {
+    "url": "http://a.b.c.d/x/y/z/w/v/file.php",
+    "expr": [
+      "a.b.c.d/x/y/z/w/v/file.php",
+      "a.b.c.d/",
+      "a.b.c.d/x/",
+      "a.b.c.d/x/y/",
+      "a.b.c.d/x/y/z/",
+      "b.c.d/x/y/z/w/v/file.php",
+      "b.c.d/",
+      "b.c.d/x/",
+      "b.c.d/x/y/",
+      "b.c.d/x/y/z/",
+      "c.d/x/y/z/w/v/file.php",
+      "c.d/",
+      "c.d/x/",
+      "c.d/x/y/",
+      "c.d/x/y/z/"
+    ]
+  },
+  {
+    "url": "https://example.com",
+    "expr": [
+      "example.com/"
+    ]
+  }
+]
