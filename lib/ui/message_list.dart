@@ -929,8 +929,13 @@ class _BirthdayStrip extends StatelessWidget {
       radius: k.modern ? 16 : 20,
       child: DecoratedBox(
         // Modern: ruhige Karte wie das Briefing (ohne Verlauf und Schatten)
+        // Modern: zarte Fläche und Rand in der Farbwelt – fällt neben dem weißen Briefing auf (ohne Verlauf)
         decoration: k.modern
-            ? BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(16), border: Border.all(color: k.border))
+            ? BoxDecoration(
+                color: Color.alphaBlend(k.accent.withValues(alpha: .11), k.pane),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: k.accent.withValues(alpha: .35)),
+                boxShadow: [BoxShadow(color: k.accent.withValues(alpha: .16), blurRadius: 14, offset: const Offset(0, 5))])
             : BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           // deckend (auf der Kartenfarbe gemischt), damit beim Wischen die Schaltfläche darunter nicht durchscheint
