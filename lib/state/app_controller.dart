@@ -102,7 +102,13 @@ class AppController extends ChangeNotifier {
     purchases = PurchaseService(cloud);
     // Freigegebene Profilbilder anderer Angaro-Nutzer: neu geladen → Absenderbilder neu zeichnen
     SharedAvatars.instance.baseUrl = cloud.api.baseUrl;
-    _avatarSub = SharedAvatars.instance.changes.stream.listen((_) => notifyListeners());
+    // Freigegebene Profilbilder kommen einzeln an: gesammelt melden statt die ganze App je Bild neu aufzubauen
+    _avatarSub = SharedAvatars.instance.changes.stream.listen((_) {
+      _avatarTimer ??= Timer(const Duration(milliseconds: 600), () {
+        _avatarTimer = null;
+        notifyListeners();
+      });
+    });
     sender = ScheduledSender(service, data, claim: cloud.claimScheduled);
     SyncEngine.gate = _notWhileScrolling;
     _storeSub = service.store.changes.listen((c) {
@@ -402,6 +408,14 @@ class AppController extends ChangeNotifier {
 
   /// Markierung am Absenderbild in der Liste: nur gelb (warn) oder rot (danger), sonst null.
   /// Ersteinschätzung – die volle Prüfung läuft beim Öffnen und ersetzt sie dann.
+  /// Rolle eines Ordners aus der Ordnerliste im Speicher (statt einer Datenbankabfrage je Zeile)
+  FolderRole? folderRoleOf(String accountId, String path) {
+    for (final f in folders[accountId] ?? const <Folder>[]) {
+      if (f.path == path) return f.role;
+    }
+    return null;
+  }
+
   TrustVerdict? listVerdict(MessageSummary m) {
     if (!isPro) return null;
     final key = _trustKey(m.ref);
@@ -430,7 +444,7 @@ class AppController extends ChangeNotifier {
       lureWord: TrustInfo.lureWordIn(m.subject, _lureWords),
       reported: safetyReported(from.email),
       brand: domain.isEmpty ? null : safetyBrandCached(domain),
-      spamFolder: store.folder(m.ref.accountId, m.ref.folderPath)?.role == FolderRole.junk,
+      spamFolder: folderRoleOf(m.ref.accountId, m.ref.folderPath) == FolderRole.junk,
     );
     final v = t.verdict;
     if (_quickVerdicts.length > 4000) _quickVerdicts.clear();
@@ -473,6 +487,7 @@ class AppController extends ChangeNotifier {
   List<Account> accounts = const [];
   Map<String, List<Folder>> folders = const {};
   MailboxSelection selection = const InboxSelection();
+  Timer? _avatarTimer;
   List<MessageSummary> messages = const [];
   List<AwaitingReply> awaiting = const [];
   Map<MailCategory, int> categoryUnread = const {};
@@ -1240,7 +1255,8 @@ class AppController extends ChangeNotifier {
   static String _birthdayKey(UpcomingBirthday b) =>
       '${b.contact.id}@${b.date.year}-${b.date.month}-${b.date.day}@${b.isToday ? 't' : 'm'}';
 
-  Set<String> get _hiddenBirthdays => (store.kvGet('birthday.hidden') ?? '').split(',').where((x) => x.isNotEmpty).toSet();
+  Set<String>? _hiddenBirthdaysCache;
+  Set<String> get _hiddenBirthdays => _hiddenBirthdaysCache ??= (store.kvGet('birthday.hidden') ?? '').split(',').where((x) => x.isNotEmpty).toSet();
 
   List<UpcomingBirthday> get birthdayStrip {
     final hidden = _hiddenBirthdays;
@@ -1252,6 +1268,7 @@ class AppController extends ChangeNotifier {
     final current = {for (final b in upcomingBirthdays) ...['${b.contact.id}@${b.date.year}-${b.date.month}-${b.date.day}@t', '${b.contact.id}@${b.date.year}-${b.date.month}-${b.date.day}@m']};
     final next = {..._hiddenBirthdays.where(current.contains), ...items.map(_birthdayKey)};
     store.kvSet('birthday.hidden', next.join(','));
+    _hiddenBirthdaysCache = next;
     notifyListeners();
   }
 
@@ -2111,6 +2128,7 @@ class AppController extends ChangeNotifier {
     _cloudSub.cancel();
     _lostSub.cancel();
     _avatarSub.cancel();
+    _avatarTimer?.cancel();
     _lifecycle?.dispose();
     _storeSub.cancel();
     _syncSub.cancel();

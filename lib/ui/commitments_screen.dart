@@ -141,7 +141,12 @@ class _CommitmentsViewState extends State<CommitmentsView> {
 
   /// Zusagen zu gelöschten Mails ausblenden (einmal je Eintrag; abgeglichen mit dem Webmailer)
   final _pruned = <String>{};
+  DateTime? _prunedAt;
   void _pruneGone(List<Commitment> all) {
+    // höchstens alle 30 s prüfen – sonst zwei Datenbankabfragen je Zusage bei jedem Neuaufbau
+    final now = DateTime.now();
+    if (_prunedAt != null && now.difference(_prunedAt!) < const Duration(seconds: 30)) return;
+    _prunedAt = now;
     final ctrl = AppScope.read(context);
     final gone = [for (final c in all) if (c.status == 'open' && !_pruned.contains(c.id) && commitmentMailGone(ctrl, c)) c];
     if (gone.isEmpty) return;

@@ -120,6 +120,15 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
   MessageContent? _parcelFor;
   List<Parcel> _parcels = const [];
 
+  // Teure Auswertungen des Mailtexts nur einmal je geöffneter Mail – nicht bei jedem Neuaufbau der Ansicht
+  // (der passiert bei jedem Abgleich, Zähler oder Timer irgendwo in der App)
+  static final _meetingsCache = Expando<List<MeetingLink>>();
+  static final _ibansCache = Expando<List<String>>();
+  List<MeetingLink> _meetingsOf(MessageContent content) => _meetingsCache[content] ??= findMeetings([content.html, content.plainText]);
+  Object? _blockedFor;
+  Set<String>? _blockedSet;
+  List<SuspiciousLink> _blockedLinks = const [];
+
   List<Parcel> _parcelsOf(MessageContent content, MessageSummary summary) {
     if (identical(_parcelFor, content)) return _parcels;
     _parcelFor = content;
@@ -150,12 +159,17 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     final from = content!.summary.from;
     final hostBlocked = _blocked.contains;
     final senderBlocked = from.email.contains('@') && TrustInfo.hostCandidates(from.email.split('@')[1]).any(hostBlocked);
-    final found = TrustInfo.ibansIn(content.plainText ?? MimeUtils.htmlToText(content.html ?? ''));
+    final found = _ibansCache[content] ??= TrustInfo.ibansIn(content.plainText ?? MimeUtils.htmlToText(content.html ?? ''));
+    if (!identical(_blockedFor, content) || !identical(_blockedSet, _blocked)) {
+      _blockedFor = content;
+      _blockedSet = _blocked;
+      _blockedLinks = TrustInfo.blockedLinks(content.html, hostBlocked);
+    }
     return base.withExtras(
       flag: senderBlocked ? 'red' : c.safetyFlagFor(from.email),
       impostor: c.safetyImpostor(from),
       ibanChanged: TrustInfo.ibanChange(found, c.safetyIbans(from.email)),
-      blocked: TrustInfo.blockedLinks(content.html, hostBlocked),
+      blocked: _blockedLinks,
       lureWord: c.safetyLureWord(content.summary.subject),
       reported: c.safetyReported(from.email),
       brand: from.email.contains('@') ? c.safetyBrandCached(from.email.split('@')[1]) : null,
@@ -165,7 +179,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
       lockedZip: _lockedZip,
       htmlForm: _htmlForm,
       page: _page,
-      spamFolder: c.store.folder(content.summary.ref.accountId, content.summary.ref.folderPath)?.role == FolderRole.junk,
+      spamFolder: c.folderRoleOf(content.summary.ref.accountId, content.summary.ref.folderPath) == FolderRole.junk,
       ai: c.safetyAi ? c.aiCheckOf(_aiKey(content.summary.ref)) : null,
     );
   }
@@ -779,15 +793,15 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
             if (summary.readReceiptPending) _ReadReceiptRequest(summary: summary),
             if (summary.category == MailCategory.newsletter && summary.unsubscribe != null) _NewsletterBanner(summary: summary),
             // Online-Besprechung (Teams, Zoom, Meet …) – nie bei roten oder gesperrten Mails
-            if (!quarantined && _trustOf(c, content)?.verdict != TrustVerdict.danger)
-              for (final m in findMeetings([content.html, content.plainText])) _MeetingBanner(link: m),
+            if (!quarantined && trust?.verdict != TrustVerdict.danger)
+              for (final m in _meetingsOf(content)) _MeetingBanner(link: m),
             if (content.hasRemoteImages && !_allowRemote && !quarantined)
               RemoteBanner(
                 onAllow: () => setState(() {
                   _allowRemote = true;
                   _load();
                 }),
-                onAlways: content.summary.from.email.isEmpty || _trustOf(c, content)?.verdict == TrustVerdict.danger
+                onAlways: content.summary.from.email.isEmpty || trust?.verdict == TrustVerdict.danger
                     ? null
                     : () => setState(() {
                           c.setImageSender(content.summary.from.email, true);
@@ -796,12 +810,12 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                         }),
               ),
             // Termin (.ics-Anhang oder Terminbestätigung im Text) → „Im Kalender eintragen“ – nie bei roten oder gesperrten Mails
-            if (!quarantined && _trustOf(c, content)?.verdict != TrustVerdict.danger)
+            if (!quarantined && trust?.verdict != TrustVerdict.danger)
               _MailEventCard(key: ValueKey('ev:${summary.ref.uid}'), content: content),
             // Paketverfolgung – nie bei gelben/roten oder gesperrten Mails (Phishing mit „Ihr Paket …“)
-            if (!quarantined && _trustOf(c, content)?.verdict != TrustVerdict.danger && _trustOf(c, content)?.verdict != TrustVerdict.warn)
+            if (!quarantined && trust?.verdict != TrustVerdict.danger && trust?.verdict != TrustVerdict.warn)
               for (final p in _parcelsOf(content, summary)) ParcelCard(parcel: p),
-            MailBody(key: _bodyKey, content: content, onLink: quarantined ? _blockedLink : (c.isPro ? (url) => _checkLink(url, _trustOf(c, content)?.verdict) : null), allowRemote: _allowRemote && !quarantined),
+            MailBody(key: _bodyKey, content: content, onLink: quarantined ? _blockedLink : (c.isPro ? (url) => _checkLink(url, trust?.verdict) : null), allowRemote: _allowRemote && !quarantined),
             if (content.attachments.any((a) => !a.isInline)) _Attachments(messageRef: summary.ref, attachments: content.attachments),
             _RuleLink(summary: summary),
           ],
@@ -1143,16 +1157,20 @@ class _AiBoxState extends State<_AiBox> {
   ({bool found, AiInvoice? inv})? _inv;
   ({bool found, AiEvent? ev})? _ev;
 
+  static final _reSig = RegExp(r'\.(asc|sig|p7s)$', caseSensitive: false);
+  static final _reImg = RegExp(r'^image/(jpeg|png|gif|webp)$');
+  static final _reTxt = RegExp(r'\.(txt|csv|md)$', caseSensitive: false);
+
   /// Anhänge, die PEYK lesen kann: PDF, Bild (JPEG/PNG/GIF/WebP) oder Text, höchstens 8 MB
   List<MailAttachment> get _readable => [
         for (final a in widget.content.attachments)
           if ((a.size ?? 0) <= 8 * 1024 * 1024 &&
-              !RegExp(r'\.(asc|sig|p7s)$', caseSensitive: false).hasMatch(a.fileName) &&
+              !_reSig.hasMatch(a.fileName) &&
               (a.mimeType.toLowerCase().contains('pdf') ||
                   a.fileName.toLowerCase().endsWith('.pdf') ||
-                  RegExp(r'^image/(jpeg|png|gif|webp)$').hasMatch(a.mimeType.toLowerCase()) ||
+                  _reImg.hasMatch(a.mimeType.toLowerCase()) ||
                   a.mimeType.toLowerCase().startsWith('text/') ||
-                  RegExp(r'\.(txt|csv|md)$', caseSensitive: false).hasMatch(a.fileName)))
+                  _reTxt.hasMatch(a.fileName)))
             a,
       ];
 

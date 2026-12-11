@@ -184,7 +184,7 @@ class _MessageListState extends State<MessageList> {
                     messages: shown,
                     itemBuilder: (context, m) {
                       final th = threads[m.ref];
-                      final i = c.messages.indexOf(m);
+                      final i = sel is AwaitingSelection ? c.messages.indexOf(m) : -1;
                       // Unveränderte Zeile: dasselbe Widget zurückgeben – Flutter baut sie dann nicht neu auf.
                       // Sonst baute jede Änderung irgendwo in der App (Abgleich, Zähler) alle Zeilen neu.
                       final awaitingItem = sel is AwaitingSelection && i >= 0 && i < c.awaiting.length ? c.awaiting[i] : null;
@@ -1324,7 +1324,7 @@ class MessageCard extends StatelessWidget {
                   Padding(
                     // eingerückt wie der Betreff (nach dem Punkt)
                     padding: const EdgeInsets.only(left: 15),
-                    child: Text(m.preview.trim().replaceAll(RegExp(r'\s+'), ' '),
+                    child: Text(m.preview.trim().replaceAll(_reSpaces, ' '),
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
                   ),
                 ],
@@ -2223,14 +2223,21 @@ class _TrustRingState extends State<TrustRing> with SingleTickerProviderStateMix
 
 
 /// Betreff ohne „Re:“, „AW:“, „Fwd:“ … (auch mehrfach, mit [2]) – Schlüssel einer Unterhaltung (wie im Webmailer)
+final _reSpaces = RegExp(r'\s+');
+final _reThreadPrefix = RegExp(r'^(re|aw|wg|fw|fwd|sv|vs|antw|antwort|tr|rif|r|odp|ynt|ha|res|enc|doorst|vb|vl)\s*(\[\d+\]|\(\d+\))?\s*[:：]\s*',
+    caseSensitive: false);
+final _threadSubjects = <String, String>{};
+
+/// Betreff ohne „Re:/AW:/WG: …“ – einmal je Betreff berechnet (die Liste ruft das bei jedem Neuaufbau für alle Mails auf)
 String threadSubject(String subject) {
+  final hit = _threadSubjects[subject];
+  if (hit != null) return hit;
   var s = subject.trim();
-  final prefix = RegExp(r'^(re|aw|wg|fw|fwd|sv|vs|antw|antwort|tr|rif|r|odp|ynt|ha|res|enc|doorst|vb|vl)\s*(\[\d+\]|\(\d+\))?\s*[:：]\s*',
-      caseSensitive: false);
-  for (var i = 0; i < 10 && prefix.hasMatch(s); i++) {
-    s = s.replaceFirst(prefix, '');
+  for (var i = 0; i < 10 && _reThreadPrefix.hasMatch(s); i++) {
+    s = s.replaceFirst(_reThreadPrefix, '');
   }
-  return s.replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+  if (_threadSubjects.length > 5000) _threadSubjects.clear();
+  return _threadSubjects[subject] = s.replaceAll(_reSpaces, ' ').toLowerCase();
 }
 
 /// Anzahl der Mails einer Unterhaltung – Tipp klappt sie auf oder zu
