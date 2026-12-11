@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'mail_store.dart';
@@ -72,34 +73,68 @@ class ProtectStats {
     store.kvSet('protect.week', jsonEncode({'start': weekStart(), ...w}));
   }
 
-  // schon gezählte Mails (dieser Programmlauf) – erspart das Lesen der Liste bei jedem Aufruf
-  static final _checkedNow = <int>{};
+  // Bereits gezählte Mails (kurze Hashes): einmal je Programmlauf aus dem Speicher geladen, dann nur noch im Arbeitsspeicher.
+  // Neue Zählungen werden gesammelt und erst nach ein paar Sekunden in einem Rutsch gespeichert –
+  // so passiert beim Scrollen durch die Liste nichts Teures (kein JSON, keine Datenbank pro Zeile).
+  static List<int>? _seenList;
+  static Set<int>? _seen;
+  static int _pending = 0;
+  static Timer? _flushTimer;
+  static MailStore? _flushStore;
 
   /// „Mails geprüft“: einmal je Mail und Gerät, sobald der Safety Check sie bewertet hat –
   /// bei Pro schon in der Liste (nur neue Mails, siehe [recent]), sonst beim Öffnen.
   /// [key] = Konto/Ordner/UID (nur ein kurzer Hash bleibt auf dem Gerät).
   void countChecked(String key) {
     final h = key.hashCode;
-    if (!_checkedNow.add(h)) return;
-    if (_checkedNow.length > 20000) _checkedNow.clear();
-    List<int> seen;
-    try {
-      seen = (jsonDecode(store.kvGet('protect.checkedSeen') ?? '[]') as List).cast<int>();
-    } catch (_) {
-      seen = [];
+    if (_seen == null) {
+      try {
+        _seenList = (jsonDecode(store.kvGet('protect.checkedSeen') ?? '[]') as List).cast<int>().toList();
+      } catch (_) {
+        _seenList = [];
+      }
+      _seen = _seenList!.toSet();
     }
-    if (seen.contains(h)) return;
-    store.kvSet('protect.checkedSeen', jsonEncode([...seen.length > 2999 ? seen.sublist(seen.length - 2999) : seen, h]));
-    final all = _read();
-    final days = ((all['days'] as Map?) ?? {}).cast<String, Object?>();
-    final d = ((days[_today()] as Map?) ?? {'pixels': 0, 'scripts': 0, 'warned': 0}).cast<String, Object?>();
-    d['checked'] = (d['checked'] as int? ?? 0) + 1;
-    days[_today()] = d;
-    all['days'] = days;
-    store.kvSet('protect.stats', jsonEncode(all));
+    if (!_seen!.add(h)) return;
+    _seenList!.add(h);
+    _pending++;
+    _flushStore = store;
+    _flushTimer ??= Timer(const Duration(seconds: 4), flushChecked);
   }
 
-  /// Neue Mail? Nur solche zählen in der Liste – sonst zählte das erste Laden eines Postfachs tausende alte Mails
+  /// Gesammelte Zählungen speichern (auch beim Melden an die Cloud und beim Beenden aufrufen)
+  static void flushChecked() {
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    final st = _flushStore;
+    if (st == null || _pending == 0) return;
+    final n = _pending;
+    _pending = 0;
+    if (_seenList!.length > 3000) {
+      _seenList = _seenList!.sublist(_seenList!.length - 3000);
+      _seen = _seenList!.toSet();
+    }
+    st.kvSet('protect.checkedSeen', jsonEncode(_seenList));
+    final ps = ProtectStats(st);
+    final all = ps._read();
+    final days = ((all['days'] as Map?) ?? {}).cast<String, Object?>();
+    final d = ((days[_today()] as Map?) ?? {'pixels': 0, 'scripts': 0, 'warned': 0}).cast<String, Object?>();
+    d['checked'] = (d['checked'] as int? ?? 0) + n;
+    days[_today()] = d;
+    all['days'] = days;
+    st.kvSet('protect.stats', jsonEncode(all));
+  }
+
+  /// nur für Tests
+  static void resetChecked() {
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    _seen = null;
+    _seenList = null;
+    _pending = 0;
+    _flushStore = null;
+  }
+
   static bool recent(DateTime date) => DateTime.now().difference(date).inHours < 72;
 
   /// Lokale Kennungen (Konto/Ordner/UID) der Mails, die der Safety Check rot markiert hat

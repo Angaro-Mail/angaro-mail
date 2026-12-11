@@ -812,6 +812,7 @@ class CloudService {
   /// Schutz-Statistik: anonyme Tagessummen melden (höchstens alle 2 Minuten)
   Future<void> reportProtect() async {
     if (!isSignedIn) return;
+    ProtectStats.flushChecked();
     final p = ProtectStats(store);
     final days = p.pending();
     if (days == null) return;
