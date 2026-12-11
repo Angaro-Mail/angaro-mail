@@ -1672,12 +1672,4 @@ const nlTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'De bijlage is te groot (max. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'Dit soort bijlage kan PEYK niet lezen (pdf, afbeelding of tekst)',
   'Der Anhang ist nicht lesbar': 'De bijlage is niet leesbaar',
-  'Oberfläche': 'Interface',
-  'Modern': 'Modern',
-  'Verspielt': 'Speels',
-  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Rustige achtergrond, compacte regels, kleur alleen voor acties.',
-  'Karten, Farbverlauf und leuchtende neue Mails.': 'Kaarten, kleurverloop en oplichtende nieuwe mails.',
-  'Postfächer': 'Postvakken',
-  'Schutz & Privatsphäre': 'Bescherming & privacy',
-  'Tippen, um dein Briefing zu erstellen': 'Tik om je briefing te maken',
 };

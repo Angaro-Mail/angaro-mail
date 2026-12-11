@@ -318,12 +318,8 @@ class Segmented<T> extends StatelessWidget {
   }
 }
 
-/// Oberfläche „Modern“ aktiv (Einstellungen → Design)?
-bool isModern(BuildContext context) => Theme.of(context).extension<AngaroColors>()?.modern ?? false;
-
 /// Weicher Schatten für Karten und Pillen (im Dunkelmodus keiner)
-/// Oberfläche „Modern“: keine weichen Schatten – Flächen werden durch feine Linien getrennt
-List<BoxShadow>? softShadow(BuildContext context, {double strength = 1}) => _dark(context) || isModern(context)
+List<BoxShadow>? softShadow(BuildContext context, {double strength = 1}) => _dark(context)
     ? null
     : [
         // weich und breit gestreut statt harter Kante unter der Karte
@@ -393,9 +389,8 @@ class RoundIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = AngaroColors.of(context);
     final b = Material(
-      // Modern: nur das Symbol, ohne weißen Kreis
-      color: a.modern ? Colors.transparent : a.pane,
-      shape: CircleBorder(side: a.modern ? BorderSide.none : BorderSide(color: a.border.withValues(alpha: .7))),
+      color: a.pane,
+      shape: CircleBorder(side: BorderSide(color: a.border.withValues(alpha: .7))),
       elevation: 0,
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -520,10 +515,9 @@ class SearchPill extends StatelessWidget {
     return Container(
       height: 44,
       decoration: BoxDecoration(
-        // Modern: ruhige graue Fläche ohne Rahmen, leicht eckiger
-        color: a.modern ? a.chip : a.pane,
-        borderRadius: BorderRadius.circular(a.modern ? 12 : 999),
-        border: a.modern ? null : Border.all(color: a.border.withValues(alpha: .7)),
+        color: a.pane,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: a.border.withValues(alpha: .7)),
         boxShadow: softShadow(context),
       ),
       padding: const EdgeInsets.only(left: 14, right: 6),
@@ -1204,26 +1198,24 @@ class ShrinkFab extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = AngaroColors.of(context);
     const dur = Duration(milliseconds: 420);
-    // Modern: kompakte, abgerundet-eckige Schaltfläche nur mit Symbol
-    final mini = small || a.modern;
     return Semantics(
       button: true,
       label: label,
       child: Tooltip(
-        message: mini ? label : '',
+        message: small ? label : '',
         child: DecoratedBox(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(a.modern ? 18 : 999), boxShadow: [
-            BoxShadow(color: a.accent.withValues(alpha: a.modern ? .30 : .38), blurRadius: a.modern ? 18 : 26, spreadRadius: -6, offset: Offset(0, a.modern ? 8 : 12)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), boxShadow: [
+            BoxShadow(color: a.accent.withValues(alpha: .38), blurRadius: 26, spreadRadius: -6, offset: const Offset(0, 12)),
           ]),
           child: Material(
           color: a.accent,
-          shape: a.modern ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)) : const StadiumBorder(),
+          shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,
             // sanft schrumpfen: Text blendet aus und schiebt sich zusammen
             child: TweenAnimationBuilder<double>(
-              tween: Tween(end: mini ? 0 : 1),
+              tween: Tween(end: small ? 0 : 1),
               duration: dur,
               curve: Curves.easeInOutCubic,
               builder: (context, t, _) => SizedBox(

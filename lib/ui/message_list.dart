@@ -177,8 +177,7 @@ class _MessageListState extends State<MessageList> {
                 SliverToBoxAdapter(child: _NoMatches(query: _q.trim()))
               else
                 SliverPadding(
-                  // Modern: Zeilen über die ganze Breite (mit Trennlinien) statt Karten mit Abstand
-                  padding: EdgeInsets.fromLTRB(isModern(context) ? 0 : 12, 6, isModern(context) ? 0 : 12, c.loadingMore ? 0 : widget.bottomPadding),
+                  padding: EdgeInsets.fromLTRB(12, 6, 12, c.loadingMore ? 0 : widget.bottomPadding),
                   sliver: _AnimatedMessages(
                     // neuer Ordner/Filter: ohne Animation neu aufbauen
                     scope: '${c.title}|${c.subtitle}|${sel.runtimeType}|$q',
@@ -352,7 +351,7 @@ class _AnimatedMessagesState extends State<_AnimatedMessages> {
       axisAlignment: -1,
       child: FadeTransition(
         opacity: curved,
-        child: Padding(padding: EdgeInsets.only(bottom: isModern(context) ? 0 : 6), child: IgnorePointer(child: widget.itemBuilder(context, m))),
+        child: Padding(padding: const EdgeInsets.only(bottom: 6), child: IgnorePointer(child: widget.itemBuilder(context, m))),
       ),
     );
   }
@@ -365,7 +364,7 @@ class _AnimatedMessagesState extends State<_AnimatedMessages> {
       itemBuilder: (context, i, a) {
         if (i >= _shown.length) return const SizedBox.shrink();
         final m = _shown[i];
-        final child = Padding(padding: EdgeInsets.only(bottom: isModern(context) ? 0 : 6), child: widget.itemBuilder(context, m));
+        final child = Padding(padding: const EdgeInsets.only(bottom: 6), child: widget.itemBuilder(context, m));
         // fertig gebaute Zeilen behalten (auch außerhalb des Bildschirms) – beim Zurückscrollen nichts neu aufbauen
         if (a.status == AnimationStatus.completed) return _KeepAlive(key: ValueKey(m.ref), child: child);
         final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
@@ -698,21 +697,6 @@ class _KindPills extends StatelessWidget {
         : folder
             ? (k == MailKind.unread ? (c.currentFolder?.unreadCount ?? 0) : 0)
             : (c.kindUnread[k] ?? 0);
-    // Modern: Segment-Leiste in einer grauen Fläche, gewählt = weißes Feld (seitlich wischbar, kein Menü)
-    if (isModern(context)) {
-      final k = AngaroColors.of(context);
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(12)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final e in labels.entries)
-              _Segment(label: e.value, count: count(e.key), selected: current == e.key, onTap: () => c.selectKind(e.key)),
-          ]),
-        ),
-      );
-    }
     return LayoutBuilder(builder: (context, box) {
       // Passen nicht alle Pillen nebeneinander → ein Auswahlmenü (wie im Webmailer)
       final style = const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5);
@@ -811,40 +795,6 @@ class PillDropdown<T> extends StatelessWidget {
   }
 }
 
-/// Oberfläche „Modern“: ein Feld der Segment-Leiste
-class _Segment extends StatelessWidget {
-  const _Segment({required this.label, required this.count, required this.selected, required this.onTap});
-  final String label;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final k = AngaroColors.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected ? (dark ? k.sel : k.pane) : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
-          boxShadow: selected && !dark ? [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 3, offset: const Offset(0, 1))] : null,
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: TextStyle(fontSize: 13.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: selected ? k.text : k.sub)),
-          if (count > 0) ...[
-            const SizedBox(width: 5),
-            Text('$count', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: k.accent)),
-          ],
-        ]),
-      ),
-    );
-  }
-}
-
 class _Pill extends StatelessWidget {
   const _Pill({required this.label, required this.count, required this.selected, required this.onTap, this.trailing});
 
@@ -859,19 +809,18 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
-    // Modern: ruhige Auswahl – gewählt in zartem Akzent mit Akzentschrift, sonst graue Fläche ohne Rahmen
-    final bg = k.modern ? (selected ? Color.alphaBlend(k.accent.withValues(alpha: .12), k.pane) : k.chip) : selected ? k.accent : k.pane;
-    final fg = k.modern ? (selected ? k.accent : k.sub) : selected ? k.onAccent : k.text;
+    final bg = selected ? k.accent : k.pane;
+    final fg = selected ? k.onAccent : k.text;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(k.modern ? 10 : 999),
-        border: k.modern ? null : Border.all(color: selected ? bg : k.border),
-        boxShadow: k.modern ? null : selected ? [BoxShadow(color: k.accent.withValues(alpha: .35), blurRadius: 8, offset: const Offset(0, 2))] : softShadow(context),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: selected ? bg : k.border),
+        boxShadow: selected ? [BoxShadow(color: k.accent.withValues(alpha: .35), blurRadius: 8, offset: const Offset(0, 2))] : softShadow(context),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(k.modern ? 10 : 999),
+        borderRadius: BorderRadius.circular(999),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
@@ -921,22 +870,14 @@ class _BirthdayStrip extends StatelessWidget {
         removes: true);
     // Abstand außen, damit die Wischfläche wie bei Mails nur so breit wie die Karte ist
     return Padding(
-      padding: k.modern ? const EdgeInsets.fromLTRB(16, 2, 16, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 2), // Abstand zur Trennlinie oben
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 2), // Abstand zur Trennlinie oben
       child: SwipeActions(
       key: ValueKey('bday-${items.map((b) => '${b.contact.id}${b.daysAway}').join()}'),
       start: [hide],
       end: [hide],
-      radius: k.modern ? 16 : 20,
+      radius: 20,
       child: DecoratedBox(
-        // Modern: ruhige Karte wie das Briefing (ohne Verlauf und Schatten)
-        // Modern: zarte Fläche und Rand in der Farbwelt – fällt neben dem weißen Briefing auf (ohne Verlauf)
-        decoration: k.modern
-            ? BoxDecoration(
-                color: Color.alphaBlend(k.accent.withValues(alpha: .11), k.pane),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: k.accent.withValues(alpha: .35)),
-                boxShadow: [BoxShadow(color: k.accent.withValues(alpha: .16), blurRadius: 14, offset: const Offset(0, 5))])
-            : BoxDecoration(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           // deckend (auf der Kartenfarbe gemischt), damit beim Wischen die Schaltfläche darunter nicht durchscheint
           gradient: LinearGradient(colors: [
@@ -1268,8 +1209,24 @@ class MessageCard extends StatelessWidget {
             : k.pane;
     // jede Mail als eigene Karte mit weichem, breitem Schatten (Neugestaltung)
     // ungelesen: Karte pulsiert in der Farbwelt, bis die Mail gelesen ist
-    final ink = InkWell(
-        borderRadius: BorderRadius.circular(k.modern ? 0 : 16),
+    final card = UnreadGlow(
+      active: unread && !selected && !picked,
+      color: k.accent,
+      child: DecoratedBox(
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: selected || picked ? null : softShadow(context, strength: .8)),
+      child: Material(
+      color: base,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: selected && !picked
+            ? BorderSide(color: k.accent, width: 1.5)
+            // neue (ungelesene) Mail: Rand in der Farbwelt
+            : unread
+                ? BorderSide(color: k.accent.withValues(alpha: .55), width: 1.2)
+                : BorderSide(color: k.border.withValues(alpha: .55)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
         hoverColor: k.hover,
         onTap: () {
           // Auswahl läuft, oder ⌘/Strg/Shift gedrückt → auswählen statt öffnen
@@ -1290,17 +1247,9 @@ class MessageCard extends StatelessWidget {
         onSecondaryTapUp: _desktop ? (d) => _contextMenu(context, m, d.globalPosition) : null,
         onSecondaryTap: _desktop ? null : () => MailActions.showMenu(context, m),
         child: Stack(children: [
-          // Modern: Ungelesen = kleiner Akzentpunkt ganz links
-          if (k.modern && unread)
-            Positioned(
-              left: 6,
-              top: 0,
-              bottom: 0,
-              child: Center(child: Container(width: 7, height: 7, decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle))),
-            ),
           Padding(
           // links etwas mehr Platz: Abstand zwischen Ungelesen-Punkt und Kontaktbild
-          padding: k.modern ? const EdgeInsets.fromLTRB(18, 11, 16, 11) : const EdgeInsets.fromLTRB(14, 10, 12, 10),
+          padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
           // Kontaktbild senkrecht mittig in der Karte
           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             _PickAvatar(
@@ -1336,17 +1285,13 @@ class MessageCard extends StatelessWidget {
                   _HideOnRowHover(
                     child: Text(
                       m.snoozedUntil != null ? snoozeLabel(m.snoozedUntil!, short: true) : shortDate(m.date),
-                      style: TextStyle(
-                          fontSize: 12.5,
-                          color: k.modern && unread ? k.accent : k.sub,
-                          fontWeight: k.modern && unread ? FontWeight.w700 : null),
+                      style: TextStyle(fontSize: 12.5, color: k.sub),
                     ),
                   ),
                 ]),
                 const SizedBox(height: 3),
                 Row(children: [
-                  // Punkt in Kontofarbe (mehrere Konten), sonst neutral – Modern: nur bei mehreren Konten
-                  if (!k.modern || accountColor != null)
+                  // Punkt in Kontofarbe (mehrere Konten), sonst neutral
                   Container(
                     width: 7,
                     height: 7,
@@ -1378,7 +1323,7 @@ class MessageCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Padding(
                     // eingerückt wie der Betreff (nach dem Punkt)
-                    padding: EdgeInsets.only(left: k.modern && accountColor == null ? 0 : 15),
+                    padding: const EdgeInsets.only(left: 15),
                     child: Text(m.preview.trim().replaceAll(_reSpaces, ' '),
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
                   ),
@@ -1403,40 +1348,7 @@ class MessageCard extends StatelessWidget {
           ]),
         ),
         ]),
-      );
-    // Modern: flache Zeile über die ganze Breite mit feiner Trennlinie (ohne Karte, Schatten und Leuchten)
-    final card = k.modern
-        ? Material(
-            color: picked
-                ? Color.alphaBlend(k.accent.withValues(alpha: .12), k.bg)
-                : selected
-                    ? Color.alphaBlend(k.accent.withValues(alpha: .09), k.bg)
-                    : k.bg,
-            child: Stack(children: [
-              ink,
-              // Trennlinie eingerückt ab dem Text (wie in iOS Mail)
-              Positioned(left: 70, right: 0, bottom: 0, child: IgnorePointer(child: Container(height: 1, color: k.border))),
-              if (selected && !picked)
-                Positioned(left: 0, top: 0, bottom: 0, child: IgnorePointer(child: Container(width: 3, color: k.accent))),
-            ]),
-          )
-        : UnreadGlow(
-      active: unread && !selected && !picked,
-      color: k.accent,
-      child: DecoratedBox(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: selected || picked ? null : softShadow(context, strength: .8)),
-      child: Material(
-      color: base,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: selected && !picked
-            ? BorderSide(color: k.accent, width: 1.5)
-            // neue (ungelesene) Mail: Rand in der Farbwelt
-            : unread
-                ? BorderSide(color: k.accent.withValues(alpha: .55), width: 1.2)
-                : BorderSide(color: k.border.withValues(alpha: .55)),
       ),
-      child: ink,
     )),
     );
 

@@ -1082,13 +1082,8 @@ class MailHeader extends StatelessWidget {
           ]),
         );
     return Container(
-      // Modern: Kopf ohne eigene Fläche, nur durch eine feine Linie vom Inhalt getrennt
-      padding: k.modern
-          ? const EdgeInsets.fromLTRB(2, 4, 2, 14)
-          : EdgeInsets.all(narrow ? 14 : 16).copyWith(left: narrow ? 14 : 18, right: narrow ? 14 : 18),
-      decoration: k.modern
-          ? BoxDecoration(border: Border(bottom: BorderSide(color: k.border)))
-          : BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(18), border: Border.all(color: k.border)),
+      padding: EdgeInsets.all(narrow ? 14 : 16).copyWith(left: narrow ? 14 : 18, right: narrow ? 14 : 18),
+      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(18), border: Border.all(color: k.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // Safety Check gelb/rot: kein Firmenlogo – gefälschte Mails tragen oft das echte Logo

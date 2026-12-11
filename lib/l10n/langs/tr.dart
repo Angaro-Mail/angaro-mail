@@ -1672,12 +1672,4 @@ const trTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Ek çok büyük (en fazla 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK bu tür eki okuyamaz (PDF, görsel veya metin)',
   'Der Anhang ist nicht lesbar': 'Ek okunamıyor',
-  'Oberfläche': 'Arayüz',
-  'Modern': 'Modern',
-  'Verspielt': 'Eğlenceli',
-  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Sade arka plan, kompakt satırlar, renk yalnızca eylemler için.',
-  'Karten, Farbverlauf und leuchtende neue Mails.': 'Kartlar, renk geçişi ve parlayan yeni e-postalar.',
-  'Postfächer': 'Posta kutuları',
-  'Schutz & Privatsphäre': 'Koruma ve gizlilik',
-  'Tippen, um dein Briefing zu erstellen': 'Brifingini oluşturmak için dokun',
 };

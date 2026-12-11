@@ -1672,12 +1672,4 @@ const ptTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'O anexo é demasiado grande (máx. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'O PEYK não consegue ler este tipo de anexo (PDF, imagem ou texto)',
   'Der Anhang ist nicht lesbar': 'O anexo não é legível',
-  'Oberfläche': 'Interface',
-  'Modern': 'Moderno',
-  'Verspielt': 'Divertido',
-  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Fundo sóbrio, linhas compactas, cor só para as ações.',
-  'Karten, Farbverlauf und leuchtende neue Mails.': 'Cartões, degradê de cor e novos e-mails a brilhar.',
-  'Postfächer': 'Caixas',
-  'Schutz & Privatsphäre': 'Proteção e privacidade',
-  'Tippen, um dein Briefing zu erstellen': 'Toque para criar o seu briefing',
 };

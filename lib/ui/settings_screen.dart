@@ -980,23 +980,6 @@ class _DesignPane extends StatelessWidget {
       ),
       const SizedBox(height: 6),
       Text(tr('Gilt für dieses Gerät.'), style: TextStyle(color: a.sub, fontSize: 13)),
-      // Oberfläche (für alle): Modern = ruhig, Zeilen statt Karten; Verspielt = Karten, Farbverlauf (bisher)
-      SectionLabel(tr('Oberfläche')),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: Segmented<bool>(
-          items: [(true, tr('Modern')), (false, tr('Verspielt'))],
-          // Modern ist eine Pro-Funktion (wie die Farbwelten)
-          value: unlocked && current.modern,
-          onChanged: (v) async {
-            if (v && !await requirePro(context, Extension.themes)) return;
-            c.setDesign(current.copyWith(modern: v));
-          },
-        ),
-      ),
-      const SizedBox(height: 6),
-      Text(unlocked && current.modern ? tr('Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.') : tr('Karten, Farbverlauf und leuchtende neue Mails.'),
-          style: TextStyle(color: a.sub, fontSize: 13)),
       // Kompakte Mail-Liste (für alle, auch ohne Pro): aus = Vorschauzeile unter dem Betreff
       SectionLabel(tr('Mail-Liste')),
       ToggleRow(

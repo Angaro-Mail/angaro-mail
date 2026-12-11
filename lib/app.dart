@@ -67,14 +67,9 @@ class AngaroApp extends StatelessWidget {
     final k0 = light
         ? AngaroColors.light(accent, side: side, sideLight: sideLight, tinted: tinted)
         : AngaroColors.dark(accent, pureBlack: look.pureBlack, side: side, sideLight: sideLight, tinted: tinted);
-    // Oberfläche „Modern“: ruhige, neutrale Flächen – Farbwelt nur als Akzent und in der Seitenleiste; ohne Verlauf
-    // Sonst (Verspielt): zweite Farbe des Hintergrunds (Design → Hintergrund)
-    final k = look.modern
-        ? (light
-            ? AngaroColors.modernLight(accent, side: side, sideLight: sideLight)
-            : AngaroColors.modernDark(accent, pureBlack: look.pureBlack, side: side, sideLight: sideLight))
-        : k0.withBackdrop(
-            glow: look.glow != null && look.glow != 'none' ? Color(hexToArgb(look.glow!)) : null, flat: look.glow == 'none');
+    // Zweite Farbe des Hintergrunds (Design → Hintergrund)
+    final k = k0.withBackdrop(
+        glow: look.glow != null && look.glow != 'none' ? Color(hexToArgb(look.glow!)) : null, flat: look.glow == 'none');
     final scheme = ColorScheme(
       brightness: b,
       primary: light ? k.strong : k.text,

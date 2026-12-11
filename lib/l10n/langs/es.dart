@@ -1672,12 +1672,4 @@ const esTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'El adjunto es demasiado grande (máx. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK no puede leer este tipo de adjunto (PDF, imagen o texto)',
   'Der Anhang ist nicht lesbar': 'El adjunto no se puede leer',
-  'Oberfläche': 'Interfaz',
-  'Modern': 'Moderno',
-  'Verspielt': 'Divertido',
-  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Fondo sereno, filas compactas, color solo para las acciones.',
-  'Karten, Farbverlauf und leuchtende neue Mails.': 'Tarjetas, degradado de color y correos nuevos que brillan.',
-  'Postfächer': 'Buzones',
-  'Schutz & Privatsphäre': 'Protección y privacidad',
-  'Tippen, um dein Briefing zu erstellen': 'Toca para crear tu resumen',
 };

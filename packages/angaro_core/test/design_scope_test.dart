@@ -47,19 +47,4 @@ void main() {
     data.setAppearance(data.appearance().copyWith(clearGlow: true));
     expect(data.appearance().glow, isNull);
   });
-
-  test('Oberfläche „Modern“ gilt auf allen Geräten und braucht Pro', () {
-    final store = MailStore.inMemory();
-    final data = UserData(store);
-    expect(data.appearance().modern, isFalse);
-    data.setAppearance(data.appearance().copyWith(modern: true));
-    expect(data.appearance().modern, isTrue);
-    expect(data.syncedAppearance().toJson()['ui'], 'modern');
-    // auch, wenn die Farben nur auf diesem Gerät gelten
-    data.setDesignScope(colorsLocal: true);
-    data.setAppearance(data.appearance().copyWith(modern: false));
-    expect(data.syncedAppearance().modern, isFalse);
-    expect(AppearanceSettings.fromJson({'ui': 'modern'}).effective(Entitlements.free).modern, isFalse);
-    expect(AppearanceSettings.fromJson({'ui': 'modern'}).effective(const Entitlements(pro: true, unlocked: {Extension.themes})).modern, isTrue);
-  });
 }

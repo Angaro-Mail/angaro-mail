@@ -57,63 +57,6 @@ class Sidebar extends StatelessWidget {
     }
 
     final allInboxes = sel is InboxSelection && sel.accountId == null && c.page == 'mail';
-    // Tresor und Chapar – Modern: eigene Gruppe „Schutz & Privatsphäre“ unter den Konten
-    final protect = <Widget>[
-      // Tresor (Pro) – wie im Webmailer
-      _Item(
-        icon: Icons.lock_outline_rounded,
-        label: tr('Tresor'),
-        selected: c.page == 'vault',
-        onTap: () {
-          close();
-          VaultScreen.open(context);
-        },
-      ),
-      // Chapar (Pro): Wegwerf-Adressen als Ordner mit Unterordnern – wie im Webmailer
-      if (c.chaparVisible && c.chapar != null) ...[
-        _Item(
-          icon: Icons.account_balance_outlined,
-          label: 'Chapar',
-          count: c.chapar!.unread,
-          selected: false,
-          onTap: () {
-            close();
-            final first = c.chapar!.aliases.firstOrNull;
-            if (first == null) {
-              openNewChapar(context);
-            } else {
-              ChaparScreen.open(context, first.id);
-            }
-          },
-        ),
-        for (final x in c.chapar!.aliases)
-          _Item(
-            icon: Icons.alternate_email_rounded,
-            label: x.label,
-            count: x.unread,
-            indent: 1,
-            dim: x.state != ChaparState.active,
-            selected: false,
-            onTap: () {
-              close();
-              ChaparScreen.open(context, x.id);
-            },
-          ),
-        if (c.chapar!.aliases.length < c.chapar!.max)
-          _Item(
-            icon: Icons.add_rounded,
-            label: tr('Neue Chapar-Adresse'),
-            indent: 1,
-            muted: true,
-            selected: false,
-            trailing: Text('${c.chapar!.aliases.length}/${c.chapar!.max}', style: TextStyle(fontSize: 12, color: AngaroColors.of(context).sideMuted)),
-            onTap: () {
-              close();
-              openNewChapar(context);
-            },
-          ),
-      ],
-    ];
 
     return Material(
       color: k.side,
@@ -139,7 +82,7 @@ class Sidebar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              if (!k.modern) _PlanBadge(pro: c.entitlements.pro),
+              _PlanBadge(pro: c.entitlements.pro),
               if (onCollapse != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 2),
@@ -154,8 +97,7 @@ class Sidebar extends StatelessWidget {
                 ),
             ]),
           ),
-          // Modern: am Handy schreibt man über die runde Schaltfläche in der Liste – kein zweites „Schreiben“
-          if (showCompose && !(k.modern && inDrawer))
+          if (showCompose)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
               child: _ComposeButton(onTap: () {
@@ -223,7 +165,6 @@ class Sidebar extends StatelessWidget {
           const _UpdateNotice(),
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(8, 0, 8, 12), children: [
-              if (k.modern) _SectionTitle(tr('Postfächer')),
               _Item(
                 icon: Icons.inbox_outlined,
                 label: tr('Alle Posteingänge'),
@@ -252,7 +193,60 @@ class Sidebar extends StatelessWidget {
                     ),
                   ),
               ],
-              if (!k.modern) ...protect,
+              // Tresor (Pro) – wie im Webmailer
+              _Item(
+                icon: Icons.lock_outline_rounded,
+                label: tr('Tresor'),
+                selected: c.page == 'vault',
+                onTap: () {
+                  close();
+                  VaultScreen.open(context);
+                },
+              ),
+              // Chapar (Pro): Wegwerf-Adressen als Ordner mit Unterordnern – wie im Webmailer
+              if (c.chaparVisible && c.chapar != null) ...[
+                _Item(
+                  icon: Icons.account_balance_outlined,
+                  label: 'Chapar',
+                  count: c.chapar!.unread,
+                  selected: false,
+                  onTap: () {
+                    close();
+                    final first = c.chapar!.aliases.firstOrNull;
+                    if (first == null) {
+                      openNewChapar(context);
+                    } else {
+                      ChaparScreen.open(context, first.id);
+                    }
+                  },
+                ),
+                for (final x in c.chapar!.aliases)
+                  _Item(
+                    icon: Icons.alternate_email_rounded,
+                    label: x.label,
+                    count: x.unread,
+                    indent: 1,
+                    dim: x.state != ChaparState.active,
+                    selected: false,
+                    onTap: () {
+                      close();
+                      ChaparScreen.open(context, x.id);
+                    },
+                  ),
+                if (c.chapar!.aliases.length < c.chapar!.max)
+                  _Item(
+                    icon: Icons.add_rounded,
+                    label: tr('Neue Chapar-Adresse'),
+                    indent: 1,
+                    muted: true,
+                    selected: false,
+                    trailing: Text('${c.chapar!.aliases.length}/${c.chapar!.max}', style: TextStyle(fontSize: 12, color: AngaroColors.of(context).sideMuted)),
+                    onTap: () {
+                      close();
+                      openNewChapar(context);
+                    },
+                  ),
+              ],
               // Nur wenn etwas darin liegt (der Webmailer kennt diese Bereiche nicht als feste Einträge)
               if (c.snoozedCount > 0 || sel is SnoozedSelection)
               _Item(
@@ -281,9 +275,8 @@ class Sidebar extends StatelessWidget {
                 selected: sel is AwaitingSelection,
                 onTap: () => select(const AwaitingSelection()),
               ),
-              if (k.modern) ...[const SizedBox(height: 6), _SectionTitle(tr('Konten'))],
               for (final a in c.accounts) ...[
-                SizedBox(height: k.modern ? 6 : 14),
+                const SizedBox(height: 14),
                 _GreyWhenForeign(accountId: a.id, child: _AccountHeader(
                   account: a,
                   collapsed: _isCollapsed(c, a),
@@ -317,7 +310,6 @@ class Sidebar extends StatelessWidget {
                 close();
                 AddAccountScreen.open(context);
               }),
-              if (k.modern) ...[const SizedBox(height: 10), _SectionTitle(tr('Schutz & Privatsphäre')), ...protect],
             ]),
           ),
           // Unten wie im Webmailer: „Konto & Einstellungen“ (einklappbar) mit Einstellungen,
@@ -740,7 +732,6 @@ class _BottomState extends State<_Bottom> {
     final c = AppScope.of(context);
     final k = AngaroColors.of(context);
     final lang = Tr.lang;
-    if (k.modern) return _modern(context, c, k, lang);
     return DecoratedBox(
       // deutlich vom Mail-Bereich abgesetzt: eigene getönte Fläche mit kräftiger Linie
       decoration: BoxDecoration(
@@ -845,113 +836,6 @@ class _BottomState extends State<_Bottom> {
           ],
         ]),
       ),
-    );
-  }
-
-  /// Sprache wählen (Modern: aus dem Konto-Menü)
-  Future<void> _pickLanguage(BuildContext context, AppController c) async {
-    final v = await showDialog<String>(
-      context: context,
-      builder: (ctx) => SimpleDialog(title: Text(tr('Sprache')), children: [
-        for (final l in Tr.supported)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx, l),
-            child: Row(children: [
-              LanguageFlag(l),
-              const SizedBox(width: 10),
-              Text(languageNames[l] ?? l, style: TextStyle(fontWeight: l == Tr.lang ? FontWeight.w700 : FontWeight.w400)),
-            ]),
-          ),
-      ]),
-    );
-    if (v != null) setLanguagePreference(c.store, v);
-  }
-
-  /// Oberfläche „Modern“: Konto-Karte (Menü mit Konto & Abo, Problem melden, Abmelden) und darunter
-  /// zwei Schaltflächen Einstellungen / Hilfe plus Sprache
-  Widget _modern(BuildContext context, AppController c, AngaroColors k, String lang) {
-    final email = c.cloud.email ?? '';
-    final initials = email.isEmpty ? 'A' : email.substring(0, email.length >= 2 ? 2 : 1).toUpperCase();
-    Widget button(IconData icon, String label, VoidCallback onTap) => Expanded(
-          child: Material(
-            color: k.sideTint.withValues(alpha: .07),
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(icon, size: 17, color: k.sideInk),
-                  const SizedBox(width: 7),
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.sideInk, fontSize: 13.5, fontWeight: FontWeight.w600))),
-                ]),
-              ),
-            ),
-          ),
-        );
-    return Container(
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: k.sideTint.withValues(alpha: .10)))),
-      padding: EdgeInsets.fromLTRB(12, 10, 12, 12 + MediaQuery.paddingOf(context).bottom),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        PopupMenuButton<String>(
-          tooltip: tr('Konto & Abo'),
-          position: PopupMenuPosition.over,
-          onSelected: (v) {
-            switch (v) {
-              case 'account':
-                widget.close();
-                AccountScreen.open(context);
-              case 'problem':
-                widget.close();
-                ReportProblemScreen.open(context);
-              case 'logout':
-                signOut(context);
-              case 'lang':
-                _pickLanguage(context, c);
-            }
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'account', child: Row(children: [const Icon(Icons.person_outline, size: 18), const SizedBox(width: 10), Text(tr('Konto & Abo'))])),
-            PopupMenuItem(value: 'problem', child: Row(children: [const Icon(Icons.bug_report_outlined, size: 18), const SizedBox(width: 10), Text(tr('Problem melden'))])),
-            PopupMenuItem(value: 'lang', child: Row(children: [LanguageFlag(lang, width: 18), const SizedBox(width: 10), Text(languageNames[lang] ?? lang)])),
-            if (c.cloud.isSignedIn)
-              PopupMenuItem(value: 'logout', child: Row(children: [const Icon(Icons.logout_rounded, size: 18), const SizedBox(width: 10), Text(tr('Abmelden'))])),
-          ],
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
-            decoration: BoxDecoration(color: k.sideTint.withValues(alpha: .06), borderRadius: BorderRadius.circular(14)),
-            child: Row(children: [
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, gradient: LinearGradient(colors: [const Color(0xFF7C3AED), k.accent])),
-                child: Text(initials, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(email.isEmpty ? tr('Konto & Abo') : email,
-                    overflow: TextOverflow.ellipsis, style: TextStyle(color: k.sideInk, fontSize: 13.5, fontWeight: FontWeight.w600)),
-              ),
-              const SizedBox(width: 6),
-              _PlanBadge(pro: c.entitlements.pro),
-              Icon(Icons.unfold_more_rounded, size: 18, color: k.sideMuted),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(children: [
-          button(Icons.settings_outlined, tr('Einstellungen'), () {
-            widget.close();
-            SettingsScreen.open(context);
-          }),
-          const SizedBox(width: 8),
-          button(Icons.help_outline_rounded, tr('Hilfe'),
-              () => launchUrl(Uri.parse('https://angaro.io/${Tr.lang}/support'), mode: LaunchMode.externalApplication)),
-        ]),
-      ]),
     );
   }
 }

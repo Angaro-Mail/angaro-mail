@@ -1672,12 +1672,4 @@ const daTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Vedhæftningen er for stor (maks. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK kan ikke læse denne type vedhæftning (pdf, billede eller tekst)',
   'Der Anhang ist nicht lesbar': 'Vedhæftningen kan ikke læses',
-  'Oberfläche': 'Brugerflade',
-  'Modern': 'Moderne',
-  'Verspielt': 'Legende',
-  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Rolig baggrund, kompakte rækker, farve kun til handlinger.',
-  'Karten, Farbverlauf und leuchtende neue Mails.': 'Kort, farveforløb og lysende nye mails.',
-  'Postfächer': 'Postkasser',
-  'Schutz & Privatsphäre': 'Beskyttelse & privatliv',
-  'Tippen, um dein Briefing zu erstellen': 'Tryk for at oprette din briefing',
 };

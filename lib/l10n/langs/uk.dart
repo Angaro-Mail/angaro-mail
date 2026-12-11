@@ -1672,12 +1672,4 @@ const ukTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Вкладення завелике (макс. 8 МБ)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK не може прочитати такий тип вкладення (PDF, зображення або текст)',
   'Der Anhang ist nicht lesbar': 'Вкладення неможливо прочитати',
-  'Oberfläche': 'Інтерфейс',
-  'Modern': 'Сучасний',
-  'Verspielt': 'Грайливий',
-  'Ruhiger Hintergrund, kompakte Zeilen, Farbe nur für Aktionen.': 'Спокійне тло, компактні рядки, колір лише для дій.',
-  'Karten, Farbverlauf und leuchtende neue Mails.': 'Картки, кольоровий градієнт і нові листи, що світяться.',
-  'Postfächer': 'Скриньки',
-  'Schutz & Privatsphäre': 'Захист і приватність',
-  'Tippen, um dein Briefing zu erstellen': 'Торкніться, щоб створити брифінг',
 };
