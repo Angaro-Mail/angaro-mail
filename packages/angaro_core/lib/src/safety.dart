@@ -17,6 +17,13 @@ abstract final class SafetyLookup {
   // Präfix → bekannte Werte (32 Zeichen), 6 Stunden gemerkt
   static final _cache = <String, ({DateTime at, List<String> hashes})>{};
 
+  // Quelle je Wert (z. B. 'phishingdb', 'google') und je gesperrtem Host – für „Treffer je Quelle“ im Admin
+  static final _srcOf = <String, List<String>>{};
+  static final _hostSources = <String, Set<String>>{};
+
+  /// Listen, die bei diesen Hosts angeschlagen haben (ohne Doppelte)
+  static List<String> sourcesFor(Iterable<String> hosts) => {for (final h in hosts) ...?_hostSources[h]}.toList();
+
   // Google Web Risk: Präfix → volle Werte (64 Zeichen), 30 Minuten gemerkt
   static final _wrCache = <String, ({DateTime at, List<String> hashes})>{};
 
@@ -50,6 +57,11 @@ abstract final class SafetyLookup {
         final r = await api.post('/v1/safety/lookup', {'prefixes': need, 'wr': wrNeed});
         final all = ((r['hashes'] as List?) ?? const []).cast<String>();
         final wr = ((r['wr'] as List?) ?? const []).cast<String>();
+        final src = (r['src'] as Map?) ?? const {};
+        for (final e in src.entries) {
+          _srcOf['${e.key}'] = ((e.value as List?) ?? const []).map((x) => '$x').toList();
+        }
+        if (_srcOf.length > 20000) _srcOf.clear();
         for (final p in need) {
           _cache[p] = (at: now, hashes: [for (final h in all) if (h.startsWith(p)) h]);
         }
@@ -60,12 +72,20 @@ abstract final class SafetyLookup {
         return {}; // offline – ohne Sperrliste weiter
       }
     }
-    return {
-      for (final x in hashed)
-        if (_cache[x.hash.substring(0, 8)]?.hashes.contains(x.hash.substring(0, 32)) ?? false) x.host,
-      for (final x in wrHashed)
-        if (_wrCache[x.hash.substring(0, 8)]?.hashes.contains(x.hash) ?? false) x.host,
-    };
+    final out = <String>{};
+    void note(String host, String h, String fallback) {
+      out.add(host);
+      (_hostSources[host] ??= <String>{}).addAll(_srcOf[h] ?? [fallback]);
+    }
+
+    for (final x in hashed) {
+      if (_cache[x.hash.substring(0, 8)]?.hashes.contains(x.hash.substring(0, 32)) ?? false) note(x.host, x.hash.substring(0, 32), 'angaro');
+    }
+    for (final x in wrHashed) {
+      if (_wrCache[x.hash.substring(0, 8)]?.hashes.contains(x.hash) ?? false) note(x.host, x.hash, 'google');
+    }
+    if (_hostSources.length > 5000) _hostSources.clear();
+    return out;
   }
 
   /// Dokument-ID für die gemerkten Bankverbindungen eines Absenders (Hash – der Server sieht keine Adresse)

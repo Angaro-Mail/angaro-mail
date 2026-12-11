@@ -212,7 +212,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     // Treffer je Regel zählen (für die Übersicht im Admin) und unsichere Mails zusätzlich von Peyk prüfen lassen
     if (t != null) {
       final key = _aiKey(m.summary.ref);
-      c.countSafetyRule(key, t.verdictRule.rule);
+      final vr = t.verdictRule;
+      c.countSafetyRule(key, vr.rule, sources: vr.verdict == TrustVerdict.danger ? SafetyLookup.sourcesFor(_blocked) : const []);
       c.shareRedDomain(m.summary.from.email, t);
       final known = c.data.contactForEmail(m.summary.from.email) != null;
       if (c.safetyAi && t.ai == null && t.needsAiCheck(known: known)) {

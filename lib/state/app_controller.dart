@@ -1814,9 +1814,13 @@ class AppController extends ChangeNotifier {
   bool aiCheckRunning(String key) => _aiRunning.contains(key);
 
   /// Treffer einer Regel zählen (einmal je Mail) – alle 5 Minuten gesammelt an Angaro Cloud
-  void countSafetyRule(String key, String rule) {
+  /// [sources]: Listen, die die Mail rot gemacht haben (Sperrlisten, Google) – zählen als „src:<kennung>“
+  void countSafetyRule(String key, String rule, {List<String> sources = const []}) {
     if (!isPro || !_ruleCounted.add(key)) return;
     _ruleHits[rule] = (_ruleHits[rule] ?? 0) + 1;
+    for (final s in sources) {
+      _ruleHits['src:$s'] = (_ruleHits['src:$s'] ?? 0) + 1;
+    }
     _hitsTimer ??= Timer.periodic(const Duration(minutes: 5), (_) {
       if (_ruleHits.isEmpty || !cloud.isSignedIn) return;
       final hits = Map<String, int>.of(_ruleHits);
