@@ -1681,4 +1681,6 @@ const svTexts = <String, String>{
   'Anrufen': 'Ring',
   'Erreichbar': 'Nås via',
   'Karte': 'Karta',
+  'Jetzt': 'Nu',
+  'Keine Termine – der Tag ist frei.': 'Inga händelser – dagen är ledig.',
 };

@@ -1681,4 +1681,6 @@ const trTexts = <String, String>{
   'Anrufen': 'Ara',
   'Erreichbar': 'İletişim',
   'Karte': 'Harita',
+  'Jetzt': 'Şimdi',
+  'Keine Termine – der Tag ist frei.': 'Etkinlik yok – gün boş.',
 };

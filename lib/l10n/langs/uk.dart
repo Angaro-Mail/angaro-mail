@@ -1681,4 +1681,6 @@ const ukTexts = <String, String>{
   'Anrufen': 'Подзвонити',
   'Erreichbar': 'Зв\'язок',
   'Karte': 'Мапа',
+  'Jetzt': 'Зараз',
+  'Keine Termine – der Tag ist frei.': 'Подій немає – день вільний.',
 };

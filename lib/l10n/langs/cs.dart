@@ -1681,4 +1681,6 @@ const csTexts = <String, String>{
   'Anrufen': 'Volat',
   'Erreichbar': 'Kontakt',
   'Karte': 'Mapa',
+  'Jetzt': 'Teď',
+  'Keine Termine – der Tag ist frei.': 'Žádné události – den je volný.',
 };

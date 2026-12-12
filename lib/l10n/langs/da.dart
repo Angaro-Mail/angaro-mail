@@ -1681,4 +1681,6 @@ const daTexts = <String, String>{
   'Anrufen': 'Ring op',
   'Erreichbar': 'Kontakt',
   'Karte': 'Kort',
+  'Jetzt': 'Nu',
+  'Keine Termine – der Tag ist frei.': 'Ingen aftaler – dagen er fri.',
 };

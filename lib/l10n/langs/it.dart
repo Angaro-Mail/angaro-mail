@@ -1681,4 +1681,6 @@ const itTexts = <String, String>{
   'Anrufen': 'Chiama',
   'Erreichbar': 'Recapiti',
   'Karte': 'Mappa',
+  'Jetzt': 'Ora',
+  'Keine Termine – der Tag ist frei.': 'Nessun appuntamento – la giornata è libera.',
 };

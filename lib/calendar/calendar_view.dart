@@ -18,6 +18,7 @@ import '../ui/kit.dart';
 import '../ui/message_view.dart' show mailRoute;
 import '../ui/settings_screen.dart';
 import '../ui/style.dart';
+import 'cal_widgets.dart';
 import 'calendar_data.dart';
 import 'holidays.dart';
 import 'place.dart';
@@ -192,6 +193,9 @@ class _CalendarViewState extends State<CalendarView> {
         _day = dayKey(_week);
       } else {
         _month = DateTime(_month.year, _month.month + dir);
+        // gewählter Tag wandert mit: heute, wenn im Monat, sonst der Erste
+        final n = DateTime.now();
+        _day = n.year == _month.year && n.month == _month.month ? dayKey(n) : dayKey(_month);
       }
     });
     _load();
@@ -403,6 +407,14 @@ class _CalendarViewState extends State<CalendarView> {
         }
       });
     }
+  }
+
+  /// „Heute“/„Morgen“ über dem Datum
+  String? _badge(String k) {
+    final n = DateTime.now();
+    if (k == dayKey(n)) return tr('Heute');
+    if (k == dayKey(DateTime(n.year, n.month, n.day + 1))) return tr('Morgen');
+    return null;
   }
 
   void _openEdit(UiEvent u) {
@@ -703,7 +715,41 @@ class _CalendarViewState extends State<CalendarView> {
     }
 
     Widget body;
-    if (_view == 'month') {
+    if (_view == 'month' && !_wide && MediaQuery.sizeOf(context).width < 600) {
+      // Handy: Monat als Karte, darunter die Termine des gewählten Tags (ohne Seitenwechsel)
+      final list = byDay[_day] ?? const <UiEvent>[];
+      body = ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 28), children: [
+        CalMonthCard(
+          month: _month,
+          gridStart: _gridStart(_month),
+          today: today,
+          selected: _day,
+          dots: {for (final e in byDay.entries) e.key: [for (final u in e.value) u.color]},
+          holidays: hol,
+          onTap: (k) {
+            final d = parseDay(k);
+            final other = d.month != _month.month || d.year != _month.year;
+            setState(() {
+              _day = k;
+              if (other) _month = DateTime(d.year, d.month);
+            });
+            if (other) _load();
+          },
+          onDoubleTap: (k) => _newEvent(k),
+        ),
+        _drop(_day, CalDayHeader(badge: _badge(_day), title: longDay(parseDay(_day)), holiday: hol[_day], count: list.length)),
+        if (list.isEmpty)
+          CalEmptyDay(onAdd: () => _newEvent(_day))
+        else
+          for (final e in list)
+            _EventRow(
+                e: e,
+                onTap: () => _openSide(() {
+                      _selected = e;
+                      _edit = null;
+                    })),
+      ]);
+    } else if (_view == 'month') {
       final start = _gridStart(_month);
       final compact = !_wide && MediaQuery.sizeOf(context).width < 600;
       body = Column(children: [
@@ -761,7 +807,9 @@ class _CalendarViewState extends State<CalendarView> {
                               Row(children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                  decoration: k == today ? BoxDecoration(color: a.accent, borderRadius: BorderRadius.circular(999)) : null,
+                                  decoration: k == today
+                                      ? BoxDecoration(gradient: LinearGradient(colors: [a.strong, a.accent]), borderRadius: BorderRadius.circular(999))
+                                      : null,
                                   child: Text('${d.day}',
                                       style: TextStyle(
                                         fontSize: 12.5,
@@ -920,16 +968,12 @@ class _CalendarViewState extends State<CalendarView> {
               _selected = e;
               _edit = null;
             })),
-        if (list.isEmpty)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 20), child: Text(tr('Keine Termine.'), style: TextStyle(color: a.sub))),
+        if (list.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: CalEmptyDay(onAdd: () => _newEvent(_day))),
         for (final e in timed)
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 52, child: Padding(padding: const EdgeInsets.only(top: 10), child: Text(_time(e.ev.start), style: TextStyle(color: a.sub, fontWeight: FontWeight.w700, fontSize: 13)))),
-            Expanded(child: _EventRow(e: e, onTap: () => _openSide(() {
-                  _selected = e;
-                  _edit = null;
-                }))),
-          ]),
+          _EventRow(e: e, onTap: () => _openSide(() {
+                _selected = e;
+                _edit = null;
+              })),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerLeft, child: PillButton(label: '+ ${tr('Neuer Termin')}', small: true, onPressed: () => _newEvent(_day))),
       ]);
@@ -946,13 +990,7 @@ class _CalendarViewState extends State<CalendarView> {
           ? Padding(padding: const EdgeInsets.all(20), child: Text(tr('Keine Termine in den nächsten 90 Tagen.'), style: TextStyle(color: a.sub)))
           : ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
               for (final k in keys.take(120)) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 14, bottom: 6),
-                  child: Text.rich(TextSpan(children: [
-                    TextSpan(text: longDay(parseDay(k)), style: TextStyle(fontWeight: FontWeight.w800, color: k == today ? a.accent : a.text)),
-                    if (hol.containsKey(k)) TextSpan(text: ' · ${hol[k]}', style: const TextStyle(color: Color(0xFFB3412E))),
-                  ])),
-                ),
+                CalDayHeader(badge: _badge(k), title: longDay(parseDay(k)), holiday: hol[k], count: (byDay[k] ?? const []).length),
                 for (final e in byDay[k] ?? const <UiEvent>[])
                   _EventRow(
                       e: e,
@@ -1113,39 +1151,19 @@ class _EventRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = AngaroColors.of(context);
-    final declined = e.mine == 'DECLINED' || e.ev.status == 'CANCELLED';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: a.pane,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: a.border)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Container(width: 4, color: e.color),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary,
-                        style: TextStyle(fontWeight: FontWeight.w700, color: a.text, decoration: declined ? TextDecoration.lineThrough : null)),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${e.ev.allDay ? tr('ganztägig') : '${_time(e.ev.start)} – ${_time(e.ev.end)}'}${e.ev.location.isEmpty ? '' : ' · ${e.ev.location}'}',
-                      style: TextStyle(fontSize: 13, color: a.sub),
-                    ),
-                    if (e.mine == 'NEEDS-ACTION') ...[const SizedBox(height: 4), TagChip(tr('Antwort offen'), tone: TagTone.warn)],
-                    if (e.mine == 'DECLINED') ...[const SizedBox(height: 4), TagChip(tr('Abgelehnt'))],
-                  ]),
-                ),
-              ),
-            ]),
-          ),
-        ),
-      ),
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return CalEventCard(
+      title: e.ev.summary,
+      color: e.color,
+      onTap: onTap,
+      allDay: e.ev.allDay,
+      from: e.ev.allDay ? null : _time(e.ev.start),
+      to: e.ev.allDay ? null : _time(e.ev.end),
+      location: e.ev.location,
+      calendar: e.calName,
+      running: !e.ev.allDay && e.ev.start <= now && now < e.ev.end,
+      declined: e.mine == 'DECLINED' || e.ev.status == 'CANCELLED',
+      open: e.mine == 'NEEDS-ACTION',
     );
   }
 }

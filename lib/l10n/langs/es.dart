@@ -1681,4 +1681,6 @@ const esTexts = <String, String>{
   'Anrufen': 'Llamar',
   'Erreichbar': 'Contacto',
   'Karte': 'Mapa',
+  'Jetzt': 'Ahora',
+  'Keine Termine – der Tag ist frei.': 'Sin citas: el día está libre.',
 };

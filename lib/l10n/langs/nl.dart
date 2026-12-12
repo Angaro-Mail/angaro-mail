@@ -1681,4 +1681,6 @@ const nlTexts = <String, String>{
   'Anrufen': 'Bellen',
   'Erreichbar': 'Bereikbaar',
   'Karte': 'Kaart',
+  'Jetzt': 'Nu',
+  'Keine Termine – der Tag ist frei.': 'Geen afspraken – de dag is vrij.',
 };

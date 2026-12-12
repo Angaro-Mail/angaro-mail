@@ -1681,4 +1681,6 @@ const ptTexts = <String, String>{
   'Anrufen': 'Ligar',
   'Erreichbar': 'Contacto',
   'Karte': 'Mapa',
+  'Jetzt': 'Agora',
+  'Keine Termine – der Tag ist frei.': 'Sem compromissos – o dia está livre.',
 };

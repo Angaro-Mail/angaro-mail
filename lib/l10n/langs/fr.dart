@@ -1681,4 +1681,6 @@ const frTexts = <String, String>{
   'Anrufen': 'Appeler',
   'Erreichbar': 'Coordonnées',
   'Karte': 'Plan',
+  'Jetzt': 'En cours',
+  'Keine Termine – der Tag ist frei.': 'Aucun rendez-vous – la journée est libre.',
 };

@@ -1681,4 +1681,6 @@ const plTexts = <String, String>{
   'Anrufen': 'Zadzwoń',
   'Erreichbar': 'Kontakt',
   'Karte': 'Mapa',
+  'Jetzt': 'Teraz',
+  'Keine Termine – der Tag ist frei.': 'Brak wydarzeń – dzień jest wolny.',
 };

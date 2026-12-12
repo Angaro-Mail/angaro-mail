@@ -1681,4 +1681,6 @@ const en = <String, String>{
   'Anrufen': 'Call',
   'Erreichbar': 'Contact',
   'Karte': 'Map',
+  'Jetzt': 'Now',
+  'Keine Termine – der Tag ist frei.': 'No events – the day is free.',
 };
