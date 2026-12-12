@@ -1677,4 +1677,8 @@ const nlTexts = <String, String>{
   'Datum hinzufügen': 'Datum toevoegen',
   'Jahrestag': 'Jubileum',
   'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro neemt contacten met e-mailadres of verjaardag over – met naam, bedrijf, alle telefoonnummers, adressen, jubileum en foto. Items met alleen een telefoonnummer vullen bestaande contacten met dezelfde naam aan. Daarna kies je welke worden overgenomen. Bestaande contacten worden aangevuld, niet dubbel aangemaakt.',
+  'Adressen': 'Adressen',
+  'Anrufen': 'Bellen',
+  'Erreichbar': 'Bereikbaar',
+  'Karte': 'Kaart',
 };

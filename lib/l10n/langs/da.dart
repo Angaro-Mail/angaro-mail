@@ -1677,4 +1677,8 @@ const daTexts = <String, String>{
   'Datum hinzufügen': 'Tilføj dato',
   'Jahrestag': 'Mærkedag',
   'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro importerer kontakter med e-mailadresse eller fødselsdag – med navn, firma, alle telefonnumre, adresser, mærkedag og billede. Poster med kun et telefonnummer supplerer eksisterende kontakter med samme navn. Derefter vælger du, hvilke der skal importeres. Eksisterende kontakter suppleres, ikke dubleres.',
+  'Adressen': 'Adresser',
+  'Anrufen': 'Ring op',
+  'Erreichbar': 'Kontakt',
+  'Karte': 'Kort',
 };

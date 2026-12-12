@@ -1677,4 +1677,8 @@ const trTexts = <String, String>{
   'Datum hinzufügen': 'Tarih ekle',
   'Jahrestag': 'Yıl dönümü',
   'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro, e-posta adresi veya doğum günü olan kişileri içe aktarır – ad, şirket, tüm telefon numaraları, adresler, yıl dönümü ve fotoğrafla. Yalnızca telefon numarası olan kayıtlar aynı adlı mevcut kişileri tamamlar. Ardından hangilerinin aktarılacağını seçersin. Mevcut kişiler tamamlanır, kopyalanmaz.',
+  'Adressen': 'Adresler',
+  'Anrufen': 'Ara',
+  'Erreichbar': 'İletişim',
+  'Karte': 'Harita',
 };

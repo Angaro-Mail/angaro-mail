@@ -21,6 +21,7 @@ import 'services/runtime.dart';
 import 'services/update_check.dart';
 import 'ui/weekly_report_screen.dart';
 import 'ui/composer_screen.dart';
+import 'ui/contact_detail.dart';
 import 'ui/contacts_screen.dart';
 import 'calendar/calendar_view.dart' show CalendarScreen;
 import 'l10n/tr.dart';
@@ -117,7 +118,7 @@ Future<void> main(List<String> args) async {
   MailNotifications.instance.birthdayTaps.listen((id) {
     final contact = AppRuntime.env.data.contact(id);
     final ctx = AngaroApp.navigatorKey.currentContext;
-    if (contact != null && ctx != null) ContactEditScreen.open(ctx, contact: contact);
+    if (contact != null && ctx != null) ContactPage.open(ctx, contact);
   });
   // Termin-Erinnerung angetippt: Kalender öffnen
   MailNotifications.instance.eventTaps.listen((_) {

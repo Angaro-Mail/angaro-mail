@@ -1677,4 +1677,8 @@ const itTexts = <String, String>{
   'Datum hinzufügen': 'Aggiungi data',
   'Jahrestag': 'Anniversario',
   'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro importa i contatti con indirizzo email o compleanno – con nome, azienda, tutti i numeri di telefono, indirizzi, anniversario e foto. Le voci con solo un numero di telefono completano i contatti esistenti con lo stesso nome. Poi scegli quali importare. I contatti esistenti vengono completati, non duplicati.',
+  'Adressen': 'Indirizzi',
+  'Anrufen': 'Chiama',
+  'Erreichbar': 'Recapiti',
+  'Karte': 'Mappa',
 };

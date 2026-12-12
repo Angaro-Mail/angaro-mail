@@ -1677,4 +1677,8 @@ const svTexts = <String, String>{
   'Datum hinzufügen': 'Lägg till datum',
   'Jahrestag': 'Bemärkelsedag',
   'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro importerar kontakter med e-postadress eller födelsedag – med namn, företag, alla telefonnummer, adresser, bemärkelsedag och bild. Poster med bara ett telefonnummer kompletterar befintliga kontakter med samma namn. Sedan väljer du vilka som ska importeras. Befintliga kontakter kompletteras, inte dubbleras.',
+  'Adressen': 'Adresser',
+  'Anrufen': 'Ring',
+  'Erreichbar': 'Nås via',
+  'Karte': 'Karta',
 };

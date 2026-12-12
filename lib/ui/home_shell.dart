@@ -14,6 +14,7 @@ import '../state/app_controller.dart';
 import 'actions.dart';
 import 'dialog_actions.dart';
 import 'composer_screen.dart';
+import 'contact_detail.dart';
 import 'contacts_screen.dart';
 import 'vault_screen.dart';
 import 'commitments_screen.dart';
@@ -287,10 +288,11 @@ class _HomeShellState extends State<HomeShell> {
       ),
       _Splitter(onDrag: (d) => _resize(list: d, width: width), onEnd: _saveWidths, line: true),
       Expanded(
-        child: contact != null || _contactNew
+        child: contact != null && !_contactNew
+            ? ContactPage(key: ValueKey(contact.id), id: contact.id, onClose: () => setState(() => _contactId = null))
+            : _contactNew
             ? ContactEditScreen(
-                key: ValueKey(contact?.id ?? 'new'),
-                contact: contact,
+                key: const ValueKey('new'),
                 onDone: () => setState(() {
                   _contactId = null;
                   _contactNew = false;

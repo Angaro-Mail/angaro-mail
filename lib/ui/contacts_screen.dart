@@ -12,6 +12,7 @@ import 'package:angaro_core/angaro_core.dart';
 
 import '../app.dart';
 import '../state/app_controller.dart';
+import 'contact_detail.dart';
 import 'contact_import.dart';
 import 'composer_screen.dart';
 import 'format.dart';
@@ -125,7 +126,8 @@ class ContactsHost extends InheritedWidget {
   static Future<void> openContact(BuildContext context, {Contact? contact}) async {
     final host = maybeOf(context);
     if (host != null) return host.onOpen(contact, isNew: contact == null);
-    return ContactEditScreen.open(context, contact: contact);
+    // vorhandene Kontakte erst ansehen (Bearbeiten oben), neue direkt im Formular
+    return contact == null ? ContactEditScreen.open(context) : ContactPage.open(context, contact);
   }
 
   @override
@@ -841,6 +843,8 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
     final existing = widget.contact;
     return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(
         automaticallyImplyLeading: widget.onDone == null,
+        // im Lesebereich bzw. aus der Ansicht: Schließen ohne Sichern
+        leading: widget.onDone == null ? null : IconButton(tooltip: tr('Abbrechen'), icon: const Icon(Icons.close_rounded), onPressed: widget.onDone),
         title: Text(existing == null ? tr('Neuer Kontakt') : tr('Kontakt')),
         actions: [
           IconButton(

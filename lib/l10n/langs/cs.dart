@@ -1677,4 +1677,8 @@ const csTexts = <String, String>{
   'Datum hinzufügen': 'Přidat datum',
   'Jahrestag': 'Výročí',
   'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro převezme kontakty s e-mailovou adresou nebo narozeninami – se jménem, firmou, všemi telefonními čísly, adresami, výročím a fotkou. Záznamy jen s telefonním číslem doplní existující kontakty se stejným jménem. Pak vybereš, které převzít. Existující kontakty se doplní, nevytvoří se dvakrát.',
+  'Adressen': 'Adresy',
+  'Anrufen': 'Volat',
+  'Erreichbar': 'Kontakt',
+  'Karte': 'Mapa',
 };
