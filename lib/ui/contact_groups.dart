@@ -15,24 +15,147 @@ import 'style.dart';
 /// Vorschläge, solange es sie noch nicht gibt
 List<String> groupSuggestions() => [tr('Familie'), tr('Freunde'), tr('Kollegen')];
 
-/// Symbol und Farbe je Gruppe – bekannte Namen in allen Sprachen, sonst nach dem Namen gestreut
-(IconData, Color) groupLook(String name) {
+/// Wählbare Gruppensymbole – Schlüssel gleich im Webmailer (settings/contact_groups)
+const groupIcons = <String, (IconData, Color)>{
+  'group': (Icons.group_rounded, Color(0xFF7A4FD0)),
+  'home': (Icons.home_rounded, Color(0xFFE07B28)),
+  'heart': (Icons.favorite_rounded, Color(0xFFD6336C)),
+  'briefcase': (Icons.work_rounded, Color(0xFF3D6FD8)),
+  'shop': (Icons.storefront_rounded, Color(0xFF2E9E6B)),
+  'ball': (Icons.sports_soccer_rounded, Color(0xFF14A3A3)),
+  'star': (Icons.star_rounded, Color(0xFFC9A100)),
+  'school': (Icons.school_rounded, Color(0xFF5B6BD6)),
+  'plane': (Icons.flight_rounded, Color(0xFF0E8BC4)),
+  'music': (Icons.music_note_rounded, Color(0xFFB517E0)),
+  'paw': (Icons.pets_rounded, Color(0xFFB4632C)),
+  'health': (Icons.local_hospital_rounded, Color(0xFFD64545)),
+};
+
+/// Symbol nach dem Namen (bekannte Namen in allen Sprachen), sonst Personen-Symbol
+String groupIconFor(String name) {
   final n = name.toLowerCase();
   bool any(List<String> w) => w.any(n.contains);
-  if (any(['famil', 'rodzin', 'aile', 'родин', 'rodin', 'gezin'])) return (Icons.home_rounded, const Color(0xFFE07B28));
-  if (any(['freund', 'friend', 'amic', 'ami', 'amig', 'vrien', 'przyjac', 'arkada', 'друз', 'přát', 'vän', 'venn'])) return (Icons.favorite_rounded, const Color(0xFFD6336C));
-  if (any(['koll', 'colleg', 'collèg', 'compañ', 'coleg', 'współ', 'iş arka', 'колег', 'team', 'arbeit', 'work', 'büro'])) return (Icons.work_rounded, const Color(0xFF3D6FD8));
-  if (any(['kund', 'client', 'customer', 'klient', 'müşteri'])) return (Icons.storefront_rounded, const Color(0xFF2E9E6B));
-  if (any(['verein', 'club', 'sport', 'klub'])) return (Icons.sports_soccer_rounded, const Color(0xFF14A3A3));
+  if (any(['famil', 'rodzin', 'aile', 'родин', 'rodin', 'gezin'])) return 'home';
+  if (any(['freund', 'friend', 'amic', 'ami', 'amig', 'vrien', 'przyjac', 'arkada', 'друз', 'přát', 'vän', 'venn'])) return 'heart';
+  if (any(['koll', 'colleg', 'collèg', 'compañ', 'coleg', 'współ', 'iş arka', 'колег', 'team', 'arbeit', 'work', 'büro'])) return 'briefcase';
+  if (any(['kund', 'client', 'customer', 'klient', 'müşteri'])) return 'shop';
+  if (any(['verein', 'club', 'sport', 'klub'])) return 'ball';
+  return 'group';
+}
+
+/// Symbol und Farbe je Gruppe – gewähltes Symbol (icon) oder nach dem Namen
+(IconData, Color) groupLook(String name, [String? icon]) {
+  final key = groupIcons.containsKey(icon) ? icon! : groupIconFor(name);
+  if (key != 'group' || icon == 'group') return groupIcons[key]!;
   const palette = [Color(0xFF7A4FD0), Color(0xFF2E9E6B), Color(0xFF14A3A3), Color(0xFFB4632C), Color(0xFF5B6BD6), Color(0xFFB517E0)];
-  return (Icons.group_rounded, palette[n.codeUnits.fold<int>(0, (a, b) => a + b) % palette.length]);
+  return (Icons.group_rounded, palette[name.toLowerCase().codeUnits.fold<int>(0, (a, b) => a + b) % palette.length]);
+}
+
+/// Auswahl der Symbole (Raster), z. B. im Dialog „Neue Gruppe“
+class GroupIconPicker extends StatelessWidget {
+  const GroupIconPicker({super.key, required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      for (final e in groupIcons.entries)
+        Semantics(
+          selected: e.key == value,
+          button: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => onChanged(e.key),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: e.key == value ? e.value.$2 : e.value.$2.withValues(alpha: .12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: e.key == value ? k.text.withValues(alpha: .5) : Colors.transparent, width: 2),
+              ),
+              child: Icon(e.value.$1, size: 22, color: e.key == value ? Colors.white : e.value.$2),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// Dialog „Neue Gruppe“: Name und Symbol – liefert (Name, Symbol) oder null
+Future<(String, String)?> askNewGroup(BuildContext context, {String? name, String? icon, bool edit = false}) =>
+    showDialog<(String, String)>(context: context, builder: (_) => NewGroupDialog(name: name, icon: icon, edit: edit));
+
+class NewGroupDialog extends StatefulWidget {
+  const NewGroupDialog({super.key, this.name, this.icon, this.edit = false});
+
+  final String? name, icon;
+  final bool edit;
+
+  @override
+  State<NewGroupDialog> createState() => _NewGroupDialogState();
+}
+
+class _NewGroupDialogState extends State<NewGroupDialog> {
+  late final _ctrl = TextEditingController(text: widget.name ?? '');
+  late String _icon = widget.icon ?? groupIconFor(widget.name ?? '');
+  late bool _auto = widget.icon == null;
+
+  void _done() {
+    final n = _ctrl.text.trim();
+    if (n.isNotEmpty) Navigator.pop(context, (n, _icon));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    return AlertDialog(
+      title: Text(widget.edit ? tr('Symbol ändern') : tr('Neue Gruppe')),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (!widget.edit) ...[
+            TextField(
+              controller: _ctrl,
+              autofocus: true,
+              decoration: InputDecoration(labelText: tr('Name der Gruppe'), hintText: tr('z. B. Familie, Team')),
+              // Symbol folgt dem Namen, bis selbst eines gewählt wurde
+              onChanged: (v) => _auto ? setState(() => _icon = groupIconFor(v)) : null,
+              onSubmitted: (_) => _done(),
+            ),
+            const SizedBox(height: 16),
+          ],
+          Text(tr('Symbol'), style: TextStyle(fontWeight: FontWeight.w700, color: k.sub, fontSize: 13)),
+          const SizedBox(height: 8),
+          SizedBox(width: 6 * 52, child: GroupIconPicker(value: _icon, onChanged: (v) => setState(() {
+            _icon = v;
+            _auto = false;
+          }))),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Abbrechen'))),
+        FilledButton(onPressed: _done, child: Text(widget.edit ? tr('Sichern') : tr('Weiter'))),
+      ],
+    );
+  }
 }
 
 /// Übersicht: vorhandene Gruppen als Karten (mit Bildern der ersten Personen), darunter Vorschläge und „Neue Gruppe“
 class ContactGroupsView extends StatelessWidget {
-  const ContactGroupsView({super.key, required this.contacts, required this.onOpen, required this.onNew});
+  const ContactGroupsView({super.key, required this.contacts, required this.onOpen, required this.onNew,
+      this.iconOf, this.hidden = const {}});
 
   final List<Contact> contacts;
+
+  /// gewähltes Symbol je Gruppe
+  final String? Function(String name)? iconOf;
+
+  /// ausgeblendete Vorschläge (Kleinbuchstaben)
+  final Set<String> hidden;
   final ValueChanged<String> onOpen;
 
   /// Neue Gruppe (Name vorgegeben bei Vorschlägen)
@@ -48,7 +171,9 @@ class ContactGroupsView extends StatelessWidget {
       }
     }
     final names = groups.keys.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    final suggest = groupSuggestions().where((s) => !names.any((n) => n.toLowerCase() == s.toLowerCase())).toList();
+    final suggest = groupSuggestions()
+        .where((s) => !hidden.contains(s.toLowerCase()) && !names.any((n) => n.toLowerCase() == s.toLowerCase()))
+        .toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (names.isEmpty)
         Padding(
@@ -65,7 +190,7 @@ class ContactGroupsView extends StatelessWidget {
         crossAxisSpacing: 10,
         childAspectRatio: 1.25,
         children: [
-          for (final g in names) _GroupCard(name: g, members: groups[g]!, onTap: () => onOpen(g)),
+          for (final g in names) _GroupCard(name: g, icon: iconOf?.call(g), members: groups[g]!, onTap: () => onOpen(g)),
           for (final s in suggest) _GroupCard(name: s, members: const [], suggestion: true, onTap: () => onNew(s)),
           _NewCard(onTap: () => onNew(null)),
         ],
@@ -75,9 +200,10 @@ class ContactGroupsView extends StatelessWidget {
 }
 
 class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.name, required this.members, required this.onTap, this.suggestion = false});
+  const _GroupCard({required this.name, required this.members, required this.onTap, this.suggestion = false, this.icon});
 
   final String name;
+  final String? icon;
   final List<Contact> members;
   final VoidCallback onTap;
   final bool suggestion;
@@ -85,7 +211,7 @@ class _GroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
-    final (icon, color) = groupLook(name);
+    final (glyph, color) = groupLook(name, icon);
     return Material(
       color: suggestion ? k.pane.withValues(alpha: .55) : Color.alphaBlend(color.withValues(alpha: .10), k.pane),
       shape: RoundedRectangleBorder(
@@ -103,7 +229,7 @@ class _GroupCard extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(color: suggestion ? color.withValues(alpha: .12) : color, borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, size: 21, color: suggestion ? color : Colors.white),
+                child: Icon(glyph, size: 21, color: suggestion ? color : Colors.white),
               ),
               const Spacer(),
               if (!suggestion) _Faces(members: members),
@@ -184,9 +310,11 @@ class ContactGroupBody extends StatelessWidget {
     required this.onWrite,
     required this.onOpen,
     required this.onRemove,
+    this.icon,
   });
 
   final String name;
+  final String? icon;
   final List<Contact> members;
   final VoidCallback onAdd, onWrite;
   final ValueChanged<Contact> onOpen, onRemove;
@@ -194,7 +322,7 @@ class ContactGroupBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
-    final (icon, color) = groupLook(name);
+    final (glyph, color) = groupLook(name, icon);
     final withMail = members.where((m) => m.emails.isNotEmpty).length;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
       Container(
@@ -208,7 +336,7 @@ class ContactGroupBody extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(16)),
-            child: Icon(icon, color: Colors.white, size: 28),
+            child: Icon(glyph, color: Colors.white, size: 28),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -321,10 +449,12 @@ class _ContactGroupPageState extends State<ContactGroupPage> {
       ),
     );
     if (to == null || to.isEmpty || to == _name || !mounted) return;
-    for (final c in AppScope.read(context).contacts.where((c) => c.tags.contains(_name))) {
+    for (final c in AppScope.read(context).contacts.where((c) => c.tags.contains(_name)).toList()) {
       await _save(c, [for (final t in c.tags) t == _name ? to : t].toSet().toList());
     }
-    if (mounted) setState(() => _name = to);
+    if (!mounted) return;
+    AppScope.read(context).data.renameGroupMeta(_name, to);
+    setState(() => _name = to);
   }
 
   Future<void> _dissolve() async {
@@ -340,10 +470,21 @@ class _ContactGroupPageState extends State<ContactGroupPage> {
       ),
     );
     if (ok != true || !mounted) return;
-    for (final c in AppScope.read(context).contacts.where((c) => c.tags.contains(_name))) {
+    for (final c in AppScope.read(context).contacts.where((c) => c.tags.contains(_name)).toList()) {
       await _save(c, [...c.tags]..remove(_name));
     }
-    if (mounted) Navigator.of(context).maybePop();
+    if (!mounted) return;
+    // auch leere Gruppen und Vorschläge (Familie, Freunde, Kollegen) verschwinden aus der Übersicht
+    AppScope.read(context).data.dissolveGroupMeta(_name);
+    Navigator.of(context).maybePop();
+  }
+
+  Future<void> _changeIcon() async {
+    final data = AppScope.read(context).data;
+    final r = await askNewGroup(context, name: _name, icon: data.groupIcon(_name) ?? groupIconFor(_name), edit: true);
+    if (r == null || !mounted) return;
+    data.setGroupIcon(_name, r.$2);
+    setState(() {});
   }
 
   @override
@@ -358,15 +499,17 @@ class _ContactGroupPageState extends State<ContactGroupPage> {
           PopupMenuButton<String>(
             tooltip: tr('Weitere'),
             icon: const Icon(Icons.more_horiz_rounded),
-            onSelected: (v) => v == 'rename' ? _rename() : _dissolve(),
+            onSelected: (v) => switch (v) { 'rename' => _rename(), 'icon' => _changeIcon(), _ => _dissolve() },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'rename', child: Text(tr('Gruppe umbenennen'))),
+              PopupMenuItem(value: 'icon', child: Text(tr('Symbol ändern'))),
               PopupMenuItem(value: 'del', child: Text(tr('Gruppe auflösen'))),
             ],
           ),
         ]),
         body: ContactGroupBody(
           name: _name,
+          icon: app.data.groupIcon(_name),
           members: members,
           onAdd: _add,
           onWrite: () => ComposerScreen.open(context, prefillTo: [

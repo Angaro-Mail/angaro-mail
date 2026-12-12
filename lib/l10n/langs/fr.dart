@@ -1701,4 +1701,10 @@ const frTexts = <String, String>{
   'Neue Gruppe': 'Nouveau groupe',
   'Noch niemand in dieser Gruppe.': 'Personne dans ce groupe pour l’instant.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Classez les personnes en groupes : vous les trouvez plus vite et écrivez à tous d’un coup.',
+  'Symbol': 'Icône',
+  'Symbol ändern': 'Changer l’icône',
+  'Markierte Mail löschen?': 'Supprimer l’e-mail signalé ?',
+  'Markierte Mails löschen?': 'Supprimer les e-mails signalés ?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Cet e-mail est signalé. Le supprimer quand même ?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} des e-mails sélectionnés sont signalés. Supprimer quand même ?',
 };

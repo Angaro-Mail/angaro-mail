@@ -1701,4 +1701,10 @@ const ptTexts = <String, String>{
   'Neue Gruppe': 'Novo grupo',
   'Noch niemand in dieser Gruppe.': 'Ainda ninguém neste grupo.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Organiza as pessoas em grupos – encontras mais depressa e escreves a todas de uma vez.',
+  'Symbol': 'Ícone',
+  'Symbol ändern': 'Mudar ícone',
+  'Markierte Mail löschen?': 'Eliminar o e-mail sinalizado?',
+  'Markierte Mails löschen?': 'Eliminar os e-mails sinalizados?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Este e-mail está sinalizado. Eliminar mesmo assim?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} dos e-mails selecionados estão sinalizados. Eliminar mesmo assim?',
 };

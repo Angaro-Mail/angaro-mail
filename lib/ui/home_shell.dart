@@ -431,8 +431,8 @@ class _HomeShellState extends State<HomeShell> {
           // E = Erledigt, H = Später (wie bei gängigen Mail-Apps)
           const SingleActivator(LogicalKeyboardKey.keyE): () => MailActions.done(context, open),
           const SingleActivator(LogicalKeyboardKey.keyH): () => MailActions.snooze(context, open),
-          const SingleActivator(LogicalKeyboardKey.delete): () => c.delete(open.ref),
-          const SingleActivator(LogicalKeyboardKey.backspace, meta: true): () => c.delete(open.ref),
+          const SingleActivator(LogicalKeyboardKey.delete): () => MailActions.delete(context, open),
+          const SingleActivator(LogicalKeyboardKey.backspace, meta: true): () => MailActions.delete(context, open),
         },
       },
       child: Focus(

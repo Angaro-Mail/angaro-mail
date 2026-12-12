@@ -76,6 +76,7 @@ void main() {
               dots: dots, holidays: const {'2026-12-08': 'Mariä Empfängnis', '2026-12-25': 'Christtag', '2026-12-26': 'Stefanitag'}, onTap: (_) {},
             ),
             const CalDayHeader(badge: 'Heute', title: 'Samstag, 12. Dezember', count: 3),
+            CalEventCard(title: 'Geburtstag Anna', allDay: true, calendar: 'Privat', color: green, onTap: () {}),
             CalEventCard(title: 'Hochzeit Berger – Fotobox aufbauen', from: '09:00', to: '10:30', location: 'Schloss Velden', calendar: 'dieFotobox', color: orange, running: true, onTap: () {}),
             CalEventCard(title: 'Telefonat mit Lisa Wagner', from: '13:00', to: '13:30', calendar: 'Arbeit', color: blue, onTap: () {}),
             CalEventCard(title: 'Weihnachtsfeier Verein', from: '19:00', to: '23:00', location: 'Gasthof Tallach', calendar: 'Privat', color: green, open: true, onTap: () {}),

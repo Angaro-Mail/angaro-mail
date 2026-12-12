@@ -27,6 +27,39 @@ import 'style.dart';
 class MailActions {
   MailActions._();
 
+  /// Vor dem Löschen nachfragen, wenn eine der Mails mit einer Fahne markiert ist. `true` = löschen.
+  static Future<bool> confirmDelete(BuildContext context, Iterable<MessageSummary> msgs) async {
+    final store = AppScope.read(context).store;
+    final flagged = msgs.where((m) => (store.message(m.ref) ?? m).isFlagged).length;
+    if (flagged == 0) return true;
+    final many = msgs.length > 1;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.flag_rounded, color: AngaroColors.of(ctx).accent),
+        title: Text(many ? tr('Markierte Mails löschen?') : tr('Markierte Mail löschen?')),
+        content: Text(many
+            ? tr('{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?', {'n': flagged})
+            : tr('Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB4412B)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Löschen')),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  /// Löschen mit Rückfrage bei markierten Mails
+  static Future<void> delete(BuildContext context, MessageSummary m) async {
+    if (!await confirmDelete(context, [m]) || !context.mounted) return;
+    await AppScope.read(context).delete(m.ref);
+  }
+
   /// Fragt nach dem Zeitpunkt und verschiebt. `true`, wenn verschoben wurde.
   static Future<bool> snooze(BuildContext context, MessageSummary m) async {
     final until = await pickSnoozeTime(context);
@@ -1017,7 +1050,7 @@ class MailActions {
               ListTile(
                 leading: Icon(Icons.delete_outline, color: Theme.of(ctx).colorScheme.error),
                 title: Text(tr('Löschen'), style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
-                onTap: () => run(() => c.delete(m.ref)),
+                onTap: () => run(() => MailActions.delete(context, m)),
               ),
             ]),
           ),

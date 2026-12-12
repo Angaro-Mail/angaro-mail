@@ -1701,4 +1701,10 @@ const daTexts = <String, String>{
   'Neue Gruppe': 'Ny gruppe',
   'Noch niemand in dieser Gruppe.': 'Ingen i gruppen endnu.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Del personer op i grupper – find dem hurtigere og skriv til alle på én gang.',
+  'Symbol': 'Ikon',
+  'Symbol ändern': 'Skift ikon',
+  'Markierte Mail löschen?': 'Slet markeret mail?',
+  'Markierte Mails löschen?': 'Slet markerede mails?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Denne mail er markeret med et flag. Slet alligevel?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} af de valgte mails er markeret. Slet alligevel?',
 };

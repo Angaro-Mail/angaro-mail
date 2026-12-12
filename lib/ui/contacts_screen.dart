@@ -271,10 +271,22 @@ class _ContactsScreenState extends State<ContactsScreen> {
           const SizedBox(height: 8),
           ContactGroupsView(
             contacts: c.contacts.where(hit).toList(),
-            onOpen: (g) => ContactGroupPage.open(context, g),
+            iconOf: c.data.groupIcon,
+            hidden: c.data.hiddenGroupSuggestions,
+            onOpen: (g) async {
+              await ContactGroupPage.open(context, g);
+              if (mounted) setState(() {});
+            },
             onNew: (name) async {
-              final n = name ?? await _askGroupName(context);
-              if (n != null && n.isNotEmpty && context.mounted) await ContactGroupPage.open(context, n, pick: true);
+              String? n = name;
+              if (n == null) {
+                final r = await askNewGroup(context);
+                if (r == null || !context.mounted) return;
+                n = r.$1;
+                c.data.setGroupIcon(n, r.$2 == groupIconFor(n) ? null : r.$2);
+              }
+              await ContactGroupPage.open(context, n, pick: true);
+              if (mounted) setState(() {});
             },
           ),
         ] else if (birthdayView) ...[
@@ -367,27 +379,6 @@ class _BirthdayTile extends StatelessWidget {
       ]),
     );
   }
-}
-
-/// Name für eine neue Gruppe
-Future<String?> _askGroupName(BuildContext context) {
-  final ctrl = TextEditingController();
-  return showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(tr('Neue Gruppe')),
-      content: TextField(
-        controller: ctrl,
-        autofocus: true,
-        decoration: InputDecoration(labelText: tr('Name der Gruppe'), hintText: tr('z. B. Familie, Team')),
-        onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: Text(tr('Weiter'))),
-      ],
-    ),
-  );
 }
 
 class _Section extends StatelessWidget {

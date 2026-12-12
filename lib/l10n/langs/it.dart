@@ -1701,4 +1701,10 @@ const itTexts = <String, String>{
   'Neue Gruppe': 'Nuovo gruppo',
   'Noch niemand in dieser Gruppe.': 'Ancora nessuno in questo gruppo.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Organizza le persone in gruppi: le trovi prima e scrivi a tutti insieme.',
+  'Symbol': 'Icona',
+  'Symbol ändern': 'Cambia icona',
+  'Markierte Mail löschen?': 'Eliminare l’email contrassegnata?',
+  'Markierte Mails löschen?': 'Eliminare le email contrassegnate?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Questa email è contrassegnata. Eliminarla comunque?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} delle email selezionate sono contrassegnate. Eliminare comunque?',
 };

@@ -1701,4 +1701,10 @@ const trTexts = <String, String>{
   'Neue Gruppe': 'Yeni grup',
   'Noch niemand in dieser Gruppe.': 'Bu grupta henüz kimse yok.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Kişileri gruplara ayır – onları daha hızlı bul ve herkese tek seferde yaz.',
+  'Symbol': 'Simge',
+  'Symbol ändern': 'Simgeyi değiştir',
+  'Markierte Mail löschen?': 'İşaretli e-posta silinsin mi?',
+  'Markierte Mails löschen?': 'İşaretli e-postalar silinsin mi?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Bu e-posta bayrakla işaretli. Yine de silinsin mi?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': 'Seçilen e-postalardan {n} tanesi işaretli. Yine de silinsin mi?',
 };

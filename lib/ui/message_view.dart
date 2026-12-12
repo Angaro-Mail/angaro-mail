@@ -637,7 +637,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           itemBuilder: (_) => _extItems(context),
           child: _RoundIcon(Icons.cloud_upload_outlined, 'Microsoft', null),
         ),
-      _RoundIcon(Icons.delete_outline_rounded, tr('Löschen'), () => _animatedDelete(c, summary.ref), big: narrow),
+      _RoundIcon(Icons.delete_outline_rounded, tr('Löschen'), () => _animatedDelete(c, summary), big: narrow),
       if (narrow)
         PopupMenuButton<String>(
           tooltip: tr('Mehr'),
@@ -896,8 +896,10 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
   }
 
   /// Löschen mit Animation: erst wegfallen lassen, dann löschen (die nächste Mail erscheint danach)
-  Future<void> _animatedDelete(AppController c, MessageRef ref) async {
+  Future<void> _animatedDelete(AppController c, MessageSummary m) async {
     if (_trashing) return;
+    if (!await MailActions.confirmDelete(context, [m]) || !mounted) return;
+    final ref = m.ref;
     _trashing = true;
     HapticFeedback.lightImpact();
     try {

@@ -1701,4 +1701,10 @@ const svTexts = <String, String>{
   'Neue Gruppe': 'Ny grupp',
   'Noch niemand in dieser Gruppe.': 'Ingen i gruppen än.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Sortera personer i grupper – hitta dem snabbare och mejla alla på en gång.',
+  'Symbol': 'Ikon',
+  'Symbol ändern': 'Byt ikon',
+  'Markierte Mail löschen?': 'Radera flaggat mejl?',
+  'Markierte Mails löschen?': 'Radera flaggade mejl?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Det här mejlet är flaggat. Radera ändå?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} av de valda mejlen är flaggade. Radera ändå?',
 };

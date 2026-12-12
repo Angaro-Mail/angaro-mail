@@ -1701,4 +1701,10 @@ const csTexts = <String, String>{
   'Neue Gruppe': 'Nová skupina',
   'Noch niemand in dieser Gruppe.': 'V této skupině zatím nikdo není.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Rozděl osoby do skupin – rychleji je najdeš a napíšeš všem najednou.',
+  'Symbol': 'Ikona',
+  'Symbol ändern': 'Změnit ikonu',
+  'Markierte Mail löschen?': 'Smazat označený e-mail?',
+  'Markierte Mails löschen?': 'Smazat označené e-maily?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Tento e-mail je označen vlajkou. Přesto smazat?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} z vybraných e-mailů je označeno vlajkou. Přesto smazat?',
 };

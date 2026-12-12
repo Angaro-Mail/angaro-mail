@@ -66,6 +66,45 @@ class UserData {
   String? get myCardId => store.doc('settings', 'my_card')?['id'] as String?;
   set myCardId(String? id) => store.putDoc('settings', 'my_card', {'id': id});
 
+  // Kontakt-Gruppen: gewähltes Symbol je Gruppe und ausgeblendete Vorschläge (settings/contact_groups, gleich im Webmailer).
+  // Schlüssel sind die Gruppennamen in Kleinbuchstaben.
+  Map<String, Object?> get _groups => store.doc('settings', 'contact_groups') ?? const {};
+
+  String? groupIcon(String name) => (_groups['icons'] as Map?)?[name.toLowerCase()] as String?;
+
+  Set<String> get hiddenGroupSuggestions => {for (final x in (_groups['hidden'] as List?) ?? const []) '$x'};
+
+  void _putGroups({Map<String, String>? icons, Set<String>? hidden}) => store.putDoc('settings', 'contact_groups', {
+        'icons': icons ?? {for (final e in ((_groups['icons'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'},
+        'hidden': (hidden ?? hiddenGroupSuggestions).toList()..sort(),
+      });
+
+  Map<String, String> get _icons => {for (final e in ((_groups['icons'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'};
+
+  /// Symbol setzen (null = automatisch nach dem Namen); macht einen ausgeblendeten Vorschlag wieder sichtbar
+  void setGroupIcon(String name, String? icon) {
+    final m = _icons;
+    icon == null ? m.remove(name.toLowerCase()) : m[name.toLowerCase()] = icon;
+    _putGroups(icons: m, hidden: hiddenGroupSuggestions..remove(name.toLowerCase()));
+  }
+
+  /// Umbenannt: Symbol wandert mit
+  void renameGroupMeta(String from, String to) {
+    final m = _icons;
+    final v = m.remove(from.toLowerCase());
+    if (v != null) m[to.toLowerCase()] = v;
+    _putGroups(icons: m);
+  }
+
+  /// Aufgelöst: Symbol weg, gleichnamiger Vorschlag wird nicht mehr angezeigt
+  void dissolveGroupMeta(String name) {
+    final m = _icons..remove(name.toLowerCase());
+    _putGroups(icons: m, hidden: hiddenGroupSuggestions..add(name.toLowerCase()));
+  }
+
+  /// Ausgeblendete Vorschläge wieder anzeigen
+  void restoreGroupSuggestions() => _putGroups(hidden: {});
+
   List<UpcomingBirthday> upcomingBirthdays({int days = 30, DateTime? now}) =>
       Birthdays.upcoming(contacts(), days: days, now: now);
 

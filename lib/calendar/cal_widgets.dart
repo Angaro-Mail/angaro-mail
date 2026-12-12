@@ -220,7 +220,14 @@ class CalEventCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(top: 11),
             child: allDay
-                ? Text(tr('ganztägig'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.sub))
+                // ganztägig: nur ein Symbol (Text bricht in der schmalen Spalte um)
+                ? Tooltip(
+                    message: tr('ganztägig'),
+                    child: Semantics(
+                      label: tr('ganztägig'),
+                      child: Icon(Icons.wb_sunny_outlined, size: 19, color: a.sub),
+                    ),
+                  )
                 : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(from ?? '', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: a.text)),
                     if (to != null) Text(to!, style: TextStyle(fontSize: 12, color: a.sub)),

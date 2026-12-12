@@ -1701,4 +1701,10 @@ const ukTexts = <String, String>{
   'Neue Gruppe': 'Нова група',
   'Noch niemand in dieser Gruppe.': 'У цій групі ще нікого немає.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Розподіли людей за групами – так швидше знайдеш їх і напишеш усім одразу.',
+  'Symbol': 'Значок',
+  'Symbol ändern': 'Змінити значок',
+  'Markierte Mail löschen?': 'Видалити позначений лист?',
+  'Markierte Mails löschen?': 'Видалити позначені листи?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Цей лист позначено прапорцем. Усе одно видалити?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} з вибраних листів позначено прапорцем. Усе одно видалити?',
 };

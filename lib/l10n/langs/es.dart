@@ -1701,4 +1701,10 @@ const esTexts = <String, String>{
   'Neue Gruppe': 'Nuevo grupo',
   'Noch niemand in dieser Gruppe.': 'Aún no hay nadie en este grupo.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Organiza a las personas en grupos: las encuentras antes y escribes a todas a la vez.',
+  'Symbol': 'Icono',
+  'Symbol ändern': 'Cambiar icono',
+  'Markierte Mail löschen?': '¿Eliminar el correo marcado?',
+  'Markierte Mails löschen?': '¿Eliminar los correos marcados?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Este correo está marcado con una bandera. ¿Eliminarlo de todos modos?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} de los correos seleccionados están marcados. ¿Eliminar de todos modos?',
 };

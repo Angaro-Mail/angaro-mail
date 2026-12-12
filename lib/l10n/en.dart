@@ -1701,4 +1701,10 @@ const en = <String, String>{
   'Neue Gruppe': 'New group',
   'Noch niemand in dieser Gruppe.': 'No one in this group yet.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Sort people into groups – find them faster and email everyone at once.',
+  'Symbol': 'Icon',
+  'Symbol ändern': 'Change icon',
+  'Markierte Mail löschen?': 'Delete flagged email?',
+  'Markierte Mails löschen?': 'Delete flagged emails?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'This email is flagged. Delete it anyway?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} of the selected emails are flagged. Delete anyway?',
 };

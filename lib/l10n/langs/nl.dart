@@ -1701,4 +1701,10 @@ const nlTexts = <String, String>{
   'Neue Gruppe': 'Nieuwe groep',
   'Noch niemand in dieser Gruppe.': 'Nog niemand in deze groep.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Deel personen in groepen in – zo vind je ze sneller en mail je iedereen tegelijk.',
+  'Symbol': 'Pictogram',
+  'Symbol ändern': 'Pictogram wijzigen',
+  'Markierte Mail löschen?': 'Gemarkeerde mail verwijderen?',
+  'Markierte Mails löschen?': 'Gemarkeerde mails verwijderen?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Deze mail is gemarkeerd met een vlag. Toch verwijderen?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} van de geselecteerde mails zijn gemarkeerd. Toch verwijderen?',
 };

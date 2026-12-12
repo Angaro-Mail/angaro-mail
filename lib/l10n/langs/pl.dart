@@ -1701,4 +1701,10 @@ const plTexts = <String, String>{
   'Neue Gruppe': 'Nowa grupa',
   'Noch niemand in dieser Gruppe.': 'Na razie nikogo w tej grupie.',
   'Ordne Personen in Gruppen – so findest du sie schneller und schreibst allen auf einmal.': 'Przypisz osoby do grup – szybciej je znajdziesz i napiszesz do wszystkich naraz.',
+  'Symbol': 'Ikona',
+  'Symbol ändern': 'Zmień ikonę',
+  'Markierte Mail löschen?': 'Usunąć oznaczoną wiadomość?',
+  'Markierte Mails löschen?': 'Usunąć oznaczone wiadomości?',
+  'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Ta wiadomość jest oznaczona flagą. Usunąć mimo to?',
+  '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} z wybranych wiadomości ma flagę. Usunąć mimo to?',
 };

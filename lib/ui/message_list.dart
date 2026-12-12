@@ -614,6 +614,8 @@ class _SelectionBar extends StatelessWidget {
 
   Future<void> _run(BuildContext context, String action) async {
     final c = AppScope.read(context);
+    if (action == 'delete' && !await MailActions.confirmDelete(context, c.pickedMessages)) return;
+    if (!context.mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final n = await c.bulk(action);
     final text = switch (action) {
@@ -1392,7 +1394,7 @@ class MessageCard extends StatelessWidget {
             await ComposerScreen.open(context, mode: ComposeMode.reply, original: content);
           }),
         SwipeAction(Icons.delete_outline_rounded, tr('Löschen'), const Color(0xFFB4412B), () => c.delete(m.ref),
-            removes: true),
+            removes: true, confirm: () => MailActions.confirmDelete(context, [m])),
       ],
       child: card,
     );
@@ -1400,8 +1402,11 @@ class MessageCard extends StatelessWidget {
 }
 
 class SwipeAction {
-  const SwipeAction(this.icon, this.label, this.color, this.onTap, {this.removes = false});
+  const SwipeAction(this.icon, this.label, this.color, this.onTap, {this.removes = false, this.confirm});
   final IconData icon;
+
+  /// Vorher nachfragen (z. B. markierte Mail löschen) – `false` = abbrechen, Zeile gleitet zurück
+  final Future<bool> Function()? confirm;
   final String label;
   final Color color;
   final Future<void> Function() onTap;
@@ -1512,6 +1517,17 @@ class SwipeActionsState extends State<SwipeActions> with TickerProviderStateMixi
 
   /// Aktion ausführen – entfernende Aktionen: Zeile hinausschieben, zuklappen, dann ausführen.
   Future<void> _run(SwipeAction a, {required bool fromRight}) async {
+    if (a.confirm != null && !_busy) {
+      _busy = true;
+      final ok = await a.confirm!();
+      _busy = false;
+      if (!mounted) return;
+      if (!ok) {
+        setState(() => _armed = false);
+        _settle(0);
+        return;
+      }
+    }
     if (!a.removes) {
       close();
       await a.onTap();
@@ -1889,7 +1905,7 @@ class _HoverToolsState extends State<_HoverTools> {
                   })),
               btn(m.isSeen ? Icons.mark_email_unread_outlined : Icons.drafts_outlined,
                   m.isSeen ? tr('Als ungelesen markieren') : tr('Als gelesen markieren'), () => c.toggleSeen(m)),
-              btn(Icons.delete_outline_rounded, tr('Löschen'), () => c.delete(m.ref), color: const Color(0xFFB4412B)),
+              btn(Icons.delete_outline_rounded, tr('Löschen'), () => MailActions.delete(context, m), color: const Color(0xFFB4412B)),
             ]),
                 ),
               ),
@@ -2013,7 +2029,7 @@ Future<void> _contextMenu(BuildContext context, MessageSummary m, Offset at) asy
     case 'pin':
       c.togglePin(m);
     case 'delete':
-      await c.delete(m.ref);
+      await MailActions.delete(context, m);
     default:
       if (choice.startsWith('move:')) await c.move(m.ref, choice.substring(5));
   }
