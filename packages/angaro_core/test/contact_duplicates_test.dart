@@ -56,12 +56,29 @@ void main() {
     expect(lisa.isBirthdayOnly, true); // → nur Geburtstage
   });
 
-  test('Import: entferntes Bild oder Nummer bietet den Kontakt nicht wieder an', () {
+  test('Import: entferntes Bild allein bietet den Kontakt nicht wieder an', () {
     final anna = _c('a', f: 'Anna', l: 'Berger', e: ['anna@x.at']);
     final r = ContactImport.plan([anna], [
-      const ImportedContact(firstName: 'Anna', lastName: 'Berger', emails: ['anna@x.at'], phones: ['0664 1'], photo: 'data:image/png;base64,AA'),
+      const ImportedContact(firstName: 'Anna', lastName: 'Berger', emails: ['anna@x.at'], photo: 'data:image/png;base64,AA'),
     ]);
     expect(r.update, isEmpty);
     expect(r.existing, 1);
+  });
+
+  test('Import: alle Telefonnummern, Adressen und Jahrestag kommen an – auch aus Einträgen ohne E-Mail', () {
+    final anna = Contact(id: 'a', firstName: 'Anna', lastName: 'Berger', emails: ['anna@x.at'], phones: ['+43 664 1234567'], phoneLabels: ['mobile']);
+    final r = ContactImport.plan([anna], [
+      const ImportedContact(firstName: 'Anna', lastName: 'Berger', emails: ['anna@x.at'], phones: ['0664 1234567', '01 2345678'], phoneLabels: ['mobile', 'work'],
+          addresses: [PostalAddress(label: 'home', street: 'Hauptplatz 1', zip: '9500', city: 'Villach')]),
+      ImportedContact(firstName: 'anna', lastName: 'berger', phones: ['04242 999888'], anniversary: Birthday(5, 6, 2010)),
+      const ImportedContact(firstName: 'Nur', lastName: 'Telefon', phones: ['0664 2']),
+    ]);
+    expect(r.create, isEmpty, reason: 'nur Telefonnummer ohne passenden Kontakt → nicht neu anlegen');
+    final a = r.update.single;
+    expect(a.phones.length, 3, reason: '0664 1234567 = +43 664 1234567');
+    expect(a.phones, containsAll(['01 2345678', '04242 999888']));
+    expect(a.phoneLabels[a.phones.indexOf('01 2345678')], 'work');
+    expect(a.addresses.single.city, 'Villach');
+    expect(a.anniversary!.year, 2010);
   });
 }

@@ -1674,4 +1674,7 @@ const itTexts = <String, String>{
   'Der Anhang ist nicht lesbar': 'L’allegato non è leggibile',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Il mittente sembra un indirizzo usa e getta ({host}) – tipico degli invii di massa truffaldini.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'L\'oggetto camuffa delle lettere (l minuscola al posto di I maiuscola) – in realtà: “{text}”',
+  'Datum hinzufügen': 'Aggiungi data',
+  'Jahrestag': 'Anniversario',
+  'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro importa i contatti con indirizzo email o compleanno – con nome, azienda, tutti i numeri di telefono, indirizzi, anniversario e foto. Le voci con solo un numero di telefono completano i contatti esistenti con lo stesso nome. Poi scegli quali importare. I contatti esistenti vengono completati, non duplicati.',
 };

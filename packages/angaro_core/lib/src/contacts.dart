@@ -634,13 +634,17 @@ class ContactImport {
       a.anniversary?.day == b.anniversary?.day && a.anniversary?.month == b.anniversary?.month && a.anniversary?.year == b.anniversary?.year;
 
   /// Gleicher Name oder gleiche E-Mail = derselbe Kontakt → Angaben ergänzen statt doppelt anlegen.
-  /// Einträge ohne E-Mail und ohne Geburtstag werden übersprungen.
+  /// Neu angelegt werden nur Einträge mit E-Mail oder Geburtstag; Einträge nur mit Telefonnummer oder Adresse
+  /// ergänzen aber einen vorhandenen Kontakt mit gleichem Namen (alle Nummern und Adressen werden übernommen).
   static ContactImport plan(List<Contact> contacts, Iterable<ImportedContact> found) {
     // Adressbuch selbst kann doppelte Einträge haben → erst dort zusammenfassen
     final incoming = <Contact>[];
+    final extraOnly = <String>{}; // IDs ohne E-Mail und Geburtstag: nur zum Ergänzen
     for (final f in found) {
-      if (!f.useful || _key(f.firstName, f.lastName).isEmpty && !f.hasEmail) continue;
+      final extra = !f.useful && (f.phones.any((p) => p.trim().isNotEmpty) || f.addresses.isNotEmpty || f.anniversary != null);
+      if (!f.useful && !extra || _key(f.firstName, f.lastName).isEmpty && !f.hasEmail) continue;
       final c = _of(f);
+      if (extra) extraOnly.add(c.id);
       final mails = c.emails.map((e) => e.toLowerCase()).toSet();
       final i = incoming.indexWhere((x) =>
           (_key(x.firstName, x.lastName).isNotEmpty && _key(x.firstName, x.lastName) == _key(c.firstName, c.lastName)) ||
@@ -648,7 +652,9 @@ class ContactImport {
       if (i < 0) {
         incoming.add(c);
       } else {
+        final both = extraOnly.contains(incoming[i].id) && extraOnly.contains(c.id);
         incoming[i] = _withId(incoming[i], ContactDuplicates.merge([incoming[i], c]));
+        if (!both) extraOnly.remove(incoming[i].id);
       }
     }
     final create = <Contact>[], update = <String, Contact>{};
@@ -664,7 +670,7 @@ class ContactImport {
         }
       }
       if (match == null) {
-        create.add(c);
+        if (!extraOnly.contains(c.id)) create.add(c);
         continue;
       }
       final merged = _withId(match, ContactDuplicates.merge([match, c]));
@@ -675,10 +681,19 @@ class ContactImport {
         notes: match.notes,
         photo: match.photo ?? merged.photo,
       );
-      // Nur anbieten, wenn wirklich etwas Wichtiges dazukommt (neue E-Mail oder Geburtstag) –
-      // ein in Angaro entferntes Bild, eine gelöschte Nummer o. Ä. soll den Kontakt nicht wieder auftauchen lassen
+      // Nur anbieten, wenn wirklich etwas dazukommt: neue E-Mail, Telefonnummer, Adresse, Geburtstag oder Jahrestag,
+      // Firma oder Position (ein in Angaro entferntes Bild allein lässt den Kontakt nicht wieder auftauchen)
       final have = match.emails.map((e) => e.toLowerCase()).toSet();
-      final gains = c.emails.any((e) => !have.contains(e.toLowerCase())) || (match.birthday == null && c.birthday != null);
+      String pk(String p) => ContactDuplicates._phone(p).isEmpty ? p.trim() : ContactDuplicates._phone(p);
+      final havePhones = match.phones.map(pk).toSet();
+      final haveAdr = match.addresses.map((a) => a.text.toLowerCase()).toSet();
+      final gains = c.emails.any((e) => !have.contains(e.toLowerCase())) ||
+          c.phones.any((p) => p.trim().isNotEmpty && !havePhones.contains(pk(p))) ||
+          c.addresses.any((a) => !haveAdr.contains(a.text.toLowerCase())) ||
+          (match.birthday == null && c.birthday != null) ||
+          (match.anniversary == null && c.anniversary != null) ||
+          (match.company.isEmpty && c.company.isNotEmpty) ||
+          (match.position.isEmpty && c.position.isNotEmpty);
       if (!gains || _same(next, match)) {
         existing++;
       } else {

@@ -1674,4 +1674,7 @@ const svTexts = <String, String>{
   'Der Anhang ist nicht lesbar': 'Bilagan går inte att läsa',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Avsändaren ser ut som en engångsadress ({host}) – typiskt för massutskick från bedragare.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Ämnet döljer bokstäver (litet l i stället för stort I) – egentligen: ”{text}”',
+  'Datum hinzufügen': 'Lägg till datum',
+  'Jahrestag': 'Bemärkelsedag',
+  'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro importerar kontakter med e-postadress eller födelsedag – med namn, företag, alla telefonnummer, adresser, bemärkelsedag och bild. Poster med bara ett telefonnummer kompletterar befintliga kontakter med samma namn. Sedan väljer du vilka som ska importeras. Befintliga kontakter kompletteras, inte dubbleras.',
 };

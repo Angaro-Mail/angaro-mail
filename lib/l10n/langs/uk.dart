@@ -1674,4 +1674,7 @@ const ukTexts = <String, String>{
   'Der Anhang ist nicht lesbar': 'Вкладення неможливо прочитати',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Відправник схожий на одноразову адресу ({host}) – типово для масових шахрайських розсилок.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Тема маскує літери (мала l замість великої I) – насправді: «{text}»',
+  'Datum hinzufügen': 'Додати дату',
+  'Jahrestag': 'Річниця',
+  'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro імпортує контакти з адресою e-mail або днем народження – з ім\'ям, компанією, усіма номерами телефону, адресами, річницею та фото. Записи лише з номером телефону доповнюють наявні контакти з тим самим ім\'ям. Потім ти обираєш, які імпортувати. Наявні контакти доповнюються, а не дублюються.',
 };

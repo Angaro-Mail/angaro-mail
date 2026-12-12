@@ -1674,4 +1674,7 @@ const ptTexts = <String, String>{
   'Der Anhang ist nicht lesbar': 'O anexo não é legível',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'O remetente parece um endereço descartável ({host}) – típico de envios fraudulentos em massa.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'O assunto disfarça letras (l minúsculo em vez de I maiúsculo) – na verdade: “{text}”',
+  'Datum hinzufügen': 'Adicionar data',
+  'Jahrestag': 'Aniversário de casamento',
+  'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'O Angaro importa contactos com endereço de e-mail ou aniversário – com nome, empresa, todos os números de telefone, moradas, aniversário de casamento e foto. Entradas só com número de telefone completam contactos existentes com o mesmo nome. Depois escolhes quais importar. Os contactos existentes são completados, não duplicados.',
 };

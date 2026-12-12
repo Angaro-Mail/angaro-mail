@@ -1674,4 +1674,7 @@ const en = <String, String>{
   'Der Anhang ist nicht lesbar': 'The attachment can’t be read',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'The sender looks like a throwaway address ({host}) – a typical setup for mass scam mails.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'The subject disguises letters (lowercase l instead of capital I) – it really says “{text}”',
+  'Datum hinzufügen': 'Add date',
+  'Jahrestag': 'Anniversary',
+  'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro imports contacts with an email address or birthday – with name, company, all phone numbers, addresses, anniversary and photo. Entries with only a phone number complete existing contacts with the same name. You then choose which ones to import. Existing contacts are completed, not duplicated.',
 };

@@ -1674,4 +1674,7 @@ const daTexts = <String, String>{
   'Der Anhang ist nicht lesbar': 'Vedhæftningen kan ikke læses',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Afsenderen ligner en engangsadresse ({host}) – typisk for svindel-massemails.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Emnet skjuler bogstaver (lille l i stedet for stort I) – egentlig: “{text}”',
+  'Datum hinzufügen': 'Tilføj dato',
+  'Jahrestag': 'Mærkedag',
+  'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro importerer kontakter med e-mailadresse eller fødselsdag – med navn, firma, alle telefonnumre, adresser, mærkedag og billede. Poster med kun et telefonnummer supplerer eksisterende kontakter med samme navn. Derefter vælger du, hvilke der skal importeres. Eksisterende kontakter suppleres, ikke dubleres.',
 };

@@ -60,7 +60,7 @@ class ContactImportScreen extends StatefulWidget {
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.contacts_outlined),
         title: Text(tr('Aus Adressbuch importieren')),
-        content: Text(tr('Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, Telefonnummern und Bild. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.')),
+        content: Text(tr('Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Weiter'))),
@@ -100,11 +100,15 @@ class _ContactImportScreenState extends State<ContactImportScreen> {
     final all = await fc.FlutterContacts.getContacts(withProperties: true, withThumbnail: true);
     final found = <ImportedContact>[];
     for (final c in all) {
-      Birthday? birthday;
+      Birthday? birthday, anniversary;
       for (final e in c.events) {
-        if (e.label != fc.EventLabel.birthday || e.month < 1 || e.month > 12 || e.day < 1 || e.day > 31) continue;
-        birthday = Birthday(e.day, e.month, e.year != null && e.year! > 1800 ? e.year : null);
-        break;
+        if (e.month < 1 || e.month > 12 || e.day < 1 || e.day > 31) continue;
+        final d = Birthday(e.day, e.month, e.year != null && e.year! > 1800 ? e.year : null);
+        if (e.label == fc.EventLabel.birthday) {
+          birthday ??= d;
+        } else if (e.label == fc.EventLabel.anniversary) {
+          anniversary ??= d;
+        }
       }
       final emails = <String>[], emailLabels = <String>[];
       for (final m in c.emails) {
@@ -118,7 +122,6 @@ class _ContactImportScreenState extends State<ContactImportScreen> {
           _ => '',
         });
       }
-      if (emails.isEmpty && birthday == null) continue; // nur Telefonnummer → nicht übernehmen
       final phones = <String>[], phoneLabels = <String>[];
       for (final p in c.phones) {
         if (p.number.trim().isEmpty) continue;
@@ -164,6 +167,8 @@ class _ContactImportScreenState extends State<ContactImportScreen> {
         department: org?.department.trim() ?? '',
         position: org?.title.trim() ?? '',
         birthday: birthday,
+        anniversary: anniversary,
+        notes: c.notes.isEmpty ? '' : c.notes.first.note.trim(),
         photo: photo,
       ));
     }

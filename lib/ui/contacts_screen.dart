@@ -626,7 +626,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
   }
 
   Future<void> _pickAnniversary() async {
-    final r = await showDialog<Birthday?>(context: context, builder: (_) => _BirthdayDialog(initial: _anniversary));
+    final r = await showDialog<Birthday?>(context: context, builder: (_) => _BirthdayDialog(initial: _anniversary, title: tr('Jahrestag')));
     if (r != null) setState(() => _anniversary = r.day == 0 ? null : r);
   }
 
@@ -941,8 +941,15 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
             _dateField(icon: Icons.cake_outlined, empty: tr('Geburtstag hinzufügen'), value: _birthday, onTap: _pickBirthday,
                 onClear: () => setState(() => _birthday = null), hint: tr('Erinnerung am Tag um 9:00 Uhr')),
             const SizedBox(height: 12),
-            _dateField(icon: Icons.favorite_border_rounded, empty: tr('Jahrestag hinzufügen'), value: _anniversary, onTap: _pickAnniversary,
-                onClear: () => setState(() => _anniversary = null)),
+            // Jahrestag nur bei Bedarf: erst „Datum hinzufügen“, dann erscheint das Feld
+            if (_anniversary != null)
+              _dateField(icon: Icons.favorite_border_rounded, empty: tr('Jahrestag hinzufügen'), value: _anniversary, onTap: _pickAnniversary,
+                  onClear: () => setState(() => _anniversary = null))
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(onPressed: _pickAnniversary, icon: const Icon(Icons.add_rounded, size: 18), label: Text(tr('Datum hinzufügen'))),
+              ),
             const SizedBox(height: 12),
             // Gruppen (Familie, Team …) – beim Schreiben als Verteiler wählbar
             Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -1068,9 +1075,12 @@ String birthdayDate(Birthday b) {
 
 /// Tag + Monat Pflicht, Jahr optional (viele kennen das Jahr nicht).
 class _BirthdayDialog extends StatefulWidget {
-  const _BirthdayDialog({this.initial});
+  const _BirthdayDialog({this.initial, this.title});
 
   final Birthday? initial;
+
+  /// Überschrift (Standard „Geburtstag“)
+  final String? title;
 
   @override
   State<_BirthdayDialog> createState() => _BirthdayDialogState();
@@ -1100,7 +1110,7 @@ class _BirthdayDialogState extends State<_BirthdayDialog> {
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
     return AlertDialog(
-      title: Text(tr('Geburtstag')),
+      title: Text(widget.title ?? tr('Geburtstag')),
       content: SizedBox(
         width: 320,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

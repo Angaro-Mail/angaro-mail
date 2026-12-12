@@ -1674,4 +1674,7 @@ const nlTexts = <String, String>{
   'Der Anhang ist nicht lesbar': 'De bijlage is niet leesbaar',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'De afzender lijkt een wegwerpadres ({host}) – typisch voor oplichters die massaal mailen.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Het onderwerp vermomt letters (kleine l in plaats van hoofdletter I) – eigenlijk: “{text}”',
+  'Datum hinzufügen': 'Datum toevoegen',
+  'Jahrestag': 'Jubileum',
+  'Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.': 'Angaro neemt contacten met e-mailadres of verjaardag over – met naam, bedrijf, alle telefoonnummers, adressen, jubileum en foto. Items met alleen een telefoonnummer vullen bestaande contacten met dezelfde naam aan. Daarna kies je welke worden overgenomen. Bestaande contacten worden aangevuld, niet dubbel aangemaakt.',
 };
