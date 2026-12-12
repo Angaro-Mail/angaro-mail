@@ -13,6 +13,7 @@ import 'package:angaro_core/angaro_core.dart';
 import '../app.dart';
 import '../state/app_controller.dart';
 import 'contact_detail.dart';
+import 'contact_groups.dart';
 import 'contact_import.dart';
 import 'composer_screen.dart';
 import 'format.dart';
@@ -155,7 +156,7 @@ class ContactsScreen extends StatefulWidget {
 
 class _ContactsScreenState extends State<ContactsScreen> {
   String _query = '';
-  int _tab = 0; // 0 Alle · 1 Kontakte · 2 Geburtstage
+  int _tab = 0; // 0 Kontakte (alle) · 1 Gruppen · 2 Geburtstage
   String _group = ''; // Gruppe als Filter ('' = alle)
   final _fab = FabScrollState();
 
@@ -176,7 +177,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
     String key(Contact x) => (byFirst ? (x.firstName.isNotEmpty ? x.firstName : x.displayName) : x.sortKey).toLowerCase();
     final groups = <String>{for (final x in c.contacts) ...x.tags}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     if (_group.isNotEmpty && !groups.contains(_group)) _group = '';
-    final list = c.contacts.where((x) => (_tab == 0 || !x.isBirthdayOnly) && hit(x) && (_group.isEmpty || x.tags.contains(_group))).toList();
+    final list = c.contacts.where((x) => hit(x) && (_group.isEmpty || x.tags.contains(_group))).toList();
     if (byFirst) list.sort((a, b) => key(a).compareTo(key(b)));
     final allBirthdays = Birthdays.upcoming(c.contacts.where(hit), days: 366);
     final favorites = list.where((x) => x.favorite).toList();
@@ -240,32 +241,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Segmented<int>(
             expand: true,
-            items: [(0, tr('Alle')), (1, tr('Kontakte')), (2, tr('Geburtstage'))],
+            items: [(0, tr('Kontakte')), (1, tr('Gruppen')), (2, tr('Geburtstage'))],
             value: _tab,
             onChanged: (v) => setState(() => _tab = v),
           ),
         ),
-        // Gruppen als Filter – mit gewählter Gruppe „An Gruppe schreiben“ (Verteiler)
-        if (!birthdayView && groups.isNotEmpty)
-          SizedBox(
-            height: 44,
-            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), children: [
-              for (final g in groups)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: FilterChip(label: Text(g), selected: _group == g, onSelected: (on) => setState(() => _group = on ? g : '')),
-                ),
-              if (_group.isNotEmpty)
-                ActionChip(
-                  avatar: const Icon(Icons.send_rounded, size: 16),
-                  label: Text(tr('An Gruppe schreiben')),
-                  onPressed: () => ComposerScreen.open(context, prefillTo: [
-                    for (final x in list)
-                      if (x.emails.isNotEmpty) Address(x.emails.first, x.displayName),
-                  ]),
-                ),
-            ]),
-          ),
         Expanded(child: NotificationListener<ScrollNotification>(
         onNotification: _fab.onScroll,
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 96), children: [
@@ -287,7 +267,17 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ),
           ]),
         ),
-        if (birthdayView) ...[
+        if (_tab == 1) ...[
+          const SizedBox(height: 8),
+          ContactGroupsView(
+            contacts: c.contacts.where(hit).toList(),
+            onOpen: (g) => ContactGroupPage.open(context, g),
+            onNew: (name) async {
+              final n = name ?? await _askGroupName(context);
+              if (n != null && n.isNotEmpty && context.mounted) await ContactGroupPage.open(context, n, pick: true);
+            },
+          ),
+        ] else if (birthdayView) ...[
           _Section(q.isEmpty ? tr('Alle ({length})', {'length': allBirthdays.length}) : tr('Treffer')),
           if (allBirthdays.isEmpty)
             Padding(
@@ -377,6 +367,27 @@ class _BirthdayTile extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Name für eine neue Gruppe
+Future<String?> _askGroupName(BuildContext context) {
+  final ctrl = TextEditingController();
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(tr('Neue Gruppe')),
+      content: TextField(
+        controller: ctrl,
+        autofocus: true,
+        decoration: InputDecoration(labelText: tr('Name der Gruppe'), hintText: tr('z. B. Familie, Team')),
+        onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: Text(tr('Weiter'))),
+      ],
+    ),
+  );
 }
 
 class _Section extends StatelessWidget {
