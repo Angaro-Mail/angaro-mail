@@ -321,6 +321,11 @@ class PushNotifications {
       // APNs-Token kam doch zu spät – kein echter Fehler
       if (e.code == 'apns-token-not-set') {
         _waitForApns();
+      } else if ('${e.message}'.contains('not allowed for this application')) {
+        // macOS wirft statt „denied“ eine Ausnahme, wenn Mitteilungen in den Systemeinstellungen aus sind –
+        // Entscheidung der Person, kein Fehler: Hinweis in den Einstellungen, nichts melden
+        await _setActive(false);
+        _set(PushState.denied);
       } else if (Platform.isAndroid && _fcmTransient(e) && _fcmTries < _fcmWaits.length) {
         // Google Play-Dienste kurz nicht erreichbar (kein Netz, gerade gestartet) – kein echter Fehler:
         // nach 30 s, 2 min und 10 min erneut, erst danach als Problem melden
