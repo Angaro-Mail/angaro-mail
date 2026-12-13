@@ -367,6 +367,22 @@ void main() {
     expect(sent.readAt, isNotNull);
   });
 
+  test('Einzelne Mail sofort holen (Tippen auf Benachrichtigung), Abgleich meldet sie nicht erneut', () async {
+    final next = store.knownUids('acc', 'INBOX').last + 1;
+    await control('INJECT INBOX', mail(777));
+    final ref = MessageRef('acc', 'INBOX', next);
+    expect(await service.fetchOne(ref), isTrue);
+    expect(store.message(ref)?.subject, 'Anfrage Nummer 777');
+    expect(store.rawBody(ref), isNotNull);
+    final events = <SyncReport>[];
+    final sub = service.newMail.listen(events.add);
+    await service.syncFolder('acc', 'INBOX');
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(events.expand((e) => e.newInboxMessages).where((m) => m.uid == next), isEmpty);
+    expect(await service.fetchOne(MessageRef('acc', 'INBOX', next + 1000)), isFalse);
+    await sub.cancel();
+  });
+
   test('Konto entfernen räumt auf', () async {
     await service.removeAccount('acc');
     expect(store.accounts(), isEmpty);

@@ -310,6 +310,13 @@ class MailService {
     }
   }
 
+  /// Eine einzelne Nachricht sofort holen (Kopf + Inhalt), ohne den ganzen Ordner abzugleichen.
+  Future<bool> fetchOne(MessageRef ref) async {
+    if (worker case final remote?) return remote.fetchOne(ref);
+    if (_isPop(ref.accountId)) return store.message(ref) != null;
+    return engine.fetchOne(_session(ref.accountId), ref);
+  }
+
   Future<int> loadOlder(String accountId, String path) async =>
       _isPop(accountId) ? 0 : (worker?.loadOlder(accountId, path) ?? engine.loadOlder(_session(accountId), path));
 

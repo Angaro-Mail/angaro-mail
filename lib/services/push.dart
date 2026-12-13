@@ -79,6 +79,9 @@ class PushNotifications {
 
   /// Stiller Push „Einstellungen auf einem anderen Gerät geändert“ – die App gleicht sofort mit Angaro Cloud ab
   void Function()? onSyncRequested;
+
+  /// App offen und eine neue Mail wird gemeldet: diese Mail gleich vorab laden (Tippen öffnet sie dann sofort)
+  void Function(MessageRef ref)? onMailPushed;
   bool _started = false;
   StreamSubscription<String>? _tokenSub;
 
@@ -205,6 +208,13 @@ class PushNotifications {
       if (m.data['k'] == 'gone') return unawaited(_gone(m.data));
       if (m.data['k'] == 'safety') return onSafetyChanged?.call();
       if (m.data['k'] == 'sync') return onSyncRequested?.call();
+      if (m.data['k'] == 'mail' && onMailPushed != null) {
+        unawaited(() async {
+          final note = await _decrypt(m.data);
+          final ref = note == null ? null : await _ref(note);
+          if (ref != null) onMailPushed?.call(ref);
+        }());
+      }
       // App offen: Android zeigt Datennachrichten nicht selbst an
       if (Platform.isAndroid) unawaited(_show(m.data));
     });

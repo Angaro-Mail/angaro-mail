@@ -155,16 +155,21 @@ class SyncEngine {
             changed[uid] = (seen: m.isSeen, flagged: m.isFlagged, answered: m.isAnswered);
           }
         }
-        final removed = known.keys.where((uid) => !onServer.contains(uid)).toList();
+        // nur im abgefragten Bereich: vorab geholte neuere Mails (fetchOne) nicht als gelöscht werten
+        final removed = known.keys.where((uid) => uid <= local!.highestUid && !onServer.contains(uid)).toList();
         _store.deleteMessages(accountId, path, removed);
         _store.setFlagsBulk(accountId, path, changed);
       }
 
       await breathe();
+      // schon vorab geholt (fetchOne, z. B. nach Tippen auf eine Benachrichtigung): nicht noch einmal als neu melden
+      final before = summaries.isEmpty
+          ? const <int>{}
+          : _store.knownUids(accountId, path, minUid: summaries.map((s) => s.uid).reduce(math.min)).toSet();
       _store.upsertMessages(summaries);
       // Mit berechneter Kategorie zurückgeben (für Benachrichtigungen).
       if (!isFirstSync) {
-        fresh.addAll(summaries.map((s) => _store.message(s.ref) ?? s));
+        fresh.addAll(summaries.where((s) => !before.contains(s.uid)).map((s) => _store.message(s.ref) ?? s));
       }
 
       final allUids = _store.knownUids(accountId, path);
@@ -234,6 +239,22 @@ class SyncEngine {
         await breathe();
         storeFullMessage(MessageRef(accountId, path, uid), m);
       }
+    });
+  }
+
+  /// Genau eine Nachricht sofort holen – Kopfzeilen und Inhalt in einem Abruf (Tippen auf eine
+  /// Benachrichtigung, Push im Hintergrund). Der Ordnerstand bleibt unverändert; der nächste Abgleich
+  /// übernimmt sie, ohne sie erneut als neu zu melden. `false` = nicht (mehr) auf dem Server.
+  Future<bool> fetchOne(AccountSession session, MessageRef ref) async {
+    if (_store.message(ref) != null && _store.rawBody(ref) != null) return true;
+    return session.run((client) async {
+      await session.select(client, ref.folderPath);
+      final result = await client.uidFetchMessage(ref.uid, '(UID FLAGS ENVELOPE RFC822.SIZE BODYSTRUCTURE INTERNALDATE BODY.PEEK[])');
+      if (result.messages.isEmpty || result.messages.first.uid == null) return false;
+      final m = result.messages.first;
+      if (_store.message(ref) == null) _store.upsertMessages([MimeUtils.summaryFromFetch(ref.accountId, ref.folderPath, m)]);
+      storeFullMessage(ref, m);
+      return true;
     });
   }
 

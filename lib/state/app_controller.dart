@@ -151,6 +151,11 @@ class AppController extends ChangeNotifier {
     PushNotifications.instance.onSafetyChanged = safetyChangedRemotely;
     // Live-Abgleich: anderes Gerät hat Einstellungen geändert → sofort abgleichen (Design, Liste, Schrift …)
     PushNotifications.instance.onSyncRequested = () => unawaited(syncCloud());
+    PushNotifications.instance.onMailPushed = (ref) {
+      final inbox = store.folderByRole(ref.accountId, FolderRole.inbox);
+      final r = inbox != null && inbox.path != ref.folderPath ? MessageRef(ref.accountId, inbox.path, ref.uid) : ref;
+      unawaited(service.fetchOne(r).then((_) {}, onError: (_) {}));
+    };
     _scheduleBirthdays();
     scheduleEventReminders(delay: const Duration(seconds: 8));
     scheduleWeeklyReport();
@@ -937,19 +942,19 @@ class AppController extends ChangeNotifier {
     } else if (page != 'mail') {
       setPage('mail');
     }
-    if (store.message(r) == null) {
-      try {
-        await service.syncFolder(r.accountId, r.folderPath);
-      } catch (_) {}
-      // beim Kaltstart steht die Verbindung oft noch nicht – bis zu 30 s warten und zwischendurch erneut abholen
-      for (var i = 0; i < 60 && store.message(r) == null; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 500));
-        if (i == 10 || i == 30) {
-          try {
-            await service.syncFolder(r.accountId, r.folderPath);
-          } catch (_) {}
+    if (store.message(r) == null || store.rawBody(r) == null) {
+      // nur diese eine Mail holen (Kopf + Inhalt in einem Abruf) – der ganze Ordner gleicht danach im Hintergrund ab
+      var found = false;
+      // beim Kaltstart steht die Verbindung oft noch nicht – bis zu 30 s erneut versuchen
+      for (var i = 0; i < 6 && !found; i++) {
+        try {
+          found = await service.fetchOne(r);
+          if (!found) break; // nicht mehr auf dem Server
+        } catch (_) {
+          await Future<void>.delayed(Duration(seconds: i < 2 ? 1 : 5));
         }
       }
+      unawaited(service.syncFolder(r.accountId, r.folderPath).catchError((_) {}));
       if (store.message(r) == null) return; // z. B. schon gelöscht: Posteingang bleibt offen
     }
     open(r);

@@ -54,6 +54,8 @@ class SyncWorker {
 
   Future<void> syncFolder(String accountId, String path) => _call('syncFolder', [accountId, path]);
 
+  Future<bool> fetchOne(MessageRef ref) async => (await _call('fetchOne', [ref.accountId, ref.folderPath, ref.uid]))! as bool;
+
   Future<int> loadOlder(String accountId, String path) async => (await _call('loadOlder', [accountId, path]))! as int;
 
   Future<void> startWatcher(String accountId) => _call('watchStart', [accountId]);
@@ -191,6 +193,8 @@ class SyncWorker {
             case 'syncFolder':
               await service.syncFolder(args[0]! as String, args[1]! as String);
               reply(id, null);
+            case 'fetchOne':
+              reply(id, await service.fetchOne(MessageRef(args[0]! as String, args[1]! as String, args[2]! as int)));
             case 'loadOlder':
               reply(id, await service.loadOlder(args[0]! as String, args[1]! as String));
             case 'watchStart':

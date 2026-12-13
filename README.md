@@ -1,14 +1,75 @@
-# Angaro Mail
+<p align="center">
+  <img src="assets/brand/mark.png" width="88" alt="">
+</p>
 
-Angaro Mail is an email app for iPhone, iPad, Mac, Windows, Linux and Android.
-It works with any IMAP/SMTP account (Gmail, Outlook, iCloud, your own domain …),
-keeps your mail on your device and adds a Safety Check that warns about phishing.
+<h1 align="center">Angaro Mail</h1>
 
-Website: https://angaro.io
+<p align="center">
+  <b>An open-source email app that warns you before you click.</b><br>
+  iPhone · iPad · Mac · Windows · Linux · Android — works with any IMAP/SMTP account.
+</p>
 
-This repository contains the **apps** (Flutter) and the shared core library
-`packages/angaro_core`. The Angaro Cloud (sync, push, AI features), the website
-and the webmailer are not part of this repository.
+<p align="center">
+  <a href="https://angaro.io">Website &amp; downloads</a> ·
+  <a href="https://angaro.io/check">Check a .eml file in your browser</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
+
+<p align="center">
+  <img src="docs/desktop-mail-en.webp" width="72%" alt="Angaro Mail on the desktop">
+  &nbsp;
+  <img src="docs/iphone-inbox-en.webp" width="22%" alt="Angaro Mail on iPhone">
+</p>
+
+---
+
+## Why Angaro?
+
+Most phishing doesn't break encryption — it tricks people. Angaro looks at every
+mail the way a careful person would and tells you, in plain words, when something
+is off.
+
+- **Safety Check** (Angaro Pro) – every message gets a green / yellow / red verdict with the
+  reasons: sender lookalikes (`paypa1.com`, `rnicrosoft`), link text that doesn't
+  match the target, throwaway senders, failed SPF/DKIM/DMARC, risky attachments.
+  Links are compared against **over 1.2 million known phishing domains** from open
+  blocklists. Try it for free without installing anything: upload a `.eml` file
+  at [angaro.io/check](https://angaro.io/check).
+- **No tracking** – remote images and tracking pixels are blocked by default.
+  Angaro itself has no open tracking and no analytics SDK.
+- **Your mail stays on your device** – the apps talk directly to your mail server
+  (IMAP/SMTP, also Gmail and Outlook via OAuth). Reading and sending never goes
+  through an Angaro server. Push is optional: an EU relay watches for new mail and
+  forwards only sender and subject, end-to-end encrypted, to your devices.
+- **End-to-end encrypted sync** – settings, contacts, calendars and signatures
+  that sync between your devices are encrypted on the device (AES-256-GCM, key
+  derived from your password with PBKDF2). The server only stores ciphertext.
+  Mail credentials for push are sealed with **ML-KEM-768** (post-quantum, NIST
+  FIPS 203).
+- **Everything in one app** – unified inbox, calendar (RFC 5545
+  recurrence), contacts with groups, snooze, one-tap unsubscribe; with Pro also
+  OpenPGP, rules, templates and scheduled sending.
+- **Made in Austria, servers in Germany** (Frankfurt, Nuremberg, Falkenstein).
+
+## Don't trust us — check it
+
+This is the full source code of the apps. Good starting points:
+
+| What | Where |
+| --- | --- |
+| Safety Check rules and signals | [`packages/angaro_core/lib/src/trust.dart`](packages/angaro_core/lib/src/trust.dart), [`safety.dart`](packages/angaro_core/lib/src/safety.dart) |
+| Sync encryption | [`packages/angaro_core/lib/src/cloud/crypto.dart`](packages/angaro_core/lib/src/cloud/crypto.dart) |
+| Post-quantum sealing for push | [`packages/angaro_core/lib/src/cloud/push_crypto.dart`](packages/angaro_core/lib/src/cloud/push_crypto.dart) |
+| OpenPGP | [`packages/angaro_core/lib/src/pgp.dart`](packages/angaro_core/lib/src/pgp.dart) |
+| IMAP/SMTP engine | [`packages/angaro_core/lib/src/mail_service.dart`](packages/angaro_core/lib/src/mail_service.dart), [`sync_engine.dart`](packages/angaro_core/lib/src/sync_engine.dart) |
+
+Found something? Please open an issue — or, for security problems, follow
+[SECURITY.md](SECURITY.md).
+
+**What is not in this repository:** the Angaro Cloud (encrypted sync storage,
+push relay, optional AI features), the website and the webmailer. The apps work
+without an Angaro account; the account adds sync and push. Angaro is free to
+use; Angaro Pro (Safety Check, OpenPGP, AI assistant and more) funds the project.
 
 ## Building
 
@@ -50,5 +111,5 @@ Third-party components are listed in [NOTICE.md](NOTICE.md).
 ## Contributing
 
 Bug reports and pull requests are welcome – please read
-[CONTRIBUTING.md](CONTRIBUTING.md) first. Security issues: see
-[SECURITY.md](SECURITY.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) first. If Angaro is useful to you, a ⭐ helps
+other people find it.
