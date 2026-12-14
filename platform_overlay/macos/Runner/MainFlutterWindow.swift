@@ -25,6 +25,7 @@ class MainFlutterWindow: NSWindow {
     ShareBridge.shared.attach(flutterViewController.engine.binaryMessenger)
     MailtoBridge.shared.attach(flutterViewController.engine.binaryMessenger)
     AppIconBridge.shared.attach(flutterViewController.engine.binaryMessenger)
+    PushBridge.shared.attach(flutterViewController.engine.binaryMessenger)
     RemindersBridge.channel = FlutterMethodChannel(name: "angaro/reminders", binaryMessenger: flutterViewController.engine.binaryMessenger)
     RemindersBridge.channel?.setMethodCallHandler { call, result in AngaroReminders.handle(call, result) }
 

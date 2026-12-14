@@ -143,12 +143,12 @@ class PushNotifications {
     await refresh(); // Gerät mit neuer Einstellung melden
   }
 
-  /// iPhone/iPad: Push immer direkt über Apple (APNs), ohne Firebase. Nur wenn Apple kein Token liefert,
+  /// iPhone/iPad/Mac: Push immer direkt über Apple (APNs), ohne Firebase. Nur wenn Apple kein Token liefert,
   /// fällt die App für diese Sitzung auf Firebase zurück.
   bool direct = false;
   bool _firebaseReady = false;
 
-  static bool get directSupported => Platform.isIOS;
+  static bool get directSupported => Platform.isIOS || Platform.isMacOS;
 
   /// Lokale Konto-IDs mit „Push aus“ (gilt auch für lokale Hinweise).
   Set<String> muted = {};
@@ -175,9 +175,9 @@ class PushNotifications {
     }
     if (_started) return refresh();
     _started = true;
-    // iPhone/iPad: Tipp auf eine Push-Meldung meldet auch die App selbst (AppDelegate) –
-    // falls das Firebase-Plugin den Tipp beim Start verpasst
-    if (Platform.isIOS) {
+    // iPhone/iPad/Mac: Tipp auf eine Push-Meldung meldet die App selbst (AppDelegate bzw. PushBridge) –
+    // beim direkten Weg über Apple der einzige Weg, bei Firebase falls das Plugin den Tipp beim Start verpasst
+    if (Platform.isIOS || Platform.isMacOS) {
       _tapChannel.setMethodCallHandler((call) async {
         if (call.method == 'tap' && call.arguments is Map) unawaited(_openFrom((call.arguments as Map).cast<String, dynamic>()));
         // direkt über Apple: Push bei offener App bzw. stiller Hintergrund-Push (gone, sync, safety)
