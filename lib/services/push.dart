@@ -47,7 +47,6 @@ class PushNotifications {
   static const kMuted = 'push.muted';
   static const kNews = 'push.news'; // '0' = keine Grüße/Neuigkeiten von Angaro
   static const kTone = 'push.tone'; // Benachrichtigungston (NotifyTones)
-  static const kDirect = 'push.direct'; // iPhone/iPad: Push direkt über Apple (APNs), ohne Firebase
   static const kBadge = 'push.badge'; // Zahl am App-Symbol: Stand der App + von der Extension mitgezählte Meldungen
 
   static SafeSecrets get storage => SafeSecrets(FlutterSecureStorage(
@@ -144,24 +143,12 @@ class PushNotifications {
     await refresh(); // Gerät mit neuer Einstellung melden
   }
 
-  /// iPhone/iPad: Push direkt über Apple statt über Firebase (Einstellungen → Benachrichtigungen)
+  /// iPhone/iPad: Push immer direkt über Apple (APNs), ohne Firebase. Nur wenn Apple kein Token liefert,
+  /// fällt die App für diese Sitzung auf Firebase zurück.
   bool direct = false;
   bool _firebaseReady = false;
 
   static bool get directSupported => Platform.isIOS;
-
-  Future<void> setDirect(bool v) async {
-    direct = v && directSupported;
-    await storage.write(key: kDirect, value: direct ? '1' : '0');
-    final cloud = _cloud;
-    if (cloud == null) return;
-    // Weg wechseln: Firebase bei Bedarf noch starten, dann Gerät mit dem neuen Token melden
-    if (!direct && !_firebaseReady) {
-      _started = false;
-      return start(cloud);
-    }
-    await refresh();
-  }
 
   /// Lokale Konto-IDs mit „Push aus“ (gilt auch für lokale Hinweise).
   Set<String> muted = {};
@@ -172,7 +159,7 @@ class PushNotifications {
       active = platformSupported && await storage.read(key: kActive) == '1';
       muted = ((jsonDecode(await storage.read(key: kMuted) ?? '[]') as List).cast<String>()).toSet();
       news = await storage.read(key: kNews) != '0';
-      direct = directSupported && await storage.read(key: kDirect) == '1';
+      direct = directSupported;
     } catch (_) {}
   }
 
@@ -344,7 +331,15 @@ class PushNotifications {
       }
       if (direct) {
         final token = await _apnsToken();
-        if (token == null) return;
+        if (token == null) {
+          // kein APNs-Token (nicht abgelehnt): für diese Sitzung über Firebase versuchen
+          if (status.value == PushState.noToken && !_firebaseReady) {
+            direct = false;
+            _started = false;
+            return start(cloud);
+          }
+          return;
+        }
         await _register(cloud, token);
         return;
       }
