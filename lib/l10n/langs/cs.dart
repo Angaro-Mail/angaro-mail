@@ -1707,4 +1707,6 @@ const csTexts = <String, String>{
   'Markierte Mails löschen?': 'Smazat označené e-maily?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Tento e-mail je označen vlajkou. Přesto smazat?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} z vybraných e-mailů je označeno vlajkou. Přesto smazat?',
+  'Push direkt über Apple': 'Push přímo přes Apple',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Bez Google Firebase. Při potížích znovu vypněte.',
 };

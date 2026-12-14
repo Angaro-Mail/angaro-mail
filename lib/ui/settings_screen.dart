@@ -1311,6 +1311,23 @@ class _PushStatusState extends State<_PushStatus> {
                   ),
                 ),
               ),
+            // iPhone/iPad: Push direkt über Apple statt über Google Firebase (zum Testen, Standard aus)
+            if (PushNotifications.directSupported)
+              DecoratedBox(
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: a.border))),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: ToggleRow(
+                    title: tr('Push direkt über Apple'),
+                    subtitle: tr('Ohne Google Firebase. Bei Problemen wieder ausschalten.'),
+                    value: p.direct,
+                    onChanged: (v) async {
+                      await p.setDirect(v);
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ),
+              ),
           ]),
         );
       },

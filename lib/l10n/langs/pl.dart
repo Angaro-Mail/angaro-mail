@@ -1707,4 +1707,6 @@ const plTexts = <String, String>{
   'Markierte Mails löschen?': 'Usunąć oznaczone wiadomości?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Ta wiadomość jest oznaczona flagą. Usunąć mimo to?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} z wybranych wiadomości ma flagę. Usunąć mimo to?',
+  'Push direkt über Apple': 'Push bezpośrednio przez Apple',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Bez Google Firebase. W razie problemów wyłącz.',
 };

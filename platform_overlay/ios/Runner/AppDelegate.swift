@@ -75,6 +75,9 @@ import workmanager_apple
           let d = UserDefaults.standard
           result(d.dictionary(forKey: Self.tapKey))
           d.removeObject(forKey: Self.tapKey)
+        } else if call.method == "apnsRegister" {
+          // Push direkt über Apple (ohne Firebase): Erlaubnis holen, dann APNs-Token abfragen
+          Self.apnsRegister(result)
         } else {
           result(FlutterMethodNotImplemented)
         }
@@ -144,6 +147,94 @@ import workmanager_apple
   // Firebase-Plugin den Tipp bekommt (UIScene-Start, Plugins noch nicht registriert).
   static var tapChannel: FlutterMethodChannel?
   static let tapKey = "angaro.tappedPush"
+
+  // MARK: Push direkt über Apple (APNs) – ohne Firebase
+
+  private static var apnsPending: [FlutterResult] = []
+  private static var apnsToken: String?
+  /// Direkter Weg aktiv: Firebase ist dann nicht gestartet und darf das Token nicht bekommen (würde abstürzen)
+  private static var directMode = false
+
+  static func apnsRegister(_ result: @escaping FlutterResult) {
+    directMode = true
+    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+      DispatchQueue.main.async {
+        guard granted else { return result(["status": "denied"]) }
+        apnsPending.append(result)
+        UIApplication.shared.registerForRemoteNotifications()
+        // Kommt kein Token (kein Netz, Apple nicht erreichbar): nach 20 s ohne Token antworten
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { finishApns(["status": "failed", "error": "Zeitüberschreitung"]) }
+      }
+    }
+  }
+
+  private static func finishApns(_ value: [String: String]) {
+    let waiting = apnsPending
+    apnsPending = []
+    for r in waiting { r(value) }
+  }
+
+  /// Xcode-Builds (Entwicklung) nutzen Apples Test-Server, TestFlight und App Store den echten
+  static var apsEnvironment: String {
+    guard let path = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision"),
+          let data = FileManager.default.contents(atPath: path),
+          let text = String(data: data, encoding: .isoLatin1) else { return "prod" }
+    let compact = text.replacingOccurrences(of: "\\s", with: "", options: .regularExpression)
+    return compact.contains("<key>aps-environment</key><string>development</string>") ? "dev" : "prod"
+  }
+
+  override func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+    let hex = deviceToken.map { String(format: "%02x", $0) }.joined()
+    Self.apnsToken = hex
+    Self.finishApns(["token": hex, "env": Self.apsEnvironment])
+    if !Self.directMode { super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken) }
+  }
+
+  override func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+    Self.finishApns(["status": "failed", "error": error.localizedDescription])
+    if !Self.directMode { super.application(application, didFailToRegisterForRemoteNotificationsWithError: error) }
+  }
+
+  /// Direkt von Apple (nicht über Firebase): hat eigene Schlüssel „k“/„n“, aber keine Firebase-Kennung
+  private static func isDirect(_ info: [AnyHashable: Any]) -> Bool {
+    info["gcm.message_id"] == nil && info["k"] is String
+  }
+
+  private static func forward(_ info: [AnyHashable: Any]) {
+    var data: [String: String] = [:]
+    for key in ["k", "n"] { if let v = info[key] as? String { data[key] = v } }
+    tapChannel?.invokeMethod("message", arguments: data)
+  }
+
+  // App offen: Meldung trotzdem zeigen (Extension hat sie schon entschlüsselt) und der App Bescheid geben
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    let info = notification.request.content.userInfo
+    if Self.isDirect(info) {
+      Self.forward(info)
+      completionHandler([.banner, .list, .sound, .badge])
+      return
+    }
+    super.userNotificationCenter(center, willPresent: notification, withCompletionHandler: completionHandler)
+  }
+
+  // Stiller Push (zurückziehen, Abgleich, Safety Check) direkt von Apple
+  override func application(
+    _ application: UIApplication,
+    didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+    fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+  ) {
+    if Self.isDirect(userInfo) {
+      Self.forward(userInfo)
+      // der App kurz Zeit geben (z. B. Meldungen zurückziehen), dann fertig melden
+      DispatchQueue.main.asyncAfter(deadline: .now() + 5) { completionHandler(.newData) }
+      return
+    }
+    super.application(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: completionHandler)
+  }
 
   override func userNotificationCenter(
     _ center: UNUserNotificationCenter,

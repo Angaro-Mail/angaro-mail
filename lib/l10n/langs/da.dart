@@ -1707,4 +1707,6 @@ const daTexts = <String, String>{
   'Markierte Mails löschen?': 'Slet markerede mails?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Denne mail er markeret med et flag. Slet alligevel?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} af de valgte mails er markeret. Slet alligevel?',
+  'Push direkt über Apple': 'Push direkte via Apple',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Uden Google Firebase. Slå det fra igen ved problemer.',
 };

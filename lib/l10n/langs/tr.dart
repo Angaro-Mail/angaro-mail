@@ -1707,4 +1707,6 @@ const trTexts = <String, String>{
   'Markierte Mails löschen?': 'İşaretli e-postalar silinsin mi?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Bu e-posta bayrakla işaretli. Yine de silinsin mi?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': 'Seçilen e-postalardan {n} tanesi işaretli. Yine de silinsin mi?',
+  'Push direkt über Apple': 'Doğrudan Apple üzerinden bildirim',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Google Firebase olmadan. Sorun olursa yeniden kapatın.',
 };

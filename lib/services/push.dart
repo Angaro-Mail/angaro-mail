@@ -47,6 +47,7 @@ class PushNotifications {
   static const kMuted = 'push.muted';
   static const kNews = 'push.news'; // '0' = keine Grüße/Neuigkeiten von Angaro
   static const kTone = 'push.tone'; // Benachrichtigungston (NotifyTones)
+  static const kDirect = 'push.direct'; // iPhone/iPad: Push direkt über Apple (APNs), ohne Firebase
   static const kBadge = 'push.badge'; // Zahl am App-Symbol: Stand der App + von der Extension mitgezählte Meldungen
 
   static SafeSecrets get storage => SafeSecrets(FlutterSecureStorage(
@@ -143,6 +144,25 @@ class PushNotifications {
     await refresh(); // Gerät mit neuer Einstellung melden
   }
 
+  /// iPhone/iPad: Push direkt über Apple statt über Firebase (Einstellungen → Benachrichtigungen)
+  bool direct = false;
+  bool _firebaseReady = false;
+
+  static bool get directSupported => Platform.isIOS;
+
+  Future<void> setDirect(bool v) async {
+    direct = v && directSupported;
+    await storage.write(key: kDirect, value: direct ? '1' : '0');
+    final cloud = _cloud;
+    if (cloud == null) return;
+    // Weg wechseln: Firebase bei Bedarf noch starten, dann Gerät mit dem neuen Token melden
+    if (!direct && !_firebaseReady) {
+      _started = false;
+      return start(cloud);
+    }
+    await refresh();
+  }
+
   /// Lokale Konto-IDs mit „Push aus“ (gilt auch für lokale Hinweise).
   Set<String> muted = {};
 
@@ -152,6 +172,7 @@ class PushNotifications {
       active = platformSupported && await storage.read(key: kActive) == '1';
       muted = ((jsonDecode(await storage.read(key: kMuted) ?? '[]') as List).cast<String>()).toSet();
       news = await storage.read(key: kNews) != '0';
+      direct = directSupported && await storage.read(key: kDirect) == '1';
     } catch (_) {}
   }
 
@@ -172,6 +193,8 @@ class PushNotifications {
     if (Platform.isIOS) {
       _tapChannel.setMethodCallHandler((call) async {
         if (call.method == 'tap' && call.arguments is Map) unawaited(_openFrom((call.arguments as Map).cast<String, dynamic>()));
+        // direkt über Apple: Push bei offener App bzw. stiller Hintergrund-Push (gone, sync, safety)
+        if (call.method == 'message' && call.arguments is Map) _onData((call.arguments as Map).map((k, v) => MapEntry('$k', '$v')));
       });
       try {
         final initial = await _tapChannel.invokeMethod<Map<Object?, Object?>>('initial');
@@ -182,6 +205,8 @@ class PushNotifications {
         }
       } catch (_) {}
     }
+    // Direkt über Apple: Firebase gar nicht starten – Token, Meldungen und Tipps kommen über den eigenen Kanal
+    if (direct) return refresh();
     try {
       // Mac: Firebase-Daten kommen beim Bauen aus der GoogleService-Info.plist der iPhone-App (gleiche
       // Bundle-ID) – die Mac-App bräuchte die Datei sonst zusätzlich im Xcode-Projekt
@@ -204,26 +229,47 @@ class PushNotifications {
     if (!Platform.isAndroid) {
       await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
     }
-    FirebaseMessaging.onMessage.listen((m) {
-      if (m.data['k'] == 'gone') return unawaited(_gone(m.data));
-      if (m.data['k'] == 'safety') return onSafetyChanged?.call();
-      if (m.data['k'] == 'sync') return onSyncRequested?.call();
-      if (m.data['k'] == 'mail' && onMailPushed != null) {
-        unawaited(() async {
-          final note = await _decrypt(m.data);
-          final ref = note == null ? null : await _ref(note);
-          if (ref != null) onMailPushed?.call(ref);
-        }());
-      }
-      // App offen: Android zeigt Datennachrichten nicht selbst an
-      if (Platform.isAndroid) unawaited(_show(m.data));
-    });
+    FirebaseMessaging.onMessage.listen((m) => _onData(m.data));
     // Angetippte Apple-Meldung (von der Extension) → Mail öffnen
     FirebaseMessaging.onMessageOpenedApp.listen((m) => _openFrom(m.data));
     final initial = await FirebaseMessaging.instance.getInitialMessage();
     if (initial != null) _openFrom(initial.data);
     _tokenSub = FirebaseMessaging.instance.onTokenRefresh.listen((_) => unawaited(refresh()));
+    _firebaseReady = true;
     await refresh();
+  }
+
+  /// Push bei offener App (Firebase oder direkt über Apple) – gleiche Behandlung für beide Wege
+  void _onData(Map<String, dynamic> data) {
+    if (data['k'] == 'gone') return unawaited(_gone(data));
+    if (data['k'] == 'safety') return onSafetyChanged?.call();
+    if (data['k'] == 'sync') return onSyncRequested?.call();
+    if (data['k'] == 'mail' && onMailPushed != null) {
+      unawaited(() async {
+        final note = await _decrypt(data);
+        final ref = note == null ? null : await _ref(note);
+        if (ref != null) onMailPushed?.call(ref);
+      }());
+    }
+    // App offen: Android zeigt Datennachrichten nicht selbst an
+    if (Platform.isAndroid) unawaited(_show(data));
+  }
+
+  /// Direkt über Apple: Erlaubnis holen und APNs-Token abfragen (AppDelegate, Kanal „angaro/push_tap“).
+  /// Ergebnis: `apns:HEX:prod` bzw. `apns:HEX:dev`, null = abgelehnt (Status ist dann gesetzt).
+  Future<String?> _apnsToken() async {
+    final r = await _tapChannel.invokeMethod<Map<Object?, Object?>>('apnsRegister');
+    if (r?['status'] == 'denied') {
+      await _setActive(false);
+      _set(PushState.denied);
+      return null;
+    }
+    final token = r?['token'] as String?;
+    if (token == null || token.isEmpty) {
+      _set(PushState.noToken, 'APNs: ${r?['error'] ?? 'kein Token'}');
+      return null;
+    }
+    return 'apns:$token:${r?['env'] == 'dev' ? 'dev' : 'prod'}';
   }
 
   /// Mails, die hier oder beim Abgleich als gelöscht/verschoben/gelesen erkannt wurden:
@@ -262,6 +308,23 @@ class PushNotifications {
     _opens.add(ref);
   }
 
+  Future<void> _register(CloudService cloud, String token) async {
+    await cloud.registerPushDevice(
+      token: token,
+      platform: Platform.isIOS ? 'ios' : Platform.isMacOS ? 'macos' : 'android',
+      publicKey: await _deviceKey(),
+      lang: Tr.lang,
+      news: news,
+      sound: NotifyTones.normalize(await storage.read(key: kTone)),
+    );
+    await _setActive(true);
+    _apnsTries = 0;
+    _fcmTries = 0;
+    _cloudTries = 0;
+    _set(PushState.active);
+    await syncAccounts();
+  }
+
   /// Gerät (neu) melden – nach Anmeldung, Token-Wechsel, App-Start.
   Future<void> refresh() async {
     final cloud = _cloud;
@@ -277,6 +340,12 @@ class PushNotifications {
       final key = await cloud.pushWorkerKey();
       if (key == null) {
         _set(PushState.serviceOff); // Push-Dienst nicht erreichbar / nicht eingerichtet
+        return;
+      }
+      if (direct) {
+        final token = await _apnsToken();
+        if (token == null) return;
+        await _register(cloud, token);
         return;
       }
       final fm = FirebaseMessaging.instance;
@@ -303,20 +372,7 @@ class PushNotifications {
         _set(PushState.noToken, 'getToken() == null$apns');
         return;
       }
-      await cloud.registerPushDevice(
-        token: token,
-        platform: Platform.isIOS ? 'ios' : Platform.isMacOS ? 'macos' : 'android',
-        publicKey: await _deviceKey(),
-        lang: Tr.lang,
-        news: news,
-        sound: NotifyTones.normalize(await storage.read(key: kTone)),
-      );
-      await _setActive(true);
-      _apnsTries = 0;
-      _fcmTries = 0;
-      _cloudTries = 0;
-      _set(PushState.active);
-      await syncAccounts();
+      await _register(cloud, token);
     } on FirebaseException catch (e) {
       // APNs-Token kam doch zu spät – kein echter Fehler
       if (e.code == 'apns-token-not-set') {
@@ -421,7 +477,7 @@ class PushNotifications {
     await _setActive(false);
     if (platformSupported && status.value != PushState.noFirebase) _set(PushState.signedOut);
     try {
-      await FirebaseMessaging.instance.deleteToken();
+      if (_firebaseReady) await FirebaseMessaging.instance.deleteToken();
     } catch (_) {}
   }
 
@@ -431,7 +487,7 @@ class PushNotifications {
     await _setActive(false);
     if (platformSupported && status.value != PushState.noFirebase) _set(PushState.signedOut);
     try {
-      if (_started && status.value != PushState.noFirebase) await FirebaseMessaging.instance.deleteToken();
+      if (_firebaseReady) await FirebaseMessaging.instance.deleteToken();
     } catch (_) {}
   }
 

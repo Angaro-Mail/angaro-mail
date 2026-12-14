@@ -1707,4 +1707,6 @@ const svTexts = <String, String>{
   'Markierte Mails löschen?': 'Radera flaggade mejl?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Det här mejlet är flaggat. Radera ändå?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} av de valda mejlen är flaggade. Radera ändå?',
+  'Push direkt über Apple': 'Push direkt via Apple',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Utan Google Firebase. Stäng av igen om det blir problem.',
 };

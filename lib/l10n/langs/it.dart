@@ -1707,4 +1707,6 @@ const itTexts = <String, String>{
   'Markierte Mails löschen?': 'Eliminare le email contrassegnate?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Questa email è contrassegnata. Eliminarla comunque?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} delle email selezionate sono contrassegnate. Eliminare comunque?',
+  'Push direkt über Apple': 'Push direttamente tramite Apple',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Senza Google Firebase. In caso di problemi, disattivalo di nuovo.',
 };

@@ -1707,4 +1707,6 @@ const nlTexts = <String, String>{
   'Markierte Mails löschen?': 'Gemarkeerde mails verwijderen?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Deze mail is gemarkeerd met een vlag. Toch verwijderen?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} van de geselecteerde mails zijn gemarkeerd. Toch verwijderen?',
+  'Push direkt über Apple': 'Push rechtstreeks via Apple',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Zonder Google Firebase. Zet het weer uit bij problemen.',
 };

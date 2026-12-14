@@ -1707,4 +1707,6 @@ const ukTexts = <String, String>{
   'Markierte Mails löschen?': 'Видалити позначені листи?',
   'Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?': 'Цей лист позначено прапорцем. Усе одно видалити?',
   '{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?': '{n} з вибраних листів позначено прапорцем. Усе одно видалити?',
+  'Push direkt über Apple': 'Push напряму через Apple',
+  'Ohne Google Firebase. Bei Problemen wieder ausschalten.': 'Без Google Firebase. У разі проблем вимкніть.',
 };
