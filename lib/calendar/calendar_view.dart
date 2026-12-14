@@ -516,9 +516,14 @@ class _CalendarViewState extends State<CalendarView> {
         } else if (v == 'trash') {
           await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _CalTrashScreen()));
           _load();
+        } else if (v == 'connect') {
+          await _connectAll();
         }
       },
       itemBuilder: (_) => [
+        // statt des früheren Tipp-Hinweises oben: Kalender der Mail-Konten verbinden, solange keiner verbunden ist
+        if (!cfg.accounts.values.any((x) => x.enabled))
+          PopupMenuItem(value: 'connect', enabled: !_connecting, child: Text(tr('Kalender verbinden'))),
         PopupMenuItem(value: 'trash', child: Text(tr('Papierkorb'))),
         PopupMenuItem(value: 'settings', child: Text(tr('Kalender-Einstellungen'))),
       ],
@@ -651,17 +656,6 @@ class _CalendarViewState extends State<CalendarView> {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: const Color(0xFFFBEAE6), borderRadius: BorderRadius.circular(10)),
           child: Text(_errors.join(' · '), style: const TextStyle(color: Color(0xFF8A2F1F), fontSize: 13)),
-        ),
-      if (!cfg.accounts.values.any((x) => x.enabled))
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(tr('Tipp: Verbinde die Kalender deiner Mail-Konten, dann siehst du alle Termine hier.'), style: TextStyle(color: a.sub, fontSize: 13)),
-            TextButton(
-              onPressed: _connecting ? null : _connectAll,
-              child: Text(_connecting ? tr('Suche Kalender …') : tr('Kalender verbinden')),
-            ),
-          ]),
         ),
     ];
 
