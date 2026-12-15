@@ -189,6 +189,23 @@ class MailProvider {
       smtp: ServerSettings(host: 'smtp.ionos.de', port: 465, security: _ssl),
       pop: ServerSettings(host: 'pop.ionos.de', port: 995, security: _ssl),
     ),
+    // Eigene Angaro-Adressen (Postfächer bei mailbox.org) und mailbox.org selbst – wie web/lib/providers.ts
+    MailProvider(
+      id: 'angaro',
+      name: 'Angaro-Adresse',
+      imap: ServerSettings(host: 'imap.mailbox.org', port: 993, security: _ssl),
+      smtp: ServerSettings(host: 'smtp.mailbox.org', port: 465, security: _ssl),
+      pop: ServerSettings(host: 'pop3.mailbox.org', port: 995, security: _ssl),
+      domains: ['angaro.me'],
+    ),
+    MailProvider(
+      id: 'mailboxorg',
+      name: 'mailbox.org',
+      imap: ServerSettings(host: 'imap.mailbox.org', port: 993, security: _ssl),
+      smtp: ServerSettings(host: 'smtp.mailbox.org', port: 465, security: _ssl),
+      pop: ServerSettings(host: 'pop3.mailbox.org', port: 995, security: _ssl),
+      domains: ['mailbox.org'],
+    ),
     MailProvider(
       id: 'strato',
       name: 'STRATO',

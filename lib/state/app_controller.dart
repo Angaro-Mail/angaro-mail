@@ -131,9 +131,13 @@ class AppController extends ChangeNotifier {
     _lostSub = cloud.sessionLost.listen((_) => unawaited(_onSessionLost()));
     // Zurück in der App → sofort abgleichen (merkt auch eine beendete Sitzung gleich)
     try {
+      // Abgleich nach dem Zurückkommen übernimmt setForeground (gestaffelt) – hier nur die Safety-Bewertungen,
+      // etwas später, damit die Oberfläche nach dem Aufwecken sofort reagiert
       _lifecycle = AppLifecycleListener(onResume: () {
-        unawaited(syncCloud());
-        unawaited(_loadSafetyFlags()); // Bewertungen aus dem Admin auch nach längerer Pause gleich übernehmen
+        _safetyResumeTimer?.cancel();
+        _safetyResumeTimer = Timer(const Duration(seconds: 4), () {
+          if (isForeground) unawaited(_loadSafetyFlags());
+        });
       });
     } catch (_) {} // ohne Flutter-Binding (Tests)
     _scheduledTimer = Timer.periodic(const Duration(seconds: 30), (_) => _sendDue());
@@ -205,6 +209,10 @@ class AppController extends ChangeNotifier {
   late final StreamSubscription<void> _avatarSub;
   AppLifecycleListener? _lifecycle;
   Timer? _liveTimer;
+  Timer? _safetyResumeTimer;
+  Timer? _resumeTimer;
+  DateTime? _backgroundSince;
+  Future<void>? _cloudSyncRun;
   Timer? _reloadTimer;
   Timer? _wakeTimer;
   Timer? _birthdayTimer;
@@ -1303,7 +1311,10 @@ class AppController extends ChangeNotifier {
   /// Abgleich mit Angaro Cloud läuft (z. B. erste Anmeldung: Mail-Konten kommen)
   bool isCloudSyncing = false;
 
-  Future<void> syncCloud() async {
+  /// Cloud-Abgleich – läuft schon einer, wird dieser abgewartet statt einen zweiten zu starten
+  Future<void> syncCloud() => _cloudSyncRun ??= _syncCloud().whenComplete(() => _cloudSyncRun = null);
+
+  Future<void> _syncCloud() async {
     if (!cloud.isSignedIn) return;
     await _notWhileScrolling();
     isCloudSyncing = true;
@@ -2047,14 +2058,35 @@ class AppController extends ChangeNotifier {
   void setForeground(bool value) {
     if (isForeground == value) return;
     isForeground = value;
-    if (value) {
-      unawaited(sweepExpired());
-      unawaited(service.restartWatching());
-      service.wakeSnoozes();
-      unawaited(refresh(silent: true));
-      unawaited(syncCloud());
-      unawaited(_sendDue());
+    if (!value) {
+      _backgroundSince = DateTime.now();
+      _resumeTimer?.cancel();
+      return;
     }
+    // iPhone nach Ruhezustand/Sperre: vorher lief hier alles gleichzeitig los (Verbindungen, Mail- und Cloud-Abgleich,
+    // Aufräumen, geplante Mails) – die App reagierte dann mehrere Sekunden nicht. Jetzt zuerst die Oberfläche,
+    // danach die Arbeit nacheinander; nach kurzer Pause reicht das Wiederverbinden (IDLE holt Neues selbst).
+    final away = _backgroundSince == null ? const Duration(hours: 1) : DateTime.now().difference(_backgroundSince!);
+    service.wakeSnoozes();
+    _resumeTimer?.cancel();
+    _resumeTimer = Timer(const Duration(milliseconds: 800), () => unawaited(_afterResume(away)));
+  }
+
+  Future<void> _afterResume(Duration away) async {
+    bool gone() => _disposed || !isForeground;
+    try {
+      unawaited(service.restartWatching());
+      if (away >= const Duration(seconds: 45)) {
+        await refresh(silent: true);
+        if (gone()) return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      if (gone()) return;
+      await syncCloud();
+      if (gone()) return;
+      await sweepExpired();
+      await _sendDue();
+    } catch (_) {}
   }
 
   /// Benachrichtigt nur über Mails von Personen und über Erinnerungen.
@@ -2135,6 +2167,8 @@ class AppController extends ChangeNotifier {
     _cloudTimer.cancel();
     _protectTimer.cancel();
     _liveTimer?.cancel();
+    _resumeTimer?.cancel();
+    _safetyResumeTimer?.cancel();
     _cloudSub.cancel();
     _lostSub.cancel();
     _avatarSub.cancel();
