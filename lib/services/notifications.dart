@@ -135,7 +135,7 @@ class MailNotifications {
 
   /// App über „Glückwunsch senden“ gestartet (war geschlossen)? → Kontakt-ID
   Future<String?> launchBirthdayGreet() async {
-    final d = await _plugin.getNotificationAppLaunchDetails();
+    final d = await _launchDetails();
     final r = d?.notificationResponse;
     if ((d?.didNotificationLaunchApp ?? false) && r?.actionId == birthdayGreetAction && (r?.payload ?? '').startsWith('birthday:')) {
       return r!.payload!.substring(9);
@@ -145,14 +145,24 @@ class MailNotifications {
 
   /// App über den Schutz-Bericht gestartet (war geschlossen)? → Payload
   Future<String?> launchReport() async {
-    final d = await _plugin.getNotificationAppLaunchDetails();
+    final d = await _launchDetails();
     final p = d?.notificationResponse?.payload;
     return (d?.didNotificationLaunchApp ?? false) && p != null && p.startsWith('protect_report') ? p : null;
   }
 
+  /// Startdaten der Benachrichtigung – unter Linux gibt es das im Plugin nicht (UnimplementedError) → null
+  Future<NotificationAppLaunchDetails?> _launchDetails() async {
+    if (Platform.isLinux) return null;
+    try {
+      return await _plugin.getNotificationAppLaunchDetails();
+    } on UnimplementedError {
+      return null;
+    }
+  }
+
   /// Wurde die App über eine Benachrichtigung gestartet?
   Future<MessageRef?> launchRef() async {
-    final details = await _plugin.getNotificationAppLaunchDetails();
+    final details = await _launchDetails();
     if (details?.didNotificationLaunchApp ?? false) {
       return decodePayload(details!.notificationResponse?.payload);
     }

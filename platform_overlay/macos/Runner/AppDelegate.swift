@@ -36,16 +36,16 @@ class AppDelegate: FlutterAppDelegate {
     if !rest.isEmpty { super.application(application, open: rest) }
   }
 
-  // Push direkt über Apple (APNs, ohne Firebase) – FlutterAppDelegate deklariert diese Methoden nicht
-  func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+  // Push direkt über Apple (APNs, ohne Firebase) – optionale NSApplicationDelegate-Methoden, daher „override“ ohne super
+  override func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
     PushBridge.shared.registered(deviceToken)
   }
 
-  func application(_ application: NSApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+  override func application(_ application: NSApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
     PushBridge.shared.failed(error)
   }
 
-  func application(_ application: NSApplication, didReceiveRemoteNotification userInfo: [String: Any]) {
+  override func application(_ application: NSApplication, didReceiveRemoteNotification userInfo: [String: Any]) {
     PushBridge.shared.received(userInfo)
   }
 }
