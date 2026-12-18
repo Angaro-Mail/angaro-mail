@@ -336,7 +336,8 @@ class PushNotifications {
           if (status.value == PushState.noToken && !_firebaseReady) {
             direct = false;
             _started = false;
-            return start(cloud);
+            await start(cloud);
+            return;
           }
           return;
         }
