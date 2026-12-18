@@ -151,6 +151,8 @@ class CoreTextTr extends CoreTextEn {
   @override
   String noPassword(String email) => '$email için kayıtlı parola yok.';
   @override
+  String get msSendRelogin => 'Outlook.com bu posta kutusu için SMTP ile göndermeye izin vermiyor. Angaro bu durumda Microsoft üzerinden gönderir – hesaba bir kez daha Microsoft ile giriş yap (hesabı kaldırıp yeniden ekle).';
+  @override
   String get archiveCreateFailed => 'Arşiv klasörü oluşturulamadı.';
   @override
   String get cloudBadResponse => 'Angaro Cloud’dan geçersiz yanıt';

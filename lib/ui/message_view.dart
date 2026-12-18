@@ -29,6 +29,7 @@ import 'style.dart';
 import 'vault_screen.dart';
 import '../l10n/tr.dart';
 import 'dialog_actions.dart';
+import 'contact_log.dart' show LoggedAtChips, showLogMailSheet;
 import '../services/qr_scan.dart';
 import '../services/pdf_render.dart';
 
@@ -359,9 +360,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
   Future<bool> _blockedLink(String url) async {
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         icon: const Icon(Icons.gpp_maybe_outlined, color: Color(0xFFB4412B)),
-        title: Text(tr('Vorsicht bei diesem Link')),
+        title: Text(textAlign: TextAlign.center, tr('Vorsicht bei diesem Link')),
         content: Text(tr('Die Mail liegt in der Quarantäne – Links sind gesperrt. Hol sie zuerst zurück in den Posteingang, wenn du sicher bist, dass sie echt ist.')),
         actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Fertig')))],
       ),
@@ -394,9 +395,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
       final resolving = redirect ? c.cloud.api.resolveLink(url) : null;
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
           icon: Icon(Icons.gpp_maybe_outlined, color: why == null && verdict == TrustVerdict.warn ? const Color(0xFF9A6A00) : const Color(0xFFB4412B)),
-          title: Text(tr('Vorsicht bei diesem Link')),
+          title: Text(textAlign: TextAlign.center, tr('Vorsicht bei diesem Link')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr('Der Link führt zu: {host}', {'host': host}), style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -615,6 +616,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
       if (!narrow) _RoundIcon(Icons.circle, tr('Als ungelesen markieren'), () => c.toggleSeen(summary), iconSize: 10),
       if (!narrow) _RoundIcon(Icons.lock_outline_rounded, tr('In den Tresor'), () => VaultScreen.moveTo(context, summary)),
       if (!narrow) _RoundIcon(Icons.download_rounded, tr('Als .eml-Datei speichern'), () => _saveEml(context, summary)),
+      if (!narrow) _RoundIcon(Icons.contact_page_outlined, tr('Zum Kontakt ablegen'), () => showLogMailSheet(context, summary)),
       if (!narrow && MailActions.canRemind(context))
         _RoundIcon(Icons.checklist_rounded, tr('Als Erinnerung'), () => MailActions.toReminder(context, summary)),
       if (!narrow && MailActions.canThings(context))
@@ -645,6 +647,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
             if (v == 'unread') c.toggleSeen(summary);
             if (v == 'vault' && context.mounted) await VaultScreen.moveTo(context, summary);
             if (v == 'eml' && context.mounted) await _saveEml(context, summary);
+            if (v == 'contact' && context.mounted) await showLogMailSheet(context, summary);
             if (v == 'remind' && context.mounted) await MailActions.toReminder(context, summary);
             if (v == 'things' && context.mounted) await MailActions.toThings(context, summary);
             if (v == 'onedrive' && context.mounted) await MailActions.toOneDrive(context, summary);
@@ -667,6 +670,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
             PopupMenuItem(value: 'unread', child: Row(children: [const Icon(Icons.circle, size: 10), const SizedBox(width: 16), Text(tr('Als ungelesen markieren'))])),
             PopupMenuItem(value: 'vault', child: Row(children: [const Icon(Icons.lock_outline_rounded, size: 18), const SizedBox(width: 12), Text(tr('In den Tresor'))])),
             PopupMenuItem(value: 'eml', child: Row(children: [const Icon(Icons.download_rounded, size: 18), const SizedBox(width: 12), Text(tr('Als .eml-Datei speichern'))])),
+            PopupMenuItem(value: 'contact', child: Row(children: [const Icon(Icons.contact_page_outlined, size: 18), const SizedBox(width: 12), Text(tr('Zum Kontakt ablegen'))])),
 
             if (MailActions.canRemind(context))
               PopupMenuItem(value: 'remind', child: Row(children: [const Icon(Icons.checklist_rounded, size: 18), const SizedBox(width: 12), Text(tr('Als Erinnerung'))])),
@@ -739,6 +743,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
               setState(() => _trustOpen = !trustShown);
             },
           ),
+          // „Abgelegt bei …“ (Kontakt-Verlauf) – Antippen öffnet den Kontakt
+          LoggedAtChips(message: summary, accountEmail: account?.email ?? ''),
           if (trustShown)
             Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -1687,7 +1693,7 @@ class MailBody extends StatelessWidget {
     final host = Uri.tryParse(url.replaceFirst(RegExp(r'^webcals?:', caseSensitive: false), 'https:'))?.host ?? url;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         content: Text(tr('Kalender „{name}“ abonnieren?', {'name': host})),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
@@ -1867,8 +1873,8 @@ class SenderMenu extends StatelessWidget {
     if (on) {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(tr('Absender blockieren')),
+        builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+          title: Text(textAlign: TextAlign.center, tr('Absender blockieren')),
           content: Text(tr('Alle Mails von {sender} kommen in den Spam-Ordner – auch künftige. Blockieren?', {'sender': a.label})),
           actions: [DialogActions(children: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),

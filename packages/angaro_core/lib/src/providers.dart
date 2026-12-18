@@ -104,7 +104,7 @@ class MailProvider {
     ),
     MailProvider(
       id: 'microsoft365',
-      name: 'Microsoft 365 (Firma)',
+      name: 'Microsoft 365',
       imap: ServerSettings(host: 'outlook.office365.com', port: 993, security: _ssl),
       smtp: ServerSettings(host: 'smtp.office365.com', port: 587, security: _tls),
       pop: ServerSettings(host: 'outlook.office365.com', port: 995, security: _ssl),
@@ -192,7 +192,7 @@ class MailProvider {
     // Eigene Angaro-Adressen (Postfächer bei mailbox.org) und mailbox.org selbst – wie web/lib/providers.ts
     MailProvider(
       id: 'angaro',
-      name: 'Angaro-Adresse',
+      name: 'Angaro (@angaro.me)',
       imap: ServerSettings(host: 'imap.mailbox.org', port: 993, security: _ssl),
       smtp: ServerSettings(host: 'smtp.mailbox.org', port: 465, security: _ssl),
       pop: ServerSettings(host: 'pop3.mailbox.org', port: 995, security: _ssl),

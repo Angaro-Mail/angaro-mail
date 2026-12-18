@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/microsoft.dart';
 import '../services/zoom.dart';
 import '../services/google_meet.dart';
+import '../services/oauth_signin.dart';
 import '../services/errors.dart';
 
 import '../app.dart';
@@ -26,7 +27,9 @@ import 'dart:async';
 
 import 'package:angaro_core/angaro_core.dart'
     show
+        Account,
         Address,
+        AuthMethod,
         CloudException,
         CloudService,
         Extension,
@@ -142,9 +145,9 @@ class _CalendarViewState extends State<CalendarView> {
     setState(() => _connecting = true);
     final errs = <String>[];
     var ok = 0;
-    for (final acc in c.accounts.where((x) => !x.isPop)) {
+    for (final acc in c.allAccounts.where((x) => !x.isPop)) {
       try {
-        await _repo.connect(acc.email);
+        await connectAccountCalendar(context, _repo, acc);
         ok++;
       } catch (e) {
         errs.add('${acc.email}: $e');
@@ -228,6 +231,10 @@ class _CalendarViewState extends State<CalendarView> {
     setState(() => _loading = true);
     final (from, to) = _range;
     try {
+      // sofort der zuletzt geladene Stand (vom Gerät), dann frisch vom Server
+      final (cached, _) = await _repo.loadRange(from, to, cachedOnly: true);
+      if (!mounted || gen != _gen) return;
+      if (cached.isNotEmpty) setState(() => _events = cached);
       final (ev, errs) = await _repo.loadRange(from, to);
       if (!mounted || gen != _gen) return;
       setState(() {
@@ -395,7 +402,10 @@ class _CalendarViewState extends State<CalendarView> {
         builder: (ctx) => AngaroBackdrop(
             child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: SafeArea(child: StatefulBuilder(builder: (ctx, set) => _side(ctx, close: () => Navigator.of(ctx).maybePop(), rebuild: set))),
+          body: SafeArea(child: StatefulBuilder(builder: (ctx, set) => _side(ctx, close: () {
+            // nach dem Speichern (async) kann die Seite schon geschlossen sein
+            if (ctx.mounted) Navigator.of(ctx).maybePop();
+          }, rebuild: set))),
         )),
       )))
           .then((_) {
@@ -1335,7 +1345,7 @@ class _MeetingNotesState extends State<_MeetingNotes> {
   }
 
   List<CalPerson> _people() {
-    final own = {for (final a in AppScope.read(context).accounts) a.email.toLowerCase()};
+    final own = {for (final a in AppScope.read(context).allAccounts) a.email.toLowerCase()};
     return [
       if (widget.e.organizer != null) widget.e.organizer!,
       ...widget.e.attendees,
@@ -1357,7 +1367,7 @@ class _MeetingNotesState extends State<_MeetingNotes> {
         date: whenText(widget.e),
         attendees: [for (final p in _people()) p.name.isEmpty ? p.email : p.name],
         lang: Tr.lang,
-        senderName: c.accounts.firstOrNull?.displayName,
+        senderName: c.allAccounts.firstOrNull?.displayName,
       );
       if (mounted) setState(() => _res = r);
     } on CloudException catch (e) {
@@ -1469,9 +1479,9 @@ class _EventEditorState extends State<_EventEditor> {
   late final _summary = TextEditingController(text: e0.summary);
   late final _location = TextEditingController(text: e0.location);
   late final _notes = TextEditingController(text: e0.description);
-  late final Set<String> _own = {for (final a in AppScope.read(context).accounts) a.email.toLowerCase()};
+  late final Set<String> _own = {for (final a in AppScope.read(context).allAccounts) a.email.toLowerCase()};
   // Personen einladen nur bei eigenen Terminen (nicht bei Einladungen anderer)
-  late final bool _canInvite = AppScope.read(context).accounts.isNotEmpty && (e0.organizer == null || _own.contains(e0.organizer!.email));
+  late final bool _canInvite = AppScope.read(context).allAccounts.isNotEmpty && (e0.organizer == null || _own.contains(e0.organizer!.email));
   // Eingeladene Personen als Liste unter dem Feld; das Feld dient nur zum Hinzufügen
   late final List<CalPerson> _guests = [
     for (final p in e0.attendees)
@@ -1508,8 +1518,8 @@ class _EventEditorState extends State<_EventEditor> {
     return bad.isEmpty;
   }
 
-  late String _from = AppScope.read(context).accounts.where((a) => a.email.toLowerCase() == e0.organizer?.email).firstOrNull?.email ??
-      AppScope.read(context).accounts.first.email;
+  late String _from = AppScope.read(context).allAccounts.where((a) => a.email.toLowerCase() == e0.organizer?.email).firstOrNull?.email ??
+      AppScope.read(context).allAccounts.first.email;
   late bool _allDay = e0.allDay;
 
   /// Zeitzone des Termins ('' = Gerätezeit); Beginn/Ende sind dann Wanduhrzeiten in dieser Zone
@@ -1726,7 +1736,7 @@ class _EventEditorState extends State<_EventEditor> {
         setState(() => _localErr = tr('Bitte gültige Adressen bei „Personen einladen“ eingeben.'));
         return;
       }
-      final acc = AppScope.read(context).accounts.firstWhere((a) => a.email == _from, orElse: () => AppScope.read(context).accounts.first);
+      final acc = AppScope.read(context).allAccounts.firstWhere((a) => a.email == _from, orElse: () => AppScope.read(context).allAccounts.first);
       ev
         ..attendees = [
           for (final g in _guests) CalPerson(g.name, g.email, e0.attendees.where((x) => x.email == g.email).firstOrNull?.partstat ?? 'NEEDS-ACTION'),
@@ -1939,7 +1949,7 @@ class _EventEditorState extends State<_EventEditor> {
           ListenableBuilder(
             listenable: _people,
             builder: (context, _) {
-              final accounts = AppScope.of(context).accounts;
+              final accounts = AppScope.of(context).allAccounts;
               if ((_guests.isEmpty && _people.text.trim().isEmpty) || accounts.length < 2) return const SizedBox.shrink();
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 label(tr('Einladung senden von')),
@@ -2088,8 +2098,6 @@ class CalendarSettingsPane extends StatefulWidget {
 }
 
 class _CalendarSettingsPaneState extends State<CalendarSettingsPane> {
-  final _busy = <String>{};
-  final _errs = <String, String>{};
   final _feedUrl = TextEditingController();
   bool _feedBusy = false;
   String? _feedErr;
@@ -2293,54 +2301,16 @@ class _CalendarSettingsPaneState extends State<CalendarSettingsPane> {
         ],
       ]),
       h(tr('Kalender der Mail-Konten')),
-      hint(tr('Termine aus den Kalendern deiner Mail-Konten erscheinen im Angaro-Kalender und lassen sich dort bearbeiten.')),
-      if (!c.cloud.isSignedIn)
-        hint(tr('Melde dich mit deinem Angaro-Konto an, um diese Einstellung zu nutzen.'))
-      else
-        for (final acc in c.accounts.where((x) => !x.isPop)) ...[
-          ToggleRow(
-            title: acc.email,
-            subtitle: _busy.contains(acc.email) ? tr('Suche Kalender …') : tr('Termine aus dem Kalender dieses Kontos (CalDAV) im Angaro-Kalender anzeigen.'),
-            value: cfg.accounts[acc.email]?.enabled == true,
-            onChanged: _busy.contains(acc.email)
-                ? null
-                : (on) async {
-                    setState(() => _errs.remove(acc.email));
-                    if (!on) {
-                      repo.disconnect(acc.email);
-                      return;
-                    }
-                    setState(() => _busy.add(acc.email));
-                    try {
-                      await repo.connect(acc.email);
-                    } catch (e) {
-                      if (mounted) setState(() => _errs[acc.email] = '$e');
-                    } finally {
-                      if (mounted) setState(() => _busy.remove(acc.email));
-                    }
-                  },
-          ),
-          if (_errs[acc.email] != null) hint(_errs[acc.email]!),
-          if (cfg.accounts[acc.email]?.enabled == true)
-            Padding(
-              padding: const EdgeInsets.only(left: 48, bottom: 8),
-              child: Column(children: [
-                for (final cal in cfg.accounts[acc.email]!.calendars)
-                  CheckboxListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: cal.visible,
-                    secondary: Container(width: 10, height: 10, decoration: BoxDecoration(color: hexColor(cal.color), shape: BoxShape.circle)),
-                    title: Text(cal.readOnly ? '${cal.name} (${tr('nur lesen')})' : cal.name),
-                    onChanged: (v) {
-                      cal.visible = v ?? true;
-                      repo.saveSettings(cfg);
-                    },
-                  ),
-              ]),
-            ),
-        ],
+      // gewählt wird jetzt beim Konto (Einstellungen → Konten → Bearbeiten → „Nutzen für“), wie im Webmailer
+      hint(tr('Die Kalender deiner Mail-Konten wählst du jetzt beim jeweiligen Konto: Einstellungen → Konten → Bearbeiten → Nutzen für.')),
+      for (final acc in c.allAccounts.where((x) => !x.isPop))
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(cfg.accounts[acc.email]?.enabled == true ? Icons.event_available_rounded : Icons.event_busy_outlined),
+          title: Text(acc.email),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AccountSettingsScreen(accountId: acc.id))),
+        ),
       h(tr('Abonnierte Kalender (Webcal)')),
       hint(tr(
           'Kalender per Adresse abonnieren – z. B. Schulferien, Sportverein, Müllabfuhr oder Firmenkalender. Nur lesen, wird automatisch aktualisiert und läuft zusätzlich zu den Kalendern deiner Mail-Konten.')),
@@ -2448,8 +2418,8 @@ class _SubCalendarsSheet extends StatefulWidget {
 class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
   Future<String?> _pickColor(String current) => showDialog<String>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(tr('Farbe')),
+        builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+          title: Text(textAlign: TextAlign.center, tr('Farbe')),
           content: Wrap(spacing: 12, runSpacing: 12, children: [
             for (final hex in calPalette)
               Semantics(
@@ -2480,8 +2450,8 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
     final r = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => AlertDialog(
-          title: Text(isNew ? tr('Neuer Kalender') : tr('Kalender umbenennen')),
+        builder: (ctx, set) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+          title: Text(textAlign: TextAlign.center, isNew ? tr('Neuer Kalender') : tr('Kalender umbenennen')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(labelText: tr('Name'), hintText: tr('z. B. Arbeit, Familie, Sport'))),
             const SizedBox(height: 16),
@@ -2545,7 +2515,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
           onTap: () => set(!on),
         );
     final accounts = [
-      for (final acc in c.accounts)
+      for (final acc in c.allAccounts)
         if (cfg.accounts[acc.email]?.enabled == true) (acc.email, cfg.accounts[acc.email]!.calendars),
     ];
     final subs = cfg.angaroSubs;
@@ -2887,5 +2857,34 @@ class _CalTrashScreenState extends State<_CalTrashScreen> {
           ),
       ]),
     ));
+  }
+}
+
+
+/// Kalender eines Kontos verbinden. Mit Google angemeldete Konten brauchen einmal die zusätzliche
+/// Freigabe für Kalender und Kontakte: dann Google-Anmeldung mit diesen Rechten, neuen Token speichern, erneut versuchen.
+Future<void> connectAccountCalendar(BuildContext context, CalendarRepo repo, Account acc) async {
+  try {
+    await repo.connect(acc.email);
+  } on CloudException catch (e) {
+    // Google (auch Gmail mit App-Passwort): eigene Freigabe nur für Kalender und Kontakte
+    if (e.code != 'google_scope' || !OAuthSignIn.isAvailable(AuthMethod.google) || !context.mounted) rethrow;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Google-Kalender freigeben')),
+        content: Text(tr('Damit Angaro deine Google-Kalender und -Kontakte anzeigen kann, fragt Google einmal nach deiner Erlaubnis.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Weiter'))),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) rethrow;
+    final c = AppScope.read(context);
+    final r = await OAuthSignIn.signIn(AuthMethod.google, loginHint: acc.email, calendar: true);
+    await c.service.setCalToken(acc, r.token);
+    unawaited(c.syncCloud().catchError((_) {}));
+    await repo.connect(acc.email);
   }
 }

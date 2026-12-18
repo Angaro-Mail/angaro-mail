@@ -154,6 +154,8 @@ class CoreTextDa extends CoreTextEn {
   @override
   String noPassword(String email) => 'Ingen adgangskode gemt for $email.';
   @override
+  String get msSendRelogin => 'Outlook.com tillader ikke afsendelse via SMTP for denne postkasse. Angaro sender så via Microsoft – log ind på kontoen med Microsoft én gang til (fjern kontoen og tilføj den igen).';
+  @override
   String get archiveCreateFailed => 'Kunne ikke oprette en arkivmappe.';
   @override
   String get cloudBadResponse => 'Ugyldigt svar fra Angaro Cloud';

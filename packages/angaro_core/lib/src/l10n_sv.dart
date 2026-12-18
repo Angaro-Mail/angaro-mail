@@ -154,6 +154,8 @@ class CoreTextSv extends CoreTextEn {
   @override
   String noPassword(String email) => 'Inget lösenord sparat för $email.';
   @override
+  String get msSendRelogin => 'Outlook.com tillåter inte att skicka via SMTP för den här brevlådan. Angaro skickar då via Microsoft – logga in på kontot med Microsoft en gång till (ta bort kontot och lägg till det igen).';
+  @override
   String get archiveCreateFailed => 'Det gick inte att skapa en arkivmapp.';
   @override
   String get cloudBadResponse => 'Ogiltigt svar från Angaro Cloud';

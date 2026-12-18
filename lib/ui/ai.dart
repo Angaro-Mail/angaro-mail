@@ -15,9 +15,9 @@ class AiConsent {
     if (store.kvGet(_key) == 'yes') return true;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         icon: const Icon(Icons.auto_awesome_rounded),
-        title: Text(tr('KI-Assistent verwenden?')),
+        title: Text(textAlign: TextAlign.center, tr('KI-Assistent verwenden?')),
         content: Text(
           tr('Für Zusammenfassungen und Antwortvorschläge wird der Text der jeweiligen Mail verschlüsselt an Angaro Cloud und von dort an den KI-Dienst übertragen. Er wird nur für diese Anfrage verwendet und nicht gespeichert oder zum Training genutzt.\n\nAlle anderen Funktionen von Angaro arbeiten weiterhin nur auf deinem Gerät.'),
         ),

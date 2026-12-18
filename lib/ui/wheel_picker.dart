@@ -118,9 +118,9 @@ class _TimeDialogState extends State<_TimeDialog> {
   @override
   Widget build(BuildContext context) {
     String two(int n) => n.toString().padLeft(2, '0');
-    return AlertDialog(
+    return AlertDialog(actionsAlignment: MainAxisAlignment.center,
       constraints: const BoxConstraints(maxWidth: 300),
-      title: Text(widget.title ?? tr('Uhrzeit')),
+      title: Text(textAlign: TextAlign.center, widget.title ?? tr('Uhrzeit')),
       // schmal: Stunden und Minuten nah beieinander
       content: Center(
         heightFactor: 1,

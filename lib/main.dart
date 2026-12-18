@@ -67,7 +67,7 @@ Future<void> main(List<String> args) async {
   final previous = FlutterError.onError;
   FlutterError.onError = (details) {
     previous?.call(details);
-    unawaited(AppRuntime.env.cloud.reportError('${details.exceptionAsString()}', detail: details.stack?.toString()));
+    unawaited(AppRuntime.env.cloud.reportError('${details.exceptionAsString()}', detail: _errorDetail(details)));
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     if (!isTransientNetworkError(error)) unawaited(AppRuntime.env.cloud.reportError('$error', detail: stack.toString()));
@@ -151,3 +151,24 @@ Future<void> main(List<String> args) async {
   }));
 }
 
+
+
+/// Fehlerbericht kompakt: zuerst Ort und auslösendes Widget, dann die eigenen Frames (ohne Flutter-Innereien),
+/// zuletzt der Anfang des Stacks. Vorher schnitt die Grenze von 4000 Zeichen nur Flutter-Frames ab – woher der
+/// Fehler kam, stand nie im Bericht.
+String _errorDetail(FlutterErrorDetails d) {
+  final out = StringBuffer();
+  if (d.context != null) out.writeln('Ort: ${d.context!.toDescription()}');
+  if (d.library != null) out.writeln('Bibliothek: ${d.library}');
+  try {
+    for (final info in d.informationCollector?.call() ?? const <DiagnosticsNode>[]) {
+      final t = info.toString().trim();
+      if (t.isNotEmpty) out.writeln(t.length > 600 ? '${t.substring(0, 600)}…' : t);
+    }
+  } catch (_) {}
+  final lines = (d.stack?.toString() ?? '').split('\n').where((l) => l.trim().isNotEmpty).toList();
+  final own = lines.where((l) => !l.contains('package:flutter/') && !l.contains('dart:')).take(40).toList();
+  if (own.isNotEmpty) out..writeln('-- eigene Frames --')..writeln(own.join('\n'));
+  out..writeln('-- Stack --')..writeln(lines.take(14).join('\n'));
+  return out.toString();
+}

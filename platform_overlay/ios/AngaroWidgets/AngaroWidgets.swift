@@ -232,10 +232,13 @@ private func fill(_ s: String?, _ n: Int) -> String { (s ?? "").replacingOccurre
 private struct Header: View {
   let text: String
   let color: Color
+  /// größer, neben einer großen Überschrift (großes Kalender-Widget)
+  var large = false
   var body: some View {
-    HStack(spacing: 6) {
-      Image("AngaroLogo").resizable().scaledToFit().frame(width: 16, height: 16).clipShape(RoundedRectangle(cornerRadius: 4))
-      Text(text.uppercased()).font(.system(size: 11, weight: .heavy)).tracking(0.6).foregroundStyle(color).lineLimit(1)
+    HStack(spacing: large ? 8 : 6) {
+      Image("AngaroLogo").resizable().scaledToFit().frame(width: large ? 24 : 16, height: large ? 24 : 16)
+        .clipShape(RoundedRectangle(cornerRadius: large ? 6 : 4))
+      Text(text.uppercased()).font(.system(size: large ? 14 : 11, weight: .heavy)).tracking(0.7).foregroundStyle(color).lineLimit(1)
     }
   }
 }
@@ -803,10 +806,11 @@ struct MonthWidgetView: View {
       }
     default:
       VStack(alignment: .leading, spacing: 4) {
-        HStack(alignment: .firstTextBaseline) {
+        // Logo mittig auf Höhe des Monats
+        HStack(alignment: .center) {
           Text(monthTitle).font(p.heading(20)).foregroundStyle(p.text).lineLimit(1)
           Spacer()
-          Header(text: "Angaro", color: p.accent)
+          Header(text: "Angaro", color: p.accent, large: true)
         }
         MonthGrid(h: h, p: p, compact: false)
         Rectangle().fill(p.line).frame(height: 1)

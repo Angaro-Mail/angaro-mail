@@ -47,7 +47,7 @@ class MailStore {
     if (refs.isNotEmpty && _retracted.hasListener) _retracted.add(refs);
   }
 
-  static const _schemaVersion = 3;
+  static const _schemaVersion = 4;
 
   void _migrate() {
     _db.execute('PRAGMA journal_mode = WAL;');
@@ -230,6 +230,14 @@ class MailStore {
         // Spalte existiert schon
       }
     }
+    if (version < 4) {
+      // „E-Mail nutzen“ aus: Konto nur für Kalender und Kontakte
+      try {
+        _db.execute('ALTER TABLE accounts ADD COLUMN mail_off INTEGER NOT NULL DEFAULT 0');
+      } on SqliteException {
+        // Spalte existiert schon
+      }
+    }
     _db.userVersion = _schemaVersion;
 
     // Volltextsuche (FTS5). Fällt auf LIKE zurück, falls nicht verfügbar.
@@ -303,14 +311,14 @@ class MailStore {
     final before = account(a.id);
     _db.execute('''
       INSERT INTO accounts (id, email, display_name, user_name, imap, smtp, color, signature, sort_order,
-        protocol, auth, pop_keep, provider)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        protocol, auth, pop_keep, provider, mail_off)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         display_name = excluded.display_name, user_name = excluded.user_name,
         imap = excluded.imap, smtp = excluded.smtp, color = excluded.color,
         signature = excluded.signature, sort_order = excluded.sort_order,
         protocol = excluded.protocol, auth = excluded.auth, pop_keep = excluded.pop_keep,
-        provider = excluded.provider
+        provider = excluded.provider, mail_off = excluded.mail_off
     ''', [
       a.id,
       a.email,
@@ -325,6 +333,7 @@ class MailStore {
       a.auth.name,
       a.popKeepOnServer ? 1 : 0,
       a.provider,
+      a.mailOff ? 1 : 0,
     ]);
     // Nur die Reihenfolge geändert → nichts abzugleichen (bleibt pro Gerät).
     if (!fromSync && (before == null || !_sameAccountSettings(before, a))) markAccountForSync(a.email);
@@ -335,6 +344,7 @@ class MailStore {
       x.protocol == y.protocol &&
       x.auth == y.auth &&
       x.popKeepOnServer == y.popKeepOnServer &&
+      x.mailOff == y.mailOff &&
       x.displayName == y.displayName &&
       x.userName == y.userName &&
       jsonEncode(x.imap.toJson()) == jsonEncode(y.imap.toJson()) &&
@@ -358,6 +368,18 @@ class MailStore {
   /// Konto zum Abgleich vormerken (z. B. nach einer Passwortänderung).
   void markAccountForSync(String email) {
     if (accountSyncEnabled) _localChange('mail_accounts', email.toLowerCase());
+  }
+
+  /// Gespeicherte Mails und Ordner eines Kontos entfernen, das Konto selbst bleibt („E-Mail nutzen“ aus)
+  void clearMailData(String id) {
+    transaction(() {
+      if (hasFts) _db.execute('DELETE FROM message_fts WHERE account_id = ?', [id]);
+      _db.execute('DELETE FROM snoozes WHERE account_id = ?', [id]);
+      _db.execute('DELETE FROM pop_uidl WHERE account_id = ?', [id]);
+      _db.execute('DELETE FROM folders WHERE account_id = ?', [id]);
+      _roles.clear();
+    });
+    _notify(StoreChange(accountId: id, accountsChanged: true));
   }
 
   void deleteAccount(String id, {bool fromSync = false}) {
@@ -391,6 +413,7 @@ class MailStore {
         auth: AuthMethod.fromName(r['auth'] as String?),
         popKeepOnServer: (r['pop_keep'] as int? ?? 1) == 1,
         provider: r['provider'] as String?,
+        mailOff: (r['mail_off'] as int? ?? 0) == 1,
       );
 
   // ---------------------------------------------------------------- Ordner

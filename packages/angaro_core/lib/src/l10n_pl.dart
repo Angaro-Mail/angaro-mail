@@ -151,6 +151,8 @@ class CoreTextPl extends CoreTextEn {
   @override
   String noPassword(String email) => 'Brak zapisanego hasła dla $email.';
   @override
+  String get msSendRelogin => 'Outlook.com nie pozwala na wysyłanie przez SMTP dla tej skrzynki. Angaro wysyła wtedy przez Microsoft – zaloguj konto jeszcze raz przez Microsoft (usuń konto i dodaj je ponownie).';
+  @override
   String get archiveCreateFailed => 'Nie udało się utworzyć folderu archiwum.';
   @override
   String get cloudBadResponse => 'Nieprawidłowa odpowiedź z Angaro Cloud';

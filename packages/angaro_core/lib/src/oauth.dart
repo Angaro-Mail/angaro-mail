@@ -33,6 +33,22 @@ class OAuthProvider {
     extraParams: {'access_type': 'offline', 'prompt': 'consent'},
   );
 
+  /// Nur Google-Kalender (CalDAV) und -Kontakte (CardDAV) – unter „Kalender verbinden“, eigene Freigabe ohne
+  /// Mail-Bereich (gilt bei Google nur als „sensibel“, nicht „eingeschränkt“). Funktioniert auch für Gmail mit
+  /// App-Passwort; der Token liegt getrennt vom Mail-Zugang ([MailService.calSecretKey]).
+  static const googleCalendar = OAuthProvider(
+    method: AuthMethod.google,
+    authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenEndpoint: 'https://oauth2.googleapis.com/token',
+    scopes: [
+      'openid',
+      'email',
+      'https://www.googleapis.com/auth/calendar',
+      'https://www.googleapis.com/auth/carddav',
+    ],
+    extraParams: {'access_type': 'offline', 'prompt': 'consent', 'include_granted_scopes': 'true'},
+  );
+
   static const microsoft = OAuthProvider(
     method: AuthMethod.microsoft,
     authorizationEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
@@ -43,6 +59,9 @@ class OAuthProvider {
       'offline_access',
       'openid',
       'email',
+      // Nur Zustimmung: Senden über Microsoft Graph, wenn Outlook.com SMTP für das Postfach abgeschaltet hat
+      // (der Code-Tausch fordert nur die Exchange-Bereiche an – ein Dienst je Token)
+      'https://graph.microsoft.com/Mail.Send',
     ],
     extraParams: {'prompt': 'select_account'},
   );
@@ -184,6 +203,8 @@ class OAuthFlow {
       'client_id': client.clientId,
       'code_verifier': verifier,
       if (client.clientSecret != null) 'client_secret': client.clientSecret!,
+      if (provider.method == AuthMethod.microsoft)
+        'scope': provider.scopes.where((s) => !s.startsWith('https://graph.microsoft.com/')).join(' '),
     }, http: http);
     final refresh = r['refresh_token'] as String?;
     if (refresh == null) throw OAuthException('kein Refresh-Token erhalten');
@@ -237,6 +258,9 @@ class MailSecrets {
         'refresh_token': current.refreshToken,
         'client_id': current.clientId,
         if (current.clientSecret != null) 'client_secret': current.clientSecret!,
+        // Microsoft: Zugriff ausdrücklich für Exchange (IMAP/SMTP) anfordern (wie Webmailer, web/lib/mail/oauth.ts)
+        if (current.method == AuthMethod.microsoft)
+          'scope': 'https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access',
       }, http: httpFactory?.call());
       final next = current.copyWith(
         accessToken: r['access_token'] as String?,
@@ -247,6 +271,27 @@ class MailSecrets {
       await store.writePassword(a.id, next.encode());
       return next.accessToken;
     });
+  }
+}
+
+extension GraphToken on MailSecrets {
+  /// Kurzlebiger Zugriff auf Microsoft Graph (Mail.Send) aus dem gespeicherten Refresh-Token – für den Versand,
+  /// wenn Outlook.com SMTP abgeschaltet hat. Null ohne Zustimmung (Konto dann neu anmelden).
+  Future<String?> graphSendToken(Account a) async {
+    if (a.auth != AuthMethod.microsoft) return null;
+    final current = OAuthToken.tryParse(await store.readPassword(a.id));
+    if (current == null) return null;
+    try {
+      final r = await _post(_tokenEndpoint(current.method), {
+        'grant_type': 'refresh_token',
+        'refresh_token': current.refreshToken,
+        'client_id': current.clientId,
+        'scope': 'https://graph.microsoft.com/Mail.Send offline_access',
+      }, http: httpFactory?.call());
+      return r['access_token'] as String?;
+    } on OAuthException {
+      return null;
+    }
   }
 }
 

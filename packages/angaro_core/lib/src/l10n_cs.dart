@@ -151,6 +151,8 @@ class CoreTextCs extends CoreTextEn {
   @override
   String noPassword(String email) => 'Pro $email není uložené heslo.';
   @override
+  String get msSendRelogin => 'Outlook.com u této schránky nepovoluje odesílání přes SMTP. Angaro pak odesílá přes Microsoft – přihlas účet ještě jednou přes Microsoft (účet odeber a znovu přidej).';
+  @override
   String get archiveCreateFailed => 'Složku archivu se nepodařilo vytvořit.';
   @override
   String get cloudBadResponse => 'Neplatná odpověď od Angaro Cloud';

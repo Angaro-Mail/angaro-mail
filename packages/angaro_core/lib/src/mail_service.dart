@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
 import 'dart:io';
 import 'dart:typed_data';
@@ -104,6 +105,18 @@ class MailService {
   /// Schlüsselbund-Eintrag für das eigene Passwort des Ausgangsservers
   static String smtpSecretKey(String accountId) => '$accountId#smtp';
 
+  /// Schlüsselbund-Eintrag für die Google-Freigabe nur für Kalender und Kontakte („Kalender verbinden“)
+  static String calSecretKey(String accountId) => '$accountId#cal';
+
+  /// Freigabe für Kalender/Kontakte (Google) – getrennt vom Mail-Zugang, auch bei App-Passwort
+  Future<OAuthToken?> calTokenFor(Account a) async => OAuthToken.tryParse(await credentials.readPassword(calSecretKey(a.id)));
+
+  /// Freigabe speichern und mit den anderen Geräten (Webmailer) abgleichen
+  Future<void> setCalToken(Account a, OAuthToken token) async {
+    await credentials.writePassword(calSecretKey(a.id), token.encode());
+    store.markAccountForSync(a.email);
+  }
+
   /// Eigenes Passwort des Ausgangsservers (nur mit [ServerSettings.user])
   Future<String?> smtpSecretFor(Account a) async =>
       a.smtp.user == null || a.auth.isOAuth ? null : credentials.readPassword(smtpSecretKey(a.id));
@@ -183,12 +196,13 @@ class MailService {
     await _closeSession(accountId);
     await credentials.deletePassword(accountId);
     await credentials.deletePassword(smtpSecretKey(accountId));
+    await credentials.deletePassword(calSecretKey(accountId));
     store.deleteAccount(accountId);
   }
 
   /// Konto von einem anderen Gerät (über Angaro Cloud) übernehmen. Ohne
   /// Prüfung der Zugangsdaten – die hat das andere Gerät schon gemacht.
-  Future<void> applyRemoteAccount(Account remote, String? password, {String? smtpPassword}) async {
+  Future<void> applyRemoteAccount(Account remote, String? password, {String? smtpPassword, String? calToken}) async {
     final local = store.accountByEmail(remote.email);
     final account = local == null
         ? remote.copyWith(sortOrder: store.accounts().length)
@@ -199,7 +213,13 @@ class MailService {
     } else if (account.smtp.user == null) {
       await credentials.deletePassword(smtpSecretKey(account.id));
     }
+    if (calToken != null) await credentials.writePassword(calSecretKey(account.id), calToken);
     store.saveAccount(account, fromSync: true);
+    // „E-Mail nutzen“ auf einem anderen Gerät umgeschaltet
+    if (local != null && local.mailOff != account.mailOff) {
+      await _applyMailUse(account);
+      return;
+    }
     if (account.isPop) pop.ensureFolders(account);
     if (local == null) {
       unawaited(sync(account.id).then((_) {}, onError: (_) {}));
@@ -211,6 +231,26 @@ class MailService {
         await w.stop();
         _startWatcher(account);
       }
+    }
+  }
+
+  /// „E-Mail nutzen“ ein/aus. Aus: Konto nur für Kalender und Kontakte – Überwachung beenden und die
+  /// gespeicherten Mails dieses Kontos auf dem Gerät entfernen (beim Einschalten wieder geladen).
+  Future<void> setMailUse(Account account, bool use) async {
+    final next = account.copyWith(mailOff: !use);
+    store.saveAccount(next);
+    await _applyMailUse(next);
+  }
+
+  Future<void> _applyMailUse(Account account) async {
+    if (account.mailOff) {
+      await _watchers.remove(account.id)?.stop();
+      await _closeSession(account.id);
+      store.clearMailData(account.id);
+    } else {
+      if (account.isPop) pop.ensureFolders(account);
+      unawaited(sync(account.id).then((_) {}, onError: (_) {}));
+      if (_watching) _startWatcher(account);
     }
   }
 
@@ -271,6 +311,8 @@ class MailService {
     if (running != null) return running;
     final account = store.account(accountId);
     if (account == null) return Future.error(StateError('Unbekanntes Konto $accountId'));
+    // „E-Mail nutzen“ aus: nur Kalender und Kontakte – kein Mail-Abgleich
+    if (account.mailOff) return Future.value(SyncReport(accountId));
     final remote = worker;
     final run = remote != null
         // im Worker: dort werden neue Mails selbst gemeldet (kommen über emitNewMail an)
@@ -332,7 +374,7 @@ class MailService {
   }
 
   void _startWatcher(Account a) {
-    if (_watchers.containsKey(a.id)) return;
+    if (_watchers.containsKey(a.id) || a.mailOff) return;
     if (worker case final remote?) {
       _watchers[a.id] = _RemoteWatcher(remote, a.id)..start();
       return;
@@ -1034,7 +1076,17 @@ class MailService {
     final SmtpClient smtp;
     try {
       smtp = await connector.smtp(account, password, smtpPassword: await smtpSecretFor(account));
-    } catch (_) {
+    } catch (e) {
+      if (!_smtpRefused(account, e)) return;
+      // Warteschlange über Microsoft Graph abarbeiten (Outlook.com ohne SMTP)
+      for (final q in queued) {
+        try {
+          await _graphSend(account, q.mime, q.recipients);
+          store.deleteOutgoing(q.id);
+        } catch (_) {
+          return;
+        }
+      }
       return;
     }
     final sent = store.folderByRole(accountId, FolderRole.sent);
@@ -1060,6 +1112,42 @@ class MailService {
 
   // ------------------------------------------------------------- Senden
 
+  /// Anmeldung am Postausgang abgelehnt bei einem Microsoft-Konto (SMTP für das Postfach abgeschaltet)
+  bool _smtpRefused(Account account, Object e) =>
+      account.auth == AuthMethod.microsoft && e is MailConnectionException && e.kind == MailErrorKind.authentication;
+
+  /// Fertige Mail (MIME) über Microsoft Graph senden – legt sie selbst unter „Gesendet“ ab.
+  /// Bcc steht nicht im MIME-Kopf und wird hier ergänzt.
+  Future<void> _graphSend(Account account, List<int> mime, List<String> recipients) async {
+    final token = await secrets.graphSendToken(account);
+    if (token == null) {
+      throw MailConnectionException(MailErrorKind.authentication, CoreText.current.msSendRelogin);
+    }
+    final text = latin1.decode(mime, allowInvalid: true);
+    final split = text.indexOf(RegExp(r'\r?\n\r?\n'));
+    final head = (split >= 0 ? text.substring(0, split) : text).toLowerCase();
+    final visible = RegExp(r'^(?:to|cc):.*(?:\r?\n[ \t].*)*', multiLine: true).allMatches(head).map((m) => m.group(0)).join(' ');
+    final bcc = recipients.where((r) => !visible.contains(r.toLowerCase())).toList();
+    final body = bcc.isEmpty ? mime : [...latin1.encode('Bcc: ${bcc.join(', ')}\r\n'), ...mime];
+    final client = HttpClient();
+    try {
+      final req = await client.postUrl(Uri.parse('https://graph.microsoft.com/v1.0/me/sendMail'));
+      req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      req.headers.contentType = ContentType('text', 'plain');
+      req.write(base64.encode(body));
+      final res = await req.close().timeout(const Duration(seconds: 60));
+      final answer = await res.transform(utf8.decoder).join();
+      if (res.statusCode == 401 || res.statusCode == 403) {
+        throw MailConnectionException(MailErrorKind.authentication, CoreText.current.msSendRelogin);
+      }
+      if (res.statusCode >= 300) {
+        throw MailConnectionException(MailErrorKind.server, 'Microsoft: ${answer.length > 200 ? answer.substring(0, 200) : answer}');
+      }
+    } finally {
+      client.close();
+    }
+  }
+
   /// Liefert true, wenn keine Verbindung bestand und die Mail in der Warteschlange liegt (wird beim nächsten Abgleich gesendet).
   Future<bool> send(OutgoingMessage msg) async {
     final account = store.account(msg.accountId)!;
@@ -1082,6 +1170,14 @@ class MailService {
     try {
       smtp = await connector.smtp(account, password, smtpPassword: await smtpSecretFor(account));
     } catch (e) {
+      // Outlook.com hat SMTP für viele private Postfächer abgeschaltet → über Microsoft Graph senden
+      if (_smtpRefused(account, e)) {
+        await _graphSend(account, SyncEngine.mimeBytes(mime), [for (final a in msg.allRecipients) a.email]);
+        if (msg.original != null && (msg.mode == ComposeMode.reply || msg.mode == ComposeMode.replyAll)) {
+          store.setFlags(msg.original!, answered: true);
+        }
+        return false;
+      }
       if (account.isPop || !isOfflineError(e)) rethrow;
       store.queueOutgoing(account.id, SyncEngine.mimeBytes(mime), [for (final a in msg.allRecipients) a.email]);
       if (msg.original != null && (msg.mode == ComposeMode.reply || msg.mode == ComposeMode.replyAll)) {

@@ -147,9 +147,6 @@ class _ProviderPicker extends StatelessWidget {
               width: width,
               title: p.name,
               icon: _iconFor(p.id),
-              badge: p.oauth != null && OAuthSignIn.isAvailable(p.oauth!)
-                  ? (p.oauth == AuthMethod.google ? tr('Mit Google anmelden') : tr('Mit Microsoft anmelden'))
-                  : null,
               onTap: () => onPick(_Choice.provider(p)),
             ),
         ]);
@@ -191,12 +188,11 @@ class _ProviderPicker extends StatelessWidget {
 }
 
 class _ProviderTile extends StatelessWidget {
-  const _ProviderTile({required this.width, required this.title, required this.icon, required this.onTap, this.badge});
+  const _ProviderTile({required this.width, required this.title, required this.icon, required this.onTap});
 
   final double width;
   final String title;
   final IconData icon;
-  final String? badge;
   final VoidCallback onTap;
 
   @override
@@ -215,13 +211,8 @@ class _ProviderTile extends StatelessWidget {
             child: Row(children: [
               Icon(icon, color: scheme.primary),
               const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
-                  if (badge != null)
-                    Text(badge!, style: TextStyle(fontSize: 11, color: scheme.tertiary), overflow: TextOverflow.ellipsis),
-                ]),
-              ),
+              // Name darf zweizeilig sein („Outlook.com / Hotmail“, „Angaro (@angaro.me)“) statt abgeschnitten
+              Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis)),
             ]),
           ),
         ),

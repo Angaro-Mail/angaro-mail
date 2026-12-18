@@ -151,6 +151,8 @@ class CoreTextFr extends CoreTextEn {
   @override
   String noPassword(String email) => 'Aucun mot de passe enregistré pour $email.';
   @override
+  String get msSendRelogin => 'Outlook.com n’autorise pas l’envoi par SMTP pour cette boîte. Angaro envoie alors via Microsoft – reconnecte le compte une fois avec Microsoft (supprime le compte et ajoute-le de nouveau).';
+  @override
   String get archiveCreateFailed => 'Impossible de créer le dossier d’archives.';
   @override
   String get cloudBadResponse => 'Réponse invalide d’Angaro Cloud';

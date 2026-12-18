@@ -35,12 +35,12 @@ class MailActions {
     final many = msgs.length > 1;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         icon: Icon(Icons.flag_rounded, color: AngaroColors.of(ctx).accent),
-        title: Text(many ? tr('Markierte Mails löschen?') : tr('Markierte Mail löschen?')),
+        title: Text(textAlign: TextAlign.center, many ? tr('Markierte Mails löschen?') : tr('Markierte Mail löschen?')),
         content: Text(many
-            ? tr('{n} der ausgewählten Mails sind mit einer Fahne markiert. Trotzdem löschen?', {'n': flagged})
-            : tr('Diese Mail ist mit einer Fahne markiert. Trotzdem löschen?')),
+            ? tr('{n} der ausgewählten Mails sind markiert. Trotzdem löschen?', {'n': flagged})
+            : tr('Diese Mail ist markiert. Trotzdem löschen?')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
           FilledButton(
@@ -932,9 +932,9 @@ class MailActions {
   static Future<void> unsubscribe(BuildContext context, MessageSummary m) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         icon: const Icon(Icons.unsubscribe_outlined),
-        title: Text(tr('Von {label} abmelden?', {'label': m.from.label})),
+        title: Text(textAlign: TextAlign.center, tr('Von {label} abmelden?', {'label': m.from.label})),
         content: Text(tr('Angaro schickt die Abmeldung direkt an den Absender. Bereits erhaltene Nachrichten bleiben erhalten.')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),

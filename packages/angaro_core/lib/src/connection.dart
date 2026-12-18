@@ -77,9 +77,17 @@ class Connector {
     }
   }
 
+  static bool _outlookConsumer(String email) => const {'outlook.com', 'outlook.de', 'outlook.at', 'hotmail.com', 'hotmail.de', 'live.com', 'live.de', 'live.at', 'msn.com'}
+      .contains(email.split('@').last.toLowerCase());
+
   /// [smtpPassword]: eigenes Passwort des Ausgangsservers (bei [ServerSettings.user]), sonst [password].
   Future<SmtpClient> smtp(Account account, String password, {String? smtpPassword}) async {
-    final s = account.smtp;
+    var s = account.smtp;
+    // Privates Outlook.com-Postfach, aber als „Microsoft 365“ angelegt: smtp.office365.com lehnt die
+    // Microsoft-Anmeldung privater Konten ab – dafür gibt es smtp-mail.outlook.com
+    if (account.auth.isOAuth && s.host.toLowerCase() == 'smtp.office365.com' && _outlookConsumer(account.email)) {
+      s = ServerSettings(host: 'smtp-mail.outlook.com', port: 587, security: SecurityMode.starttls);
+    }
     final domain = account.email.contains('@')
         ? account.email.split('@').last
         : 'localhost';

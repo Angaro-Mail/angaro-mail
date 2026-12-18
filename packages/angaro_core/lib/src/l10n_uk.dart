@@ -151,6 +151,8 @@ class CoreTextUk extends CoreTextEn {
   @override
   String noPassword(String email) => 'Для $email не збережено пароль.';
   @override
+  String get msSendRelogin => 'Outlook.com не дозволяє надсилати через SMTP для цієї скриньки. Тоді Angaro надсилає через Microsoft – увійди в обліковий запис через Microsoft ще раз (видали його й додай знову).';
+  @override
   String get archiveCreateFailed => 'Не вдалося створити папку архіву.';
   @override
   String get cloudBadResponse => 'Недійсна відповідь від Angaro Cloud';

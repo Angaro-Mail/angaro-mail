@@ -755,7 +755,8 @@ class CloudService {
     final want = <String>{};
     final hashes = (jsonDecode(store.kvGet('push.hashes') ?? '{}') as Map).cast<String, String>();
     for (final a in store.accounts()) {
-      if (a.isPop) continue;
+      // „E-Mail nutzen“ aus: keine Mitteilungen → vom Push-Dienst entfernen (unten)
+      if (a.isPop || a.mailOff) continue;
       final id = PushCrypto.accountId(a.email, a.imap.host);
       want.add(id);
       final stored = await m.credentials.readPassword(a.id);
@@ -1259,7 +1260,7 @@ class CloudService {
     return r['claimed'] == true;
   }
 
-  static const _docCollections = {'pins', 'contacts', 'templates', 'signatures', 'scheduled', 'settings', 'events', 'receipts', 'commitments', 'meeting_notes', 'shared_files', 'vault', 'pgp_keys', 'pgp_public', 'safety_ibans'};
+  static const _docCollections = {'pins', 'contacts', 'templates', 'signatures', 'scheduled', 'settings', 'events', 'receipts', 'commitments', 'meeting_notes', 'contact_log', 'shared_files', 'vault', 'pgp_keys', 'pgp_public', 'safety_ibans'};
 
   /// Schlüssel auf dem Server: Dokument-IDs direkt, sonst ein Hash (≤ 80 Zeichen,
   /// und verrät keine Adressen).
@@ -1331,6 +1332,7 @@ class CloudService {
       'smtp': a.smtp.toJson(),
       'protocol': a.protocol == IncomingProtocol.pop3 ? 'pop3' : 'imap',
       'oauth': oauth?.toJson(withAccess: false),
+      if (await mail?.calTokenFor(a) case final cal?) 'calOauth': cal.toJson(withAccess: false),
     };
   }
 
@@ -1353,11 +1355,14 @@ class CloudService {
       'protocol': a.protocol.name,
       'auth': a.auth.name,
       'popKeepOnServer': a.popKeepOnServer,
+      if (a.mailOff) 'mailOff': true,
       'provider': a.provider,
       // OAuth: nur der Refresh-Token (+ Client-ID), kein kurzlebiger Zugriffs-Token
       if (oauth != null) 'oauth': oauth.toJson(withAccess: false) else 'password': stored,
       // eigene Anmeldung am Ausgangsserver (z. B. Brevo)
       if (a.smtp.user != null) 'smtpPassword': await mail?.smtpSecretFor(a),
+      // Freigabe nur für Google-Kalender/-Kontakte („Kalender verbinden“) – für den Webmailer
+      if (await mail?.calTokenFor(a) case final cal?) 'calOauth': cal.toJson(withAccess: false),
     };
   }
 
@@ -1388,12 +1393,14 @@ class CloudService {
       protocol: IncomingProtocol.fromName(data['protocol'] as String?),
       auth: AuthMethod.fromName(data['auth'] as String?),
       popKeepOnServer: data['popKeepOnServer'] as bool? ?? true,
+      mailOff: data['mailOff'] as bool? ?? false,
       provider: data['provider'] as String?,
     );
     final oauth = data['oauth'] as Map<String, Object?>?;
+    final cal = data['calOauth'] as Map<String, Object?>?;
     await m.applyRemoteAccount(
         remote, oauth != null ? OAuthToken.fromJson(oauth).encode() : data['password'] as String?,
-        smtpPassword: data['smtpPassword'] as String?);
+        smtpPassword: data['smtpPassword'] as String?, calToken: cal != null ? OAuthToken.fromJson(cal).encode() : null);
   }
 
   /// Ein gelöschter Datensatz kommt ohne Inhalt – die Adresse steckt nur im

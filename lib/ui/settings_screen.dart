@@ -1,3 +1,4 @@
+import 'account_uses.dart';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -1628,6 +1629,7 @@ class _AccountsPaneState extends State<_AccountsPane> {
     final q = _quota[acc.id];
     return [
       acc.email,
+      if (acc.mailOff) tr('Nur Kalender und Kontakte'),
       if (total > 0) tr('{n} Mails', {'n': groupDigits(total)}),
       if (q != null) tr('{used} von {total} belegt', {'used': fileSize(q.$1), 'total': fileSize(q.$2)}),
     ].join(' · ');
@@ -1639,12 +1641,12 @@ class _AccountsPaneState extends State<_AccountsPane> {
     final a = AngaroColors.of(context);
     final inWindow = MediaQuery.sizeOf(context).width >= 760;
     final editing = _editing;
-    if (inWindow && editing != null && c.account(editing) != null) {
+    if (inWindow && editing != null && c.anyAccount(editing) != null) {
       return AccountSettingsScreen(accountId: editing, onBack: () => setState(() => _editing = null));
     }
     return KitPane(children: [
       SectionLabel(tr('Mail-Konten')),
-      if (c.accounts.length > 1)
+      if (c.allAccounts.length > 1)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Text(tr('Ziehen, um die Reihenfolge zu ändern'), style: TextStyle(color: a.sub, fontSize: 13)),
@@ -1668,21 +1670,21 @@ class _AccountsPaneState extends State<_AccountsPane> {
           child: child,
         ),
         onReorder: (from, to) {
-          final list = [...c.accounts];
+          final list = [...c.allAccounts];
           final moved = list.removeAt(from);
           list.insert(to > from ? to - 1 : to, moved);
           c.setAccountOrder(list);
         },
         children: [
-          for (final (i, acc) in c.accounts.indexed)
+          for (final (i, acc) in c.allAccounts.indexed)
             KitRow(
               key: ValueKey(acc.id),
               leading: CircleAvatar(backgroundColor: Color(acc.colorValue), radius: 6),
               title: acc.displayName,
               subtitle: _stats(c, acc),
-              divider: i < c.accounts.length - 1,
+              divider: i < c.allAccounts.length - 1,
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (c.accounts.length > 1)
+                if (c.allAccounts.length > 1)
                   ReorderableDragStartListener(
                     index: i,
                     child: MouseRegion(
@@ -1724,8 +1726,8 @@ class _TemplatesScreen extends StatelessWidget {
     final body = TextEditingController(text: t?.body ?? '');
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(t == null ? tr('Neue Vorlage') : tr('Vorlage bearbeiten')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, t == null ? tr('Neue Vorlage') : tr('Vorlage bearbeiten')),
         content: SizedBox(
           width: 480,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1786,8 +1788,8 @@ class _TemplatesScreen extends StatelessWidget {
 Future<bool> _confirmRemoveHtml(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Gestaltete Signatur entfernen?')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Gestaltete Signatur entfernen?')),
         content: Text(tr('Danach gilt überall wieder die einfache Textsignatur – auf allen Geräten und im Webmailer.')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
@@ -1806,8 +1808,8 @@ class _SignaturesScreen extends StatelessWidget {
     final html = sig == null ? null : AppScope.read(context).htmlSignature('extras', sig.id);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(sig == null ? tr('Neue Signatur') : tr('Signatur bearbeiten')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, sig == null ? tr('Neue Signatur') : tr('Signatur bearbeiten')),
         content: SizedBox(
           width: 480,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1982,7 +1984,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   @override
   void initState() {
     super.initState();
-    final a = AppScope.read(context).account(widget.accountId)!;
+    final a = AppScope.read(context).anyAccount(widget.accountId)!;
     _name = TextEditingController(text: a.displayName);
     _signature = TextEditingController(text: a.signature ?? '');
     _smtpHost = TextEditingController(text: a.smtp.host);
@@ -2093,8 +2095,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   Future<void> _remove(Account a) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Konto entfernen?')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Konto entfernen?')),
         content: Text(tr('{email} und alle lokal gespeicherten Nachrichten werden von diesem Gerät entfernt. Auf dem Server bleibt alles erhalten.', {'email': a.email})),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
@@ -2115,7 +2117,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final a = AppScope.of(context).account(widget.accountId);
+    final a = AppScope.of(context).anyAccount(widget.accountId);
     if (a == null) return const Scaffold();
     final k = AngaroColors.of(context);
     Widget label(String t) => Padding(
@@ -2130,6 +2132,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListView(padding: const EdgeInsets.all(16), children: [
+            AccountUsesCard(account: a),
+            const SizedBox(height: 14),
             AngaroCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Eyebrow(a.isPop ? 'POP3' : 'IMAP'),
@@ -2181,6 +2185,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                     decoration: InputDecoration(hintText: tr('Neues Passwort (leer lassen = unverändert)')),
                   ),
                 const SizedBox(height: 8),
+                if (!a.mailOff)
                 ToggleRow(
                   title: tr('Benachrichtigungen für dieses Konto'),
                   subtitle: tr('Gilt auf allen Geräten – Handy, Mac und Browser.'),
@@ -2442,8 +2447,8 @@ class _ColorDialogState extends State<_ColorDialog> {
             Slider(value: value, max: max, onChanged: onChanged),
           ],
         );
-    return AlertDialog(
-      title: Text(widget.title),
+    return AlertDialog(actionsAlignment: MainAxisAlignment.center,
+      title: Text(textAlign: TextAlign.center, widget.title),
       content: SizedBox(
         width: 340,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

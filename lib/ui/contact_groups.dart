@@ -113,8 +113,8 @@ class _NewGroupDialogState extends State<NewGroupDialog> {
   @override
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
-    return AlertDialog(
-      title: Text(widget.edit ? tr('Symbol ändern') : tr('Neue Gruppe')),
+    return AlertDialog(actionsAlignment: MainAxisAlignment.center,
+      title: Text(textAlign: TextAlign.center, widget.edit ? tr('Symbol ändern') : tr('Neue Gruppe')),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (!widget.edit) ...[
@@ -439,8 +439,8 @@ class _ContactGroupPageState extends State<ContactGroupPage> {
     final ctrl = TextEditingController(text: _name);
     final to = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Gruppe umbenennen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Gruppe umbenennen')),
         content: TextField(controller: ctrl, autofocus: true, onSubmitted: (v) => Navigator.pop(ctx, v.trim())),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
@@ -460,8 +460,8 @@ class _ContactGroupPageState extends State<ContactGroupPage> {
   Future<void> _dissolve() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Gruppe auflösen?')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Gruppe auflösen?')),
         content: Text(tr('Die Personen bleiben erhalten, nur die Gruppe „{name}“ wird entfernt.', {'name': _name})),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),

@@ -80,8 +80,8 @@ class _HomeShellState extends State<HomeShell> {
             .replaceAll('{app}', other ?? '');
     final choice = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Angaro als Standard-Mail-App?')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Angaro als Standard-Mail-App?')),
         content: Text(text),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, 'never'), child: Text(tr('Nicht mehr fragen'))),

@@ -674,8 +674,8 @@ Future<void> renameFolderDialog(BuildContext context, Account account, Folder f)
   final standard = f.isSystem ? CoreText.current.folderRoleName(f.role) : null;
   final name = await showDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(tr('Ordner umbenennen')),
+    builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+      title: Text(textAlign: TextAlign.center, tr('Ordner umbenennen')),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         TextField(
           controller: ctrl,

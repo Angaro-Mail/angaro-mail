@@ -119,6 +119,7 @@ abstract class CoreText {
   String unreachable(String server);
   String serverError(String server, String text);
   String noPassword(String email);
+  String get msSendRelogin;
   String get archiveCreateFailed;
   String get cloudBadResponse;
   String get cloudOffline;
@@ -280,6 +281,8 @@ class CoreTextDe extends CoreText {
   String serverError(String server, String text) => 'Fehler bei $server: $text';
   @override
   String noPassword(String email) => 'Kein Passwort für $email gespeichert.';
+  @override
+  String get msSendRelogin => 'Outlook.com lässt für dieses Postfach kein Senden über SMTP zu. Angaro sendet dann über Microsoft – dafür das Konto einmal neu mit Microsoft anmelden (Konto entfernen und wieder hinzufügen).';
   @override
   String get archiveCreateFailed => 'Archiv-Ordner konnte nicht angelegt werden.';
   @override
@@ -450,6 +453,8 @@ class CoreTextEn extends CoreText {
   String serverError(String server, String text) => 'Error from $server: $text';
   @override
   String noPassword(String email) => 'No password saved for $email.';
+  @override
+  String get msSendRelogin => 'Outlook.com doesn’t allow sending via SMTP for this mailbox. Angaro then sends via Microsoft – sign in to the account with Microsoft once more (remove the account and add it again).';
   @override
   String get archiveCreateFailed => 'Could not create an archive folder.';
   @override

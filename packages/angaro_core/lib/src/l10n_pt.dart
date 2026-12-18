@@ -151,6 +151,8 @@ class CoreTextPt extends CoreTextEn {
   @override
   String noPassword(String email) => 'Nenhuma senha salva para $email.';
   @override
+  String get msSendRelogin => 'O Outlook.com não permite enviar por SMTP nesta caixa. O Angaro envia então através da Microsoft – volta a entrar na conta com a Microsoft (remove a conta e adiciona-a de novo).';
+  @override
   String get archiveCreateFailed => 'Não foi possível criar a pasta de arquivo.';
   @override
   String get cloudBadResponse => 'Resposta inválida do Angaro Cloud';

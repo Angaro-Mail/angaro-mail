@@ -408,9 +408,9 @@ class RecoveryCodeDialog {
         builder: (ctx) {
           var confirmed = false;
           return StatefulBuilder(
-            builder: (ctx, set) => AlertDialog(
+            builder: (ctx, set) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
               icon: const Icon(Icons.key_rounded),
-              title: Text(tr('Dein Wiederherstellungscode')),
+              title: Text(textAlign: TextAlign.center, tr('Dein Wiederherstellungscode')),
               content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Bewahre ihn sicher auf (z. B. im Passwort-Manager). Nur damit kommst du an deine verschlüsselten Daten, falls du dein Passwort vergisst.')),
                 const SizedBox(height: 16),
@@ -465,8 +465,8 @@ class _SignedInState extends State<_SignedIn> {
     final newPw = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Passwort ändern')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Passwort ändern')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: oldPw, obscureText: true, decoration: InputDecoration(labelText: tr('Aktuelles Passwort'))),
           const SizedBox(height: 12),
@@ -493,9 +493,9 @@ class _SignedInState extends State<_SignedIn> {
     final pw = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         icon: const Icon(Icons.warning_amber_rounded),
-        title: Text(tr('Angaro-Konto löschen?')),
+        title: Text(textAlign: TextAlign.center, tr('Angaro-Konto löschen?')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(tr('Alle Daten werden endgültig gelöscht – in deinem Angaro-Konto und auf diesem Gerät: Mail-Konten samt Passwörtern, Mails, Kontakte und Einstellungen. Deine Postfächer beim Mailanbieter bleiben unverändert.')),
           const SizedBox(height: 12),
@@ -901,8 +901,8 @@ class _PasskeysCardState extends State<_PasskeysCard> {
     final pw = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Passkey hinzufügen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Passkey hinzufügen')),
         content: TextField(
           controller: pw,
           obscureText: true,
@@ -936,7 +936,7 @@ class _PasskeysCardState extends State<_PasskeysCard> {
   Future<void> _remove(PasskeyInfo p) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         content: Text(tr('Passkey „{name}“ entfernen?', {'name': p.name})),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
@@ -1052,7 +1052,7 @@ class _FamilyCardState extends State<_FamilyCard> {
   Future<bool> _confirm(String text, String ok) async =>
       await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
           content: Text(text),
           actions: [DialogActions(children: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
@@ -1184,8 +1184,8 @@ class TotpDialog {
     final ctl = TextEditingController();
     return showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Code aus der Authenticator-App')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Code aus der Authenticator-App')),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (invalid)
             Padding(

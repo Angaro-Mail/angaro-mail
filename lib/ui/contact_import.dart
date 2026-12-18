@@ -57,9 +57,9 @@ class ContactImportScreen extends StatefulWidget {
   static Future<void> start(BuildContext context) async {
     final go = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         icon: const Icon(Icons.contacts_outlined),
-        title: Text(tr('Aus Adressbuch importieren')),
+        title: Text(textAlign: TextAlign.center, tr('Aus Adressbuch importieren')),
         content: Text(tr('Angaro übernimmt Kontakte mit E-Mail-Adresse oder Geburtstag – mit Namen, Firma, allen Telefonnummern, Adressen, Jahrestag und Bild. Einträge nur mit Telefonnummer ergänzen vorhandene Kontakte mit gleichem Namen. Du wählst danach aus, welche übernommen werden. Vorhandene Kontakte werden ergänzt, nicht doppelt angelegt.')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),

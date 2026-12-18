@@ -218,8 +218,8 @@ class _PgpSectionState extends State<_PgpSection> {
     final key = TextEditingController(), pass = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Vorhandenen Schlüssel importieren')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Vorhandenen Schlüssel importieren')),
         content: SizedBox(
           width: 480,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -250,8 +250,8 @@ class _PgpSectionState extends State<_PgpSection> {
   Future<void> _remove(String email) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Schlüssel entfernen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Schlüssel entfernen')),
         content: Text(tr('Schlüssel wirklich entfernen? Verschlüsselte Mails an dich lassen sich danach nicht mehr öffnen.')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
@@ -266,8 +266,8 @@ class _PgpSectionState extends State<_PgpSection> {
     final mail = TextEditingController(), key = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Schlüssel hinzufügen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Schlüssel hinzufügen')),
         content: SizedBox(
           width: 480,
           child: Column(mainAxisSize: MainAxisSize.min, children: [

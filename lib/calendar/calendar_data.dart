@@ -2,6 +2,7 @@
 // Angaro-Kalender (Sammlung „events“, verschlüsselt abgeglichen) + Kalender der Mail-Konten
 // (CalDAV über angaro.io/api/cal), Einstellungen in „settings/calendar“.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tzlib;
@@ -637,7 +638,7 @@ class CalendarRepo {
   CalendarSettings settings() => CalendarSettings(c.settingsDoc('calendar'));
   void saveSettings(CalendarSettings s) => c.setSettingsDoc('calendar', s.toJson());
 
-  Set<String> get ownEmails => {for (final a in c.accounts) a.email.toLowerCase()};
+  Set<String> get ownEmails => {for (final a in c.allAccounts) a.email.toLowerCase()};
 
   List<(String, CalEvent)> angaroEvents() => [for (final (id, j) in c.store.docs('events')) (id, CalEvent.fromJson(j))];
 
@@ -695,10 +696,42 @@ class CalendarRepo {
     }
   }
 
-  Future<(List<UiEvent>, List<String>)> loadRange(DateTime from, DateTime to) async {
+  // ---------------------------------------------------------------- Zwischenspeicher
+  // Termine der Konten und Abos dauern beim Laden ein paar Sekunden (Server → Anbieter). Die letzte Antwort
+  // je Quelle liegt auf dem Gerät: der Kalender zeigt sie sofort und ersetzt sie, sobald die neue da ist.
+  // Je Quelle bis zu 8 Zeiträume (Monat, Woche …), der älteste fällt heraus.
+  String _cacheKey(String source) => 'cal.cache.$source';
+  Map<String, Object?> _cacheMap(String source) {
+    final raw = c.store.kvGet(_cacheKey(source));
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      return (jsonDecode(raw) as Map).cast<String, Object?>();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  void _cachePut(String source, String range, Object? data) {
+    try {
+      final m = _cacheMap(source)..remove(range);
+      m[range] = data;
+      while (m.length > 8) {
+        m.remove(m.keys.first);
+      }
+      c.store.kvSet(_cacheKey(source), jsonEncode(m));
+    } catch (_) {
+      // zu groß o. ä. – dann eben ohne Zwischenspeicher
+    }
+  }
+
+  Object? _cacheGet(String source, String range) => _cacheMap(source)[range];
+
+  /// [cachedOnly]: ohne Netz, nur Angaro-Termine und der Zwischenspeicher (für die sofortige Anzeige)
+  Future<(List<UiEvent>, List<String>)> loadRange(DateTime from, DateTime to, {bool cachedOnly = false}) async {
     unawaited(syncShare());
     final cfg = settings();
     final own = ownEmails;
+    final range = '${from.millisecondsSinceEpoch}-${to.millisecondsSinceEpoch}';
     final out = <UiEvent>[];
     final errors = <String>[];
     final all = angaroEvents();
@@ -726,8 +759,15 @@ class CalendarRepo {
         for (final f in cfg.subscriptions.where((x) => x.visible))
           () async {
             try {
-              final r = await c.cloud.calFeed(f.url, from.millisecondsSinceEpoch, to.millisecondsSinceEpoch);
-              for (final x in (r['events'] as List? ?? const [])) {
+              final List events;
+              if (cachedOnly) {
+                events = _cacheGet('feed:${f.id}', range) as List? ?? const [];
+              } else {
+                final r = await c.cloud.calFeed(f.url, from.millisecondsSinceEpoch, to.millisecondsSinceEpoch);
+                events = r['events'] as List? ?? const [];
+                _cachePut('feed:${f.id}', range, events);
+              }
+              for (final x in events) {
                 final ev = CalEvent.fromJson((x as Map).cast());
                 out.add(UiEvent(key: 'f:${f.id}:${ev.uid}:${ev.start}', ev: ev, calId: feedCal(f.id), calName: f.name, color: hexColor(f.color), readOnly: true));
               }
@@ -735,21 +775,30 @@ class CalendarRepo {
               errors.add('${f.name}: $e');
             }
           }(),
-        for (final acc in c.accounts)
+        for (final acc in c.allAccounts)
           if (cfg.accounts[acc.email]?.enabled == true)
             () async {
               final cals = cfg.accounts[acc.email]!.calendars.where((x) => x.visible).toList();
               if (cals.isEmpty) return;
               try {
-                final r = await c.cloud.webCal('list', acc.email, {
-                  'calendars': [for (final x in cals) x.href],
-                  'from': from.millisecondsSinceEpoch,
-                  'to': to.millisecondsSinceEpoch,
-                });
-                for (final cc in (r['calendars'] as List? ?? const [])) {
+                final List calendars;
+                if (cachedOnly) {
+                  calendars = _cacheGet('acc:${acc.email.toLowerCase()}', range) as List? ?? const [];
+                } else {
+                  final r = await c.cloud.webCal('list', acc.email, {
+                    'calendars': [for (final x in cals) x.href],
+                    'from': from.millisecondsSinceEpoch,
+                    'to': to.millisecondsSinceEpoch,
+                  });
+                  calendars = r['calendars'] as List? ?? const [];
+                  // nur fehlerfreie Kalender merken (sonst würde ein kurzer Ausfall den Stand leeren)
+                  if (!calendars.any((x) => (x as Map)['error'] != null)) _cachePut('acc:${acc.email.toLowerCase()}', range, calendars);
+                }
+                for (final cc in calendars) {
                   final m = (cc as Map).cast<String, Object?>();
                   final info = cals.where((x) => x.href == m['calendar']).firstOrNull;
-                  if (m['error'] != null) errors.add('${acc.email} · ${info?.name ?? ''}: ${m['error']}');
+                  if (info == null && cachedOnly) continue; // inzwischen ausgeblendet
+                  if (m['error'] != null && !cachedOnly) errors.add('${acc.email} · ${info?.name ?? ''}: ${m['error']}');
                   for (final it in (m['items'] as List? ?? const [])) {
                     final item = (it as Map).cast<String, Object?>();
                     final ev = CalEvent.fromJson((item['event'] as Map).cast());
@@ -787,7 +836,7 @@ class CalendarRepo {
       WritableCal(angaroCal, 'Angaro', colorOfHex(cfg.angaroHex), null),
       for (final x in cfg.angaroSubs) WritableCal(angaroSubCal(x.id), x.name, colorOfHex(x.color), null),
     ];
-    for (final a in c.accounts) {
+    for (final a in c.allAccounts) {
       final conf = cfg.accounts[a.email];
       if (conf?.enabled != true) continue;
       for (final cal in conf!.calendars) {
@@ -927,8 +976,8 @@ class CalendarRepo {
     final own = ownEmails;
     bool mine(CalEvent? e) => e != null && (e.organizer == null || own.contains(e.organizer!.email));
     if (ev != null ? !mine(ev) : !mine(prev)) return 0;
-    final acc = c.accounts.where((a) => a.email == from).firstOrNull?.email ??
-        c.accounts.where((a) => a.email.toLowerCase() == (ev ?? prev)?.organizer?.email).firstOrNull?.email;
+    final acc = c.allAccounts.where((a) => a.email == from).firstOrNull?.email ??
+        c.allAccounts.where((a) => a.email.toLowerCase() == (ev ?? prev)?.organizer?.email).firstOrNull?.email;
     if (acc == null) return 0;
     List<String> others(CalEvent? e) => e != null && mine(e) ? [for (final a in e.attendees) if (!own.contains(a.email)) a.email] : const [];
     final now = others(ev);
@@ -963,8 +1012,8 @@ class CalendarRepo {
   Future<void> answer(UiEvent u, String partstat) async {
     final own = ownEmails;
     final acc = u.account ??
-        c.accounts.where((a) => u.ev.attendees.any((x) => x.email == a.email.toLowerCase())).firstOrNull?.email ??
-        c.accounts.firstOrNull?.email;
+        c.allAccounts.where((a) => u.ev.attendees.any((x) => x.email == a.email.toLowerCase())).firstOrNull?.email ??
+        c.allAccounts.firstOrNull?.email;
     if (acc == null) return;
     await c.cloud.webCal('reply', acc, {'event': u.ev.toJson(), 'partstat': partstat, 'lang': Tr.lang});
     final ev = u.ev.copy()
@@ -1036,6 +1085,17 @@ class CalendarRepo {
           }(),
       ],
     );
+    saveSettings(cfg);
+  }
+
+  /// Konto entfernt: Kalender ganz aus den Einstellungen nehmen (sonst stehen sie weiter in der Kalenderliste des Webmailers)
+  void forgetAccount(String email) {
+    final cfg = settings();
+    final key = cfg.accounts.keys.where((k) => k.toLowerCase() == email.toLowerCase()).firstOrNull;
+    if (key == null) return;
+    if (cfg.defaultCal.startsWith('$key\u001f')) cfg.defaultCal = angaroCal;
+    if (cfg.mirrorTo?.startsWith('$key\u001f') ?? false) cfg.mirrorTo = null;
+    cfg.accounts.remove(key);
     saveSettings(cfg);
   }
 

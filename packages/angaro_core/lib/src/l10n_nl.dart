@@ -151,6 +151,8 @@ class CoreTextNl extends CoreTextEn {
   @override
   String noPassword(String email) => 'Geen wachtwoord opgeslagen voor $email.';
   @override
+  String get msSendRelogin => 'Outlook.com staat verzenden via SMTP voor deze mailbox niet toe. Angaro verstuurt dan via Microsoft – meld het account nog één keer aan met Microsoft (verwijder het account en voeg het opnieuw toe).';
+  @override
   String get archiveCreateFailed => 'Archiefmap kon niet worden aangemaakt.';
   @override
   String get cloudBadResponse => 'Ongeldig antwoord van Angaro Cloud';

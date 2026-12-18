@@ -584,8 +584,8 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
       } else if (widget.contact == null || widget.contact!.birthday == null) {
         final r = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(tr('Wie speichern?')),
+          builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+            title: Text(textAlign: TextAlign.center, tr('Wie speichern?')),
             content: Text(tr('Als Kontakt erscheint der Eintrag unter „Kontakte“ und bei Mails. Als Geburtstag nur unter „Geburtstage“ – zur Erinnerung.')),
             actions: [DialogActions(children: [
               TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Nur als Geburtstag'))),
@@ -640,8 +640,8 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
     final ctrl = TextEditingController();
     final r = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Gruppe hinzufügen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Gruppe hinzufügen')),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(labelText: tr('Name der Gruppe'), hintText: tr('z. B. Familie, Team')),
               onSubmitted: (v) => Navigator.pop(ctx, v)),
@@ -674,8 +674,8 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
     final ctrl = TextEditingController(text: keys.contains(current) ? '' : current);
     final own = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Eigene Bezeichnung …')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Eigene Bezeichnung …')),
         content: TextField(controller: ctrl, autofocus: true, maxLength: 30, onSubmitted: (v) => Navigator.pop(ctx, v)),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
@@ -1115,8 +1115,8 @@ class _BirthdayDialogState extends State<_BirthdayDialog> {
   @override
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
-    return AlertDialog(
-      title: Text(widget.title ?? tr('Geburtstag')),
+    return AlertDialog(actionsAlignment: MainAxisAlignment.center,
+      title: Text(textAlign: TextAlign.center, widget.title ?? tr('Geburtstag')),
       content: SizedBox(
         width: 320,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1373,8 +1373,8 @@ class ContactQr extends StatelessWidget {
 Future<void> showContactQr(BuildContext context, Contact c) {
   return showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(displayNameOf(c)),
+    builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+      title: Text(textAlign: TextAlign.center, displayNameOf(c)),
       content: ContactQr(contact: c),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Schließen'))),

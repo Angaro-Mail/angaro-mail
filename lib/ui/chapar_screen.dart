@@ -218,8 +218,8 @@ class _ChaparScreenState extends State<ChaparScreen> {
     final input = TextEditingController(text: a.label);
     final v = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Umbenennen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Umbenennen')),
         content: TextField(controller: input, autofocus: true, maxLength: 80, decoration: InputDecoration(labelText: tr('Neuer Name:'))),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
@@ -270,7 +270,7 @@ class _ChaparScreenState extends State<ChaparScreen> {
   Future<void> _delete() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         content: Text(tr('Adresse samt allen Mails löschen? Mails an diese Adresse kommen danach nicht mehr an.')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),

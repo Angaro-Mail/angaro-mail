@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/tr.dart';
 import 'composer_screen.dart' show ComposerScreen;
 import '../app.dart' show AppScope;
+import 'contact_log.dart' show ContactLogView;
 import 'contacts_screen.dart' show ContactEditScreen, addressLabelName, birthdayDate, emailLabelName, phoneLabelName, showContactQr;
 import 'format.dart';
 import 'kit.dart' show AngaroBackdrop, IconTile;
@@ -134,6 +135,7 @@ class ContactDetailView extends StatelessWidget {
                 ]),
               ]),
             ),
+            _DetailTabs(log: ContactLogView(contact: c), details: [
             if (c.emails.isNotEmpty || c.phones.isNotEmpty) ...[
               _Head(tr('Erreichbar')),
               _Card(children: [
@@ -185,10 +187,51 @@ class ContactDetailView extends StatelessWidget {
               _Head(tr('Notizen')),
               _Card(children: [_Line(icon: Icons.notes_rounded, label: '', value: c.notes.trim(), onLong: () => _copy(context, c.notes.trim()))]),
             ],
+            ]),
           ]),
         ),
       ),
     );
+  }
+}
+
+/// „Details / Verlauf“ unter dem Kopf der Kontaktansicht
+class _DetailTabs extends StatefulWidget {
+  const _DetailTabs({required this.details, required this.log});
+
+  final List<Widget> details;
+  final Widget log;
+
+  @override
+  State<_DetailTabs> createState() => _DetailTabsState();
+}
+
+class _DetailTabsState extends State<_DetailTabs> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    Widget tab(int i, String label) => Expanded(
+          child: Material(
+            color: _tab == i ? k.accent : k.pane,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => setState(() => _tab = i),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(label, textAlign: TextAlign.center,
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: _tab == i ? Colors.white : k.sub)),
+              ),
+            ),
+          ),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 12),
+      Row(children: [tab(0, tr('Details')), const SizedBox(width: 8), tab(1, tr('Verlauf'))]),
+      if (_tab == 0) ...widget.details else ...[const SizedBox(height: 12), widget.log],
+    ]);
   }
 }
 

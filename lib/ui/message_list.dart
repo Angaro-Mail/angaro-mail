@@ -177,7 +177,7 @@ class _MessageListState extends State<MessageList> {
                 SliverToBoxAdapter(child: _NoMatches(query: _q.trim()))
               else
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(12, 6, 12, c.loadingMore ? 0 : widget.bottomPadding),
+                  padding: EdgeInsets.fromLTRB(12, 10, 12, c.loadingMore ? 0 : widget.bottomPadding),
                   sliver: _AnimatedMessages(
                     // neuer Ordner/Filter: ohne Animation neu aufbauen
                     scope: '${c.title}|${c.subtitle}|${sel.runtimeType}|$q',
@@ -505,7 +505,7 @@ class _EmptyFolderButtonState extends State<_EmptyFolderButton> {
     final trash = widget.role == FolderRole.trash;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         content: Text(trash
             ? tr('Alle Mails im Papierkorb endgültig löschen? Das kann nicht rückgängig gemacht werden.')
             : tr('Alle Mails im Spam-Ordner in den Papierkorb verschieben?')),
@@ -1211,7 +1211,7 @@ class MessageCard extends StatelessWidget {
             : k.pane;
     // jede Mail als eigene Karte mit weichem, breitem Schatten (Neugestaltung)
     // ungelesen: Karte pulsiert in der Farbwelt, bis die Mail gelesen ist
-    final card = UnreadGlow(
+    final cardBody = UnreadGlow(
       active: unread && !selected && !picked,
       color: k.accent,
       child: DecoratedBox(
@@ -1249,6 +1249,34 @@ class MessageCard extends StatelessWidget {
         onSecondaryTapUp: _desktop ? (d) => _contextMenu(context, m, d.globalPosition) : null,
         onSecondaryTap: _desktop ? null : () => MailActions.showMenu(context, m),
         child: Stack(children: [
+          // Markierung: Schleife diagonal über die obere rechte Ecke, Verlauf in der Akzentfarbe; gleitet beim Markieren
+          // in die Ecke, beim Darüberfahren (Aktionsleiste am Desktop) ausgeblendet – wie im Webmailer
+          Positioned(
+            top: 0,
+            right: 0,
+            child: _HideOnRowHover(
+              child: IgnorePointer(
+                child: ClipRRect(
+                  // Innenradius der Karte (16 minus Rand) – Band und Schatten bleiben sauber in der Karte
+                  borderRadius: const BorderRadius.only(topRight: Radius.circular(15)),
+                  child: SizedBox(
+                    width: 76,
+                    height: 76,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: m.isFlagged ? 1 : 0),
+                      duration: const Duration(milliseconds: 420),
+                      curve: Curves.easeOutBack,
+                      builder: (context, v, child) => Opacity(
+                        opacity: v.clamp(0, 1),
+                        child: Transform.translate(offset: Offset(34 * (1 - v), -34 * (1 - v)), child: child),
+                      ),
+                      child: _FlagSash(color: AngaroColors.of(context).accent),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           Padding(
           // links etwas mehr Platz: Abstand zwischen Ungelesen-Punkt und Kontaktbild
           padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
@@ -1272,22 +1300,18 @@ class MessageCard extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 15, color: k.text, fontWeight: unread ? FontWeight.w700 : FontWeight.w500)),
                   ),
-                  if (pinned)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4),
-                      child: Icon(Icons.push_pin_rounded, size: 15, color: AngaroColors.of(context).accent, semanticLabel: tr('Angepinnt')),
-                    ),
-                  if (m.isFlagged)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4),
-                      child: Icon(Icons.flag_rounded, size: 15, color: AngaroColors.of(context).accent),
-                    ),
                   const SizedBox(width: 8),
                   // Datum weicht den Schaltflächen beim Darüberfahren (Mac/Windows)
                   _HideOnRowHover(
-                    child: Text(
-                      m.snoozedUntil != null ? snoozeLabel(m.snoozedUntil!, short: true) : shortDate(m.date),
-                      style: TextStyle(fontSize: 12.5, color: k.sub),
+                    // Abstand zur Ecke nur bei markierten Mails (dort liegt die Schleife)
+                    child: AnimatedPadding(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                      padding: EdgeInsets.only(right: m.isFlagged ? 24 : 0),
+                      child: Text(
+                        m.snoozedUntil != null ? snoozeLabel(m.snoozedUntil!, short: true) : shortDate(m.date),
+                        style: TextStyle(fontSize: 12.5, color: k.sub),
+                      ),
                     ),
                   ),
                 ]),
@@ -1353,6 +1377,13 @@ class MessageCard extends StatelessWidget {
       ),
     )),
     );
+    // Angepinnt: orange Reißzwecke genau auf der linken oberen Ecke (ragt zur Hälfte hinaus) – wie im Webmailer
+    final card = pinned
+        ? Stack(clipBehavior: Clip.none, children: [
+            cardBody,
+            Positioned(left: -8, top: -8, child: _PinTack(label: tr('Angepinnt'))),
+          ])
+        : cardBody;
 
     // Desktop (Mac, Windows): kein Wischen – Mails mit der Maus auf einen Ordner ziehen, wie im Webmailer
     if (_desktop) {
@@ -1705,7 +1736,8 @@ class SwipeActionsState extends State<SwipeActions> with TickerProviderStateMixi
                 animation: _ctrl,
                 builder: (context, child) {
                   final x = _ctrl.value;
-                  return Stack(children: [
+                  // Clip.none: die Reißzwecke angepinnter Mails ragt über die Ecke
+                  return Stack(clipBehavior: Clip.none, children: [
                     if (x != 0)
                       // gleiche Maße wie die Karte der gewischten Mail (rundum etwas Luft)
                       Positioned.fill(
@@ -2315,6 +2347,69 @@ class _ThreadIndent extends StatelessWidget {
         bottom: 8,
         width: 2,
         child: DecoratedBox(decoration: BoxDecoration(color: k.accent.withValues(alpha: .35), borderRadius: BorderRadius.circular(2))),
+      ),
+    ]);
+  }
+}
+
+/// Schleife für markierte Mails: Band diagonal über die obere rechte Ecke (Verlauf Pink → Akzentfarbe)
+/// Angepinnt: orange Reißzwecke (wie `.wm-pin-tack` im Webmailer), ploppt beim Anpinnen herein
+class _PinTack extends StatelessWidget {
+  const _PinTack({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: label,
+      child: IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 380),
+          curve: Curves.easeOutBack,
+          builder: (context, v, child) => Opacity(
+            opacity: v.clamp(0, 1),
+            child: Transform.translate(offset: Offset(0, -6 * (1 - v)), child: Transform.scale(scale: v, child: child)),
+          ),
+          child: Container(
+            width: 22,
+            height: 22,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(center: Alignment(-.3, -.4), radius: .9, colors: [Color(0xFFFFD28A), Color(0xFFFF7A18)], stops: [0, .7]),
+              boxShadow: [BoxShadow(color: Color(0x4D3C0050), blurRadius: 5, offset: Offset(0, 3))],
+            ),
+            alignment: Alignment.center,
+            child: const Icon(Icons.push_pin_rounded, size: 13, color: Colors.white),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FlagSash extends StatelessWidget {
+  const _FlagSash({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(clipBehavior: Clip.none, children: [
+      // höher in der Ecke: das Band verlässt die Karte rechts weit oberhalb der unteren Rundung
+      Positioned(
+        top: 0,
+        right: -27,
+        child: Transform.rotate(
+          angle: 0.7853981633974483, // 45°
+          child: Container(
+            width: 88,
+            height: 16,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [const Color(0xFFFF4FD8), color]),
+              boxShadow: [BoxShadow(color: const Color(0xFF3C0050).withValues(alpha: .2), blurRadius: 4, offset: const Offset(0, 2))],
+            ),
+          ),
+        ),
       ),
     ]);
   }

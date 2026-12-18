@@ -97,7 +97,12 @@ class Account {
     this.auth = AuthMethod.password,
     this.popKeepOnServer = true,
     this.provider,
+    this.mailOff = false,
   });
+
+  /// „E-Mail nutzen“ aus: Konto nur für Kalender und Kontakte – kein Abgleich, keine Mitteilungen,
+  /// nicht in Posteingang/Seitenleiste und nicht als Absender (gleich im Webmailer, Feld `mailOff`).
+  final bool mailOff;
 
   /// IMAP oder POP3 – [imap] enthält dann den jeweiligen Eingangsserver.
   final IncomingProtocol protocol;
@@ -138,6 +143,7 @@ class Account {
     AuthMethod? auth,
     bool? popKeepOnServer,
     String? provider,
+    bool? mailOff,
   }) =>
       Account(
         id: id ?? this.id,
@@ -153,6 +159,7 @@ class Account {
         auth: auth ?? this.auth,
         popKeepOnServer: popKeepOnServer ?? this.popKeepOnServer,
         provider: provider ?? this.provider,
+        mailOff: mailOff ?? this.mailOff,
       );
 }
 

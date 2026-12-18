@@ -320,8 +320,8 @@ class RichToolbar extends StatelessWidget {
     final input = TextEditingController(text: 'https://');
     final url = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Link einfügen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Link einfügen')),
         content: TextField(
           controller: input,
           autofocus: true,

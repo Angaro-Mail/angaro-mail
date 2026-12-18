@@ -3,6 +3,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'ui/stripe_border.dart';
 import 'package:angaro_core/angaro_core.dart';
 
 import 'l10n/language.dart';
@@ -214,14 +215,15 @@ class AngaroApp extends StatelessWidget {
         contentTextStyle: TextStyle(color: k.sideInk, fontFamily: sansFont),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
+      // Fenster und Blätter im Kartenstil (wie im Webmailer): Farbstreifen oben, kräftige Überschrift
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: k.pane,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: StripeBorder(borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), from: const Color(0xFFFF4FD8), to: accent),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: k.pane,
-        titleTextStyle: serif(22, color: k.text),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        titleTextStyle: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: k.text, fontFamily: sansFont, letterSpacing: -0.2),
+        shape: StripeBorder(borderRadius: BorderRadius.circular(24), from: const Color(0xFFFF4FD8), to: accent),
       ),
       // alle Menüs wie der Mail-Filter: runde Ecken, feine Linie, weicher Schatten
       popupMenuTheme: PopupMenuThemeData(

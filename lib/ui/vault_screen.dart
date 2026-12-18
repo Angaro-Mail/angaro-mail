@@ -267,7 +267,7 @@ class _VaultMailViewState extends State<VaultMail> {
   Future<void> _delete() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
         content: Text(tr('Diese Mail endgültig löschen? Das lässt sich nicht rückgängig machen.')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),

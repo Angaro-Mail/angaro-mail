@@ -57,8 +57,8 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
     final text = const JsonEncoder.withIndent('  ').convert(_diag ?? const {});
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Diese Daten werden gesendet')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Diese Daten werden gesendet')),
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(
@@ -88,8 +88,8 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
       if (!mounted) return;
       await showDialog<void>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(tr('Danke für deine Meldung!')),
+        builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+          title: Text(textAlign: TextAlign.center, tr('Danke für deine Meldung!')),
           content: Text(ticket != null
               ? tr('Wir haben Ticket #{n} angelegt. Unsere Antwort bekommst du per Mail und im Supportportal.', {'n': '$ticket'})
               : _email.text.trim().isNotEmpty

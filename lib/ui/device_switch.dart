@@ -42,9 +42,9 @@ Future<void> _afterSignIn(BuildContext? context, {bool registered = false}) asyn
         await showDialog<bool>(
               context: context,
               barrierDismissible: false,
-              builder: (ctx) => AlertDialog(
+              builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
                 icon: const Icon(Icons.shield_outlined),
-                title: Text(tr('Anderes Angaro-Konto')),
+                title: Text(textAlign: TextAlign.center, tr('Anderes Angaro-Konto')),
                 content: SingleChildScrollView(
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(tr('Aus Sicherheitsgründen ist auf diesem Gerät nur ein Angaro-Konto möglich. Die Daten von {email} werden von diesem Gerät entfernt. Im Angaro-Konto bleibt alles erhalten.')
@@ -84,8 +84,8 @@ Future<void> _afterSignIn(BuildContext? context, {bool registered = false}) asyn
         await showDialog<bool>(
               context: context,
               barrierDismissible: false,
-              builder: (ctx) => AlertDialog(
-                title: Text(tr('Mail-Konten übernehmen?')),
+              builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+                title: Text(textAlign: TextAlign.center, tr('Mail-Konten übernehmen?')),
                 content: Text(tr('Auf diesem Gerät sind schon Mail-Konten eingerichtet. Sollen sie in dein Angaro-Konto {me} übernommen werden? Dann stehen sie auf allen deinen Geräten und im Webmailer zur Verfügung.')
                     .replaceAll('{me}', c.cloud.email ?? '')),
                 actions: [
@@ -195,9 +195,9 @@ Future<void> wipeDevice(BuildContext context) async {
   if (!context.mounted) return;
   final ok = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
       icon: const Icon(Icons.warning_amber_rounded),
-      title: Text(tr('Alle Daten vom Gerät löschen?')),
+      title: Text(textAlign: TextAlign.center, tr('Alle Daten vom Gerät löschen?')),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Alle Mail-Konten samt Passwörtern, Mails, Kontakte und Einstellungen werden von diesem Gerät gelöscht – für alle Angaro-Konten, die hier angemeldet waren. Du wirst abgemeldet. Was in deinen Angaro-Konten gesichert ist, bleibt dort.')),

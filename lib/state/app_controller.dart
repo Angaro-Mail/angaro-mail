@@ -498,7 +498,11 @@ class AppController extends ChangeNotifier {
   List<ScheduledMail> scheduled = const [];
   AppearanceSettings appearance = const AppearanceSettings();
 
+  /// Konten mit „E-Mail nutzen“ (Seitenleiste, Posteingang, Absender …)
   List<Account> accounts = const [];
+
+  /// Alle Konten, auch nur für Kalender und Kontakte (Kalender, Kontakte, Kontoeinstellungen)
+  List<Account> allAccounts = const [];
   Map<String, List<Folder>> folders = const {};
   MailboxSelection selection = const InboxSelection();
   Timer? _avatarTimer;
@@ -526,13 +530,28 @@ class AppController extends ChangeNotifier {
   final errors = ValueNotifier<String?>(null);
 
   bool get isSyncing => _syncing.isNotEmpty;
-  bool get hasAccounts => accounts.isNotEmpty;
+  bool get hasAccounts => allAccounts.isNotEmpty;
 
   Account? account(String id) {
     for (final a in accounts) {
       if (a.id == id) return a;
     }
     return null;
+  }
+
+  /// Auch Konten ohne „E-Mail nutzen“ (Kontoeinstellungen)
+  Account? anyAccount(String id) {
+    for (final a in allAccounts) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  /// „E-Mail nutzen“ ein/aus (aus: nur Kalender und Kontakte), gilt auf allen Geräten und im Webmailer
+  Future<void> setMailUse(Account a, bool use) async {
+    await service.setMailUse(a, use);
+    selection = const InboxSelection();
+    _reload();
   }
 
   Folder? get currentFolder => switch (selection) {
@@ -677,7 +696,8 @@ class AppController extends ChangeNotifier {
   }
 
   void _reloadInner({bool docs = true}) {
-    accounts = _ordered(store.accounts());
+    allAccounts = _ordered(store.accounts());
+    accounts = [for (final a in allAccounts) if (!a.mailOff) a];
     // Quarantäne-Ordner nur mit Pro zeigen
     folders = {for (final a in accounts) a.id: [for (final f in store.folders(a.id)) if (isPro || !f.isQuarantine) f]};
     final sel = selection;
@@ -1573,7 +1593,15 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> removeAccount(String id) async {
+    final email = store.account(id)?.email;
     await service.removeAccount(id);
+    if (email != null) {
+      try {
+        CalendarRepo(this).forgetAccount(email);
+      } catch (_) {
+        // Kalenderliste blendet fremde Konten ohnehin aus
+      }
+    }
     _reload();
   }
 
@@ -2006,7 +2034,7 @@ class AppController extends ChangeNotifier {
     var n = 0;
     try {
       final now = DateTime.now();
-      for (final a in store.accounts()) {
+      for (final a in accounts) {
         final inbox = store.folderByRole(a.id, FolderRole.inbox);
         if (inbox == null) continue;
         for (final m in store.messages(a.id, inbox.path, limit: 5000)) {
@@ -2034,7 +2062,7 @@ class AppController extends ChangeNotifier {
     final blocked = blockedSenders;
     if (only == null && blocked.isEmpty) return 0;
     var n = 0;
-    for (final a in store.accounts()) {
+    for (final a in accounts) {
       if (a.isPop) continue;
       final inbox = store.folderByRole(a.id, FolderRole.inbox);
       final junk = store.folderByRole(a.id, FolderRole.junk);

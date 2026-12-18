@@ -405,9 +405,9 @@ class _ComposerScreenState extends State<ComposerScreen> {
       context: context,
       builder: (ctx) {
         final ctrl = TextEditingController();
-        return AlertDialog(
+        return AlertDialog(actionsAlignment: MainAxisAlignment.center,
           icon: const Icon(Icons.auto_awesome_rounded),
-          title: Text(tr('Antwort vorschlagen')),
+          title: Text(textAlign: TextAlign.center, tr('Antwort vorschlagen')),
           content: TextField(
             controller: ctrl,
             autofocus: true,
@@ -660,8 +660,8 @@ class _ComposerScreenState extends State<ComposerScreen> {
     final ctl = TextEditingController();
     final armored = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Schlüssel hinzufügen')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Schlüssel hinzufügen')),
         content: SizedBox(
           width: 460,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -756,8 +756,8 @@ class _ComposerScreenState extends State<ComposerScreen> {
       if (found.isNotEmpty) {
         final choice = await showDialog<String>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(tr('Meintest du diese Adresse?')),
+          builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+            title: Text(textAlign: TextAlign.center, tr('Meintest du diese Adresse?')),
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               for (final (a, b) in found)
                 Padding(
@@ -796,8 +796,8 @@ class _ComposerScreenState extends State<ComposerScreen> {
     if (_subject.text.trim().isEmpty) {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(tr('Ohne Betreff senden?')),
+        builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+          title: Text(textAlign: TextAlign.center, tr('Ohne Betreff senden?')),
           actions: [DialogActions(children: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
             FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Senden'))),
@@ -816,9 +816,9 @@ class _ComposerScreenState extends State<ComposerScreen> {
       if (kinds.isNotEmpty) {
         final go = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
+          builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
             icon: const Icon(Icons.gpp_maybe_outlined, color: Color(0xFFB4412B)),
-            title: Text(tr('Sensible Daten in dieser Mail')),
+            title: Text(textAlign: TextAlign.center, tr('Sensible Daten in dieser Mail')),
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               for (final k in kinds)
                 Padding(
@@ -984,8 +984,8 @@ class _ComposerScreenState extends State<ComposerScreen> {
               final ctl = TextEditingController(text: s.password);
               final v = await showDialog<String>(
                 context: context,
-                builder: (ctx) => AlertDialog(
-                  title: Text(tr('Passwort')),
+                builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+                  title: Text(textAlign: TextAlign.center, tr('Passwort')),
                   content: TextField(controller: ctl, autofocus: true, autocorrect: false, enableSuggestions: false),
                   actions: [DialogActions(children: [
                     TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
@@ -1103,8 +1103,8 @@ class _ComposerScreenState extends State<ComposerScreen> {
     if (!_isDirty) return true;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Entwurf verwerfen?')),
+      builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
+        title: Text(textAlign: TextAlign.center, tr('Entwurf verwerfen?')),
         actions: [DialogActions(children: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Weiter bearbeiten'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Verwerfen'))),

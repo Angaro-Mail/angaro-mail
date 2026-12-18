@@ -706,8 +706,12 @@ class ContactImport {
 
 /// Doppelte Kontakte: gleiche E-Mail, gleiche Telefonnummer oder gleicher voller Name → eine Gruppe.
 class ContactDuplicates {
+  /// „&#13;“/„&#10;“ aus älteren iCloud-Abgleichen im Webmailer entfernen (gleich wie contact-dupes.ts)
+  static String _clean(String s) =>
+      s.replaceAll(RegExp(r'&#(?:13|x0d)(?![\da-f]);?', caseSensitive: false), '').replaceAll(RegExp(r'&#(?:10|x0a)(?![\da-f]);?', caseSensitive: false), '\n').trim();
+
   static String _phone(String p) {
-    final d = p.replaceAll(RegExp(r'\D'), '');
+    final d = _clean(p).replaceAll(RegExp(r'\D'), '');
     return d.length < 6 ? '' : d.substring(max(0, d.length - 9)); // +43 664 … und 0664 … gleich
   }
 
@@ -731,7 +735,7 @@ class ContactDuplicates {
     for (var i = 0; i < all.length; i++) {
       final c = all[i];
       final keys = {
-        for (final e in c.emails) if (e.trim().isNotEmpty) 'e:${e.trim().toLowerCase()}',
+        for (final e in c.emails) if (_clean(e).isNotEmpty) 'e:${_clean(e).toLowerCase()}',
         for (final p in c.phones) if (_phone(p).isNotEmpty) 'p:${_phone(p)}',
         if (_name(c).isNotEmpty) 'n:${_name(c)}',
       };
@@ -765,7 +769,7 @@ class ContactDuplicates {
     final emails = <String>[], emailLabels = <String>[];
     for (final c in sorted) {
       for (var i = 0; i < c.emails.length; i++) {
-        final e = c.emails[i].trim();
+        final e = _clean(c.emails[i]);
         final at = emails.indexWhere((x) => x.toLowerCase() == e.toLowerCase());
         if (e.isEmpty) continue;
         if (at < 0) {
@@ -780,8 +784,8 @@ class ContactDuplicates {
     final seenPhones = <String>[];
     for (final c in sorted) {
       for (var i = 0; i < c.phones.length; i++) {
-        final p = c.phones[i];
-        final k = _phone(p).isEmpty ? p.trim() : _phone(p);
+        final p = _clean(c.phones[i]);
+        final k = _phone(p).isEmpty ? p : _phone(p);
         if (p.trim().isEmpty) continue;
         final at = seenPhones.indexOf(k);
         if (at < 0) {
