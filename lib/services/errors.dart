@@ -60,5 +60,11 @@ bool isTransientNetworkError(Object e) {
   if (e is OSError) return const {9, 32, 50, 51, 54, 57, 60, 61, 64, 65, 101, 103, 104, 107, 110, 111, 113}.contains(e.errorCode);
   if (e is CloudException) return e.status == 0;
   if (e is MailConnectionException) return e.kind == MailErrorKind.network;
+  // Überwachung (IDLE): Verbindung im Hintergrund vom System getrennt – kommt als StateError/Text
+  // („Bad state: connection lost: SocketException: Bad file descriptor“), verbindet sich von selbst neu
+  if (e is StateError || e is String) {
+    return RegExp(r'connection lost|SocketException|Bad file descriptor|Connection reset|Broken pipe|Connection closed', caseSensitive: false)
+        .hasMatch('$e');
+  }
   return false;
 }

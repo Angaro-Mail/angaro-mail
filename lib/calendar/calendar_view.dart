@@ -53,6 +53,28 @@ String _time(int ms) {
 
 DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 
+/// Termin über mehrere Tage: Beginn am ersten Tag, „…“ dazwischen, Ende am letzten Tag
+/// (sonst stand auf jedem Tag „09:00 – 10:00“, als wären es zwei Termine)
+({String? from, String? to, bool allDay}) _spanOnDay(CalEvent ev, String? day) {
+  if (ev.allDay) return (from: null, to: null, allDay: true);
+  final sd = dayKey(DateTime.fromMillisecondsSinceEpoch(ev.start));
+  final ed = dayKey(DateTime.fromMillisecondsSinceEpoch(ev.end > ev.start ? ev.end - 1 : ev.start));
+  final d = day ?? sd;
+  if (sd == ed) return (from: _time(ev.start), to: _time(ev.end), allDay: false);
+  if (d == sd) return (from: _time(ev.start), to: '…', allDay: false);
+  if (d == ed) return (from: '…', to: _time(ev.end), allDay: false);
+  return (from: null, to: null, allDay: true);
+}
+
+/// Text der kleinen Chips (Monat/Woche): Uhrzeit nur am ersten Tag, „– Ende“ am letzten
+String _chipLabel(CalEvent ev, String? day) {
+  final title = ev.summary.isEmpty ? tr('(ohne Titel)') : ev.summary;
+  final s = _spanOnDay(ev, day);
+  if (s.allDay) return title;
+  if (s.from == '…') return '– ${s.to} $title';
+  return '${s.from} $title';
+}
+
 /// „16. Nov. – 22. Nov. 2026“
 String _weekTitle(DateTime start) {
   final end = _addDays(start, 6);
@@ -341,7 +363,7 @@ class _CalendarViewState extends State<CalendarView> {
       );
 
   /// Aussehen eines Termins im Monat/in der Woche
-  Widget _chipBox(UiEvent e, bool declined, AngaroColors a) => Container(
+  Widget _chipBox(UiEvent e, bool declined, AngaroColors a, [String? day]) => Container(
         margin: const EdgeInsets.only(top: 2),
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
         decoration: BoxDecoration(
@@ -350,7 +372,7 @@ class _CalendarViewState extends State<CalendarView> {
           border: Border(left: BorderSide(color: e.color, width: 3)),
         ),
         child: Text(
-          '${e.ev.allDay ? '' : '${_time(e.ev.start)} '}${e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary}',
+          _chipLabel(e.ev, day),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -732,9 +754,9 @@ class _CalendarViewState extends State<CalendarView> {
         ),
     ];
 
-    Widget chip(UiEvent e) {
+    Widget chip(UiEvent e, [String? day]) {
       final declined = e.mine == 'DECLINED' || e.ev.status == 'CANCELLED';
-      final box = _chipBox(e, declined, a);
+      final box = _chipBox(e, declined, a, day);
       // Ziehen auf einen anderen Tag verschiebt den Termin (gleiche Uhrzeit) – nicht bei Serien und schreibgeschützten
       if (_canMove(e)) {
         return LongPressDraggable<UiEvent>(
@@ -767,7 +789,7 @@ class _CalendarViewState extends State<CalendarView> {
             border: Border(left: BorderSide(color: e.color, width: 3)),
           ),
           child: Text(
-            '${e.ev.allDay ? '' : '${_time(e.ev.start)} '}${e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary}',
+            _chipLabel(e.ev, day),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -812,6 +834,7 @@ class _CalendarViewState extends State<CalendarView> {
         else
           for (final e in list)
             _EventRow(
+                day: _day,
                 e: e,
                 onTap: () => _openSide(() {
                       _selected = e;
@@ -906,7 +929,7 @@ class _CalendarViewState extends State<CalendarView> {
                                       ]),
                                     )
                                   else ...[
-                                    for (final e in list.take(3)) chip(e),
+                                    for (final e in list.take(3)) chip(e, k),
                                     if (list.length > 3) Text('+${list.length - 3}', style: TextStyle(fontSize: 11, color: a.sub)),
                                   ],
                                 ]),
@@ -979,7 +1002,7 @@ class _CalendarViewState extends State<CalendarView> {
                           const SizedBox(height: 6),
                           Expanded(
                             child: ListView(padding: EdgeInsets.zero, children: [
-                              for (final e in byDay[dayKey(d)] ?? const <UiEvent>[]) chip(e),
+                              for (final e in byDay[dayKey(d)] ?? const <UiEvent>[]) chip(e, dayKey(d)),
                             ]),
                           ),
                         ]),
@@ -1010,9 +1033,11 @@ class _CalendarViewState extends State<CalendarView> {
                         _canMove(e)
                             ? LongPressDraggable<UiEvent>(
                                 data: e,
-                                feedback: Material(color: Colors.transparent, child: SizedBox(width: 260, child: _EventRow(e: e, onTap: () {}))),
-                                childWhenDragging: Opacity(opacity: .35, child: _EventRow(e: e, onTap: () {})),
+                                feedback:
+                                    Material(color: Colors.transparent, child: SizedBox(width: 260, child: _EventRow(day: dayKey(d), e: e, onTap: () {}))),
+                                childWhenDragging: Opacity(opacity: .35, child: _EventRow(day: dayKey(d), e: e, onTap: () {})),
                                 child: _EventRow(
+                                    day: dayKey(d),
                                     e: e,
                                     onTap: () => _openSide(() {
                                           _selected = e;
@@ -1021,6 +1046,7 @@ class _CalendarViewState extends State<CalendarView> {
                                         })),
                               )
                             : _EventRow(
+                                day: dayKey(d),
                                 e: e,
                                 onTap: () => _openSide(() {
                                       _selected = e;
@@ -1043,6 +1069,7 @@ class _CalendarViewState extends State<CalendarView> {
           Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(h, style: const TextStyle(color: Color(0xFFB3412E), fontWeight: FontWeight.w600))),
         for (final e in allDay)
           _EventRow(
+              day: _day,
               e: e,
               onTap: () => _openSide(() {
                     _selected = e;
@@ -1051,6 +1078,7 @@ class _CalendarViewState extends State<CalendarView> {
         if (list.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: CalEmptyDay(onAdd: () => _newEvent(_day))),
         for (final e in timed)
           _EventRow(
+              day: _day,
               e: e,
               onTap: () => _openSide(() {
                     _selected = e;
@@ -1075,6 +1103,7 @@ class _CalendarViewState extends State<CalendarView> {
                 CalDayHeader(badge: _badge(k), title: longDay(parseDay(k)), holiday: hol[k], count: (byDay[k] ?? const []).length),
                 for (final e in byDay[k] ?? const <UiEvent>[])
                   _EventRow(
+                      day: k,
                       e: e,
                       onTap: () => _openSide(() {
                             _selected = e;
@@ -1208,7 +1237,7 @@ class _CalendarViewState extends State<CalendarView> {
         Padding(padding: const EdgeInsets.only(top: 4), child: Text(hol, style: const TextStyle(color: Color(0xFFB3412E), fontWeight: FontWeight.w600))),
       const SizedBox(height: 12),
       if (list.isEmpty) Text(tr('Keine Termine.'), style: TextStyle(color: a.sub)),
-      for (final e in list) _EventRow(e: e, onTap: () => refresh(() => _selected = e)),
+      for (final e in list) _EventRow(day: _day, e: e, onTap: () => refresh(() => _selected = e)),
       const SizedBox(height: 12),
       Align(
           alignment: Alignment.centerLeft,
@@ -1235,21 +1264,25 @@ class _CalendarViewState extends State<CalendarView> {
 }
 
 class _EventRow extends StatelessWidget {
-  const _EventRow({required this.e, required this.onTap});
+  const _EventRow({required this.e, required this.onTap, this.day});
 
   final UiEvent e;
+
+  /// Tag, an dem die Zeile steht (für Termine über mehrere Tage)
+  final String? day;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now().millisecondsSinceEpoch;
+    final span = _spanOnDay(e.ev, day);
     return CalEventCard(
       title: e.ev.summary,
       color: e.color,
       onTap: onTap,
-      allDay: e.ev.allDay,
-      from: e.ev.allDay ? null : _time(e.ev.start),
-      to: e.ev.allDay ? null : _time(e.ev.end),
+      allDay: span.allDay,
+      from: span.from,
+      to: span.to,
       location: e.ev.location,
       calendar: e.calName,
       running: !e.ev.allDay && e.ev.start <= now && now < e.ev.end,
