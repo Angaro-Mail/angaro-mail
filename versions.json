@@ -1,25 +1,25 @@
 {
   "ios": {
-    "version": "1.0.58",
-    "build": 331
+    "version": "1.0.59",
+    "build": 332
   },
   "macos": {
-    "version": "1.0.58",
-    "build": 331
+    "version": "1.0.59",
+    "build": 332
   },
   "android": {
-    "version": "1.0.58",
-    "build": 331
+    "version": "1.0.59",
+    "build": 332
   },
   "windows": {
-    "version": "1.0.58",
-    "build": 331
+    "version": "1.0.59",
+    "build": 332
   },
   "linux": {
-    "version": "1.0.58",
-    "build": 331
+    "version": "1.0.59",
+    "build": 332
   },
-  "web": "1.0.606",
+  "web": "1.0.607",
   "cloud": "1.0.166",
   "push": "1.0.43"
 }
