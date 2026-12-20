@@ -528,6 +528,8 @@ class VcfImport {
       // Apple-Gruppen: „item1.TEL…“ + „item1.X-ABLabel:…“ → Bezeichnung des Felds
       final groups = <String, (String, int)>{};
       final abLater = <(String, String)>[];
+      // Apple-Datumsfelder „itemN.X-ABDATE“ – Bezeichnung „Anniversary“ = Jahrestag
+      final dates = <String, String>{};
       for (final raw in card.split('\n')) {
         final i = raw.indexOf(':');
         if (i < 0) continue;
@@ -538,6 +540,10 @@ class VcfImport {
         final name = parts.first.replaceFirst(RegExp(r'^item\d+\.', caseSensitive: false), '').toUpperCase();
         if (name == 'X-ABLABEL') {
           if (grp != null) abLater.add((grp, _esc(value)));
+          continue;
+        }
+        if (grp != null && name == 'X-ABDATE') {
+          dates[grp] = value;
           continue;
         }
         if (grp != null && name == 'EMAIL') groups[grp] = ('e', emails.length);
@@ -599,6 +605,11 @@ class VcfImport {
         }
       }
       for (final (g, v) in abLater) {
+        // Apple-Jahrestag hat Vorrang (bleibt aktuell, wenn er in Apple Kontakte geändert wird)
+        if (dates.containsKey(g) && RegExp(r'^_\$!<Anniversary>!\$_$|^(jahrestag|anniversary)$', caseSensitive: false).hasMatch(v.trim())) {
+          anniversary = _birthday(dates[g]!) ?? anniversary;
+          continue;
+        }
         final f = groups[g];
         if (f == null) continue;
         final lbl = ContactLabels.fromAbLabel(v);
@@ -884,7 +895,7 @@ class ContactDuplicates {
 
 /// vCard 3.0 eines Kontakts schreiben (gleich wie der Webmailer) – z. B. für den QR-Code der Visitenkarte.
 class VcfExport {
-  static String _esc(String s) => s.replaceAll('\\', '\\\\').replaceAll(';', '\;').replaceAll(',', '\\,').replaceAll(RegExp(r'\r?\n'), '\\n');
+  static String _esc(String s) => s.replaceAll('\\', '\\\\').replaceAll(';', '\\;').replaceAll(',', '\\,').replaceAll(RegExp(r'\r?\n'), '\\n');
   static String _two(int n) => n.toString().padLeft(2, '0');
 
   /// [compact]: ohne Notizen, Gruppen und Jahrestag (kleiner QR-Code)
@@ -922,7 +933,13 @@ class VcfExport {
     if (b != null) l.add(b.year != null ? 'BDAY:${b.year}-${_two(b.month)}-${_two(b.day)}' : 'BDAY:--${_two(b.month)}${_two(b.day)}');
     if (!compact) {
       final a = c.anniversary;
-      if (a != null) l.add(a.year != null ? 'ANNIVERSARY:${a.year}-${_two(a.month)}-${_two(a.day)}' : 'ANNIVERSARY:--${_two(a.month)}${_two(a.day)}');
+      // Apple-Schreibweise (vCard 3.0 kennt kein ANNIVERSARY): „itemN.X-ABDATE“ + Bezeichnung „Anniversary“, ohne Jahr 1604
+      if (a != null) {
+        item++;
+        final md = '${_two(a.month)}-${_two(a.day)}';
+        l.add(a.year != null ? 'item$item.X-ABDATE;type=pref:${a.year}-$md' : 'item$item.X-ABDATE;X-APPLE-OMIT-YEAR=1604;type=pref:1604-$md');
+        l.add('item$item.X-ABLabel:_\$!<Anniversary>!\$_');
+      }
       if (c.notes.isNotEmpty) l.add('NOTE:${_esc(c.notes)}');
       if (c.tags.isNotEmpty) l.add('CATEGORIES:${c.tags.map(_esc).join(',')}');
     }

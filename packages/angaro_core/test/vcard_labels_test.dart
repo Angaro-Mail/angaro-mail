@@ -20,4 +20,16 @@ void main() {
     expect(back.phoneLabels, ['iphone', 'watch', 'main', 'other']);
     expect(back.addresses.single.label, 'school');
   });
+
+  test('Jahrestag in Apple-Schreibweise (X-ABDATE + Anniversary), hin und zurück', () {
+    const apple = 'BEGIN:VCARD\r\nVERSION:3.0\r\nN:Berger;Anna;;;\r\nitem1.X-ABDATE;type=pref:2010-06-12\r\n'
+        'item1.X-ABLabel:_\$!<Anniversary>!\$_\r\nitem2.X-ABDATE:2015-03-01\r\nitem2.X-ABLabel:Kennengelernt\r\nEND:VCARD';
+    final a = VcfImport.parse(apple).single.anniversary!;
+    expect([a.day, a.month, a.year], [12, 6, 2010]);
+    final c = Contact(firstName: 'Anna', lastName: 'Berger', anniversary: const Birthday(1, 5));
+    final vcf = VcfExport.write(c);
+    expect(vcf, contains('X-ABDATE;X-APPLE-OMIT-YEAR=1604;type=pref:1604-05-01'));
+    final back = VcfImport.parse(vcf).single.anniversary!;
+    expect([back.day, back.month, back.year], [1, 5, null]);
+  });
 }
