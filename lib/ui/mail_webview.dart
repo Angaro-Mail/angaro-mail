@@ -36,7 +36,7 @@ class MailWebView extends StatefulWidget {
   State<MailWebView> createState() => _MailWebViewState();
 }
 
-class _MailWebViewState extends State<MailWebView> {
+class _MailWebViewState extends State<MailWebView> with WidgetsBindingObserver {
   late final WebViewController _web;
   double _height = 160;
   bool _ready = false;
@@ -51,6 +51,7 @@ class _MailWebViewState extends State<MailWebView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _web = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted);
     // macOS kennt keine undurchsichtige WebView („opaque is not implemented“) – Hintergrund dort per HTML
     if (!Platform.isMacOS) _web.setBackgroundColor(Colors.white);
@@ -86,6 +87,10 @@ class _MailWebViewState extends State<MailWebView> {
           _slow?.cancel();
           if (mounted && !_ready) setState(() => _ready = true);
         },
+        // iOS beendet den WebKit-Prozess im Hintergrund (Speicher) → Mail war nach dem Aufwecken weiß: neu laden
+        onWebResourceError: (e) {
+          if (e.errorType == WebResourceErrorType.webContentProcessTerminated && mounted) _load();
+        },
       ));
     if (!Platform.isMacOS) _web.enableZoom(false);
     // Mac: Scrollrad/Trackpad über der Mail landet in WebKit (so hoch wie die Mail, scrollt also nicht) und
@@ -120,8 +125,24 @@ class _MailWebViewState extends State<MailWebView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _slow?.cancel();
     super.dispose();
+  }
+
+  /// Nach dem Aufwecken prüfen, ob die Seite noch lebt (WebKit meldet den beendeten Prozess nicht immer) – sonst neu laden
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || Platform.isMacOS) return;
+    Future<void>.delayed(const Duration(milliseconds: 300), () async {
+      if (!mounted) return;
+      try {
+        final r = await _web.runJavaScriptReturningResult('document.body ? document.body.childElementCount : 0').timeout(const Duration(seconds: 2));
+        if ((num.tryParse('$r') ?? 0) == 0 && mounted) _load();
+      } catch (_) {
+        if (mounted) _load();
+      }
+    });
   }
 
   void _load() {
@@ -131,8 +152,10 @@ class _MailWebViewState extends State<MailWebView> {
     _slow = Timer(const Duration(seconds: 6), () {
       if (mounted && !_ready) setState(() => _ready = true);
     });
+    // DOCTYPE/XML-Kopf mitten im Dokument (z. B. Mails von mailbox.org) entfernen – gehört nicht in unseren <body>
+    final html = widget.html.replaceAll(RegExp(r'<!DOCTYPE[^>]*>|<\?xml[^>]*\?>', caseSensitive: false), '');
     _web.loadHtmlString(
-        _document(widget.html, allowRemote: widget.allowRemote, nonce: _nonce(), link: _link ?? '#9a6b22'));
+        _document(html, allowRemote: widget.allowRemote, nonce: _nonce(), link: _link ?? '#9a6b22'));
   }
 
   static String _nonce() => base64Url.encode(List.generate(18, (_) => _rnd.nextInt(256))).replaceAll('=', '');
