@@ -156,10 +156,12 @@ class Contact {
   String emailLabel(int i) => i < emailLabels.length ? emailLabels[i] : '';
   String phoneLabel(int i) => i < phoneLabels.length ? phoneLabels[i] : '';
 
-  /// Gehört zu den Geburtstagen statt zu den Kontakten: ausdrücklich so gespeichert – oder nur
-  /// Name + Geburtstag ohne Adresse, Telefon und Firma (ältere Einträge).
+  /// Nur Geburtstagsliste, nicht in den Kontakten: automatisch, wenn außer Name (und Gruppen) nur der Geburtstag
+  /// eingetragen ist (Wunsch des Inhabers, Dezember 2026). Mit weiteren Angaben in beiden Listen, ohne Geburtstag nur Kontakte.
+  /// Das gespeicherte Feld [birthdayOnly] zählt nicht mehr.
   bool get isBirthdayOnly =>
-      birthday != null && (birthdayOnly || (emails.isEmpty && phones.isEmpty && company.trim().isEmpty && addresses.isEmpty));
+      onlyNameAndBirthday(birthday: birthday, emails: emails, phones: phones, company: company, notes: notes, photo: photo, addresses: addresses) &&
+      position.trim().isEmpty && department.trim().isEmpty;
 
   /// Nur Name und Geburtstag eingegeben → eindeutig ein Geburtstag
   static bool onlyNameAndBirthday({required Birthday? birthday, required List<String> emails, required List<String> phones,

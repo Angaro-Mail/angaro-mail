@@ -177,7 +177,8 @@ class _ContactsScreenState extends State<ContactsScreen> {
     String key(Contact x) => (byFirst ? (x.firstName.isNotEmpty ? x.firstName : x.displayName) : x.sortKey).toLowerCase();
     final groups = <String>{for (final x in c.contacts) ...x.tags}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     if (_group.isNotEmpty && !groups.contains(_group)) _group = '';
-    final list = c.contacts.where((x) => hit(x) && (_group.isEmpty || x.tags.contains(_group))).toList();
+    // Kontakte-Liste ohne reine Geburtstagseinträge (nur Name + Geburtstag)
+    final list = c.contacts.where((x) => !x.isBirthdayOnly && hit(x) && (_group.isEmpty || x.tags.contains(_group))).toList();
     if (byFirst) list.sort((a, b) => key(a).compareTo(key(b)));
     final allBirthdays = Birthdays.upcoming(c.contacts.where(hit), days: 366);
     final favorites = list.where((x) => x.favorite).toList();
@@ -575,30 +576,9 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
     final (phones, phoneLabels) = _values(_phones);
     final addresses = [for (final a in _addresses) if (!a.value.isEmpty) a.value];
     final company = _company.text.trim(), notes = _notes.text.trim();
-    // Nur Name + Geburtstag → eindeutig ein Geburtstag. Mit weiteren Angaben fragen –
-    // bei neuen Einträgen und wenn der Geburtstag gerade erst dazukam.
-    var birthdayOnly = false;
-    if (_birthday != null) {
-      if (Contact.onlyNameAndBirthday(birthday: _birthday, emails: emails, phones: phones, company: company, notes: notes, photo: _photo, addresses: addresses)) {
-        birthdayOnly = true;
-      } else if (widget.contact == null || widget.contact!.birthday == null) {
-        final r = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(actionsAlignment: MainAxisAlignment.center,
-            title: Text(textAlign: TextAlign.center, tr('Wie speichern?')),
-            content: Text(tr('Als Kontakt erscheint der Eintrag unter „Kontakte“ und bei Mails. Als Geburtstag nur unter „Geburtstage“ – zur Erinnerung.')),
-            actions: [DialogActions(children: [
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Nur als Geburtstag'))),
-              FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Als Kontakt'))),
-            ])],
-          ),
-        );
-        if (r == null) return;
-        birthdayOnly = r;
-      } else {
-        birthdayOnly = widget.contact!.birthdayOnly;
-      }
-    }
+    // Nur Name + Geburtstag → nur Geburtstagsliste; mit weiteren Angaben in beiden Listen – automatisch, ohne Rückfrage
+    final birthdayOnly = Contact.onlyNameAndBirthday(birthday: _birthday, emails: emails, phones: phones, company: company, notes: notes, photo: _photo, addresses: addresses) &&
+        _position.text.trim().isEmpty && _department.text.trim().isEmpty;
     if (!mounted) return;
     data.saveContact(Contact(
       id: base.id,
@@ -1391,7 +1371,7 @@ class MyCardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
     final a = AngaroColors.of(context);
-    final list = c.contacts.where((x) => !x.birthdayOnly || x.id == c.data.myCardId).toList()..sort((x, y) => displayNameOf(x).toLowerCase().compareTo(displayNameOf(y).toLowerCase()));
+    final list = c.contacts.where((x) => !x.isBirthdayOnly || x.id == c.data.myCardId).toList()..sort((x, y) => displayNameOf(x).toLowerCase().compareTo(displayNameOf(y).toLowerCase()));
     final me = list.where((x) => x.id == c.data.myCardId).firstOrNull;
     return AngaroBackdrop(
         child: Scaffold(
