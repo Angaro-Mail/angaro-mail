@@ -1745,4 +1745,5 @@ const itTexts = <String, String>{
   'Abgelegt bei {name}': 'Archiviata in {name}',
   'Schule': 'Scuola',
   'Arbeit': 'Lavoro',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'La sincronizzazione avviene mentre Angaro è aperto, nel browser o nell’app.',
 };

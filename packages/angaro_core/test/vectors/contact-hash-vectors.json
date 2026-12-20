@@ -1,0 +1,93 @@
+[
+  {
+    "contact": {
+      "id": "a",
+      "firstName": "Anna",
+      "lastName": "Berger",
+      "company": "",
+      "emails": [
+        "anna@example.at"
+      ],
+      "phones": [],
+      "birthday": null,
+      "notes": "",
+      "favorite": false,
+      "modifiedAt": 1
+    },
+    "hash": "2:2n4ozh"
+  },
+  {
+    "contact": {
+      "id": "b",
+      "firstName": "Jürgen",
+      "lastName": "Öztürk-Łukasz",
+      "company": "Firma; mit, Zeichen",
+      "department": "Einkauf",
+      "position": "Leitung",
+      "emails": [
+        "j@example.at",
+        "k@example.at"
+      ],
+      "emailLabels": [
+        "work"
+      ],
+      "phones": [
+        "+43 660 123",
+        "0463 1"
+      ],
+      "phoneLabels": [
+        "iphone",
+        "Eigene Nummer"
+      ],
+      "addresses": [
+        {
+          "label": "home",
+          "street": "Hauptplatz 1",
+          "zip": "9500",
+          "city": "Villach",
+          "region": "Kärnten",
+          "country": "Österreich"
+        }
+      ],
+      "birthday": {
+        "day": 3,
+        "month": 4,
+        "year": 1980
+      },
+      "anniversary": {
+        "day": 1,
+        "month": 5,
+        "year": null
+      },
+      "notes": "Zeile 1\nZeile \"2\" \\ Ende\t✓ 😀",
+      "tags": [
+        "Familie",
+        "Freunde"
+      ],
+      "favorite": true,
+      "modifiedAt": 2
+    },
+    "hash": "2:1s7rmgu"
+  },
+  {
+    "contact": {
+      "id": "c",
+      "firstName": "",
+      "lastName": "",
+      "company": "Nur Firma",
+      "emails": [],
+      "phones": [
+        "1"
+      ],
+      "birthday": {
+        "day": 29,
+        "month": 2,
+        "year": null
+      },
+      "notes": "",
+      "favorite": false,
+      "modifiedAt": 3
+    },
+    "hash": "2:ch9e8m"
+  }
+]

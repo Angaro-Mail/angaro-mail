@@ -1745,4 +1745,5 @@ const trTexts = <String, String>{
   'Abgelegt bei {name}': '{name} kişisine kaydedildi',
   'Schule': 'Okul',
   'Arbeit': 'İş',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Eşitleme, Angaro açıkken çalışır – tarayıcıda veya uygulamada.',
 };

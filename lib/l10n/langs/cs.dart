@@ -1745,4 +1745,5 @@ const csTexts = <String, String>{
   'Abgelegt bei {name}': 'Uloženo u {name}',
   'Schule': 'Škola',
   'Arbeit': 'Práce',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synchronizace probíhá, dokud je Angaro otevřené – v prohlížeči nebo v aplikaci.',
 };

@@ -1745,4 +1745,5 @@ const en = <String, String>{
   'Abgelegt bei {name}': 'Logged to {name}',
   'Schule': 'School',
   'Arbeit': 'Work',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Syncing runs while Angaro is open – in the browser or in the app.',
 };

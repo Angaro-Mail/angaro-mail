@@ -1745,4 +1745,5 @@ const ptTexts = <String, String>{
   'Abgelegt bei {name}': 'Guardado em {name}',
   'Schule': 'Escola',
   'Arbeit': 'Trabalho',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'A sincronização ocorre enquanto o Angaro está aberto, no navegador ou na app.',
 };

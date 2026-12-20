@@ -1745,4 +1745,5 @@ const esTexts = <String, String>{
   'Abgelegt bei {name}': 'Guardado en {name}',
   'Schule': 'Escuela',
   'Arbeit': 'Trabajo',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'La sincronización se realiza mientras Angaro está abierto, en el navegador o en la app.',
 };

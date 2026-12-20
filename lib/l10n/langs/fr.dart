@@ -1745,4 +1745,5 @@ const frTexts = <String, String>{
   'Abgelegt bei {name}': 'Classé dans {name}',
   'Schule': 'École',
   'Arbeit': 'Travail',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'La synchronisation s’effectue tant qu’Angaro est ouvert, dans le navigateur ou dans l’app.',
 };

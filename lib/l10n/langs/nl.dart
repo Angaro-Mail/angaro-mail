@@ -1745,4 +1745,5 @@ const nlTexts = <String, String>{
   'Abgelegt bei {name}': 'Vastgelegd bij {name}',
   'Schule': 'School',
   'Arbeit': 'Werk',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'De synchronisatie loopt zolang Angaro geopend is – in de browser of in de app.',
 };

@@ -1745,4 +1745,5 @@ const svTexts = <String, String>{
   'Abgelegt bei {name}': 'Sparat hos {name}',
   'Schule': 'Skola',
   'Arbeit': 'Arbete',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synkroniseringen körs medan Angaro är öppet – i webbläsaren eller i appen.',
 };

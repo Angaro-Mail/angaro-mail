@@ -1745,4 +1745,5 @@ const plTexts = <String, String>{
   'Abgelegt bei {name}': 'Zapisano u: {name}',
   'Schule': 'Szkoła',
   'Arbeit': 'Praca',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synchronizacja działa, gdy Angaro jest otwarte – w przeglądarce lub w aplikacji.',
 };

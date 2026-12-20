@@ -1,5 +1,5 @@
 // Kontokarte „Nutzen für“ (Kontoeinstellungen): E-Mail, Kalender und Kontakte je Konto – gleich wie der
-// Webmailer (components/webmail/AccountUses.tsx). Der Kontaktabgleich selbst läuft im Webmailer.
+// Webmailer (components/webmail/AccountUses.tsx). Kontaktabgleich: ContactSync (angaro_core), AppController.syncContacts.
 import 'package:angaro_core/angaro_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,7 +68,7 @@ class _AccountUsesCardState extends State<AccountUsesCard> {
     }
     setState(() => _busy = 'contacts');
     try {
-      // Adressbuch suchen; der Abgleich selbst läuft im Webmailer (CardDAV)
+      // Adressbuch suchen, danach gleich abgleichen (CardDAV über angaro.io)
       final r = await c.cloud.webCal('books', a.email);
       final books = [for (final b in (r['books'] as List? ?? const [])) (b as Map).cast<String, Object?>()];
       if (books.isEmpty) {
@@ -78,10 +78,28 @@ class _AccountUsesCardState extends State<AccountUsesCard> {
       c.setSettingsDoc('contact_sync', {
         'on': true, 'account': a.email, 'book': books.first['href'], 'bookName': books.first['name'] ?? '', 'lastSync': 0,
       });
+      await _syncNow(c);
     } catch (e) {
       if (mounted) setState(() => _ctErr = friendlyError(e));
     } finally {
       if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  String? _ctDone;
+
+  Future<void> _syncNow(AppController c) async {
+    setState(() {
+      _ctErr = null;
+      _ctDone = null;
+    });
+    try {
+      final r = await c.syncContacts(force: true);
+      if (mounted && r != null) {
+        setState(() => _ctDone = tr('{a} übernommen, {b} hochgeladen, {c} gelöscht', {'a': r.fromBook, 'b': r.toBook, 'c': r.removed}));
+      }
+    } catch (e) {
+      if (mounted) setState(() => _ctErr = friendlyError(e));
     }
   }
 
@@ -211,10 +229,31 @@ class _AccountUsesCardState extends State<AccountUsesCard> {
             if (contactsOn) ...[
               Text('${tr('Adressbuch')}: ${sync['bookName'] ?? ''}', style: TextStyle(color: k.text, fontSize: 14)),
               const SizedBox(height: 4),
-              Text(tr('Der Abgleich läuft, während der Webmailer (angaro.io) geöffnet ist.'), style: TextStyle(color: k.sub, fontSize: 13)),
+              Text(tr('Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.'), style: TextStyle(color: k.sub, fontSize: 13)),
+              if (sync['lastSync'] is num && (sync['lastSync'] as num) > 0)
+                Text(tr('Zuletzt abgeglichen: {v}', {'v': _when(DateTime.fromMillisecondsSinceEpoch((sync['lastSync'] as num).toInt()))}),
+                    style: TextStyle(color: k.sub, fontSize: 13)),
+              if (_ctDone != null) Text(_ctDone!, style: TextStyle(color: k.text, fontSize: 13)),
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: PillButton(
+                  label: tr('Jetzt abgleichen'),
+                  icon: Icons.sync_rounded,
+                  small: true,
+                  onPressed: idle && !c.contactSyncBusy ? () => _syncNow(c) : null,
+                ),
+              ),
             ],
           ]),
       ]),
     );
+  }
+
+  static String _when(DateTime t) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final now = DateTime.now();
+    final time = '${two(t.hour)}:${two(t.minute)}';
+    return t.year == now.year && t.month == now.month && t.day == now.day ? time : '${t.day}.${t.month}. $time';
   }
 }

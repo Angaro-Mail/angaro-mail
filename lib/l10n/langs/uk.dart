@@ -1745,4 +1745,5 @@ const ukTexts = <String, String>{
   'Abgelegt bei {name}': 'Збережено в {name}',
   'Schule': 'Школа',
   'Arbeit': 'Робота',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Синхронізація працює, поки Angaro відкрито – у браузері або в застосунку.',
 };

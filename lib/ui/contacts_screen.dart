@@ -22,6 +22,7 @@ import 'kit.dart';
 import 'style.dart';
 import '../l10n/dates.dart';
 import '../l10n/tr.dart';
+import '../services/errors.dart';
 import 'dialog_actions.dart';
 import 'wheel_picker.dart';
 import 'message_view.dart' show mailRoute;
@@ -189,6 +190,27 @@ class _ContactsScreenState extends State<ContactsScreen> {
         automaticallyImplyLeading: !widget.embedded,
         title: Text(tr('Kontakte')),
         actions: [
+          // Mit dem Adressbuch des Mail-Kontos abgleichen (nur wenn in den Kontoeinstellungen eingeschaltet)
+          if (c.settingsDoc('contact_sync')['on'] == true)
+            IconButton(
+              tooltip: tr('Mit Mail-Konto abgleichen'),
+              icon: c.contactSyncBusy
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.sync_rounded),
+              onPressed: c.contactSyncBusy
+                  ? null
+                  : () async {
+                      final m = ScaffoldMessenger.of(context);
+                      try {
+                        final r = await c.syncContacts(force: true);
+                        if (r != null) {
+                          m.showSnackBar(SnackBar(content: Text(tr('{a} übernommen, {b} hochgeladen, {c} gelöscht', {'a': r.fromBook, 'b': r.toBook, 'c': r.removed}))));
+                        }
+                      } catch (e) {
+                        m.showSnackBar(SnackBar(content: Text(friendlyError(e))));
+                      }
+                    },
+            ),
           // Eigene digitale Visitenkarte (QR-Code)
           IconButton(
             tooltip: tr('Meine Visitenkarte'),

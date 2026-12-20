@@ -14,6 +14,7 @@ export 'src/cloud/push_crypto.dart';
 export 'src/cloud/shared_avatars.dart';
 export 'src/connection.dart';
 export 'src/contacts.dart';
+export 'src/contact_sync.dart';
 export 'src/error_codes.dart';
 export 'src/protect_stats.dart';
 export 'src/chapar.dart';

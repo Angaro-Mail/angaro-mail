@@ -1346,6 +1346,7 @@ class AppController extends ChangeNotifier {
       unawaited(_reconcileScheduled().catchError((_) {}));
       unawaited(cloud.reportProtect().catchError((_) {}));
       unawaited(loadChapar());
+      unawaited(syncContacts());
       // Pro-Status kann sich geändert haben
       _applyFocus();
       _scheduleCommitments();
@@ -1817,6 +1818,37 @@ class AppController extends ChangeNotifier {
   void setSettingsDoc(String id, Map<String, Object?> data) {
     store.putDoc('settings', id, data);
     notifyListeners();
+  }
+
+  /// Kontakte mit dem Adressbuch des Mail-Kontos abgleichen (CardDAV über angaro.io, gleich wie im Webmailer).
+  /// Automatisch nach dem Cloud-Abgleich höchstens alle 15 Minuten, [force] = „Jetzt abgleichen“ (Fehler werden dann geworfen).
+  bool contactSyncBusy = false;
+  Future<({int fromBook, int toBook, int removed})?> syncContacts({bool force = false}) async {
+    final cfg = settingsDoc('contact_sync');
+    final email = '${cfg['account'] ?? ''}';
+    if (cfg['on'] != true || email.isEmpty || '${cfg['book'] ?? ''}'.isEmpty || !cloud.isSignedIn) return null;
+    if (!allAccounts.any((a) => a.email.toLowerCase() == email.toLowerCase())) return null;
+    final last = cfg['lastSync'] is num ? (cfg['lastSync'] as num).toInt() : 0;
+    if (!force && DateTime.now().millisecondsSinceEpoch - last < const Duration(minutes: 15).inMilliseconds) return null;
+    contactSyncBusy = true;
+    notifyListeners();
+    try {
+      final r = await ContactSync.run(
+        store: store,
+        cfg: cfg,
+        cal: (action, body) => cloud.webCal(action, email, body),
+        saveCfg: (v) => store.putDoc('settings', 'contact_sync', v),
+      );
+      // Änderungen gleich in die Cloud (Webmailer und andere Geräte)
+      unawaited(cloud.sync().catchError((_) {}));
+      return r;
+    } catch (e) {
+      if (force) rethrow;
+      return null;
+    } finally {
+      contactSyncBusy = false;
+      notifyListeners();
+    }
   }
 
   /// Externe Bilder sofort laden (Tracking-Schutz aus)

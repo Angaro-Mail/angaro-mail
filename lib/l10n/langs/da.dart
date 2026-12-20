@@ -1745,4 +1745,5 @@ const daTexts = <String, String>{
   'Abgelegt bei {name}': 'Gemt hos {name}',
   'Schule': 'Skole',
   'Arbeit': 'Arbejde',
+  'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synkroniseringen kører, mens Angaro er åben – i browseren eller i appen.',
 };
