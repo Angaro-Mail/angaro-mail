@@ -1743,4 +1743,6 @@ const plTexts = <String, String>{
   'Termin · ganztägig': 'Wydarzenie · cały dzień',
   'Zum Kontakt ablegen': 'Zapisz u kontaktu',
   'Abgelegt bei {name}': 'Zapisano u: {name}',
+  'Schule': 'Szkoła',
+  'Arbeit': 'Praca',
 };

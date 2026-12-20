@@ -6,28 +6,49 @@ import 'dart:typed_data';
 /// alles andere ist eine eigene Bezeichnung und erscheint wie eingegeben.
 class ContactLabels {
   ContactLabels._();
-  static const email = ['home', 'work', 'company', 'other'];
-  static const phone = ['mobile', 'home', 'work', 'company', 'fax', 'other'];
-  static const address = ['home', 'work', 'other'];
+  static const email = ['home', 'work', 'school', 'icloud', 'other'];
+  static const phone = ['mobile', 'iphone', 'watch', 'home', 'work', 'school', 'main', 'other'];
+  static const address = ['home', 'work', 'school', 'other'];
 
   /// vCard-TYPE → Schlüssel
   static String fromVcf(String params, {bool phone = false}) {
     final p = params.toUpperCase();
     if (phone && p.contains('FAX')) return 'fax';
+    if (phone && p.contains('IPHONE')) return 'iphone';
     if (phone && (p.contains('CELL') || p.contains('MOBILE'))) return 'mobile';
+    if (phone && p.contains('MAIN')) return 'main';
     if (p.contains('WORK')) return 'work';
     if (p.contains('HOME')) return 'home';
     return '';
   }
 
-  /// Schlüssel → vCard-TYPE (eigene Bezeichnungen als X-ABLabel bleiben außen vor)
+  /// Schlüssel → vCard-TYPE (nur Standardtypen; andere Bezeichnungen gehen als X-ABLabel, siehe [abLabel])
   static String toVcf(String label, {bool phone = false}) => switch (label) {
         'home' => 'HOME',
         'work' || 'company' => 'WORK',
         'mobile' => 'CELL',
         'fax' => 'FAX',
+        'iphone' when phone => 'IPHONE',
+        'main' when phone => 'MAIN',
         _ => phone ? 'VOICE' : 'INTERNET',
       };
+
+  /// Bezeichnung → X-ABLabel (Apple-Schreibweise) für alles, was kein Standardtyp ist – gleich wie web/lib/vcard.ts
+  static String abLabel(String l) {
+    if (l.isEmpty) return '';
+    const fixed = {'other': r'_$!<Other>!$_', 'school': r'_$!<School>!$_', 'icloud': 'iCloud', 'watch': 'Apple Watch'};
+    if (fixed.containsKey(l)) return fixed[l]!;
+    return const ['home', 'work', 'company', 'mobile', 'fax', 'iphone', 'main'].contains(l) ? '' : l;
+  }
+
+  /// X-ABLabel → Bezeichnung
+  static String fromAbLabel(String v) {
+    final m = RegExp(r'^_\$!<(.+)>!\$_$').firstMatch(v.trim());
+    final k = (m != null ? m.group(1)! : v).trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    const map = {'other': 'other', 'school': 'school', 'icloud': 'icloud', 'applewatch': 'watch', 'watch': 'watch', 'home': 'home', 'work': 'work', 'mobile': 'mobile', 'iphone': 'iphone', 'main': 'main'};
+    final t = v.trim();
+    return map[k] ?? (t.length > 30 ? t.substring(0, 30) : t);
+  }
 }
 
 /// Postadresse (privat, Firma …)
@@ -502,13 +523,24 @@ class VcfImport {
       final addresses = <PostalAddress>[];
       Birthday? birthday, anniversary;
       String? photo;
+      // Apple-Gruppen: „item1.TEL…“ + „item1.X-ABLabel:…“ → Bezeichnung des Felds
+      final groups = <String, (String, int)>{};
+      final abLater = <(String, String)>[];
       for (final raw in card.split('\n')) {
         final i = raw.indexOf(':');
         if (i < 0) continue;
         final head = raw.substring(0, i);
         var value = raw.substring(i + 1).trim();
         final parts = head.split(';');
+        final grp = RegExp(r'^(item\d+)\.', caseSensitive: false).firstMatch(parts.first)?.group(1)?.toLowerCase();
         final name = parts.first.replaceFirst(RegExp(r'^item\d+\.', caseSensitive: false), '').toUpperCase();
+        if (name == 'X-ABLABEL') {
+          if (grp != null) abLater.add((grp, _esc(value)));
+          continue;
+        }
+        if (grp != null && name == 'EMAIL') groups[grp] = ('e', emails.length);
+        if (grp != null && name == 'TEL') groups[grp] = ('t', phones.length);
+        if (grp != null && name == 'ADR') groups[grp] = ('a', addresses.length);
         final params = parts.skip(1).join(';').toUpperCase();
         if (params.contains('ENCODING=QUOTED-PRINTABLE')) value = _qp(value);
         switch (name) {
@@ -562,6 +594,17 @@ class VcfImport {
               final type = params.contains('PNG') ? 'png' : 'jpeg';
               photo = 'data:image/$type;base64,${value.replaceAll(RegExp(r'\s'), '')}';
             }
+        }
+      }
+      for (final (g, v) in abLater) {
+        final f = groups[g];
+        if (f == null) continue;
+        final lbl = ContactLabels.fromAbLabel(v);
+        if (f.$1 == 'e' && f.$2 < emailLabels.length) emailLabels[f.$2] = lbl;
+        if (f.$1 == 't' && f.$2 < phoneLabels.length) phoneLabels[f.$2] = lbl;
+        if (f.$1 == 'a' && f.$2 < addresses.length) {
+          final a = addresses[f.$2];
+          addresses[f.$2] = PostalAddress(label: lbl, street: a.street, zip: a.zip, city: a.city, region: a.region, country: a.country);
         }
       }
       if (first.isEmpty && last.isEmpty && fn.isNotEmpty) {
@@ -848,15 +891,30 @@ class VcfExport {
     final l = <String>['BEGIN:VCARD', 'VERSION:3.0', 'UID:${c.id}', 'N:${_esc(c.lastName)};${_esc(c.firstName)};;;', 'FN:${_esc(fn)}'];
     if (c.company.isNotEmpty || c.department.isNotEmpty) l.add('ORG:${_esc(c.company)}${c.department.isNotEmpty ? ';${_esc(c.department)}' : ''}');
     if (c.position.isNotEmpty) l.add('TITLE:${_esc(c.position)}');
+    // Standard-Bezeichnungen als TYPE, alle anderen als Apple-Gruppe „itemN.…“ + X-ABLabel (gleich wie web/lib/vcard.ts)
+    var item = 0;
+    void field(String prop, String types, String value, String label) {
+      final ab = ContactLabels.abLabel(label);
+      final t = types.isNotEmpty ? ';TYPE=$types' : '';
+      if (ab.isEmpty) {
+        l.add('$prop$t:$value');
+        return;
+      }
+      item++;
+      l.add('item$item.$prop$t:$value');
+      l.add('item$item.X-ABLabel:${_esc(ab)}');
+    }
+
     for (var i = 0; i < c.emails.length; i++) {
       final t = ContactLabels.toVcf(c.emailLabel(i));
-      l.add('EMAIL;TYPE=INTERNET${t != 'INTERNET' ? ',$t' : ''}${i == 0 ? ',PREF' : ''}:${c.emails[i]}');
+      field('EMAIL', ['INTERNET', if (t != 'INTERNET') t, if (i == 0) 'PREF'].join(','), c.emails[i], c.emailLabel(i));
     }
     for (var i = 0; i < c.phones.length; i++) {
-      l.add('TEL;TYPE=${ContactLabels.toVcf(c.phoneLabel(i), phone: true)}:${_esc(c.phones[i])}');
+      field('TEL', ContactLabels.toVcf(c.phoneLabel(i), phone: true), _esc(c.phones[i]), c.phoneLabel(i));
     }
     for (final a in c.addresses) {
-      l.add('ADR;TYPE=${a.label == 'work' ? 'WORK' : a.label == 'home' ? 'HOME' : 'OTHER'}:;;${_esc(a.street)};${_esc(a.city)};${_esc(a.region)};${_esc(a.zip)};${_esc(a.country)}');
+      final t = a.label == 'work' ? 'WORK' : a.label == 'home' ? 'HOME' : '';
+      field('ADR', t, ';;${_esc(a.street)};${_esc(a.city)};${_esc(a.region)};${_esc(a.zip)};${_esc(a.country)}', a.label);
     }
     final b = c.birthday;
     if (b != null) l.add(b.year != null ? 'BDAY:${b.year}-${_two(b.month)}-${_two(b.day)}' : 'BDAY:--${_two(b.month)}${_two(b.day)}');

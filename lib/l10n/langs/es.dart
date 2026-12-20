@@ -1743,4 +1743,6 @@ const esTexts = <String, String>{
   'Termin · ganztägig': 'Evento · todo el día',
   'Zum Kontakt ablegen': 'Guardar en el contacto',
   'Abgelegt bei {name}': 'Guardado en {name}',
+  'Schule': 'Escuela',
+  'Arbeit': 'Trabajo',
 };

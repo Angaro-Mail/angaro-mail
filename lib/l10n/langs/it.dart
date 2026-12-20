@@ -1743,4 +1743,6 @@ const itTexts = <String, String>{
   'Termin · ganztägig': 'Evento · tutto il giorno',
   'Zum Kontakt ablegen': 'Archivia nel contatto',
   'Abgelegt bei {name}': 'Archiviata in {name}',
+  'Schule': 'Scuola',
+  'Arbeit': 'Lavoro',
 };

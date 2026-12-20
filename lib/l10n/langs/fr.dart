@@ -1743,4 +1743,6 @@ const frTexts = <String, String>{
   'Termin · ganztägig': 'Événement · toute la journée',
   'Zum Kontakt ablegen': 'Classer dans le contact',
   'Abgelegt bei {name}': 'Classé dans {name}',
+  'Schule': 'École',
+  'Arbeit': 'Travail',
 };

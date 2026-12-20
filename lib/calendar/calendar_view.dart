@@ -53,26 +53,28 @@ String _time(int ms) {
 
 DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 
-/// Termin über mehrere Tage: Beginn am ersten Tag, „…“ dazwischen, Ende am letzten Tag
-/// (sonst stand auf jedem Tag „09:00 – 10:00“, als wären es zwei Termine)
+/// Termin über mehrere Tage: an jedem Tag der ganze Zeitraum (Beginn mit Datum, wenn er nicht an diesem Tag liegt;
+/// Ende immer mit Datum) – sonst stand auf jedem Tag „09:00 – 10:00“, als wären es zwei Termine
 ({String? from, String? to, bool allDay}) _spanOnDay(CalEvent ev, String? day) {
   if (ev.allDay) return (from: null, to: null, allDay: true);
   final sd = dayKey(DateTime.fromMillisecondsSinceEpoch(ev.start));
   final ed = dayKey(DateTime.fromMillisecondsSinceEpoch(ev.end > ev.start ? ev.end - 1 : ev.start));
-  final d = day ?? sd;
   if (sd == ed) return (from: _time(ev.start), to: _time(ev.end), allDay: false);
-  if (d == sd) return (from: _time(ev.start), to: '…', allDay: false);
-  if (d == ed) return (from: '…', to: _time(ev.end), allDay: false);
-  return (from: null, to: null, allDay: true);
+  String date(int ms) { final d = DateTime.fromMillisecondsSinceEpoch(ms); return '${d.day}.${d.month}.'; }
+  final from = (day ?? sd) == sd ? _time(ev.start) : '${date(ev.start)} ${_time(ev.start)}';
+  return (from: from, to: '${date(ev.end)} ${_time(ev.end)}', allDay: false);
 }
 
 /// Text der kleinen Chips (Monat/Woche): Uhrzeit nur am ersten Tag, „– Ende“ am letzten
 String _chipLabel(CalEvent ev, String? day) {
   final title = ev.summary.isEmpty ? tr('(ohne Titel)') : ev.summary;
-  final s = _spanOnDay(ev, day);
-  if (s.allDay) return title;
-  if (s.from == '…') return '– ${s.to} $title';
-  return '${s.from} $title';
+  if (ev.allDay) return title;
+  final sd = dayKey(DateTime.fromMillisecondsSinceEpoch(ev.start));
+  final ed = dayKey(DateTime.fromMillisecondsSinceEpoch(ev.end > ev.start ? ev.end - 1 : ev.start));
+  final d = day ?? sd;
+  if (sd == ed || d == sd) return '${_time(ev.start)} $title';
+  if (d == ed) return '– ${_time(ev.end)} $title';
+  return title;
 }
 
 /// „16. Nov. – 22. Nov. 2026“

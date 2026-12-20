@@ -1743,4 +1743,6 @@ const csTexts = <String, String>{
   'Termin · ganztägig': 'Událost · celý den',
   'Zum Kontakt ablegen': 'Uložit ke kontaktu',
   'Abgelegt bei {name}': 'Uloženo u {name}',
+  'Schule': 'Škola',
+  'Arbeit': 'Práce',
 };

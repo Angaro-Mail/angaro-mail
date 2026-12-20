@@ -1743,4 +1743,6 @@ const daTexts = <String, String>{
   'Termin · ganztägig': 'Begivenhed · hele dagen',
   'Zum Kontakt ablegen': 'Gem hos kontakt',
   'Abgelegt bei {name}': 'Gemt hos {name}',
+  'Schule': 'Skole',
+  'Arbeit': 'Arbejde',
 };

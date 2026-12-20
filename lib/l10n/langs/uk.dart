@@ -1743,4 +1743,6 @@ const ukTexts = <String, String>{
   'Termin · ganztägig': 'Подія · весь день',
   'Zum Kontakt ablegen': 'Зберегти в контакті',
   'Abgelegt bei {name}': 'Збережено в {name}',
+  'Schule': 'Школа',
+  'Arbeit': 'Робота',
 };

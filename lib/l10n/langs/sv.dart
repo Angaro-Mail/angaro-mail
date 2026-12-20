@@ -1743,4 +1743,6 @@ const svTexts = <String, String>{
   'Termin · ganztägig': 'Händelse · heldag',
   'Zum Kontakt ablegen': 'Spara hos kontakt',
   'Abgelegt bei {name}': 'Sparat hos {name}',
+  'Schule': 'Skola',
+  'Arbeit': 'Arbete',
 };

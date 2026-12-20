@@ -1743,4 +1743,6 @@ const nlTexts = <String, String>{
   'Termin · ganztägig': 'Afspraak · hele dag',
   'Zum Kontakt ablegen': 'Bij contact vastleggen',
   'Abgelegt bei {name}': 'Vastgelegd bij {name}',
+  'Schule': 'School',
+  'Arbeit': 'Werk',
 };

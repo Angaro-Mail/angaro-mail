@@ -1049,28 +1049,23 @@ class _AdrRow {
 }
 
 /// Anzeigenamen der Bezeichnungen (eigene Bezeichnungen wie eingegeben)
-String emailLabelName(String k) => switch (k) {
+String _labelName(String k) => switch (k) {
       'home' => tr('Privat'),
-      'work' => tr('Geschäftlich'),
-      'company' => tr('Firma'),
-      'other' => tr('Andere'),
-      _ => k,
-    };
-String phoneLabelName(String k) => switch (k) {
+      'work' => tr('Arbeit'),
+      'school' => tr('Schule'),
+      'icloud' => 'iCloud',
+      'iphone' => 'iPhone',
+      'watch' => 'Apple Watch',
+      'main' => tr('Standard'),
       'mobile' => tr('Mobil'),
-      'home' => tr('Privat'),
-      'work' => tr('Geschäftlich'),
       'company' => tr('Firma'),
       'fax' => tr('Fax'),
       'other' => tr('Andere'),
       _ => k,
     };
-String addressLabelName(String k) => switch (k) {
-      'home' => tr('Privatadresse'),
-      'work' => tr('Firmenadresse'),
-      'other' => tr('Andere'),
-      _ => k,
-    };
+String emailLabelName(String k) => _labelName(k);
+String phoneLabelName(String k) => _labelName(k);
+String addressLabelName(String k) => _labelName(k);
 
 /// Datum eines Geburtstags/Jahrestags in der Sprache der App
 String birthdayDate(Birthday b) {

@@ -1743,4 +1743,6 @@ const ptTexts = <String, String>{
   'Termin · ganztägig': 'Evento · dia inteiro',
   'Zum Kontakt ablegen': 'Guardar no contacto',
   'Abgelegt bei {name}': 'Guardado em {name}',
+  'Schule': 'Escola',
+  'Arbeit': 'Trabalho',
 };

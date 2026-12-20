@@ -1743,4 +1743,6 @@ const en = <String, String>{
   'Termin · ganztägig': 'Event · all day',
   'Zum Kontakt ablegen': 'Log to contact',
   'Abgelegt bei {name}': 'Logged to {name}',
+  'Schule': 'School',
+  'Arbeit': 'Work',
 };

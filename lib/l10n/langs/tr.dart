@@ -1743,4 +1743,6 @@ const trTexts = <String, String>{
   'Termin · ganztägig': 'Etkinlik · tüm gün',
   'Zum Kontakt ablegen': 'Kişiye kaydet',
   'Abgelegt bei {name}': '{name} kişisine kaydedildi',
+  'Schule': 'Okul',
+  'Arbeit': 'İş',
 };
