@@ -1070,7 +1070,11 @@ class MailStore {
         AND COALESCE(m.asks_question, 1) = 1
         AND m.to_addr != ''
         AND NOT EXISTS (SELECT 1 FROM thread_replies tr WHERE tr.message_id = m.message_id)
-        AND NOT EXISTS (SELECT 1 FROM followup_dismissed d WHERE d.message_id = m.message_id)
+        -- „Hat sich erledigt“: gilt für die Mail selbst (Schreibweise der Message-ID egal) und für alles, was im selben
+        -- Verlauf darauf folgt (Nachfassen, erneut gesendet als Antwort) – sonst kam „dieselbe“ Mail immer wieder
+        AND NOT EXISTS (SELECT 1 FROM followup_dismissed d WHERE lower(trim(d.message_id, '<> ')) = lower(trim(m.message_id, '<> '))
+          OR (m.in_reply_to IS NOT NULL AND lower(trim(d.message_id, '<> ')) = lower(trim(m.in_reply_to, '<> ')))
+          OR (m.refs IS NOT NULL AND m.refs != '' AND instr(lower(m.refs), lower(trim(d.message_id, '<> '))) > 0))
         AND NOT EXISTS (
           SELECT 1 FROM messages s2
           JOIN folders f2 ON f2.account_id = s2.account_id AND f2.path = s2.folder_path

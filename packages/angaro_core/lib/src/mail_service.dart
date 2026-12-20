@@ -537,10 +537,22 @@ class MailService {
   List<AwaitingReply> awaitingReplies({Duration minAge = const Duration(days: 2)}) =>
       store.awaitingReplies(minAge: minAge);
 
+  /// „Hat sich erledigt“: auch gleiche Mails an dieselben Empfänger (erneut gesendet, Kopien) gelten als erledigt
   void dismissAwaiting(MessageSummary m) {
     final id = m.messageId;
     if (id != null) store.dismissAwaiting(id);
+    final subj = _baseSubject(m.subject);
+    final to = m.to.map((a) => a.email.toLowerCase()).toSet();
+    if (subj.isEmpty) return;
+    for (final a in store.awaitingReplies(minAge: Duration.zero, maxAge: const Duration(days: 60))) {
+      final o = a.message;
+      if (o.messageId == null || o.messageId == id) continue;
+      if (_baseSubject(o.subject) == subj && o.to.map((x) => x.email.toLowerCase()).toSet().containsAll(to)) store.dismissAwaiting(o.messageId!);
+    }
   }
+
+  static String _baseSubject(String s) =>
+      s.replaceAll(RegExp(r'^\s*((re|aw|wg|fw|fwd|sv|vs|antw|tr)\s*(\[\d+\])?\s*:\s*)+', caseSensitive: false), '').trim().toLowerCase();
 
   // ---------------------------------------------- Einordnen / Abmelden
 

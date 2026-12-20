@@ -167,6 +167,19 @@ void main() {
       expect(ids(), isEmpty);
     });
 
+    test('„Hat sich erledigt“ bleibt: andere Schreibweise der ID und Nachfassen im selben Verlauf', () {
+      final store = newStore();
+      final old = DateTime.now().subtract(const Duration(days: 4));
+      store.upsertMessages([msg(1, folder: 'Sent', from: me.email, to: ['kunde@firma.at'], messageId: '<Q1@Me>', date: old)]);
+      List<String?> ids() => store.awaitingReplies().map((a) => a.message.messageId).toList();
+      expect(ids(), ['<Q1@Me>']);
+      store.dismissAwaiting('q1@me');
+      expect(ids(), isEmpty, reason: 'ohne <> und in Kleinbuchstaben gespeichert');
+      // eigene Nachfass-Mail im selben Verlauf zählt ebenfalls als erledigt
+      store.upsertMessages([msg(2, folder: 'Sent', from: me.email, to: ['kunde@firma.at'], messageId: '<f1@me>', inReplyTo: '<Q1@Me>', date: old)]);
+      expect(ids(), isEmpty);
+    });
+
     test('Nur eigener Text zählt', () {
       expect(MailClassifier.asksQuestion('Gerne!\n-- \nWie geht\'s?'), isFalse);
       expect(MailClassifier.asksQuestion('Passt 18 Uhr?\n\n> Wann?'), isTrue);
