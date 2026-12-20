@@ -1372,3 +1372,45 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
         actions: [...actions, const SizedBox(width: 6)],
       );
 }
+
+/// Kurze Meldung ganz unten (über der Schaltfläche unten rechts) – anders als ein SnackBar weicht sie ihr nicht nach oben aus.
+void showBottomNote(BuildContext context, String text, {Duration duration = const Duration(seconds: 3)}) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  late final OverlayEntry entry;
+  var removed = false;
+  void remove() {
+    if (removed) return;
+    removed = true;
+    entry.remove();
+  }
+
+  entry = OverlayEntry(builder: (ctx) {
+    final pad = MediaQuery.of(ctx).padding.bottom;
+    return Positioned(
+      left: 16,
+      right: 16,
+      bottom: pad + 16,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 200),
+        builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, (1 - v) * 12), child: child)),
+        child: Material(
+          color: const Color(0xFF1C0D33),
+          elevation: 6,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: remove,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 15)),
+            ),
+          ),
+        ),
+      ),
+    );
+  });
+  overlay.insert(entry);
+  Future<void>.delayed(duration, remove);
+}

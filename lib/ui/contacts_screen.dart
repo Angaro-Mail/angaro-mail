@@ -200,15 +200,14 @@ class _ContactsScreenState extends State<ContactsScreen> {
               onPressed: c.contactSyncBusy
                   ? null
                   : () async {
-                      final m = ScaffoldMessenger.of(context);
+                      String? note;
                       try {
                         final r = await c.syncContacts(force: true);
-                        if (r != null) {
-                          m.showSnackBar(SnackBar(content: Text(tr('{a} übernommen, {b} hochgeladen, {c} gelöscht', {'a': r.fromBook, 'b': r.toBook, 'c': r.removed}))));
-                        }
+                        if (r != null) note = tr('{a} übernommen, {b} hochgeladen, {c} gelöscht', {'a': r.fromBook, 'b': r.toBook, 'c': r.removed});
                       } catch (e) {
-                        m.showSnackBar(SnackBar(content: Text(friendlyError(e))));
+                        note = friendlyError(e);
                       }
+                      if (note != null && context.mounted) showBottomNote(context, note);
                     },
             ),
           // Eigene digitale Visitenkarte (QR-Code)
