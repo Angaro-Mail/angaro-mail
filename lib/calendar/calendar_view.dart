@@ -20,11 +20,13 @@ import '../ui/kit.dart';
 import '../ui/message_view.dart' show mailRoute;
 import '../ui/settings_screen.dart';
 import '../ui/style.dart';
+import 'cal_time_grid.dart';
 import 'cal_widgets.dart';
 import 'calendar_data.dart';
 import 'holidays.dart';
 import 'place.dart';
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:angaro_core/angaro_core.dart'
     show
@@ -805,6 +807,73 @@ class _CalendarViewState extends State<CalendarView> {
       );
     }
 
+    // Termin in der Zeitachse: Titel fett + Uhrzeit mit Uhr-Symbol (unter 34 px eine Zeile), Ort nur im Hinweis (Desktop)
+    Widget gridChip(UiEvent e, String k, double? h) {
+      if (h == null) return chip(e, k);
+      final declined = e.mine == 'DECLINED' || e.ev.status == 'CANCELLED';
+      final span = _spanOnDay(e.ev, k);
+      final time = '${span.from} – ${span.to}';
+      final title = e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary;
+      final deco = TextStyle(
+        decoration: declined ? TextDecoration.lineThrough : null,
+        fontStyle: e.mine == 'NEEDS-ACTION' || e.ev.show == 'tentative' ? FontStyle.italic : null,
+      );
+      Widget box = Container(
+        padding: const EdgeInsets.fromLTRB(6, 3, 4, 2),
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(e.color.withValues(alpha: e.ev.show == 'free' ? .08 : .20), a.pane),
+          borderRadius: BorderRadius.circular(6),
+          border: Border(left: BorderSide(color: e.color, width: 3)),
+        ),
+        clipBehavior: Clip.hardEdge,
+        child: h < 34
+            ? Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '$title ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: span.from, style: TextStyle(color: a.sub)),
+                ]),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: deco.copyWith(fontSize: 11.5, color: a.text),
+              )
+            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Flexible(
+                  child: Text(title,
+                      maxLines: math.max(1, ((h - 24) / 15).floor()),
+                      overflow: TextOverflow.ellipsis,
+                      style: deco.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: a.text, height: 1.2)),
+                ),
+                Row(children: [
+                  Icon(Icons.schedule_rounded, size: 11, color: a.sub),
+                  const SizedBox(width: 3),
+                  Expanded(child: Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: a.sub))),
+                ]),
+              ]),
+      );
+      final desktop = {TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux}.contains(Theme.of(context).platform);
+      if (desktop) {
+        box = Tooltip(
+          message: [time, title, if (e.ev.location.trim().isNotEmpty) e.ev.location.trim()].join('\n'),
+          waitDuration: const Duration(milliseconds: 400),
+          child: box,
+        );
+      }
+      void open() => _openSide(() {
+            _selected = e;
+            _edit = null;
+            _day = e.ev.days().first;
+          });
+      final tap = GestureDetector(onTap: open, child: box);
+      if (!_canMove(e)) return tap;
+      return LongPressDraggable<UiEvent>(
+        data: e,
+        delay: const Duration(milliseconds: 250),
+        feedback: Material(color: Colors.transparent, child: SizedBox(width: 160, height: math.min(h, 80), child: box)),
+        childWhenDragging: Opacity(opacity: .35, child: box),
+        child: tap,
+      );
+    }
+
     Widget body;
     if (_view == 'month' && !_wide && MediaQuery.sizeOf(context).width < 600) {
       // Handy: Monat als Karte, darunter die Termine des gewählten Tags (ohne Seitenwechsel)
@@ -846,6 +915,63 @@ class _CalendarViewState extends State<CalendarView> {
     } else if (_view == 'month') {
       final start = _gridStart(_month);
       final compact = !_wide && MediaQuery.sizeOf(context).width < 600;
+      // Termine über mehrere Tage als durchgehender Balken – je Woche eine feste Spur, damit der Balken an jedem Tag
+      // auf gleicher Höhe liegt (wie im Webmailer)
+      final laneOf = <String, int>{}; // '$Woche|$key' → Spur
+      for (var r = 0; r < 6; r++) {
+        final seen = <String, ({UiEvent e, List<int> cols, String first, int len})>{};
+        for (var col = 0; col < 7; col++) {
+          for (final e in byDay[dayKey(_addDays(start, r * 7 + col))] ?? const <UiEvent>[]) {
+            final all = e.ev.days();
+            if (all.length < 2) continue;
+            final x = seen[e.key] ?? (e: e, cols: <int>[], first: all.first, len: all.length);
+            x.cols.add(col);
+            seen[e.key] = x;
+          }
+        }
+        final used = <Set<int>>[];
+        final sorted = seen.values.toList()..sort((a, b) => a.first != b.first ? a.first.compareTo(b.first) : b.len.compareTo(a.len));
+        for (final x in sorted) {
+          var l = 0;
+          while (l < used.length && x.cols.any(used[l].contains)) {
+            l++;
+          }
+          if (l == used.length) used.add(<int>{});
+          used[l].addAll(x.cols);
+          laneOf['$r|${x.e.key}'] = l;
+        }
+      }
+      Widget spanBar(UiEvent e, String k, int col) {
+        final all = e.ev.days();
+        final first = all.first == k, last = all.last == k;
+        final declined = e.mine == 'DECLINED' || e.ev.status == 'CANCELLED';
+        final label = first || col == 0
+            ? (!e.ev.allDay && first ? '${_time(e.ev.start)} ' : '') + (e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary)
+            : '';
+        return GestureDetector(
+          onTap: () => _openSide(() {
+            _selected = e;
+            _edit = null;
+            _day = all.first;
+          }),
+          child: Container(
+            height: 18,
+            margin: EdgeInsets.only(top: 2, left: first ? 5 : 0, right: last ? 5 : 0),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            alignment: Alignment.centerLeft,
+            decoration: BoxDecoration(
+              color: e.color.withValues(alpha: .22),
+              borderRadius: BorderRadius.horizontal(left: Radius.circular(first ? 5 : 0), right: Radius.circular(last ? 5 : 0)),
+            ),
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.clip,
+                softWrap: false,
+                style: TextStyle(fontSize: 11.5, color: a.text, decoration: declined ? TextDecoration.lineThrough : null)),
+          ),
+        );
+      }
+
       body = Column(children: [
         Row(children: [
           if (!compact) const SizedBox(width: 22),
@@ -893,15 +1019,15 @@ class _CalendarViewState extends State<CalendarView> {
                               onDoubleTap: () => _newEvent(k),
                               child: Container(
                                 margin: const EdgeInsets.all(1),
-                                padding: const EdgeInsets.fromLTRB(5, 4, 5, 2),
+                                padding: EdgeInsets.fromLTRB(compact ? 5 : 0, 4, compact ? 5 : 0, 2),
                                 decoration: BoxDecoration(
                                   color: sel ? a.sel : (out ? a.bg.withValues(alpha: .5) : Colors.transparent),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(color: sel ? a.accent : a.border.withValues(alpha: .6)),
                                 ),
                                 clipBehavior: Clip.hardEdge,
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Row(children: [
+                                child: LayoutBuilder(builder: (ctx, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Padding(padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 5), child: Row(children: [
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                       decoration: k == today
@@ -921,7 +1047,7 @@ class _CalendarViewState extends State<CalendarView> {
                                             maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: Color(0xFFB3412E))),
                                       ),
                                     ],
-                                  ]),
+                                  ])),
                                   if (compact)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 4),
@@ -930,11 +1056,36 @@ class _CalendarViewState extends State<CalendarView> {
                                           Container(width: 6, height: 6, decoration: BoxDecoration(color: e.color, shape: BoxShape.circle)),
                                       ]),
                                     )
-                                  else ...[
-                                    for (final e in list.take(3)) chip(e, k),
-                                    if (list.length > 3) Text('+${list.length - 3}', style: TextStyle(fontSize: 11, color: a.sub)),
-                                  ],
-                                ]),
+                                  else
+                                    ...() {
+                                      // so viele Zeilen, wie in die Zelle passen (Datumszeile ~22 px, Zeile ~20 px), erst dann „+N“;
+                                      // zuerst die Spuren der mehrtägigen Termine (Balken oder Lücke), dann die übrigen
+                                      final fit = math.max(1, ((box.maxHeight - 24) / 20).floor());
+                                      final r = w, col = i;
+                                      final multi = list.where((e) => laneOf.containsKey('$r|${e.key}')).toList();
+                                      final single = list.where((e) => !laneOf.containsKey('$r|${e.key}')).toList();
+                                      final used = multi.fold<int>(0, (m, e) => math.max(m, laneOf['$r|${e.key}']! + 1));
+                                      final total = used + single.length;
+                                      final cap = total <= fit ? total : math.max(1, fit - 1);
+                                      final rows = <Widget>[];
+                                      for (var l = 0; l < math.min(used, cap); l++) {
+                                        final e = multi.where((x) => laneOf['$r|${x.key}'] == l).firstOrNull;
+                                        rows.add(e == null ? const SizedBox(height: 20) : spanBar(e, k, col));
+                                      }
+                                      final room = math.max(0, cap - rows.length);
+                                      final shownMulti = multi.where((e) => laneOf['$r|${e.key}']! < rows.length).length;
+                                      final hidden = (multi.length - shownMulti) + math.max(0, single.length - room);
+                                      return [
+                                        ...rows,
+                                        for (final e in single.take(room)) Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: chip(e, k)),
+                                        if (hidden > 0)
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 6, top: 1),
+                                            child: Text('+$hidden', style: TextStyle(fontSize: 11, color: a.sub)),
+                                          ),
+                                      ];
+                                    }(),
+                                ])),
                               ),
                             )),
                       );
@@ -982,36 +1133,20 @@ class _CalendarViewState extends State<CalendarView> {
 
       if (_wide || MediaQuery.sizeOf(context).width >= 760) {
         body = Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final d in days)
-              Expanded(
-                child: _drop(
-                    dayKey(d),
-                    InkWell(
-                      onTap: () => openDay(dayKey(d)),
-                      onDoubleTap: () => _newEvent(dayKey(d)),
-                      child: Container(
-                        margin: const EdgeInsets.all(3),
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: dayKey(d) == _day ? a.sel : a.pane,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: dayKey(d) == _day ? a.accent : a.border.withValues(alpha: .6)),
-                        ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          dayHead(d),
-                          const SizedBox(height: 6),
-                          Expanded(
-                            child: ListView(padding: EdgeInsets.zero, children: [
-                              for (final e in byDay[dayKey(d)] ?? const <UiEvent>[]) chip(e, dayKey(d)),
-                            ]),
-                          ),
-                        ]),
-                      ),
-                    )),
-              ),
-          ]),
+          padding: const EdgeInsets.fromLTRB(8, 0, 12, 0),
+          child: CalTimeGrid(
+            key: ValueKey('tg-${dayKey(_week)}-$_view'),
+            days: days,
+            today: today,
+            selected: _day,
+            byDay: byDay,
+            header: (d, k) => dayHead(d),
+            chip: gridChip,
+            drop: _drop,
+            onPickDay: openDay,
+            onNew: _newEvent,
+            current: dayKey(_week).compareTo(today) <= 0 && today.compareTo(dayKey(_addDays(_week, 7))) < 0,
+          ),
         );
       } else {
         body = ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 24), children: [
@@ -1061,34 +1196,31 @@ class _CalendarViewState extends State<CalendarView> {
         ]);
       }
     } else if (_view == 'day') {
-      // Tagesansicht: ganztägige oben, dann nach Uhrzeit – mit Stundenmarken
-      final list = byDay[_day] ?? const <UiEvent>[];
-      final allDay = list.where((e) => e.ev.allDay).toList();
-      final timed = list.where((e) => !e.ev.allDay).toList();
+      // Tagesansicht als Zeitachse (wie Woche), Feiertag im Kopf
+      final d = parseDay(_day);
       final h = hol[_day];
-      body = ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-        if (h != null)
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(h, style: const TextStyle(color: Color(0xFFB3412E), fontWeight: FontWeight.w600))),
-        for (final e in allDay)
-          _EventRow(
-              day: _day,
-              e: e,
-              onTap: () => _openSide(() {
-                    _selected = e;
-                    _edit = null;
-                  })),
-        if (list.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: CalEmptyDay(onAdd: () => _newEvent(_day))),
-        for (final e in timed)
-          _EventRow(
-              day: _day,
-              e: e,
-              onTap: () => _openSide(() {
-                    _selected = e;
-                    _edit = null;
-                  })),
-        const SizedBox(height: 12),
-        Align(alignment: Alignment.centerLeft, child: PillButton(label: '+ ${tr('Neuer Termin')}', small: true, onPressed: () => _newEvent(_day))),
-      ]);
+      body = Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 12, 0),
+        child: CalTimeGrid(
+          key: ValueKey('tg-$_day'),
+          days: [d],
+          today: today,
+          selected: _day,
+          byDay: byDay,
+          header: (d, k) => Text.rich(
+            TextSpan(children: [
+              TextSpan(text: longDay(d), style: TextStyle(fontWeight: FontWeight.w800, color: k == today ? a.accent : a.text)),
+              if (h != null) TextSpan(text: ' · $h', style: const TextStyle(color: Color(0xFFB3412E), fontSize: 12.5)),
+            ]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          chip: gridChip,
+          drop: _drop,
+          onPickDay: (_) {},
+          onNew: _newEvent,
+        ),
+      );
     } else {
       final keys = <String>{
         for (final e in _shown)

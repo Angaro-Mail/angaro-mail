@@ -433,10 +433,18 @@ struct CalProvider: AppIntentTimelineProvider {
     let limit = now.addingTimeInterval(24 * 3600)
     for e in data.events where !e.allDay {
       for t in [e.startDate, e.endDate] where t > now && t < limit { times.append(t) }
+      // „in 49 Min.“ läuft mit: in den 2 Stunden vor Beginn alle 5 Minuten, in den letzten 15 Minuten jede Minute
+      // (vorher blieb der Wert vom letzten Wechsel stehen – z. B. „in 100 Min.“ fünf Minuten vor Beginn)
+      var m = 120
+      while m > 0 {
+        let t = e.startDate.addingTimeInterval(TimeInterval(-m * 60))
+        if t > now && t < limit { times.append(t) }
+        m -= m > 15 ? 5 : 1
+      }
     }
     let midnight = Calendar.current.startOfDay(for: now.addingTimeInterval(24 * 3600))
     times.append(midnight)
-    let entries = Array(Set(times)).sorted().prefix(40).map { CalEntry(date: $0, data: data, theme: configuration.theme) }
+    let entries = Array(Set(times)).sorted().prefix(150).map { CalEntry(date: $0, data: data, theme: configuration.theme) }
     return Timeline(entries: entries, policy: .after(min(midnight.addingTimeInterval(60), now.addingTimeInterval(3 * 3600))))
   }
 }
