@@ -157,6 +157,12 @@ class _CalendarViewState extends State<CalendarView> {
   List<String> _errors = [];
   bool _loading = true;
   UiEvent? _selected;
+
+  /// breit: Tagesliste als Fenster („+N“ in der Monatsansicht)
+  bool _dayPopup = false;
+
+  /// verfügbare Breite des Hauptbereichs (für den Kopf)
+  double? _mainWidth;
   _Edit? _edit;
   bool _busy = false;
   bool _connecting = false;
@@ -513,14 +519,19 @@ class _CalendarViewState extends State<CalendarView> {
         if (mounted) _newEventFrom(draft);
       });
     }
-    final main = _main(context);
+    final main = LayoutBuilder(builder: (ctx, box) {
+      _mainWidth = box.maxWidth;
+      return _main(ctx);
+    });
     // als eigene Seite liefert die Seite den Hintergrund – ein zweiter darunter ergäbe eine Kante unter der Statusleiste
     if (!_wide) return widget.standalone ? main : AngaroBackdrop(child: main);
-    final want = _edit != null;
+    // breit: keine Seitenleiste – Termin, Tagesliste und Editor als Fenster über dem Kalender
+    bool popup() => _edit != null || _selected != null || _dayPopup;
+    final want = popup();
     if (want != _editorPortal.isShowing) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final w = _edit != null && _wide;
+        final w = popup() && _wide;
         if (w && !_editorPortal.isShowing) _editorPortal.show();
         if (!w && _editorPortal.isShowing) _editorPortal.hide();
       });
@@ -528,17 +539,7 @@ class _CalendarViewState extends State<CalendarView> {
     return OverlayPortal(
       controller: _editorPortal,
       overlayChildBuilder: (ctx) => _editorWindow(ctx),
-      child: ColoredBox(
-        color: a.pane,
-        child: Row(children: [
-          Expanded(child: main),
-          Container(
-            width: 360,
-            decoration: BoxDecoration(color: a.bg, border: Border(left: BorderSide(color: a.border))),
-            child: _side(context),
-          ),
-        ]),
-      ),
+      child: ColoredBox(color: a.pane, child: main),
     );
   }
 
@@ -548,17 +549,28 @@ class _CalendarViewState extends State<CalendarView> {
   /// Überschrift mittig, Schaltflächen unten fest; Esc oder Klick daneben schließt
   Widget _editorWindow(BuildContext ctx) {
     final edit = _edit;
-    if (edit == null) return const SizedBox.shrink();
+    if (edit == null && _selected == null && !_dayPopup) return const SizedBox.shrink();
     final a = AngaroColors.of(ctx);
     final size = MediaQuery.sizeOf(ctx);
     void back() => setState(() {
           _selected = null;
           _edit = null;
+          _dayPopup = false;
         });
+    // Esc/Klick daneben: im Editor nur den Editor schließen (zurück zum Termin), sonst das ganze Fenster
     void cancel() => setState(() {
-          _edit = null;
-          _err = '';
+          if (_edit != null) {
+            _edit = null;
+            _err = '';
+            if (_selected == null) _dayPopup = false;
+          } else {
+            _selected = null;
+            _dayPopup = false;
+          }
         });
+    final content = edit != null
+        ? _editorFor(edit, back, (fn) => setState(fn), dialog: true)
+        : SizedBox(height: math.min(size.height * .8, 620), child: _side(ctx, close: back, rebuild: (fn) => setState(fn)));
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): cancel},
       child: Stack(children: [
@@ -570,7 +582,7 @@ class _CalendarViewState extends State<CalendarView> {
         ),
         Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 580, maxHeight: size.height * .92),
+            constraints: BoxConstraints(maxWidth: edit != null ? 580 : 480, maxHeight: size.height * .92),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: DecoratedBox(
@@ -580,7 +592,7 @@ class _CalendarViewState extends State<CalendarView> {
                   color: a.pane,
                   clipBehavior: Clip.antiAlias,
                   shape: StripeBorder(borderRadius: BorderRadius.circular(24), from: const Color(0xFFFF4FD8), to: a.accent),
-                  child: _editorFor(edit, back, (fn) => setState(fn), dialog: true),
+                  child: content,
                 ),
               ),
             ),
@@ -656,7 +668,8 @@ class _CalendarViewState extends State<CalendarView> {
         if (mounted) _load();
       },
     );
-    final narrowHead = MediaQuery.sizeOf(context).width < 560;
+    // Ansicht als Auswahl, wenn Tag … Agenda nicht in die Zeile passen (iPad hochkant, Handy)
+    final narrowHead = (_mainWidth ?? MediaQuery.sizeOf(context).width) < 640;
     // Kopf: oben Titel mit „Neuer Termin“ und Menü rechts daneben, darunter Heute-Navigation links und Ansicht rechts
     final headPadded = Padding(
       padding: EdgeInsets.fromLTRB(12, widget.standalone ? 0 : 8, 12, 10),
@@ -1079,9 +1092,24 @@ class _CalendarViewState extends State<CalendarView> {
                                         ...rows,
                                         for (final e in single.take(room)) Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: chip(e, k)),
                                         if (hidden > 0)
-                                          Padding(
-                                            padding: const EdgeInsets.only(left: 6, top: 1),
-                                            child: Text('+$hidden', style: TextStyle(fontSize: 11, color: a.sub)),
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () => _wide
+                                                ? setState(() {
+                                                    _day = k;
+                                                    _selected = null;
+                                                    _edit = null;
+                                                    _dayPopup = true;
+                                                  })
+                                                : _openSide(() {
+                                                    _day = k;
+                                                    _selected = null;
+                                                    _edit = null;
+                                                  }),
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(left: 6, top: 1),
+                                              child: Text('+$hidden', style: TextStyle(fontSize: 11, color: a.sub)),
+                                            ),
                                           ),
                                       ];
                                     }(),
@@ -1337,6 +1365,7 @@ class _CalendarViewState extends State<CalendarView> {
     final sel = _selected;
     if (sel != null) {
       return _EventDetails(
+        window: _wide,
         u: sel,
         busy: _busy,
         err: _err,
@@ -1427,7 +1456,11 @@ class _EventRow extends StatelessWidget {
 }
 
 class _EventDetails extends StatelessWidget {
-  const _EventDetails({required this.u, required this.busy, required this.err, required this.onBack, required this.onAnswer, this.onEdit, this.onDuplicate});
+  const _EventDetails(
+      {required this.u, required this.busy, required this.err, required this.onBack, required this.onAnswer, this.onEdit, this.onDuplicate, this.window = false});
+
+  /// als Fenster (iPad, Mac …): ✕ im Kopf statt Zurück-Leiste
+  final bool window;
 
   /// Kopie als neuer Termin (Editor öffnet sich)
   final VoidCallback? onDuplicate;
@@ -1448,98 +1481,213 @@ class _EventDetails extends StatelessWidget {
     final psLabel = {'ACCEPTED': tr('Zugesagt'), 'DECLINED': tr('Abgelehnt'), 'TENTATIVE': tr('Vielleicht'), 'NEEDS-ACTION': tr('Keine Antwort')};
     final psIcon = {'ACCEPTED': '✓', 'DECLINED': '✕', 'TENTATIVE': '?', 'NEEDS-ACTION': '·'};
     void compose(String email) => ComposerScreen.open(context, prefillTo: [Address(email)]);
-    // Kopf wie bei Kontakte: Zurück links, „Termin“ mittig, Bearbeiten rechts
-    final head = PageHead(title: tr('Termin'), onBack: onBack, actions: [
-      if (onDuplicate != null) IconButton(tooltip: tr('Duplizieren'), icon: const Icon(Icons.copy_all_outlined), onPressed: onDuplicate),
-      if (onEdit != null) PillButton(label: tr('Bearbeiten'), icon: Icons.edit_outlined, small: true, onPressed: onEdit),
-    ]);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      head,
-      Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 18, 24), children: [
-        SelectableText(e.summary.isEmpty ? tr('(ohne Titel)') : e.summary,
-            style: serif(24, color: a.text).copyWith(decoration: u.mine == 'DECLINED' || e.status == 'CANCELLED' ? TextDecoration.lineThrough : null)),
-        if (e.status == 'CANCELLED')
-          Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('Dieser Termin wurde abgesagt.'), style: const TextStyle(color: Color(0xFF8A2F1F)))),
-        const SizedBox(height: 8),
-        Text(whenText(e), style: TextStyle(color: a.text, fontWeight: FontWeight.w600)),
-        // Termin in einer anderen Zeitzone: dortige Uhrzeit dazu
-        if (!e.allDay && zoneOf(e.tz) != null && zonedWall(e.start, e.tz!).hour != DateTime.fromMillisecondsSinceEpoch(e.start).hour)
-          Text('${zoneName(e.tz!, Tr.lang)}: ${clockTime(zonedWall(e.start, e.tz!))} – ${clockTime(zonedWall(e.end, e.tz!))}',
-              style: TextStyle(color: a.sub, fontSize: 13)),
-        if (e.rrule != null) Text(tr('Wiederholt sich'), style: TextStyle(color: a.sub, fontSize: 13)),
-        const SizedBox(height: 8),
-        Row(children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: u.color, shape: BoxShape.circle)),
-          const SizedBox(width: 8),
-          Flexible(child: Text(u.calName, style: TextStyle(color: a.sub))),
-        ]),
-        // Online-Besprechung: Link aus URL, Ort oder Beschreibung (Teams, Zoom, Meet …)
-        if (meeting != null || e.url != null) ...[
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: PillButton(
-                label: meeting != null ? tr('Mit {v} beitreten', {'v': meeting.name}) : tr('Online beitreten'),
-                icon: Icons.videocam_outlined,
-                kind: PillKind.gold,
-                small: true,
-                onPressed: () => launchUrl(Uri.parse(meeting?.url ?? e.url!), mode: LaunchMode.externalApplication)),
-          ),
-        ],
-        if (e.location.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.place_outlined, size: 16, color: a.sub),
-            const SizedBox(width: 6),
-            Expanded(child: SelectableText(e.location, style: TextStyle(color: a.text))),
+    final declined = u.mine == 'DECLINED' || e.status == 'CANCELLED';
+    final s0 = DateTime.fromMillisecondsSinceEpoch(e.start), e0 = DateTime.fromMillisecondsSinceEpoch(e.end);
+    final sameDay = dayKey(s0) == dayKey(e0) || e.end <= e.start;
+    final dayLabel = e.allDay && e.startDate != null ? longDay(parseDay(e.startDate!)) : longDay(s0);
+    // Zeit-Pillen im Kopf: Uhrzeit (oder ganztägig/Zeitraum) und Dauer
+    final chips = <String>[
+      if (e.allDay) whenText(e).split(' · ').length > 1 && whenText(e).contains(' – ') ? whenText(e) : tr('ganztägig')
+      else if (sameDay) '${clockTime(s0)} – ${clockTime(e0)}'
+      else whenText(e),
+      if (!e.allDay && sameDay && e.end > e.start)
+        () {
+          final m = (e.end - e.start) ~/ 60000;
+          final h = m ~/ 60, r = m % 60;
+          return [if (h > 0) '$h ${tr('Std.')}', if (r > 0) '$r ${tr('Min.')}'].join(' ');
+        }(),
+    ];
+    final repeat = switch (RegExp(r'FREQ=(\w+)').firstMatch(e.rrule ?? '')?.group(1)) {
+      null => null,
+      'DAILY' => tr('Täglich'),
+      'WEEKLY' => tr('Wöchentlich'),
+      'MONTHLY' => tr('Monatlich'),
+      'YEARLY' => tr('Jährlich'),
+      _ => tr('Wiederholt sich'),
+    };
+    final glass = Colors.white.withValues(alpha: .16);
+    Widget pill(String t, {IconData? icon}) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+          decoration: BoxDecoration(color: glass, borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white.withValues(alpha: .25))),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (icon != null) ...[Icon(icon, size: 15, color: Colors.white), const SizedBox(width: 5)],
+            Text(t, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
           ]),
-          // Karte und Wetter zum Beginn am Ort
-          if (u.calId != 'birthdays') EventPlace(location: e.location, start: DateTime.fromMillisecondsSinceEpoch(e.start), allDay: e.allDay),
-        ],
-        if (canAnswer) ...[
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.chip, borderRadius: BorderRadius.circular(14), border: Border.all(color: a.border)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(u.mine == 'NEEDS-ACTION' ? tr('Nimmst du teil?') : tr('Deine Antwort: {a}', {'a': psLabel[u.mine] ?? ''}),
-                  style: TextStyle(fontWeight: FontWeight.w700, color: a.text)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final (ps, label) in [('ACCEPTED', tr('Zusagen|Termin')), ('TENTATIVE', tr('Vielleicht|Termin')), ('DECLINED', tr('Absagen'))])
-                  PillButton(label: label, small: true, kind: u.mine == ps ? PillKind.primary : PillKind.ghost, onPressed: busy ? null : () => onAnswer(ps)),
+        );
+    // Kopf wie beim Kontakt: Verlauf Spaltenfarbe → Akzent
+    final hero = Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 14, 18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.strong, Color.lerp(a.strong, a.accent, 0.85)!]),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(dayLabel.toUpperCase(),
+                style: TextStyle(color: Colors.white.withValues(alpha: .82), fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .4)),
+            const SizedBox(height: 4),
+            SelectableText(e.summary.isEmpty ? tr('(ohne Titel)') : e.summary,
+                style: serif(27, color: Colors.white, weight: FontWeight.w700).copyWith(decoration: declined ? TextDecoration.lineThrough : null)),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (i, c) in chips.indexed) pill(c, icon: i == 0 ? (e.allDay ? Icons.wb_sunny_outlined : Icons.schedule_rounded) : null),
+            ]),
+          ]),
+        ),
+        if (window)
+          Material(
+            color: glass,
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: tr('Zurück'),
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+              onPressed: onBack,
+            ),
+          ),
+      ]),
+    );
+    Widget row(IconData icon, String label, Widget value, {Color? color, Widget? below, VoidCallback? onTap}) => InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                IconTile(icon, size: 32, color: color),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(label, style: TextStyle(color: a.sub, fontSize: 12, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 1),
+                    DefaultTextStyle.merge(style: TextStyle(color: a.text, fontSize: 14.5), child: value),
+                  ]),
+                ),
               ]),
+              if (below != null) below,
             ]),
           ),
-        ],
-        if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, style: const TextStyle(color: Color(0xFF8A2F1F)))),
-        if (e.description.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          SelectableText(e.description, style: TextStyle(color: a.text, height: 1.5)),
-        ],
-        if (e.organizer != null) ...[
-          const SizedBox(height: 16),
-          Text(tr('Organisator'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6, color: a.sub)),
-          TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
-            onPressed: () => compose(e.organizer!.email),
-            child: Text(e.organizer!.name.isEmpty ? e.organizer!.email : e.organizer!.name),
-          ),
-        ],
-        if (e.attendees.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(tr('Teilnehmende ({n})', {'n': e.attendees.length}),
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6, color: a.sub)),
+        );
+    final rows = <Widget>[
+      if (e.location.isNotEmpty)
+        row(Icons.place_outlined, tr('Ort'),
+            isLinkLocation(e.location) ? Text(e.location, style: TextStyle(color: a.accent)) : SelectableText(e.location),
+            color: const Color(0xFFE2595F),
+            onTap: isLinkLocation(e.location) ? () => launchUrl(Uri.parse(e.location), mode: LaunchMode.externalApplication) : null,
+            // Karte und Wetter zum Beginn am Ort
+            below: u.calId != 'birthdays' ? EventPlace(location: e.location, start: s0, allDay: e.allDay) : null),
+      row(Icons.circle, tr('Kalender'), Text(u.calName), color: u.color),
+      if (e.alarms.isNotEmpty)
+        row(Icons.notifications_none_rounded, tr('Erinnerung'), Text([for (final m in e.alarms) alarmLabel(m, allDay: e.allDay)].join(', ')),
+            color: const Color(0xFF8B5CF6)),
+      if (repeat != null) row(Icons.repeat_rounded, tr('Wiederholen'), Text(repeat), color: const Color(0xFF3B82F6)),
+      // Termin in einer anderen Zeitzone: dortige Uhrzeit dazu
+      if (!e.allDay && zoneOf(e.tz) != null && zonedWall(e.start, e.tz!).hour != s0.hour)
+        row(Icons.public_rounded, zoneName(e.tz!, Tr.lang), Text('${clockTime(zonedWall(e.start, e.tz!))} – ${clockTime(zonedWall(e.end, e.tz!))}'),
+            color: const Color(0xFF0EA5A4)),
+      if (e.organizer != null)
+        row(Icons.person_outline_rounded, tr('Organisator'), Text(e.organizer!.name.isEmpty ? e.organizer!.email : e.organizer!.name, style: TextStyle(color: a.accent)),
+            color: const Color(0xFFF59E0B), onTap: () => compose(e.organizer!.email)),
+    ];
+    Widget card(List<Widget> children) => Container(
+          margin: const EdgeInsets.only(top: 12),
+          decoration: BoxDecoration(color: a.pane, borderRadius: BorderRadius.circular(18), border: Border.all(color: a.border)),
+          clipBehavior: Clip.antiAlias,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, c) in children.indexed) ...[if (i > 0) Divider(height: 1, color: a.border), c],
+          ]),
+        );
+    final list = ListView(padding: EdgeInsets.fromLTRB(window ? 12 : 16, window ? 12 : 4, window ? 12 : 16, 16), children: [
+      hero,
+      if (e.status == 'CANCELLED')
+        Padding(padding: const EdgeInsets.only(top: 10), child: Text(tr('Dieser Termin wurde abgesagt.'), style: const TextStyle(color: Color(0xFF8A2F1F)))),
+      // Online-Besprechung: Link aus URL, Ort oder Beschreibung (Teams, Zoom, Meet …)
+      if (meeting != null || e.url != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: PillButton(
+              label: meeting != null ? tr('Mit {v} beitreten', {'v': meeting.name}) : tr('Online beitreten'),
+              icon: Icons.videocam_outlined,
+              kind: PillKind.gold,
+              onPressed: () => launchUrl(Uri.parse(meeting?.url ?? e.url!), mode: LaunchMode.externalApplication)),
+        ),
+      card(rows),
+      if (canAnswer)
+        Container(
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: a.pane, borderRadius: BorderRadius.circular(18), border: Border.all(color: a.border)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(u.mine == 'NEEDS-ACTION' ? tr('Nimmst du teil?') : tr('Deine Antwort: {a}', {'a': psLabel[u.mine] ?? ''}),
+                style: TextStyle(fontWeight: FontWeight.w700, color: a.text)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (ps, label) in [('ACCEPTED', tr('Zusagen|Termin')), ('TENTATIVE', tr('Vielleicht|Termin')), ('DECLINED', tr('Absagen'))])
+                PillButton(label: label, small: true, kind: u.mine == ps ? PillKind.primary : PillKind.ghost, onPressed: busy ? null : () => onAnswer(ps)),
+            ]),
+          ]),
+        ),
+      if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err, style: const TextStyle(color: Color(0xFF8A2F1F)))),
+      if (e.description.isNotEmpty)
+        card([
+          row(Icons.notes_rounded, tr('Notizen'), SelectableText(e.description, style: const TextStyle(height: 1.45)), color: const Color(0xFF64748B)),
+        ]),
+      if (e.attendees.isNotEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 16, 6, 0),
+          child: Text(tr('Teilnehmende ({n})', {'n': e.attendees.length}).toUpperCase(),
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: a.sub)),
+        ),
+        card([
           for (final p in e.attendees)
-            Row(children: [
-              SizedBox(width: 18, child: Text(psIcon[p.partstat ?? 'NEEDS-ACTION'] ?? '·', style: TextStyle(color: a.sub))),
-              TextButton(onPressed: () => compose(p.email), child: Text(p.name.isEmpty ? p.email : p.name)),
+            InkWell(
+              onTap: () => compose(p.email),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(children: [
+                  SizedBox(width: 22, child: Text(psIcon[p.partstat ?? 'NEEDS-ACTION'] ?? '·', style: TextStyle(color: a.sub, fontWeight: FontWeight.w800))),
+                  Expanded(child: Text(p.name.isEmpty ? p.email : p.name, style: TextStyle(color: a.text))),
+                ]),
+              ),
+            ),
+        ]),
+      ],
+      // Geburtstage brauchen keine Besprechungsnotizen
+      if (u.calId != 'birthdays') _MeetingNotes(key: ValueKey('${e.uid}-${e.start}'), e: e),
+    ]);
+    // Schaltflächen unten wie im Fenster „Neuer Termin“: gleich breit, Bearbeiten in Akzentfarbe
+    final buttons = onEdit == null && onDuplicate == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.fromLTRB(window ? 18 : 16, 4, window ? 18 : 16, window ? 18 : 12),
+            child: Row(children: [
+              if (onDuplicate != null)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onDuplicate,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), side: BorderSide(color: a.border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                    icon: Icon(Icons.copy_all_outlined, size: 18, color: a.text),
+                    label: Text(tr('Duplizieren'), style: TextStyle(color: a.text, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              if (onDuplicate != null && onEdit != null) const SizedBox(width: 10),
+              if (onEdit != null)
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: onEdit,
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 46), backgroundColor: a.accent, foregroundColor: a.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(tr('Bearbeiten'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
             ]),
-        ],
-        // Geburtstage brauchen keine Besprechungsnotizen
-        if (u.calId != 'birthdays') _MeetingNotes(key: ValueKey('${e.uid}-${e.start}'), e: e),
-      ]))
+          );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // als eigene Seite (Handy): Zurück oben, im Fenster schließt das ✕ im Kopf
+      if (!window) PageHead(title: tr('Termin'), onBack: onBack),
+      Expanded(child: list),
+      if (buttons != null) buttons,
     ]);
   }
 }

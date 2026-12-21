@@ -1,9 +1,9 @@
 // Erzeugt von tools/bump_version.py – nicht von Hand ändern.
 // Version und Build je Plattform (iPad nutzt die iOS-Version).
 const angaroAppVersions = <String, (String, int)>{
-  'ios': ('1.0.60', 338),
-  'macos': ('1.0.60', 338),
-  'android': ('1.0.60', 338),
-  'windows': ('1.0.60', 338),
-  'linux': ('1.0.60', 338),
+  'ios': ('1.0.60', 339),
+  'macos': ('1.0.60', 339),
+  'android': ('1.0.60', 339),
+  'windows': ('1.0.60', 339),
+  'linux': ('1.0.60', 339),
 };
