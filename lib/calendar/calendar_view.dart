@@ -1024,10 +1024,12 @@ class _CalendarViewState extends State<CalendarView> {
                         child: _drop(
                             k,
                             InkWell(
+                              // breit: Klick ins Leere zeigt die Termine des Tages als Fenster
                               onTap: () => _openSide(() {
                                 _day = k;
                                 _selected = null;
                                 _edit = null;
+                                if (_wide) _dayPopup = true;
                               }),
                               onDoubleTap: () => _newEvent(k),
                               child: Container(
@@ -1133,6 +1135,7 @@ class _CalendarViewState extends State<CalendarView> {
             _day = k;
             _selected = null;
             _edit = null;
+            if (_wide) _dayPopup = true;
           });
       Widget dayHead(DateTime d, {bool big = false}) {
         final k = dayKey(d);
