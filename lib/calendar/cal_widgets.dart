@@ -98,8 +98,8 @@ class CalMonthCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: isToday ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.strong, a.accent]) : null,
-              color: isSel ? a.accent.withValues(alpha: .12) : null,
+              gradient: isToday && !a.calm ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.strong, a.accent]) : null,
+              color: isToday && a.calm ? a.accent : isSel ? a.accent.withValues(alpha: .12) : null,
               border: isSel ? Border.all(color: a.accent, width: 1.6) : null,
             ),
             child: Text('${d.day}',
@@ -108,7 +108,7 @@ class CalMonthCard extends StatelessWidget {
                   fontWeight: isToday || isSel ? FontWeight.w800 : FontWeight.w600,
                   color: isToday
                       ? Colors.white
-                      : hol
+                      : hol && !a.calm
                           ? holidayRed.withValues(alpha: out ? .45 : 1)
                           : out
                               ? a.sub.withValues(alpha: .45)
@@ -161,7 +161,7 @@ class CalDayHeader extends StatelessWidget {
             if (holiday != null)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(holiday!, style: const TextStyle(fontSize: 13, color: holidayRed, fontWeight: FontWeight.w600)),
+                child: Text(holiday!, style: TextStyle(fontSize: 13, color: a.calm ? a.sub : holidayRed, fontWeight: a.calm ? FontWeight.w500 : FontWeight.w600)),
               ),
           ]),
         ),

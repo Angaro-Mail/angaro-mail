@@ -152,7 +152,8 @@ class _SecurityPaneState extends State<_SecurityPane> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: green.withValues(alpha: .25)),
-          gradient: LinearGradient(colors: [green.withValues(alpha: .10), const Color(0xFF6B4DFF).withValues(alpha: .07)]),
+          color: AngaroColors.of(context).calm ? AngaroColors.of(context).pane : null,
+          gradient: AngaroColors.of(context).calm ? null : LinearGradient(colors: [green.withValues(alpha: .10), const Color(0xFF6B4DFF).withValues(alpha: .07)]),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
@@ -970,6 +971,19 @@ class _DesignPane extends StatelessWidget {
     final privacy = c.settingsDoc('privacy');
     return KitPane(children: [
       if (DesktopTray.supported) const _WindowsPane(),
+      // Stil – für alle (auch ohne Pro), gilt auf allen Geräten
+      SectionLabel(tr('Stil')),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Segmented<bool>(
+          items: [(false, tr('Verspielt')), (true, tr('Ruhig'))],
+          value: current.calm,
+          onChanged: (v) => c.setDesign(current.copyWith(calm: v)),
+        ),
+      ),
+      const SizedBox(height: 6),
+      Text(tr('Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.'),
+          style: TextStyle(color: a.sub, fontSize: 13)),
       SectionLabel(tr('Darstellung')),
       Align(
         alignment: Alignment.centerLeft,
@@ -1042,11 +1056,13 @@ class _DesignPane extends StatelessWidget {
         ]);
       }),
       _CustomColors(current: current, unlocked: unlocked),
-      // Zweite Farbe des Seitenhintergrunds (Verlauf) – unabhängig von der Farbwelt wählbar
-      SectionLabel(tr('Hintergrund')),
-      Text(tr('Zweite Farbe des Verlaufs im Hintergrund der Seiten.'), style: TextStyle(color: a.sub, fontSize: 13)),
-      const SizedBox(height: 10),
-      _GlowPicker(current: current, unlocked: unlocked),
+      // Zweite Farbe des Seitenhintergrunds (Verlauf) – unabhängig von der Farbwelt wählbar; bei Ruhig ausgeblendet
+      if (!current.calm) ...[
+        SectionLabel(tr('Hintergrund')),
+        Text(tr('Zweite Farbe des Verlaufs im Hintergrund der Seiten.'), style: TextStyle(color: a.sub, fontSize: 13)),
+        const SizedBox(height: 10),
+        _GlowPicker(current: current, unlocked: unlocked),
+      ],
       const SizedBox(height: 12),
       ToggleRow(
         title: tr('Tiefschwarzer Dunkelmodus'),

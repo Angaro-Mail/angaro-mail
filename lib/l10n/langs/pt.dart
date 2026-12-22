@@ -1746,4 +1746,8 @@ const ptTexts = <String, String>{
   'Schule': 'Escola',
   'Arbeit': 'Trabalho',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'A sincronização ocorre enquanto o Angaro está aberto, no navegador ou na app.',
+  'Stil': 'Estilo',
+  'Verspielt': 'Divertido',
+  'Ruhig': 'Sóbrio',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Sóbrio: superfícies simples e neutras, sem gradientes, efeitos ou ícones nas configurações. Aplica-se em todos os dispositivos.',
 };

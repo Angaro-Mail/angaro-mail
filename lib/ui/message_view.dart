@@ -1287,9 +1287,21 @@ class _AiBoxState extends State<_AiBox> {
   }
 
   /// Gehört die Mail zu einer Unterhaltung? (Antwort/Weiterleitung oder Verweise)
+  /// Nur anzeigen, wenn es wirklich weitere Mails im Verlauf gibt (gleicher Betreff auf dem Gerät)
+  String? _threadKey;
+  bool _threadHas = false;
   bool get _inThread {
     final s = widget.content.summary;
-    return s.references.isNotEmpty || s.inReplyTo != null || MailStore.threadSubject(s.subject) != s.subject.trim().toLowerCase();
+    final key = '${s.accountId}|${s.folderPath}|${s.uid}';
+    if (key == _threadKey) return _threadHas;
+    _threadKey = key;
+    final looks = s.references.isNotEmpty || s.inReplyTo != null || MailStore.threadSubject(s.subject) != s.subject.trim().toLowerCase();
+    try {
+      _threadHas = looks && AppScope.of(context).store.thread(s).length >= 2;
+    } catch (_) {
+      _threadHas = false;
+    }
+    return _threadHas;
   }
 
   /// Mails mit gleichem Betreff in diesem Konto laden (höchstens 12), Zitate abschneiden, an PEYK
@@ -1329,7 +1341,14 @@ class _AiBoxState extends State<_AiBox> {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      // Ruhig: weiß mit schmalem Farbstrich links
+      decoration: k.calm
+          ? BoxDecoration(
+              color: k.pane,
+              // ohne Rundung: Flutter erlaubt verschiedenfarbige Ränder nur ohne borderRadius
+              border: Border(left: BorderSide(color: gold, width: 4), top: BorderSide(color: k.border), right: BorderSide(color: k.border), bottom: BorderSide(color: k.border)),
+            )
+          : BoxDecoration(
         color: Color.alphaBlend(gold.withValues(alpha: .05), k.pane),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .30), k.border)),
@@ -2256,10 +2275,10 @@ class TrustPanel extends StatelessWidget {
             ? tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung von {brand}. Nicht anrufen.', {'phone': t.callback!.phone, 'brand': t.callback!.brand})
             : tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung. Nicht anrufen.', {'phone': t.callback!.phone})),
       if (t.domainAge != null && t.domainAge!.days < 90)
-        (t.domainAge!.days < 30 ? false : null, tr('Die Domain {domain} wurde erst vor {days} Tagen registriert.', {'domain': t.domainAge!.domain, 'days': '${t.domainAge!.days}'})),
+        (false, tr('Die Domain {domain} wurde erst vor {days} Tagen registriert.', {'domain': t.domainAge!.domain, 'days': '${t.domainAge!.days}'})),
       if (t.brandClaim != null) (false, tr('Die Mail gibt sich als {brand} aus – kommt aber von {domain}.', {'brand': t.brandClaim, 'domain': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
       if (t.brandClaim != null && t.brandLink != null) (false, tr('Der Link führt zu {host} – nicht zu {brand}.', {'host': t.brandLink, 'brand': t.brandClaim})),
-      if (t.spam) (null, tr('Dein Mailanbieter hat diese Mail als Spam eingestuft.')),
+      if (t.spam) (false, tr('Dein Mailanbieter hat diese Mail als Spam eingestuft.')),
       if (t.fakeReply) (false, tr('Der Betreff tut so, als wäre es eine Antwort („Re:“) – es gibt aber keine frühere Mail dazu.')),
       if (t.freemailOrg != null)
         (false, tr('Gesendet von einer Gratis-Adresse ({free}), der Text nennt aber eine Firmenadresse ({org})', {'free': t.freemailOrg!.free, 'org': t.freemailOrg!.org})),
@@ -2365,7 +2384,16 @@ class TrustPanel extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      // Ruhig: weiß, Status nur als schmaler Farbstrich links (grün / gelb / rot)
+      decoration: k.calm
+          ? BoxDecoration(
+              color: k.pane,
+              // ohne Rundung: Flutter erlaubt verschiedenfarbige Ränder nur ohne borderRadius
+              border: Border(
+                left: BorderSide(color: alertColor ?? (t.verdict == TrustVerdict.ok ? const Color(0xFF1D9E75) : const Color(0xFF8E8E96)), width: 4),
+                top: BorderSide(color: k.border), right: BorderSide(color: k.border), bottom: BorderSide(color: k.border)),
+            )
+          : BoxDecoration(
         color: alertColor == null ? k.chip : Color.alphaBlend(alertColor.withValues(alpha: .07), k.pane),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: alertColor == null ? k.border : alertColor.withValues(alpha: .6), width: alertColor == null ? 1 : 1.5),
@@ -2377,7 +2405,9 @@ class TrustPanel extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text(c.safetyAi ? tr('Safety Check mit Peyk').toUpperCase() : 'SAFETY CHECK', style: TextStyle(color: k.accent, fontSize: 18, fontFamily: 'Georama', fontWeight: FontWeight.w600, letterSpacing: 1)),
+              child: Text(c.safetyAi ? tr('Safety Check mit Peyk').toUpperCase() : 'SAFETY CHECK', style: k.calm
+                  ? TextStyle(color: k.text, fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: .6)
+                  : TextStyle(color: k.accent, fontSize: 18, fontFamily: 'Georama', fontWeight: FontWeight.w600, letterSpacing: 1)),
             ),
           ),
           if (onClose != null)

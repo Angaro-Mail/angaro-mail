@@ -92,8 +92,10 @@ class ContactDetailView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [k.strong, Color.lerp(k.strong, k.accent, 0.85)!]),
+                borderRadius: BorderRadius.circular(k.calm ? 14 : 26),
+                // Ruhig: einfarbig (gedämpftes Akzent-Violett)
+                color: k.calm ? k.calmHero : null,
+                gradient: k.calm ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [k.strong, Color.lerp(k.strong, k.accent, 0.85)!]),
               ),
               child: Column(children: [
                 Container(
@@ -243,7 +245,18 @@ class _Action extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => AngaroColors.of(context).calm
+      // Ruhig: schlichte Text-Schaltfläche ohne Symbol-Kreis
+      ? InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white.withValues(alpha: .35))),
+            child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+          ),
+        )
+      : InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(

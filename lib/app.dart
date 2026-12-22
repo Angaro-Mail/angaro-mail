@@ -47,7 +47,9 @@ class AngaroApp extends StatelessWidget {
   static final navigatorKey = GlobalKey<NavigatorState>();
 
   ThemeData _theme(Brightness b, AppearanceSettings look) {
-    headingFontId = look.font;
+    // Ruhig: eine schlichte Schrift auch für Überschriften
+    headingFontId = look.calm ? 'sans' : look.font;
+    final calm = look.calm;
     // Wie der Webmailer: Creme, Navy, Gold – Akzent je Farbwelt (Pro)
     // Eigene Farben (Pro) – immer lesbar gemacht, wie im Webmailer
     final custom = look.palette == 'custom';
@@ -65,25 +67,31 @@ class AngaroApp extends StatelessWidget {
     final sideLight = custom ? sideIsLight(look.side ?? '#13233a') : side.computeLuminance() > .5;
     // „Gold“ ist der klassische Auftritt (Creme), alle anderen Farbwelten tönen den Hintergrund
     final tinted = look.palette != 'gold';
-    final k0 = light
-        ? AngaroColors.light(accent, side: side, sideLight: sideLight, tinted: tinted)
-        : AngaroColors.dark(accent, pureBlack: look.pureBlack, side: side, sideLight: sideLight, tinted: tinted);
-    // Zweite Farbe des Hintergrunds (Design → Hintergrund)
-    final k = k0.withBackdrop(
+    final k0 = calm
+        ? (light ? AngaroColors.calmLight(AngaroColors.calmAccent(accent)) : AngaroColors.calmDark(AngaroColors.calmAccent(accent, dark: true), pureBlack: look.pureBlack))
+        : light
+            ? AngaroColors.light(accent, side: side, sideLight: sideLight, tinted: tinted)
+            : AngaroColors.dark(accent, pureBlack: look.pureBlack, side: side, sideLight: sideLight, tinted: tinted);
+    // Zweite Farbe des Hintergrunds (Design → Hintergrund); bei Ruhig immer einfarbig
+    final k = calm ? k0 : k0.withBackdrop(
         glow: look.glow != null && look.glow != 'none' ? Color(hexToArgb(look.glow!)) : null, flat: look.glow == 'none');
+    // ab hier die (bei Ruhig gedämpfte) Akzentfarbe verwenden
+    final accentC = k.accent;
+    // Ruhig: eckige Schaltflächen (8 px) statt Pillen
+    final OutlinedBorder btnShape = calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder();
     final scheme = ColorScheme(
       brightness: b,
       primary: light ? k.strong : k.text,
       onPrimary: light ? Colors.white : k.strong,
       primaryContainer: k.sel,
       onPrimaryContainer: k.text,
-      secondary: accent,
+      secondary: accentC,
       onSecondary: Colors.white,
       secondaryContainer: k.sel,
       onSecondaryContainer: k.text,
-      tertiary: accent,
+      tertiary: accentC,
       onTertiary: Colors.white,
-      tertiaryContainer: Color.alphaBlend(accent.withValues(alpha: light ? .14 : .22), k.pane),
+      tertiaryContainer: Color.alphaBlend(accentC.withValues(alpha: light ? .14 : .22), k.pane),
       onTertiaryContainer: k.text,
       error: const Color(0xFFC0392B),
       onError: Colors.white,
@@ -148,7 +156,7 @@ class AngaroApp extends StatelessWidget {
       cardTheme: CardThemeData(
         color: k.chip,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: k.border)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(calm ? 10 : 16), side: BorderSide(color: k.border)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -157,31 +165,31 @@ class AngaroApp extends StatelessWidget {
         // Feldname klein oben IM Feld (nicht auf dem Rahmen, der sonst unterbrochen wird)
         border: FieldBorder(borderSide: BorderSide(color: k.border)),
         enabledBorder: FieldBorder(borderSide: BorderSide(color: k.border)),
-        focusedBorder: FieldBorder(borderSide: BorderSide(color: accent, width: 1.6)),
+        focusedBorder: FieldBorder(borderSide: BorderSide(color: accentC, width: 1.6)),
         errorBorder: const FieldBorder(borderSide: BorderSide(color: Color(0xFFB4412B))),
         focusedErrorBorder: const FieldBorder(borderSide: BorderSide(color: Color(0xFFB4412B), width: 1.6)),
       ),
       // Schaltflächen überall gleich: Pillen, gleiche Höhe und Schrift; gefüllt in der Akzentfarbe, sonst hell umrandet
       filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-              shape: const StadiumBorder(),
-              backgroundColor: accent,
+              shape: btnShape,
+              backgroundColor: accentC,
               foregroundColor: k.onAccent,
               minimumSize: const Size(0, 42),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, fontFamily: sansFont))),
       elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-              shape: const StadiumBorder(),
+              shape: btnShape,
               elevation: 0,
-              backgroundColor: accent,
+              backgroundColor: accentC,
               foregroundColor: k.onAccent,
               minimumSize: const Size(0, 42),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, fontFamily: sansFont))),
       outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-              shape: const StadiumBorder(),
+              shape: btnShape,
               side: BorderSide(color: k.border),
               foregroundColor: k.text,
               backgroundColor: k.pane,
@@ -190,25 +198,25 @@ class AngaroApp extends StatelessWidget {
               textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5, fontFamily: sansFont))),
       textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-              shape: const StadiumBorder(),
-              foregroundColor: light ? accent : k.sideInk,
+              shape: btnShape,
+              foregroundColor: light ? accentC : k.sideInk,
               textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5, fontFamily: sansFont))),
       chipTheme: ChipThemeData(
         backgroundColor: k.chip,
         side: BorderSide(color: k.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(calm ? 6 : 999)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: accent,
+        backgroundColor: accentC,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : null),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accent : null),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accentC : null),
       ),
-      checkboxTheme: CheckboxThemeData(fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accent : null)),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
+      checkboxTheme: CheckboxThemeData(fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accentC : null)),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: accentC),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: k.side,
@@ -218,12 +226,16 @@ class AngaroApp extends StatelessWidget {
       // Fenster und Blätter im Kartenstil (wie im Webmailer): Farbstreifen oben, kräftige Überschrift
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: k.pane,
-        shape: StripeBorder(borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), from: const Color(0xFFFF4FD8), to: accent),
+        shape: calm
+            ? const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14)))
+            : StripeBorder(borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), from: const Color(0xFFFF4FD8), to: accentC),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: k.pane,
         titleTextStyle: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: k.text, fontFamily: sansFont, letterSpacing: -0.2),
-        shape: StripeBorder(borderRadius: BorderRadius.circular(24), from: const Color(0xFFFF4FD8), to: accent),
+        shape: calm
+            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: k.border))
+            : StripeBorder(borderRadius: BorderRadius.circular(24), from: const Color(0xFFFF4FD8), to: accentC),
       ),
       // alle Menüs wie der Mail-Filter: runde Ecken, feine Linie, weicher Schatten
       popupMenuTheme: PopupMenuThemeData(

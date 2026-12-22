@@ -1746,4 +1746,8 @@ const esTexts = <String, String>{
   'Schule': 'Escuela',
   'Arbeit': 'Trabajo',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'La sincronización se realiza mientras Angaro está abierto, en el navegador o en la app.',
+  'Stil': 'Estilo',
+  'Verspielt': 'Divertido',
+  'Ruhig': 'Sobrio',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Sobrio: superficies sencillas y neutras, sin degradados, efectos ni iconos en los ajustes. Se aplica en todos los dispositivos.',
 };

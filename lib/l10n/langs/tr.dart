@@ -1746,4 +1746,8 @@ const trTexts = <String, String>{
   'Schule': 'Okul',
   'Arbeit': 'İş',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Eşitleme, Angaro açıkken çalışır – tarayıcıda veya uygulamada.',
+  'Stil': 'Stil',
+  'Verspielt': 'Eğlenceli',
+  'Ruhig': 'Sade',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Sade: geçişsiz, efektsiz, ayarlarda simgesiz yalın ve nötr yüzeyler. Tüm cihazlarda geçerlidir.',
 };

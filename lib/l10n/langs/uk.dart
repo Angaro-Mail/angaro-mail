@@ -1746,4 +1746,8 @@ const ukTexts = <String, String>{
   'Schule': 'Школа',
   'Arbeit': 'Робота',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Синхронізація працює, поки Angaro відкрито – у браузері або в застосунку.',
+  'Stil': 'Стиль',
+  'Verspielt': 'Грайливий',
+  'Ruhig': 'Спокійний',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Спокійний: прості нейтральні поверхні без градієнтів, ефектів і значків у налаштуваннях. Діє на всіх пристроях.',
 };

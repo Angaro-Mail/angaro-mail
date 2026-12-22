@@ -310,7 +310,8 @@ class _SignOutDialogState extends State<SignOutDialog> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [a.accent, Color.lerp(a.accent, Colors.black, .25)!], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                color: a.calm ? a.accent : null,
+                gradient: a.calm ? null : LinearGradient(colors: [a.accent, Color.lerp(a.accent, Colors.black, .25)!], begin: Alignment.topLeft, end: Alignment.bottomRight),
               ),
               child: Text(initial, style: serif(18, color: Colors.white)),
             ),

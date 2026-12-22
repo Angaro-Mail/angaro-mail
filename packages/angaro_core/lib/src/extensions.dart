@@ -193,7 +193,7 @@ class ScheduledMail {
 
 /// Design-Einstellungen (Erweiterung "Design-Pakete").
 class AppearanceSettings {
-  const AppearanceSettings({this.palette = 'angaro', this.pureBlack = false, this.accent, this.side, this.font = 'fraunces', this.mid, this.right, this.glow, this.compact = true, this.threads = false});
+  const AppearanceSettings({this.palette = 'angaro', this.pureBlack = false, this.accent, this.side, this.font = 'fraunces', this.mid, this.right, this.glow, this.compact = true, this.threads = false, this.calm = false});
 
   /// Kompakte Mail-Liste: Name + Betreff (bisher). Aus: zusätzlich eine Zeile vom Text der Mail.
   /// Für alle (auch ohne Pro) – deshalb nicht über [effective] zurückgesetzt.
@@ -201,6 +201,9 @@ class AppearanceSettings {
 
   /// Unterhaltungen zusammenfassen: gleicher Betreff (ohne Re:/AW: …) = eine Zeile; gilt auf allen Geräten, auch ohne Pro
   final bool threads;
+
+  /// Darstellung „Ruhig“ statt „Verspielt“ (Design → Stil); gilt für alle, auch ohne Erweiterung
+  final bool calm;
 
   /// Zweite Farbe des Seitenhintergrunds (Verlauf): null = wie die Primärfarbe, "none" = einfarbig, sonst "#rrggbb"
   final String? glow;
@@ -219,7 +222,7 @@ class AppearanceSettings {
   };
 
   /// [clearMid]/[clearRight]: Spaltenfarbe wieder automatisch
-  AppearanceSettings copyWith({String? palette, bool? pureBlack, String? accent, String? side, String? font, String? mid, String? right, bool clearMid = false, bool clearRight = false, String? glow, bool clearGlow = false, bool? compact, bool? threads}) => AppearanceSettings(
+  AppearanceSettings copyWith({String? palette, bool? pureBlack, String? accent, String? side, String? font, String? mid, String? right, bool clearMid = false, bool clearRight = false, String? glow, bool clearGlow = false, bool? compact, bool? threads, bool? calm}) => AppearanceSettings(
         palette: palette ?? this.palette,
         pureBlack: pureBlack ?? this.pureBlack,
         accent: accent ?? this.accent,
@@ -230,6 +233,7 @@ class AppearanceSettings {
         glow: clearGlow ? null : glow ?? this.glow,
         compact: compact ?? this.compact,
         threads: threads ?? this.threads,
+        calm: calm ?? this.calm,
       );
 
   final String palette;
@@ -264,7 +268,7 @@ class AppearanceSettings {
 
   /// Ohne Erweiterung gilt immer das Standard-Design.
   AppearanceSettings effective(Entitlements e) =>
-      e.has(Extension.themes) ? this : AppearanceSettings(compact: compact, threads: threads);
+      e.has(Extension.themes) ? this : AppearanceSettings(compact: compact, threads: threads, calm: calm);
 
   Map<String, Object?> toJson() => {
         'palette': palette,
@@ -277,6 +281,7 @@ class AppearanceSettings {
         if (glow != null) 'glow': glow,
         if (!compact) 'compact': false,
         if (threads) 'threads': true,
+        if (calm) 'calm': true,
       };
 
   factory AppearanceSettings.fromJson(Map<String, Object?> j) => AppearanceSettings(
@@ -289,6 +294,7 @@ class AppearanceSettings {
         right: j['right'] as String?,
         compact: j['compact'] != false,
         threads: j['threads'] == true,
+        calm: j['calm'] == true,
         glow: j['glow'] is String && (j['glow'] == 'none' || RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(j['glow']! as String)) ? j['glow']! as String : null,
       );
 }

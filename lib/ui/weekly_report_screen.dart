@@ -61,7 +61,8 @@ class WeeklyReportScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
                     // Kopf in der gewählten App-Farbe
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [k.accent, Color.lerp(k.accent, const Color(0xFFB04DE0), .45)!]),
+                    color: k.calm ? k.calmHero : null,
+                    gradient: k.calm ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [k.accent, Color.lerp(k.accent, const Color(0xFFB04DE0), .45)!]),
                   ),
                   child: Row(children: [
                     Container(

@@ -1746,4 +1746,8 @@ const nlTexts = <String, String>{
   'Schule': 'School',
   'Arbeit': 'Werk',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'De synchronisatie loopt zolang Angaro geopend is – in de browser of in de app.',
+  'Stil': 'Stijl',
+  'Verspielt': 'Speels',
+  'Ruhig': 'Rustig',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Rustig: eenvoudige, neutrale vlakken zonder verlopen, effecten of pictogrammen in de instellingen. Geldt op alle apparaten.',
 };

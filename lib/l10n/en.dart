@@ -1746,4 +1746,8 @@ const en = <String, String>{
   'Schule': 'School',
   'Arbeit': 'Work',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Syncing runs while Angaro is open – in the browser or in the app.',
+  'Stil': 'Style',
+  'Verspielt': 'Playful',
+  'Ruhig': 'Calm',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Calm: plain, neutral surfaces without gradients, effects or icons in the settings. Applies on all devices.',
 };

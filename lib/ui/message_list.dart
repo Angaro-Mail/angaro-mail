@@ -177,7 +177,9 @@ class _MessageListState extends State<MessageList> {
                 SliverToBoxAdapter(child: _NoMatches(query: _q.trim()))
               else
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(12, 10, 12, c.loadingMore ? 0 : widget.bottomPadding),
+                  padding: AngaroColors.of(context).calm
+                      ? EdgeInsets.fromLTRB(0, 4, 0, c.loadingMore ? 0 : widget.bottomPadding)
+                      : EdgeInsets.fromLTRB(12, 10, 12, c.loadingMore ? 0 : widget.bottomPadding),
                   sliver: _AnimatedMessages(
                     // neuer Ordner/Filter: ohne Animation neu aufbauen
                     scope: '${c.title}|${c.subtitle}|${sel.runtimeType}|$q',
@@ -364,7 +366,8 @@ class _AnimatedMessagesState extends State<_AnimatedMessages> {
       itemBuilder: (context, i, a) {
         if (i >= _shown.length) return const SizedBox.shrink();
         final m = _shown[i];
-        final child = Padding(padding: const EdgeInsets.only(bottom: 6), child: widget.itemBuilder(context, m));
+        // Ruhig: Zeilen ohne Abstand (Trennlinie in der Karte)
+        final child = Padding(padding: EdgeInsets.only(bottom: AngaroColors.of(context).calm ? 0 : 6), child: widget.itemBuilder(context, m));
         // fertig gebaute Zeilen behalten (auch außerhalb des Bildschirms) – beim Zurückscrollen nichts neu aufbauen
         if (a.status == AnimationStatus.completed) return _KeepAlive(key: ValueKey(m.ref), child: child);
         final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
@@ -882,12 +885,13 @@ class _BirthdayStrip extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           // deckend (auf der Kartenfarbe gemischt), damit beim Wischen die Schaltfläche darunter nicht durchscheint
-          gradient: LinearGradient(colors: [
+          color: k.calm ? k.pane : null,
+          gradient: k.calm ? null : LinearGradient(colors: [
             Color.alphaBlend(k.accent.withValues(alpha: .24), k.pane),
             Color.alphaBlend(const Color(0xFFE8609E).withValues(alpha: .20), k.pane),
           ]),
-          border: Border.all(color: k.accent.withValues(alpha: .35)),
-          boxShadow: [BoxShadow(color: k.accent.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 6))],
+          border: Border.all(color: k.calm ? k.border : k.accent.withValues(alpha: .35)),
+          boxShadow: k.calm ? null : [BoxShadow(color: k.accent.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 6))],
         ),
         child: Material(
         type: MaterialType.transparency,
@@ -974,11 +978,12 @@ class _UpdateStrip extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(colors: [
+                  color: k.calm ? k.pane : null,
+                  gradient: k.calm ? null : LinearGradient(colors: [
                     Color.alphaBlend(k.accent.withValues(alpha: .20), k.pane),
                     Color.alphaBlend(const Color(0xFF4A8CFF).withValues(alpha: .16), k.pane),
                   ]),
-                  border: Border.all(color: k.accent.withValues(alpha: .30)),
+                  border: Border.all(color: k.calm ? k.border : k.accent.withValues(alpha: .30)),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
@@ -1211,14 +1216,21 @@ class MessageCard extends StatelessWidget {
             : k.pane;
     // jede Mail als eigene Karte mit weichem, breitem Schatten (Neugestaltung)
     // ungelesen: Karte pulsiert in der Farbwelt, bis die Mail gelesen ist
+    // Ruhig: schlichte Zeile mit Trennlinie, ohne Leuchten, Schatten und Rundung
+    final calm = k.calm;
+    final radius = calm ? 0.0 : 16.0;
     final cardBody = UnreadGlow(
-      active: unread && !selected && !picked,
+      active: unread && !selected && !picked && !calm,
       color: k.accent,
       child: DecoratedBox(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: selected || picked ? null : softShadow(context, strength: .8)),
+      decoration: calm
+          ? BoxDecoration(border: Border(bottom: BorderSide(color: k.border)))
+          : BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: selected || picked ? null : softShadow(context, strength: .8)),
       child: Material(
       color: base,
-      shape: RoundedRectangleBorder(
+      shape: calm
+          ? const RoundedRectangleBorder()
+          : RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: selected && !picked
             ? BorderSide(color: k.accent, width: 1.5)
@@ -1228,7 +1240,7 @@ class MessageCard extends StatelessWidget {
                 : BorderSide(color: k.border.withValues(alpha: .55)),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(radius),
         hoverColor: k.hover,
         onTap: () {
           // Auswahl läuft, oder ⌘/Strg/Shift gedrückt → auswählen statt öffnen
@@ -1251,6 +1263,20 @@ class MessageCard extends StatelessWidget {
         child: Stack(children: [
           // Markierung: Schleife diagonal über die obere rechte Ecke, Verlauf in der Akzentfarbe; gleitet beim Markieren
           // in die Ecke, beim Darüberfahren (Aktionsleiste am Desktop) ausgeblendet – wie im Webmailer
+          // Ruhig: ausgefüllte Symbole unten rechts statt Schleife und Reißzwecke
+          if (calm && (m.isFlagged || pinned))
+            Positioned(
+              right: 12,
+              bottom: 10,
+              child: IgnorePointer(
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (pinned) const Icon(Icons.push_pin, size: 15, color: Color(0xFFF08C00)),
+                  if (pinned && m.isFlagged) const SizedBox(width: 6),
+                  if (m.isFlagged) const Icon(Icons.flag, size: 15, color: Color(0xFFE5484D)),
+                ]),
+              ),
+            ),
+          if (!calm)
           Positioned(
             top: 0,
             right: 0,
@@ -1307,7 +1333,7 @@ class MessageCard extends StatelessWidget {
                     child: AnimatedPadding(
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeOut,
-                      padding: EdgeInsets.only(right: m.isFlagged ? 24 : 0),
+                      padding: EdgeInsets.only(right: m.isFlagged && !calm ? 24 : 0),
                       child: Text(
                         m.snoozedUntil != null ? snoozeLabel(m.snoozedUntil!, short: true) : shortDate(m.date),
                         style: TextStyle(fontSize: 12.5, color: k.sub),
@@ -1323,7 +1349,7 @@ class MessageCard extends StatelessWidget {
                     height: 7,
                     margin: const EdgeInsets.only(right: 8),
                     decoration: BoxDecoration(
-                        color: accountColor != null ? Color(accountColor!) : (unread ? k.text : k.sub.withValues(alpha: .5)),
+                        color: accountColor != null ? Color(accountColor!) : (unread ? (calm ? k.accent : k.text) : k.sub.withValues(alpha: .5)),
                         shape: BoxShape.circle),
                   ),
                   if (m.hasAttachments)
@@ -1344,6 +1370,7 @@ class MessageCard extends StatelessWidget {
                             fontSize: 14, color: unread ? k.text : k.sub, fontWeight: unread ? FontWeight.w600 : FontWeight.w400)),
                   ),
                   if (threadCount != null && !threadChild) _ThreadCount(count: threadCount!, open: threadOpen, onTap: onThread),
+                  if (calm && (m.isFlagged || pinned)) SizedBox(width: m.isFlagged && pinned ? 40 : 20),
                 ]),
                 if (preview && m.preview.trim().isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -1378,7 +1405,7 @@ class MessageCard extends StatelessWidget {
     )),
     );
     // Angepinnt: orange Reißzwecke genau auf der linken oberen Ecke (ragt zur Hälfte hinaus) – wie im Webmailer
-    final card = pinned
+    final card = pinned && !calm
         ? Stack(clipBehavior: Clip.none, children: [
             cardBody,
             Positioned(left: -8, top: -8, child: _PinTack(label: tr('Angepinnt'))),

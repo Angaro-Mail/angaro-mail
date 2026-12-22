@@ -1746,4 +1746,8 @@ const plTexts = <String, String>{
   'Schule': 'Szkoła',
   'Arbeit': 'Praca',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synchronizacja działa, gdy Angaro jest otwarte – w przeglądarce lub w aplikacji.',
+  'Stil': 'Styl',
+  'Verspielt': 'Zabawny',
+  'Ruhig': 'Spokojny',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Spokojny: proste, neutralne powierzchnie bez gradientów, efektów i ikon w ustawieniach. Dotyczy wszystkich urządzeń.',
 };

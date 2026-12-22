@@ -101,16 +101,21 @@ class PillButton extends StatelessWidget {
       PillKind.alert => (const Color(0xFFB4412B), Colors.white, Colors.transparent),
     };
     final h = small ? 36.0 : 44.0;
+    // Ruhig: eckig, ohne Schatten und ohne Symbol neben dem Text
+    final calm = a.calm;
+    final OutlinedBorder shape = calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: border)) : StadiumBorder(side: BorderSide(color: border));
+    // PEYK-Stern (auto_awesome) bleibt auch bei Ruhig
+    final showIcon = icon != null && (!calm || icon == Icons.auto_awesome || icon == Icons.auto_awesome_rounded);
     final enabled = onPressed != null && !busy;
     return Opacity(
       opacity: enabled || busy ? 1 : .5,
       child: Material(
         color: bg,
-        shape: StadiumBorder(side: BorderSide(color: border)),
-        elevation: kind == PillKind.primary || kind == PillKind.gold || kind == PillKind.alert ? 2 : 0,
+        shape: shape,
+        elevation: !calm && (kind == PillKind.primary || kind == PillKind.gold || kind == PillKind.alert) ? 2 : 0,
         shadowColor: bg.withValues(alpha: .35),
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          customBorder: shape,
           onTap: enabled ? onPressed : null,
           child: Container(
             height: h,
@@ -118,9 +123,9 @@ class PillButton extends StatelessWidget {
             child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
               if (busy)
                 SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
-              else if (icon != null)
+              else if (showIcon)
                 Icon(icon, size: small ? 16 : 18, color: fg),
-              if (busy || icon != null) const SizedBox(width: 8),
+              if (busy || showIcon) const SizedBox(width: 8),
               Text(label, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: small ? 14 : 15)),
             ]),
           ),
@@ -174,9 +179,10 @@ class ProPill extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: small ? 7 : 9, vertical: small ? 2 : 3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        gradient: LinearGradient(colors: [a.accent, Color.lerp(a.accent, const Color(0xFFFF4FA3), .65)!]),
-        boxShadow: [BoxShadow(color: a.accent.withValues(alpha: .40), blurRadius: 10, offset: const Offset(0, 2))],
+        borderRadius: BorderRadius.circular(a.calm ? 6 : 999),
+        color: a.calm ? a.accent : null,
+        gradient: a.calm ? null : LinearGradient(colors: [a.accent, Color.lerp(a.accent, const Color(0xFFFF4FA3), .65)!]),
+        boxShadow: a.calm ? null : [BoxShadow(color: a.accent.withValues(alpha: .40), blurRadius: 10, offset: const Offset(0, 2))],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.star_rounded, size: small ? 11 : 13, color: Colors.white),
@@ -319,7 +325,7 @@ class Segmented<T> extends StatelessWidget {
 }
 
 /// Weicher Schatten für Karten und Pillen (im Dunkelmodus keiner)
-List<BoxShadow>? softShadow(BuildContext context, {double strength = 1}) => _dark(context)
+List<BoxShadow>? softShadow(BuildContext context, {double strength = 1}) => _dark(context) || AngaroColors.of(context).calm
     ? null
     : [
         // weich und breit gestreut statt harter Kante unter der Karte
@@ -419,6 +425,8 @@ class IconTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = AngaroColors.of(context);
+    // Ruhig: keine Symbol-Kacheln
+    if (a.calm) return const SizedBox.shrink();
     final c = color ?? a.accent;
     return Container(
       width: size,
@@ -447,11 +455,11 @@ class ListCard extends StatelessWidget {
     return Padding(
       padding: margin ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: softShadow(context, strength: .8)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(a.calm ? 10 : 16), boxShadow: softShadow(context, strength: .8)),
         child: Material(
           color: selected ? Color.lerp(a.pane, a.accent, .12) : a.pane,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(a.calm ? 10 : 16),
             side: BorderSide(color: selected ? a.accent.withValues(alpha: .55) : a.border.withValues(alpha: .6)),
           ),
           clipBehavior: Clip.antiAlias,
@@ -485,7 +493,7 @@ class SettingsTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(children: [
         IconTile(icon),
-        const SizedBox(width: 12),
+        if (!a.calm) const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: a.text)),
@@ -516,7 +524,7 @@ class SearchPill extends StatelessWidget {
       height: 44,
       decoration: BoxDecoration(
         color: a.pane,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(a.calm ? 8 : 999),
         border: Border.all(color: a.border.withValues(alpha: .7)),
         boxShadow: softShadow(context),
       ),
@@ -760,7 +768,7 @@ class _NavWindowState extends State<NavWindow> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         child: Row(children: [
                           IconTile(item.icon),
-                          const SizedBox(width: 12),
+                          if (!a.calm) const SizedBox(width: 12),
                           Expanded(child: Text(item.label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5, color: a.text))),
                           Icon(Icons.chevron_right_rounded, color: a.sub),
                         ]),
@@ -804,8 +812,8 @@ class _NavWindowState extends State<NavWindow> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       child: Row(children: [
-                        Icon(item.icon, size: 18, color: a.text),
-                        const SizedBox(width: 10),
+                        // Ruhig: Einstellungen ohne Symbole
+                        if (!a.calm) ...[Icon(item.icon, size: 18, color: a.text), const SizedBox(width: 10)],
                         Expanded(
                           child: Text(item.label,
                               maxLines: 1,

@@ -22,7 +22,11 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
     this.sideTint = Colors.white,
     this.glow,
     this.flat = false,
+    this.calm = false,
   });
+
+  /// Darstellung „Ruhig“ (Design → Stil): neutrale Flächen, keine Verläufe, Farbstreifen oder Symbol-Kacheln
+  final bool calm;
 
   /// Zweite Farbe des Seitenhintergrunds (Verlauf), in Design wählbar; null = wie die Primärfarbe
   final Color? glow;
@@ -35,7 +39,33 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
 
   AngaroColors withBackdrop({Color? glow, bool flat = false}) => AngaroColors(
         bg: bg, pane: pane, side: side, sideInk: sideInk, sideMuted: sideMuted, hover: hover, sel: sel, text: text, sub: sub,
-        border: border, chip: chip, accent: accent, sideTint: sideTint, glow: glow, flat: flat);
+        border: border, chip: chip, accent: accent, sideTint: sideTint, glow: glow, flat: flat || calm, calm: calm);
+
+  /// Ruhig: gedämpfte Akzentfarbe (Angaro-Magenta → ruhiges Violett, sonst 35 % Richtung Grau) – wie calmAccent im Webmailer
+  static Color calmAccent(Color accent, {bool dark = false}) {
+    if (accent.toARGB32() == 0xFFB517E0) return dark ? const Color(0xFF6550C4) : const Color(0xFF6D4FC2);
+    return Color.lerp(accent, dark ? const Color(0xFFC8C8D0) : const Color(0xFF3A3A46), .35)!;
+  }
+
+  /// Ruhig, hell: neutrale graue Flächen, helle linke Spalte mit dunkler Schrift
+  static AngaroColors calmLight(Color accent) => AngaroColors(
+        bg: const Color(0xFFF7F7F8), pane: Colors.white, side: const Color(0xFFF1F1F3),
+        sideInk: const Color(0xFF1D1D1F), sideMuted: const Color(0xFF6E6E73), sideTint: const Color(0xFF1D1D1F),
+        hover: const Color(0xFFF2F2F4), sel: _mix(accent, .10, Colors.white), text: const Color(0xFF1D1D1F),
+        sub: const Color(0xFF6E6E73), border: const Color(0xFFE6E6EA), chip: const Color(0xFFF5F5F7), accent: accent,
+        flat: true, calm: true);
+
+  /// Ruhig, dunkel
+  static AngaroColors calmDark(Color accent, {bool pureBlack = false}) => AngaroColors(
+        bg: pureBlack ? Colors.black : const Color(0xFF161618), pane: pureBlack ? const Color(0xFF050505) : const Color(0xFF1E1E21),
+        side: pureBlack ? Colors.black : const Color(0xFF1B1B1E),
+        sideInk: const Color(0xFFECECEE), sideMuted: const Color(0xFF9B9BA3),
+        hover: const Color(0xFF26262A), sel: _mix(accent, .22, const Color(0xFF1E1E21)), text: const Color(0xFFECECEE),
+        sub: const Color(0xFF9B9BA3), border: const Color(0xFF2C2C31), chip: const Color(0xFF232327), accent: accent,
+        flat: true, calm: true);
+
+  /// Ruhig: einfarbiger Kopfbereich (Kontakt, Gruppe) – gedämpftes Akzent-Violett wie im Webmailer
+  Color get calmHero => _mix(accent, .62, const Color(0xFF2A2A30));
 
   final Color bg, pane, side, sideInk, sideMuted, hover, sel, text, sub, border, chip, accent;
 
@@ -186,6 +216,7 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
       // Hintergrund-Verlauf (Design → Hintergrund) bleibt auch mit eigener Spaltenfarbe erhalten
       glow: glow,
       flat: flat,
+      calm: calm,
     );
   }
 
@@ -201,7 +232,7 @@ class AngaroColors extends ThemeExtension<AngaroColors> {
       sideMuted: l(sideMuted, other.sideMuted), hover: l(hover, other.hover), sel: l(sel, other.sel),
       text: l(text, other.text), sub: l(sub, other.sub), border: l(border, other.border), chip: l(chip, other.chip),
       accent: l(accent, other.accent), sideTint: t < .5 ? sideTint : other.sideTint,
-      glow: Color.lerp(glow ?? accent, other.glow ?? other.accent, t), flat: t < .5 ? flat : other.flat,
+      glow: Color.lerp(glow ?? accent, other.glow ?? other.accent, t), flat: t < .5 ? flat : other.flat, calm: t < .5 ? calm : other.calm,
     );
   }
 }
@@ -219,7 +250,7 @@ const _headingFamilies = {
 /// Familie einer Überschrift-Schrift (für die Vorschau in den Einstellungen)
 String headingFamilyOf(String id) => _headingFamilies[id] ?? 'Fraunces';
 
-String get serifFont => _headingFamilies[headingFontId] ?? (Tr.lang == 'uk' ? 'Manrope' : 'Fraunces');
+String get serifFont => headingFontId == 'sans' ? sansFont : _headingFamilies[headingFontId] ?? (Tr.lang == 'uk' ? 'Manrope' : 'Fraunces');
 
 /// Abschnitts-Überschriften („Darstellung“, „Farbwelt“ …): bisher Manrope, mit eigener Schrift in dieser
 String? get labelFont => _headingFamilies[headingFontId];

@@ -167,7 +167,7 @@ class UserData {
     final l = _local();
     final c = l['colors'] is Map ? AppearanceSettings.fromJson((l['colors'] as Map).cast<String, Object?>()) : s;
     final font = l['font'] is String && AppearanceSettings.fonts.containsKey(l['font']) ? l['font']! as String : s.font;
-    return AppearanceSettings(palette: c.palette, pureBlack: c.pureBlack, accent: c.accent, side: c.side, font: font, mid: c.mid, right: c.right, glow: c.glow, compact: s.compact, threads: s.threads);
+    return AppearanceSettings(palette: c.palette, pureBlack: c.pureBlack, accent: c.accent, side: c.side, font: font, mid: c.mid, right: c.right, glow: c.glow, compact: s.compact, threads: s.threads, calm: s.calm);
   }
 
   /// Speichert dort, wo der jeweilige Teil gerade gilt (dieses Gerät oder alle)
@@ -191,6 +191,8 @@ class UserData {
       // Kompakte Mail-Liste gilt für alle Geräte
       compact: a.compact,
       threads: a.threads,
+      // Stil „Ruhig“ gilt für alle Geräte
+      calm: a.calm,
     );
     if (jsonEncode(next.toJson()) != jsonEncode(s.toJson())) store.putDoc('settings', 'appearance', next.toJson());
   }

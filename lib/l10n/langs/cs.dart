@@ -1746,4 +1746,8 @@ const csTexts = <String, String>{
   'Schule': 'Škola',
   'Arbeit': 'Práce',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synchronizace probíhá, dokud je Angaro otevřené – v prohlížeči nebo v aplikaci.',
+  'Stil': 'Styl',
+  'Verspielt': 'Hravý',
+  'Ruhig': 'Klidný',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Klidný: jednoduché neutrální plochy bez přechodů, efektů a ikon v nastavení. Platí na všech zařízeních.',
 };

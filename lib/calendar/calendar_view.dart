@@ -1046,7 +1046,7 @@ class _CalendarViewState extends State<CalendarView> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                       decoration: k == today
-                                          ? BoxDecoration(gradient: LinearGradient(colors: [a.strong, a.accent]), borderRadius: BorderRadius.circular(999))
+                                          ? BoxDecoration(color: a.calm ? a.accent : null, gradient: a.calm ? null : LinearGradient(colors: [a.strong, a.accent]), borderRadius: BorderRadius.circular(999))
                                           : null,
                                       child: Text('${d.day}',
                                           style: TextStyle(
@@ -1508,30 +1508,35 @@ class _EventDetails extends StatelessWidget {
       'YEARLY' => tr('Jährlich'),
       _ => tr('Wiederholt sich'),
     };
-    final glass = Colors.white.withValues(alpha: .16);
+    // Kopf in der Kalenderfarbe (mit Verlauf); helle Farben (z. B. Gelb) mit dunkler Schrift
+    final calC = u.color;
+    final lightCal = calC.computeLuminance() > .5;
+    final ink = lightCal ? const Color(0xFF1D1D1F) : Colors.white;
+    final glass = lightCal ? Colors.black.withValues(alpha: .10) : Colors.white.withValues(alpha: .16);
     Widget pill(String t, {IconData? icon}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-          decoration: BoxDecoration(color: glass, borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white.withValues(alpha: .25))),
+          decoration: BoxDecoration(color: glass, borderRadius: BorderRadius.circular(a.calm ? 6 : 99), border: Border.all(color: ink.withValues(alpha: .25))),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (icon != null) ...[Icon(icon, size: 15, color: Colors.white), const SizedBox(width: 5)],
-            Text(t, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+            if (icon != null && !a.calm) ...[Icon(icon, size: 15, color: ink), const SizedBox(width: 5)],
+            Text(t, style: TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 13)),
           ]),
         );
-    // Kopf wie beim Kontakt: Verlauf Spaltenfarbe → Akzent
     final hero = Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 14, 18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.strong, Color.lerp(a.strong, a.accent, 0.85)!]),
+        borderRadius: BorderRadius.circular(a.calm ? 14 : 22),
+        // Ruhig: einfarbig in der Kalenderfarbe
+        color: a.calm ? calC : null,
+        gradient: a.calm ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [calC, Color.lerp(calC, lightCal ? Colors.white : const Color(0xFF1C0D33), lightCal ? .3 : .45)!]),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(dayLabel.toUpperCase(),
-                style: TextStyle(color: Colors.white.withValues(alpha: .82), fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .4)),
+                style: TextStyle(color: ink.withValues(alpha: .82), fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: .4)),
             const SizedBox(height: 4),
             SelectableText(e.summary.isEmpty ? tr('(ohne Titel)') : e.summary,
-                style: serif(27, color: Colors.white, weight: FontWeight.w700).copyWith(decoration: declined ? TextDecoration.lineThrough : null)),
+                style: serif(27, color: ink, weight: FontWeight.w700).copyWith(decoration: declined ? TextDecoration.lineThrough : null)),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final (i, c) in chips.indexed) pill(c, icon: i == 0 ? (e.allDay ? Icons.wb_sunny_outlined : Icons.schedule_rounded) : null),
@@ -1545,7 +1550,7 @@ class _EventDetails extends StatelessWidget {
             child: IconButton(
               tooltip: tr('Zurück'),
               visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+              icon: Icon(Icons.close_rounded, color: ink, size: 20),
               onPressed: onBack,
             ),
           ),
@@ -1668,8 +1673,9 @@ class _EventDetails extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: onDuplicate,
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), side: BorderSide(color: a.border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                    icon: Icon(Icons.copy_all_outlined, size: 18, color: a.text),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), side: BorderSide(color: a.border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(a.calm ? 8 : 14))),
+                    // Ruhig: ohne Symbol
+                    icon: a.calm ? null : Icon(Icons.copy_all_outlined, size: 18, color: a.text),
                     label: Text(tr('Duplizieren'), style: TextStyle(color: a.text, fontWeight: FontWeight.w800)),
                   ),
                 ),
@@ -1679,8 +1685,8 @@ class _EventDetails extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onEdit,
                     style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 46), backgroundColor: a.accent, foregroundColor: a.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
+                        minimumSize: const Size(0, 46), backgroundColor: a.accent, foregroundColor: a.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(a.calm ? 8 : 14))),
+                    icon: a.calm ? null : const Icon(Icons.edit_outlined, size: 18),
                     label: Text(tr('Bearbeiten'), style: const TextStyle(fontWeight: FontWeight.w800)),
                   ),
                 ),

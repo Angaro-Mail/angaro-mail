@@ -1746,4 +1746,8 @@ const daTexts = <String, String>{
   'Schule': 'Skole',
   'Arbeit': 'Arbejde',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synkroniseringen kører, mens Angaro er åben – i browseren eller i appen.',
+  'Stil': 'Stil',
+  'Verspielt': 'Legende',
+  'Ruhig': 'Rolig',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Rolig: enkle, neutrale flader uden overgange, effekter eller ikoner i indstillingerne. Gælder på alle enheder.',
 };

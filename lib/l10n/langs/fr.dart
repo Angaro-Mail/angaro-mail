@@ -1746,4 +1746,8 @@ const frTexts = <String, String>{
   'Schule': 'École',
   'Arbeit': 'Travail',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'La synchronisation s’effectue tant qu’Angaro est ouvert, dans le navigateur ou dans l’app.',
+  'Stil': 'Style',
+  'Verspielt': 'Ludique',
+  'Ruhig': 'Sobre',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Sobre : surfaces simples et neutres, sans dégradés, effets ni icônes dans les paramètres. S’applique sur tous les appareils.',
 };

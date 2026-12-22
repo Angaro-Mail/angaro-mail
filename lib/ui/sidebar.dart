@@ -338,10 +338,11 @@ class _PlanBadge extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            gradient: pro ? LinearGradient(colors: [k.accent, Color.lerp(k.accent, const Color(0xFFFF4FA3), .65)!]) : null,
+            borderRadius: BorderRadius.circular(k.calm ? 6 : 999),
+            color: pro && k.calm ? k.accent : null,
+            gradient: pro && !k.calm ? LinearGradient(colors: [k.accent, Color.lerp(k.accent, const Color(0xFFFF4FA3), .65)!]) : null,
             border: pro ? null : Border.all(color: k.sideInk.withValues(alpha: .35)),
-            boxShadow: pro ? [BoxShadow(color: k.accent.withValues(alpha: .45), blurRadius: 10, offset: const Offset(0, 2))] : null,
+            boxShadow: pro && !k.calm ? [BoxShadow(color: k.accent.withValues(alpha: .45), blurRadius: 10, offset: const Offset(0, 2))] : null,
           ),
           child: Text(pro ? 'PRO' : 'FREE',
               style: TextStyle(

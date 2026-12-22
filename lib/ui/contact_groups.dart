@@ -328,8 +328,9 @@ class ContactGroupBody extends StatelessWidget {
       Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color, Color.lerp(color, k.strong, .55)!]),
+          borderRadius: BorderRadius.circular(k.calm ? 14 : 24),
+          color: k.calm ? color : null,
+          gradient: k.calm ? null : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color, Color.lerp(color, k.strong, .55)!]),
         ),
         child: Row(children: [
           Container(

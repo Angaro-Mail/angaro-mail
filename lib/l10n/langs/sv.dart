@@ -1746,4 +1746,8 @@ const svTexts = <String, String>{
   'Schule': 'Skola',
   'Arbeit': 'Arbete',
   'Der Abgleich läuft, während Angaro geöffnet ist – im Browser oder in der App.': 'Synkroniseringen körs medan Angaro är öppet – i webbläsaren eller i appen.',
+  'Stil': 'Stil',
+  'Verspielt': 'Lekfull',
+  'Ruhig': 'Lugn',
+  'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Lugn: enkla, neutrala ytor utan övertoningar, effekter eller ikoner i inställningarna. Gäller på alla enheter.',
 };
