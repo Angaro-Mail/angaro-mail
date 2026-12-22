@@ -908,9 +908,12 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     final ref = m.ref;
     _trashing = true;
     HapticFeedback.lightImpact();
-    try {
-      await _trash.forward(from: 0);
-    } catch (_) {}
+    // Wegfallen nur bei „Verspielt“ – bei „Ruhig“ wird sofort gelöscht
+    if (!AngaroColors.of(context).calm) {
+      try {
+        await _trash.forward(from: 0);
+      } catch (_) {}
+    }
     await c.delete(ref);
     if (mounted) {
       _trash.value = 0;
