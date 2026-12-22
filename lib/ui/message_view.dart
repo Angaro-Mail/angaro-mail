@@ -1,3 +1,4 @@
+import 'home_shell.dart' show EmptyReader;
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:async';
@@ -881,18 +882,22 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
               builder: (context, child) {
                 final t = Curves.easeInCubic.transform(_trash.value);
                 if (t == 0) return child!;
-                // kleiner werden, leicht kippen und nach unten wegfallen, dabei ausblenden
-                return Opacity(
-                  opacity: (1 - t).clamp(0, 1),
-                  child: Transform(
-                    alignment: Alignment.topCenter,
-                    transform: Matrix4.identity()
-                      ..translateByDouble(0, 220 * t, 0, 1)
-                      ..rotateZ(-.06 * t)
-                      ..scaleByDouble(1 - .35 * t, 1 - .35 * t, 1, 1),
-                    child: child,
+                // kleiner werden, leicht kippen und nach unten wegfallen, dabei ausblenden –
+                // dahinter dieselbe Ansicht wie „Keine Nachricht ausgewählt“ (statt leerer Fläche)
+                return Stack(fit: StackFit.expand, children: [
+                  EmptyReader(hints: MediaQuery.sizeOf(context).width >= 700),
+                  Opacity(
+                    opacity: (1 - t).clamp(0, 1),
+                    child: Transform(
+                      alignment: Alignment.topCenter,
+                      transform: Matrix4.identity()
+                        ..translateByDouble(0, 220 * t, 0, 1)
+                        ..rotateZ(-.06 * t)
+                        ..scaleByDouble(1 - .35 * t, 1 - .35 * t, 1, 1),
+                      child: child,
+                    ),
                   ),
-                );
+                ]);
               },
             ),
           ),

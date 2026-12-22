@@ -298,7 +298,7 @@ class _HomeShellState extends State<HomeShell> {
                   _contactNew = false;
                 }),
               )
-            : _EmptyReader(text: tr('Wähle einen Kontakt aus.')),
+            : EmptyReader(text: tr('Wähle einen Kontakt aus.')),
       ),
     ]);
   }
@@ -318,7 +318,7 @@ class _HomeShellState extends State<HomeShell> {
       Expanded(
         child: open != null
             ? VaultMail(key: ValueKey(open.$1), id: open.$1, item: open.$2, onDone: () => setState(() => _vaultMail = null))
-            : _EmptyReader(text: tr('Wähle eine Mail im Tresor aus.')),
+            : EmptyReader(text: tr('Wähle eine Mail im Tresor aus.')),
       ),
     ]);
   }
@@ -531,12 +531,15 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Widget _reader(MessageRef? ref) => ref == null
-      ? const _EmptyReader()
+      ? const EmptyReader()
       : MessageView(key: ValueKey(ref), messageRef: ref);
 }
 
-class _EmptyReader extends StatelessWidget {
-  const _EmptyReader({this.text});
+class EmptyReader extends StatelessWidget {
+  const EmptyReader({super.key, this.text, this.hints = true});
+
+  /// Tastatur-Hinweis zeigen (am Handy ohne Tastatur nicht)
+  final bool hints;
 
   /// Andere Bereiche (Kontakte, Tresor): eigener Hinweis statt „Keine Nachricht ausgewählt“
   final String? text;
@@ -551,7 +554,7 @@ class _EmptyReader extends StatelessWidget {
           Image.asset('assets/brand/angaro-bote.webp', width: 220),
           const SizedBox(height: 16),
           Text(text ?? tr('Keine Nachricht ausgewählt'), style: TextStyle(color: k.sub, fontSize: 17)),
-          if (text == null) ...[
+          if (text == null && hints) ...[
             const SizedBox(height: 18),
             Text(tr('E = Erledigt · H = Später'), style: TextStyle(fontSize: 12.5, color: k.sub)),
           ],

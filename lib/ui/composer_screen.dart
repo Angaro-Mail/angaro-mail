@@ -1764,7 +1764,7 @@ class _Attachment extends StatelessWidget {
     final a = AngaroColors.of(context);
     return Container(
       padding: EdgeInsets.fromLTRB(10, 6, onRemove == null ? 12 : 4, 6),
-      decoration: BoxDecoration(color: a.chip, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.border)),
+      decoration: BoxDecoration(color: a.chip, borderRadius: BorderRadius.circular(a.calm ? 8 : 999), border: Border.all(color: a.border)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 15, color: a.sub),
         const SizedBox(width: 6),
@@ -1793,17 +1793,23 @@ class _ToolChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = AngaroColors.of(context);
+    // Ruhig: eckig, ohne Symbol neben dem Text (außer Schloss bei gesperrten Funktionen und PEYK-Stern)
+    final showIcon = !a.calm || locked || icon == Icons.auto_awesome_rounded;
+    final side = BorderSide(color: selected ? a.accent : a.border);
+    final ShapeBorder shape = a.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: side) : StadiumBorder(side: side);
     return Material(
       color: selected ? a.sel : a.pane,
-      shape: StadiumBorder(side: BorderSide(color: selected ? a.accent : a.border)),
+      shape: shape,
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: shape,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(locked ? Icons.lock_outline_rounded : icon, size: 15, color: selected ? a.accent : a.sub),
-            const SizedBox(width: 7),
+            if (showIcon) ...[
+              Icon(locked ? Icons.lock_outline_rounded : icon, size: 15, color: selected ? a.accent : a.sub),
+              const SizedBox(width: 7),
+            ],
             Text(label, style: TextStyle(fontSize: 13.5, color: a.text, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
           ]),
         ),
@@ -1826,28 +1832,23 @@ class _SendButton extends StatelessWidget {
     final a = AngaroColors.of(context);
     final bg = a.accent;
     final fg = a.onAccent;
-    return Material(
-      color: bg,
-      shape: const StadiumBorder(),
-      elevation: 3,
-      shadowColor: bg.withValues(alpha: .4),
-      clipBehavior: Clip.antiAlias,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        InkWell(
-          onTap: sending ? null : onSend,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 12, 16, 12),
-            child: Row(children: [
-              sending
-                  ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
-                  : Icon(Icons.send_rounded, size: 17, color: fg),
-              const SizedBox(width: 9),
-              Text(tr('Senden'), style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 15.5)),
-            ]),
-          ),
-        ),
-        Container(width: 1, height: 24, color: fg.withValues(alpha: .25)),
-        PopupMenuButton<String>(
+    final send = InkWell(
+      onTap: sending ? null : onSend,
+      child: Padding(
+        padding: a.calm ? const EdgeInsets.fromLTRB(18, 12, 18, 12) : const EdgeInsets.fromLTRB(22, 12, 16, 12),
+        child: Row(children: [
+          if (sending) ...[
+            SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: fg)),
+            const SizedBox(width: 9),
+          ] else if (!a.calm) ...[
+            Icon(Icons.send_rounded, size: 17, color: fg),
+            const SizedBox(width: 9),
+          ],
+          Text(tr('Senden'), style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 15.5)),
+        ]),
+      ),
+    );
+    final more = PopupMenuButton<String>(
           tooltip: tr('Später senden'),
           enabled: !sending,
           onSelected: (_) => onSendLater(),
@@ -1865,7 +1866,23 @@ class _SendButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
             child: Icon(Icons.keyboard_arrow_down_rounded, color: fg, size: 20),
           ),
-        ),
+        );
+    // Ruhig: zwei getrennte eckige Schaltflächen, ohne Schatten (wie im Webmailer)
+    if (a.calm) {
+      Widget box(Widget child) => Material(
+          color: bg, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)), clipBehavior: Clip.antiAlias, child: child);
+      return Row(mainAxisSize: MainAxisSize.min, children: [box(send), const SizedBox(width: 4), box(more)]);
+    }
+    return Material(
+      color: bg,
+      shape: const StadiumBorder(),
+      elevation: 3,
+      shadowColor: bg.withValues(alpha: .4),
+      clipBehavior: Clip.antiAlias,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        send,
+        Container(width: 1, height: 24, color: fg.withValues(alpha: .25)),
+        more,
       ]),
     );
   }
