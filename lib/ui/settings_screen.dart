@@ -238,7 +238,7 @@ class _HelpPane extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: FilledButton.icon(
               onPressed: () => ReportProblemScreen.open(context),
-              icon: const Icon(Icons.bug_report_outlined, size: 18),
+              icon: btnIcon(context, const Icon(Icons.bug_report_outlined, size: 18)),
               label: Text(tr('Problem melden')),
             ),
           ),
@@ -256,7 +256,7 @@ class _HelpPane extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
               onPressed: () => launchUrl(Uri.parse('https://angaro.io/${Tr.lang}/support'), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              icon: btnIcon(context, const Icon(Icons.open_in_new_rounded, size: 18)),
               label: Text(tr('Supportportal öffnen')),
             ),
           ),
@@ -276,7 +276,7 @@ class _HelpPane extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
               onPressed: () => launchUrl(Uri.parse('https://github.com/Angaro-Mail/angaro-mail'), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.code_rounded, size: 18),
+              icon: btnIcon(context, const Icon(Icons.code_rounded, size: 18)),
               label: Text(tr('Quellcode ansehen')),
             ),
           ),
@@ -2066,7 +2066,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
       return Align(
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
-          icon: const Icon(Icons.outbox_outlined, size: 18),
+          icon: btnIcon(context, const Icon(Icons.outbox_outlined, size: 18)),
           label: Text(tr('Ausgangsserver bearbeiten')),
           onPressed: () => setState(() => _smtpOpen = true),
         ),
@@ -2176,7 +2176,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 const SizedBox(height: 14),
                 if (a.auth.isOAuth)
                   OutlinedButton.icon(
-                    icon: Icon(_newToken == null ? Icons.login_rounded : Icons.check_rounded),
+                    icon: btnIcon(context, Icon(_newToken == null ? Icons.login_rounded : Icons.check_rounded)),
                     label: Text(_newToken != null
                         ? tr('Neu angemeldet – zum Übernehmen speichern')
                         : a.auth == AuthMethod.google

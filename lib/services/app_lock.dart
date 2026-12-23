@@ -8,6 +8,7 @@ import 'package:angaro_core/angaro_core.dart';
 
 import '../l10n/tr.dart';
 import '../ui/pin_dialog.dart';
+import '../ui/style.dart' show btnIcon;
 
 /// App-Sperre (aus bis zum Einschalten): PIN oder Face ID / Touch ID beim Öffnen und nach
 /// 30 Sekunden im Hintergrund. Gilt nur für dieses Gerät (gespeichert lokal, nur der Prüfwert).
@@ -211,7 +212,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
                     ),
                     if (widget.lock.useBiometrics) ...[
                       const SizedBox(height: 8),
-                      TextButton.icon(onPressed: _bio, icon: const Icon(Icons.face_rounded), label: Text(tr('Mit Face ID / Touch ID entsperren'))),
+                      TextButton.icon(onPressed: _bio, icon: btnIcon(context, const Icon(Icons.face_rounded)), label: Text(tr('Mit Face ID / Touch ID entsperren'))),
                     ],
                   ]),
                 ),

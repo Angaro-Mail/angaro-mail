@@ -262,7 +262,7 @@ class _NoMatches extends StatelessWidget {
         Text(tr('Keine Treffer für „{v}“', {'v': query}), textAlign: TextAlign.center, style: TextStyle(color: k.sub)),
         const SizedBox(height: 14),
         TextButton.icon(
-          icon: const Icon(Icons.travel_explore_rounded, size: 18),
+          icon: btnIcon(context, const Icon(Icons.travel_explore_rounded, size: 18)),
           label: Text(tr('In allen Nachrichten suchen')),
           onPressed: () => SearchScreen.open(context, query: query),
         ),
@@ -545,7 +545,7 @@ class _EmptyFolderButtonState extends State<_EmptyFolderButton> {
       padding: const EdgeInsets.only(left: 6),
       child: Material(
         color: trash ? Color.alphaBlend(red.withValues(alpha: .07), k.pane) : k.chip,
-        shape: StadiumBorder(side: BorderSide(color: trash ? red.withValues(alpha: .3) : k.border)),
+        shape: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: trash ? red.withValues(alpha: .3) : k.border)) : StadiumBorder(side: BorderSide(color: trash ? red.withValues(alpha: .3) : k.border)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: _busy ? null : _run,
@@ -649,7 +649,7 @@ class _SelectionBar extends StatelessWidget {
         );
     return Container(
       padding: const EdgeInsets.fromLTRB(2, 2, 4, 2),
-      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(999), border: Border.all(color: k.border)),
+      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(k.calm ? 8 : 999), border: Border.all(color: k.border)),
       child: Row(children: [
         btn(Icons.close_rounded, tr('Auswahl aufheben'), c.clearPicks),
         Flexible(
@@ -820,9 +820,9 @@ class _Pill extends StatelessWidget {
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(k.calm ? 8 : 999),
         border: Border.all(color: selected ? bg : k.border),
-        boxShadow: selected ? [BoxShadow(color: k.accent.withValues(alpha: .35), blurRadius: 8, offset: const Offset(0, 2))] : softShadow(context),
+        boxShadow: k.calm ? null : selected ? [BoxShadow(color: k.accent.withValues(alpha: .35), blurRadius: 8, offset: const Offset(0, 2))] : softShadow(context),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
@@ -931,7 +931,7 @@ class _BirthdayStrip extends StatelessWidget {
                 FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AngaroColors.of(context).accent, foregroundColor: Colors.white,
-                    shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 18), visualDensity: VisualDensity.compact,
+                    shape: AngaroColors.of(context).calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 18), visualDensity: VisualDensity.compact,
                     textStyle: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   onPressed: () => congratulate(context, b.contact),
@@ -1002,7 +1002,7 @@ class _UpdateStrip extends StatelessWidget {
                     const SizedBox(width: 8),
                     FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: k.accent, foregroundColor: Colors.white, shape: const StadiumBorder(),
+                        backgroundColor: k.accent, foregroundColor: Colors.white, shape: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder(),
                         padding: const EdgeInsets.symmetric(horizontal: 16), visualDensity: VisualDensity.compact,
                         textStyle: const TextStyle(fontWeight: FontWeight.w700),
                       ),
@@ -1941,12 +1941,13 @@ class _HoverToolsState extends State<_HoverTools> {
         padding: const EdgeInsets.only(right: 8),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 6, offset: const Offset(0, 1))],
+            borderRadius: BorderRadius.circular(k.calm ? 8 : 13),
+            border: k.calm ? Border.all(color: k.border) : null,
+            boxShadow: k.calm ? null : [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 6, offset: const Offset(0, 1))],
           ),
           // Text dahinter verschwimmt – nur innerhalb der Leiste (ClipRRect begrenzt die Unschärfe)
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(k.calm ? 8 : 13),
             child: BackdropFilter(
               filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
               child: ColoredBox(
@@ -2332,9 +2333,9 @@ class _ThreadCount extends StatelessWidget {
         label: '${tr('{n} Mails', {'n': count})} – ${open ? tr('Unterhaltung zuklappen') : tr('Unterhaltung aufklappen')}',
         child: Material(
           color: k.accent.withValues(alpha: .08),
-          shape: StadiumBorder(side: BorderSide(color: k.border)),
+          shape: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: k.border)) : StadiumBorder(side: BorderSide(color: k.border)),
           child: InkWell(
-            customBorder: const StadiumBorder(),
+            customBorder: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)) : const StadiumBorder(),
             onTap: () {
               Haptics.tap();
               onTap?.call();

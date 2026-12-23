@@ -102,7 +102,7 @@ class MailActions {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.edit_calendar_outlined),
+                icon: btnIcon(context, const Icon(Icons.edit_calendar_outlined)),
                 label: Text(tr('Datum und Uhrzeit wählen')),
                 onPressed: () async {
                   final now = DateTime.now();
@@ -188,7 +188,7 @@ class MailActions {
                     side: BorderSide(color: custom ? a.accent : a.border, width: custom ? 2 : 1),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  icon: const Icon(Icons.edit_calendar_outlined, size: 20),
+                  icon: btnIcon(context, const Icon(Icons.edit_calendar_outlined, size: 20)),
                   label: Text(custom ? snoozeLabel(selected) : tr('Datum und Uhrzeit wählen')),
                   onPressed: () async {
                     final date = await showDatePicker(

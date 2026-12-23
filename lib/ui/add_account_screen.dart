@@ -124,7 +124,7 @@ class _ProviderPicker extends StatelessWidget {
                       style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.swap_horiz_rounded),
+                    icon: btnIcon(context, const Icon(Icons.swap_horiz_rounded)),
                     label: Text(tr('Anderes Angaro-Konto verwenden')),
                     // auf dem Gerät liegt von diesem Konto noch nichts → ohne Rückfrage abmelden;
                     // danach stehen „Konto erstellen“ und „Einloggen“ zur Wahl
@@ -431,7 +431,7 @@ class _AccountFormState extends State<_AccountForm> {
         if (oauth != null) ...[
           FilledButton.icon(
             onPressed: _busy ? null : () => _signInWithProvider(oauth),
-            icon: Icon(oauth == AuthMethod.google ? Icons.g_mobiledata_rounded : Icons.window_rounded, size: 28),
+            icon: btnIcon(context, Icon(oauth == AuthMethod.google ? Icons.g_mobiledata_rounded : Icons.window_rounded, size: 28)),
             label: Text(oauth == AuthMethod.google ? tr('Mit Google anmelden') : tr('Mit Microsoft anmelden')),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           ),
@@ -535,7 +535,7 @@ class _AccountFormState extends State<_AccountForm> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: () => setState(() => _manual = !_manual),
-              icon: Icon(_manual ? Icons.expand_less : Icons.tune),
+              icon: btnIcon(context, Icon(_manual ? Icons.expand_less : Icons.tune)),
               label: Text(_manual ? tr('Weniger anzeigen') : tr('Manuelle Einstellungen')),
             ),
           ),
@@ -730,15 +730,15 @@ class AngaroWelcome extends StatelessWidget {
                 Text(tr('Dein Konto kannst du jederzeit in der App löschen.'), textAlign: TextAlign.center, style: TextStyle(color: k.sub, fontSize: 12.5)),
                 const SizedBox(height: 22),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: const StadiumBorder()),
-                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: AngaroColors.of(context).calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder()),
+                  icon: btnIcon(context, const Icon(Icons.person_add_alt_1_rounded)),
                   label: Text(tr('Konto erstellen')),
                   onPressed: () => AccountScreen.open(context, register: true),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: const StadiumBorder()),
-                  icon: const Icon(Icons.login_rounded),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: AngaroColors.of(context).calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder()),
+                  icon: btnIcon(context, const Icon(Icons.login_rounded)),
                   label: Text(tr('Einloggen')),
                   onPressed: () => AccountScreen.open(context),
                 ),

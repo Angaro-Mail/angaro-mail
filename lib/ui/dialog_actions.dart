@@ -13,7 +13,7 @@ class DialogActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
-    const shape = StadiumBorder();
+    final OutlinedBorder shape = k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder();
     const size = Size.fromHeight(48);
     final theme = Theme.of(context);
     final buttons = children.reversed.toList();
@@ -24,7 +24,7 @@ class DialogActions extends StatelessWidget {
             backgroundColor: k.chip,
             foregroundColor: k.text,
             minimumSize: size,
-            shape: StadiumBorder(side: BorderSide(color: k.border)),
+            shape: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: k.border)) : StadiumBorder(side: BorderSide(color: k.border)),
             textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
           ),
         ),

@@ -325,7 +325,7 @@ class CalEmptyDay extends StatelessWidget {
         const SizedBox(height: 6),
         Text(tr('Keine Termine – der Tag ist frei.'), textAlign: TextAlign.center, style: TextStyle(color: a.sub, fontSize: 14)),
         const SizedBox(height: 8),
-        TextButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_rounded, size: 18), label: Text(tr('Neuer Termin'))),
+        TextButton.icon(onPressed: onAdd, icon: btnIcon(context, const Icon(Icons.add_rounded, size: 18)), label: Text(tr('Neuer Termin'))),
       ]),
     );
   }

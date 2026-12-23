@@ -265,3 +265,6 @@ TextStyle serif(double size, {Color? color, FontWeight weight = FontWeight.w600}
     color: color,
     height: 1.15,
     letterSpacing: headingFontId == 'fraunces' ? -0.2 : 0);
+
+/// Symbol einer Schaltfläche mit Text (TextButton.icon …): bei „Ruhig“ ohne Symbol.
+Widget? btnIcon(BuildContext context, Widget icon) => AngaroColors.of(context).calm ? null : icon;

@@ -249,10 +249,10 @@ if(window.AngaroScroll&&!('ontouchstart' in window)){window.addEventListener('wh
             right: 6,
             child: Material(
               color: AngaroColors.of(context).accent,
-              shape: const StadiumBorder(),
-              elevation: 3,
+              shape: AngaroColors.of(context).calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder(),
+              elevation: AngaroColors.of(context).calm ? 0 : 3,
               child: InkWell(
-                customBorder: const StadiumBorder(),
+                customBorder: AngaroColors.of(context).calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder(),
                 onTap: _all ? _copy : _selectAll,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

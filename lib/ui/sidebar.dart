@@ -364,20 +364,19 @@ class _ComposeButton extends StatelessWidget {
     final k = AngaroColors.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: k.accent.withValues(alpha: .30), blurRadius: 18, offset: const Offset(0, 6))],
+        borderRadius: BorderRadius.circular(k.calm ? 8 : 14),
+        boxShadow: k.calm ? null : [BoxShadow(color: k.accent.withValues(alpha: .30), blurRadius: 18, offset: const Offset(0, 6))],
       ),
       child: Material(
         color: k.accent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(k.calm ? 8 : 14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(k.calm ? 8 : 14),
           onTap: onTap,
           child: SizedBox(
             height: 46,
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.edit_outlined, color: k.onAccent, size: 19),
-              const SizedBox(width: 8),
+              if (!k.calm) ...[Icon(Icons.edit_outlined, color: k.onAccent, size: 19), const SizedBox(width: 8)],
               Text(tr('Schreiben'), style: TextStyle(color: k.onAccent, fontWeight: FontWeight.w700, fontSize: 15)),
             ]),
           ),
@@ -414,8 +413,8 @@ class _Glide extends StatelessWidget {
           child: DecoratedBox(
               decoration: BoxDecoration(
                   color: k.accent,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: k.accent.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))])),
+                  borderRadius: BorderRadius.circular(k.calm ? 6 : 12),
+                  boxShadow: k.calm ? null : [BoxShadow(color: k.accent.withValues(alpha: .35), blurRadius: 10, offset: const Offset(0, 3))])),
         ),
       ),
     );
@@ -738,7 +737,7 @@ class _BottomState extends State<_Bottom> {
       decoration: BoxDecoration(
         color: k.sideTint.withValues(alpha: .045),
         border: Border(top: BorderSide(color: k.sideTint.withValues(alpha: .16))),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 12, offset: const Offset(0, -4))],
+        boxShadow: k.calm ? null : [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 12, offset: const Offset(0, -4))],
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(8, 8, 8, 10 + MediaQuery.paddingOf(context).bottom),

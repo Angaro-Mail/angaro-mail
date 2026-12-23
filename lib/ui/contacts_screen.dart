@@ -279,12 +279,12 @@ class _ContactsScreenState extends State<ContactsScreen> {
             if (ContactImportScreen.supported)
               OutlinedButton.icon(
                 onPressed: () => ContactImportScreen.start(context),
-                icon: const Icon(Icons.contacts_outlined, size: 18),
+                icon: btnIcon(context, const Icon(Icons.contacts_outlined, size: 18)),
                 label: Text(tr('Aus Adressbuch importieren')),
               ),
             OutlinedButton.icon(
               onPressed: () => ContactImportScreen.startFile(context),
-              icon: const Icon(Icons.upload_file_rounded, size: 18),
+              icon: btnIcon(context, const Icon(Icons.upload_file_rounded, size: 18)),
               label: Text(tr('vCard importieren (.vcf)')),
             ),
           ]),
@@ -750,7 +750,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
           onPressed: () => setState(() => rows.add(_Row('', phone ? (rows.isEmpty ? 'mobile' : 'work') : (rows.isEmpty ? 'home' : 'work')))),
-          icon: const Icon(Icons.add_rounded, size: 18),
+          icon: btnIcon(context, const Icon(Icons.add_rounded, size: 18)),
           label: Text(phone ? tr('Telefonnummer hinzufügen') : tr('E-Mail-Adresse hinzufügen')),
         ),
       ),
@@ -803,7 +803,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: () => setState(() => _addresses.add(_AdrRow(PostalAddress(label: _addresses.any((x) => x.label == 'home') ? 'work' : 'home')))),
-            icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+            icon: btnIcon(context, const Icon(Icons.add_location_alt_outlined, size: 18)),
             label: Text(tr('Adresse hinzufügen')),
           ),
         ),
@@ -955,7 +955,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
             else
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(onPressed: _pickAnniversary, icon: const Icon(Icons.add_rounded, size: 18), label: Text(tr('Datum hinzufügen'))),
+                child: TextButton.icon(onPressed: _pickAnniversary, icon: btnIcon(context, const Icon(Icons.add_rounded, size: 18)), label: Text(tr('Datum hinzufügen'))),
               ),
             const SizedBox(height: 12),
             // Gruppen (Familie, Team …) – beim Schreiben als Verteiler wählbar

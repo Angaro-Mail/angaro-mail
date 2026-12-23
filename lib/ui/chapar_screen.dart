@@ -140,7 +140,7 @@ class _NewChaparState extends State<_NewChapar> {
             child: Row(children: [
               Expanded(child: Text(_address.isEmpty ? '…' : _address, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontFamily: 'monospace'))),
-              TextButton.icon(onPressed: _suggest, icon: const Icon(Icons.refresh_rounded, size: 16), label: Text(tr('Neu'))),
+              TextButton.icon(onPressed: _suggest, icon: btnIcon(context, const Icon(Icons.refresh_rounded, size: 16)), label: Text(tr('Neu'))),
             ]),
           ),
           const SizedBox(height: 14),
@@ -339,7 +339,7 @@ class _ChaparScreenState extends State<ChaparScreen> {
                   Expanded(child: Text(a.address, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: k.text))),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(999)),
+                    decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(k.calm ? 6 : 999)),
                     child: Text(tr('Kopieren'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: k.text)),
                   ),
                 ]),

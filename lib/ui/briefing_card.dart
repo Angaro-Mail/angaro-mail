@@ -141,7 +141,7 @@ class _BriefingCardState extends State<BriefingCard> {
               Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 FilledButton.tonal(
                   onPressed: _busy ? null : () => unawaited(_make()),
-                  style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, shape: const StadiumBorder()),
+                  style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, shape: AngaroColors.of(context).calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)) : const StadiumBorder()),
                   child: _busy
                       ? Row(mainAxisSize: MainAxisSize.min, children: [
                           const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),

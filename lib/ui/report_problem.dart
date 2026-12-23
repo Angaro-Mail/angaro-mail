@@ -154,7 +154,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                       alignment: Alignment.centerLeft,
                       child: TextButton.icon(
                         onPressed: _diag == null ? null : _showData,
-                        icon: const Icon(Icons.visibility_outlined, size: 18),
+                        icon: btnIcon(context, const Icon(Icons.visibility_outlined, size: 18)),
                         label: Text(tr('Gesendete Daten ansehen')),
                       ),
                     ),
@@ -176,9 +176,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: canSend ? _send : null,
-                    icon: _busy
+                    icon: btnIcon(context, _busy
                         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.send_rounded, size: 18),
+                        : const Icon(Icons.send_rounded, size: 18)),
                     label: Text(tr('Senden')),
                   ),
                 ]),

@@ -938,7 +938,7 @@ class _Group extends StatelessWidget {
     final k = AngaroColors.of(context);
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(999), border: Border.all(color: k.border)),
+      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(k.calm ? 8 : 999), border: Border.all(color: k.border)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 2), children[i]],
       ]),
@@ -1017,9 +1017,9 @@ class _ReplyBar extends StatelessWidget {
     Widget b(IconData icon, String label, ComposeMode mode, {bool main = false}) => Expanded(
           child: Material(
             color: main ? k.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(k.calm ? 7 : 17),
             child: InkWell(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(k.calm ? 7 : 17),
               onTap: () => onReply(mode),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1040,9 +1040,9 @@ class _ReplyBar extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: k.pane.withValues(alpha: .96),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(k.calm ? 10 : 22),
         border: Border.all(color: k.border),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .14), blurRadius: 30, offset: const Offset(0, 10))],
+        boxShadow: k.calm ? null : [BoxShadow(color: Colors.black.withValues(alpha: .14), blurRadius: 30, offset: const Offset(0, 10))],
       ),
       child: Row(children: [
         b(Icons.reply_rounded, tr('Antworten'), ComposeMode.reply, main: true),
@@ -1090,7 +1090,7 @@ class MailHeader extends StatelessWidget {
                     message: a.email,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                      decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(999), border: Border.all(color: k.border)),
+                      decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(k.calm ? 6 : 999), border: Border.all(color: k.border)),
                       child: Text(a.label, style: TextStyle(fontSize: 13, color: k.text)),
                     ),
                   ),
@@ -1659,7 +1659,8 @@ class _RulePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
     // Feste Pillenform ohne Material-Schatten/Tintenreste (sonst blieb ein Strich unter einer Pille)
-    final shape = StadiumBorder(side: BorderSide(color: on ? k.text : k.border));
+    final side = BorderSide(color: on ? k.text : k.border);
+    final ShapeBorder shape = k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: side) : StadiumBorder(side: side);
     return Material(
       type: MaterialType.transparency,
       child: Ink(
@@ -2103,7 +2104,7 @@ class SenderMenu extends StatelessWidget {
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(999), border: Border.all(color: k.border)),
+        decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(k.calm ? 6 : 999), border: Border.all(color: k.border)),
         child: Icon(Icons.more_horiz_rounded, size: 15, color: k.text),
       ),
     );
@@ -2188,21 +2189,22 @@ class _TrustPillState extends State<_TrustPill> with SingleTickerProviderStateMi
     };
     final pill = Material(
       color: verdict == TrustVerdict.unknown ? k.chip : color.withValues(alpha: .1),
-      shape: StadiumBorder(side: BorderSide(color: verdict == TrustVerdict.unknown ? k.border : color.withValues(alpha: .45))),
+      shape: k.calm
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: verdict == TrustVerdict.unknown ? k.border : color.withValues(alpha: .45)))
+          : StadiumBorder(side: BorderSide(color: verdict == TrustVerdict.unknown ? k.border : color.withValues(alpha: .45))),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)) : const StadiumBorder(),
         onTap: widget.onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
+            if (!k.calm) ...[Icon(icon, size: 13, color: color), const SizedBox(width: 4)],
             Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
           ]),
         ),
       ),
     );
-    if (!_alert) return pill;
+    if (!_alert || k.calm) return pill;
     return AnimatedBuilder(
       animation: _pulse,
       child: pill,
@@ -2675,15 +2677,16 @@ class _ContactButton extends StatelessWidget {
     final known = existing != null;
     return Material(
       color: known ? Colors.transparent : k.chip,
-      shape: StadiumBorder(side: BorderSide(color: known ? Colors.transparent : k.border)),
+      shape: k.calm
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: known ? Colors.transparent : k.border))
+          : StadiumBorder(side: BorderSide(color: known ? Colors.transparent : k.border)),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)) : const StadiumBorder(),
         onTap: () => ContactEditScreen.open(context, contact: existing, prefill: address),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(known ? Icons.check_rounded : Icons.add_rounded, size: 13, color: known ? k.sub : k.text),
-            const SizedBox(width: 4),
+            if (!k.calm) ...[Icon(known ? Icons.check_rounded : Icons.add_rounded, size: 13, color: known ? k.sub : k.text), const SizedBox(width: 4)],
             Text(known ? tr('In Kontakten') : tr('Zu Kontakten'),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: known ? k.sub : k.text)),
           ]),

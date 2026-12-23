@@ -163,7 +163,7 @@ class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
                   Text(tr('Mails im Tresor liegen Ende-zu-Ende verschlüsselt in der Angaro Cloud und nicht mehr auf deinem Mailserver. Öffnen nur mit PIN (in den Apps auch mit Face ID).'),
                       textAlign: TextAlign.center, style: TextStyle(color: k.sub, height: 1.4)),
                   const SizedBox(height: 18),
-                  if (_biometrics) FilledButton.icon(onPressed: _unlock, icon: const Icon(Icons.face_rounded), label: Text(tr('Mit Face ID öffnen'))),
+                  if (_biometrics) FilledButton.icon(onPressed: _unlock, icon: btnIcon(context, const Icon(Icons.face_rounded)), label: Text(tr('Mit Face ID öffnen'))),
                   TextButton(onPressed: () => _unlock(pinOnly: true), child: Text(tr('PIN eingeben'))),
                 ]),
               ),

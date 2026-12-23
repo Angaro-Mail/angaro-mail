@@ -27,7 +27,7 @@ class AngaroCard extends StatelessWidget {
         color: a.pane,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: a.border),
-        boxShadow: _dark(context)
+        boxShadow: _dark(context) || a.calm
             ? null
             : [BoxShadow(color: const Color(0xFF13233A).withValues(alpha: .05), blurRadius: 18, offset: const Offset(0, 6))],
       ),
@@ -156,9 +156,9 @@ class TagChip extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(a.calm ? 6 : 999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
+        if (icon != null && !a.calm) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
         Text(label, style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
       ]),
     );
@@ -299,8 +299,8 @@ class Segmented<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: on ? a.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: on ? [BoxShadow(color: a.accent.withValues(alpha: .35), blurRadius: 8, offset: const Offset(0, 2))] : null,
+            borderRadius: BorderRadius.circular(a.calm ? 6 : 999),
+            boxShadow: on && !a.calm ? [BoxShadow(color: a.accent.withValues(alpha: .35), blurRadius: 8, offset: const Offset(0, 2))] : null,
           ),
           child: Text(item.$2,
               maxLines: 1,
@@ -314,7 +314,7 @@ class Segmented<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(a.calm ? 8 : 999),
         color: a.pane,
         border: Border.all(color: a.border),
         boxShadow: softShadow(context),
@@ -1212,12 +1212,12 @@ class ShrinkFab extends StatelessWidget {
       child: Tooltip(
         message: small ? label : '',
         child: DecoratedBox(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), boxShadow: [
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(a.calm ? 10 : 999), boxShadow: a.calm ? null : [
             BoxShadow(color: a.accent.withValues(alpha: .38), blurRadius: 26, spreadRadius: -6, offset: const Offset(0, 12)),
           ]),
           child: Material(
           color: a.accent,
-          shape: const StadiumBorder(),
+          shape: a.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)) : const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,

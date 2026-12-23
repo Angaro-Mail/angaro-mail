@@ -67,6 +67,73 @@ DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
   return (from: from, to: '${date(ev.end)} ${_time(ev.end)}', allDay: false);
 }
 
+/// Vorschau-Karte beim Darüberfahren (Desktop) – wie im Webmailer: Rand links in der Kalenderfarbe,
+/// Titel, Tag + Uhrzeit, Ort, Kalender als Pille
+Widget _hoverTip(BuildContext context, UiEvent e, String? day, Widget child) {
+  if (!{TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux}.contains(Theme.of(context).platform)) return child;
+  final a = AngaroColors.of(context);
+  final span = _spanOnDay(e.ev, day);
+  final title = e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary;
+  final first = e.ev.days().first;
+  final place = e.ev.location.trim().replaceFirst(RegExp(r',\s*(?=\d{4,5}\s)'), '\n');
+  Widget ic(IconData i, Color c) => a.calm
+      ? const SizedBox.shrink()
+      : Container(
+          width: 20, height: 20, margin: const EdgeInsets.only(right: 8, top: 1),
+          decoration: BoxDecoration(color: c.withValues(alpha: .14), shape: BoxShape.circle),
+          child: Icon(i, size: 12, color: c));
+  final card = Container(
+    constraints: const BoxConstraints(minWidth: 200, maxWidth: 300),
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+    decoration: BoxDecoration(
+      color: a.pane,
+      borderRadius: BorderRadius.circular(a.calm ? 8 : 12),
+      border: Border(left: BorderSide(color: e.color, width: 4), top: BorderSide(color: a.border), right: BorderSide(color: a.border), bottom: BorderSide(color: a.border)),
+      boxShadow: [BoxShadow(color: const Color(0xFF1C0D33).withValues(alpha: a.calm ? .10 : .16), blurRadius: a.calm ? 14 : 32, offset: Offset(0, a.calm ? 4 : 12))],
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.text)),
+      const SizedBox(height: 8),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ic(Icons.schedule_rounded, a.accent),
+        Flexible(child: Text.rich(TextSpan(children: [
+          TextSpan(text: longDay(parseDay(first))),
+          const TextSpan(text: '\n'),
+          TextSpan(text: span.allDay ? tr('ganztägig') : '${span.from} – ${span.to}', style: TextStyle(fontWeight: FontWeight.w700, color: a.text)),
+        ]), style: TextStyle(fontSize: 12.5, height: 1.4, color: a.sub))),
+      ]),
+      if (place.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ic(Icons.place_outlined, const Color(0xFFD8333F)),
+          Flexible(child: Text(place, style: TextStyle(fontSize: 12.5, height: 1.4, color: a.sub))),
+        ]),
+      ],
+      if (e.calName.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.fromLTRB(7, 2, 9, 2),
+          decoration: BoxDecoration(color: e.color.withValues(alpha: .16), borderRadius: BorderRadius.circular(a.calm ? 6 : 999)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 7, height: 7, decoration: BoxDecoration(color: e.color, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+            Text(e.calName, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color.lerp(e.color, a.text, .3))),
+          ]),
+        ),
+      ],
+    ]),
+  );
+  return Tooltip(
+    richMessage: WidgetSpan(child: card),
+    decoration: const BoxDecoration(),
+    padding: EdgeInsets.zero,
+    waitDuration: const Duration(milliseconds: 350),
+    verticalOffset: 14,
+    preferBelow: true,
+    child: child,
+  );
+}
+
 /// Text der kleinen Chips (Monat/Woche): Uhrzeit nur am ersten Tag, „– Ende“ am letzten
 String _chipLabel(CalEvent ev, String? day) {
   final title = ev.summary.isEmpty ? tr('(ohne Titel)') : ev.summary;
@@ -325,7 +392,7 @@ class _CalendarViewState extends State<CalendarView> {
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(color: a.pane, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.border)),
+        decoration: BoxDecoration(color: a.pane, borderRadius: BorderRadius.circular(a.calm ? 8 : 999), border: Border.all(color: a.border)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(cur, style: TextStyle(color: a.text, fontWeight: FontWeight.w600, fontSize: 14)),
           const SizedBox(width: 4),
@@ -773,14 +840,15 @@ class _CalendarViewState extends State<CalendarView> {
 
     Widget chip(UiEvent e, [String? day]) {
       final declined = e.mine == 'DECLINED' || e.ev.status == 'CANCELLED';
-      final box = _chipBox(e, declined, a, day);
+      final raw = _chipBox(e, declined, a, day);
+      final box = _hoverTip(context, e, day, raw);
       // Ziehen auf einen anderen Tag verschiebt den Termin (gleiche Uhrzeit) – nicht bei Serien und schreibgeschützten
       if (_canMove(e)) {
         return LongPressDraggable<UiEvent>(
           data: e,
           delay: const Duration(milliseconds: 250),
-          feedback: Material(color: Colors.transparent, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 180), child: box)),
-          childWhenDragging: Opacity(opacity: .35, child: box),
+          feedback: Material(color: Colors.transparent, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 180), child: raw)),
+          childWhenDragging: Opacity(opacity: .35, child: raw),
           child: GestureDetector(
             onTap: () => _openSide(() {
               _selected = e;
@@ -797,26 +865,7 @@ class _CalendarViewState extends State<CalendarView> {
           _edit = null;
           _day = e.ev.days().first;
         }),
-        child: Container(
-          margin: const EdgeInsets.only(top: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-          decoration: BoxDecoration(
-            color: e.color.withValues(alpha: .14),
-            borderRadius: BorderRadius.circular(5),
-            border: Border(left: BorderSide(color: e.color, width: 3)),
-          ),
-          child: Text(
-            _chipLabel(e.ev, day),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11.5,
-              color: a.text,
-              decoration: declined ? TextDecoration.lineThrough : null,
-              fontStyle: e.mine == 'NEEDS-ACTION' ? FontStyle.italic : null,
-            ),
-          ),
-        ),
+        child: box,
       );
     }
 
@@ -863,14 +912,8 @@ class _CalendarViewState extends State<CalendarView> {
                 ]),
               ]),
       );
-      final desktop = {TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux}.contains(Theme.of(context).platform);
-      if (desktop) {
-        box = Tooltip(
-          message: [time, title, if (e.ev.location.trim().isNotEmpty) e.ev.location.trim()].join('\n'),
-          waitDuration: const Duration(milliseconds: 400),
-          child: box,
-        );
-      }
+      final raw = box;
+      box = _hoverTip(context, e, k, box);
       void open() => _openSide(() {
             _selected = e;
             _edit = null;
@@ -881,8 +924,8 @@ class _CalendarViewState extends State<CalendarView> {
       return LongPressDraggable<UiEvent>(
         data: e,
         delay: const Duration(milliseconds: 250),
-        feedback: Material(color: Colors.transparent, child: SizedBox(width: 160, height: math.min(h, 80), child: box)),
-        childWhenDragging: Opacity(opacity: .35, child: box),
+        feedback: Material(color: Colors.transparent, child: SizedBox(width: 160, height: math.min(h, 80), child: raw)),
+        childWhenDragging: Opacity(opacity: .35, child: raw),
         child: tap,
       );
     }
@@ -967,7 +1010,7 @@ class _CalendarViewState extends State<CalendarView> {
             _edit = null;
             _day = all.first;
           }),
-          child: Container(
+          child: _hoverTip(context, e, all.first, Container(
             height: 18,
             margin: EdgeInsets.only(top: 2, left: first ? 5 : 0, right: last ? 5 : 0),
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -981,7 +1024,7 @@ class _CalendarViewState extends State<CalendarView> {
                 overflow: TextOverflow.clip,
                 softWrap: false,
                 style: TextStyle(fontSize: 11.5, color: a.text, decoration: declined ? TextDecoration.lineThrough : null)),
-          ),
+          )),
         );
       }
 
@@ -2511,12 +2554,12 @@ class _EventEditorState extends State<_EventEditor> {
               ..sort()))
               FilterChip(
                 showCheckmark: false,
-                avatar: _alarms.contains(m) ? Icon(Icons.notifications_active_rounded, size: 16, color: a.accent) : null,
+                avatar: _alarms.contains(m) && !a.calm ? Icon(Icons.notifications_active_rounded, size: 16, color: a.accent) : null,
                 label: Text(alarmLabel(m, allDay: _allDay)),
                 selected: _alarms.contains(m),
                 selectedColor: a.accent.withValues(alpha: .16),
                 side: BorderSide(color: _alarms.contains(m) ? a.accent : a.border),
-                shape: const StadiumBorder(),
+                shape: a.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)) : const StadiumBorder(),
                 onSelected: (on) => setState(() => _alarms = on ? {..._alarms, m}.toList() : ([..._alarms]..remove(m))),
               ),
           ]),

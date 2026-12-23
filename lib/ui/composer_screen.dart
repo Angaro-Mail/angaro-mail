@@ -2138,13 +2138,13 @@ class _UndoPill extends StatelessWidget {
     return Container(
       height: 44,
       padding: const EdgeInsets.only(left: 16, right: 4),
-      decoration: BoxDecoration(color: a.strong, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: a.strong, borderRadius: BorderRadius.circular(a.calm ? 8 : 999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(tr('Wird in {n} s gesendet …', {'n': seconds}), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
         const SizedBox(width: 6),
         TextButton(
           onPressed: onUndo,
-          style: TextButton.styleFrom(foregroundColor: a.accent, shape: const StadiumBorder()),
+          style: TextButton.styleFrom(foregroundColor: a.accent, shape: a.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)) : const StadiumBorder()),
           child: Text(tr('Rückgängig'), style: const TextStyle(fontWeight: FontWeight.w700)),
         ),
       ]),

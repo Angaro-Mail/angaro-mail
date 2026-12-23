@@ -263,7 +263,7 @@ class _SignInState extends State<_SignIn> {
       // Gerät aufräumen, auch ohne Anmeldung (z. B. vor dem Weitergeben)
       Center(
         child: TextButton.icon(
-          icon: const Icon(Icons.phonelink_erase_rounded, size: 18),
+          icon: btnIcon(context, const Icon(Icons.phonelink_erase_rounded, size: 18)),
           label: Text(tr('Alle Daten vom Gerät löschen')),
           style: TextButton.styleFrom(foregroundColor: scheme.error),
           onPressed: _busy ? null : () => wipeDevice(context),
@@ -417,7 +417,7 @@ class RecoveryCodeDialog {
                 SelectableText(code,
                     style: const TextStyle(fontFamily: 'monospace', fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 1)),
                 TextButton.icon(
-                  icon: const Icon(Icons.copy_rounded),
+                  icon: btnIcon(context, const Icon(Icons.copy_rounded)),
                   label: Text(tr('Kopieren')),
                   onPressed: () => Clipboard.setData(ClipboardData(text: code)),
                 ),

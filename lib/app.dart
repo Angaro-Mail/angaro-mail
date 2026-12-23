@@ -209,7 +209,7 @@ class AngaroApp extends StatelessWidget {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: accentC,
         foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(calm ? 10 : 18)),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : null),
@@ -318,7 +318,7 @@ class _RoundBack extends StatelessWidget {
           color: k.pane,
           shape: BoxShape.circle,
           border: Border.all(color: k.border.withValues(alpha: .7)),
-          boxShadow: Theme.of(context).brightness == Brightness.dark
+          boxShadow: Theme.of(context).brightness == Brightness.dark || k.calm
               ? null
               : [BoxShadow(color: const Color(0xFF13233A).withValues(alpha: .08), blurRadius: 10, offset: const Offset(0, 3))],
         ),

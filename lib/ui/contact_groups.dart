@@ -351,12 +351,12 @@ class ContactGroupBody extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.person_add_alt_1_rounded, size: 18), label: Text(tr('Hinzufügen')))),
+        Expanded(child: FilledButton.icon(onPressed: onAdd, icon: btnIcon(context, const Icon(Icons.person_add_alt_1_rounded, size: 18)), label: Text(tr('Hinzufügen')))),
         const SizedBox(width: 10),
         Expanded(
           child: OutlinedButton.icon(
             onPressed: withMail == 0 ? null : onWrite,
-            icon: const Icon(Icons.send_rounded, size: 18),
+            icon: btnIcon(context, const Icon(Icons.send_rounded, size: 18)),
             label: Text(tr('An alle schreiben')),
           ),
         ),
