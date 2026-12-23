@@ -1,3 +1,4 @@
+import 'attachments_screen.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -193,6 +194,16 @@ class Sidebar extends StatelessWidget {
                     ),
                   ),
               ],
+              // Anhang-Bibliothek – wie im Webmailer
+              _Item(
+                icon: Icons.attach_file_rounded,
+                label: tr('Anhänge'),
+                selected: false,
+                onTap: () {
+                  close();
+                  AttachmentsScreen.open(context);
+                },
+              ),
               // Sender Guard (Pro, eingeschaltet): wartende Mails aller Postfächer – auch leer sichtbar
               if (c.isPro && (c.guardPrefs.on || c.guardFolderWithMail != null))
                 _Item(
