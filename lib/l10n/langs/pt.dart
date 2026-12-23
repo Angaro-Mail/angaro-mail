@@ -1814,4 +1814,8 @@ const ptTexts = <String, String>{
   'Monatsrückblick': 'Resumo mensal',
   'Was Angaro im letzten Monat für dich getan hat.': 'O que o Angaro fez por si no mês passado.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Os e-mails de remetentes desconhecidos esperam até os deixar passar.',
+  'Meine Ordner': 'As minhas pastas',
+  '{n} Dateien': '{n} ficheiros',
+  '1 Datei': '1 ficheiro',
+  'Alle Dateien': 'Todos os ficheiros',
 };

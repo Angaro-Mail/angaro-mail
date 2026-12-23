@@ -339,29 +339,26 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
                       chip(tr('Von mir gesendet'), _sentOnly, () => setState(() { _sentOnly = !_sentOnly; _kind = null; })),
                     ]),
                   ),
+                  const SizedBox(height: 14),
+                  Row(children: [
+                    Expanded(child: Text(tr('Meine Ordner'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                    TextButton(onPressed: () async { await _newFolder(c); if (mounted) setState(() {}); }, child: Text('+ ${tr('Neuer Ordner')}')),
+                  ]),
                   const SizedBox(height: 6),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(children: [
-                      for (final x in _folders(c))
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            avatar: k.calm ? null : const Icon(Icons.folder_outlined, size: 16),
-                            label: Text(() { final n = _files.where((f) => _map(c)[f.fkey] == x.id).length; return n > 0 ? '${x.name} $n' : x.name; }()),
-                            selected: _box == x.id,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() => _box = _box == x.id ? null : x.id),
-                          ),
-                        ),
-                      ActionChip(label: Text('+ ${tr('Neuer Ordner')}'), onPressed: () async { await _newFolder(c); if (mounted) setState(() {}); }),
-                      if (_box != null) ...[
-                        const SizedBox(width: 8),
-                        TextButton(onPressed: () => _renameBox(c, _box!), child: Text(tr('Umbenennen'))),
-                        TextButton(onPressed: () => _deleteBox(c, _box!), child: Text(tr('Ordner löschen'))),
-                      ],
-                    ]),
-                  ),
+                  LayoutBuilder(builder: (ctx, box) {
+                    final cols = (box.maxWidth / 200).floor().clamp(2, 6);
+                    final w = (box.maxWidth - (cols - 1) * 12) / cols;
+                    final map = _map(c);
+                    return Wrap(spacing: 12, runSpacing: 12, children: [
+                      for (final x in _folders(c)) SizedBox(width: w, child: _folderCard(c, k, x, _files.where((f) => map[f.fkey] == x.id).length)),
+                      SizedBox(width: w, child: _newFolderCard(c, k)),
+                    ]);
+                  }),
+                  const SizedBox(height: 18),
+                  Row(children: [
+                    Expanded(child: Text(_box == null ? tr('Alle Dateien') : (_folders(c).where((x) => x.id == _box).firstOrNull?.name ?? ''), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                    if (_box != null) TextButton(onPressed: () => setState(() => _box = null), child: Text(tr('Alle anzeigen'))),
+                  ]),
                   const SizedBox(height: 12),
                 ]),
               ),
@@ -400,6 +397,50 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
       ),
     );
   }
+
+  Widget _folderCard(AppController c, AngaroColors k, ({String id, String name}) x, int n) {
+    final on = _box == x.id;
+    return Material(
+      color: k.pane,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(k.calm ? 8 : 16), side: BorderSide(color: on ? k.accent : k.border, width: on ? 2 : 1)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(k.calm ? 8 : 16),
+        onTap: () => setState(() => _box = on ? null : x.id),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 6, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (!k.calm) Icon(Icons.folder_rounded, size: 44, color: k.accent) else const SizedBox(height: 8),
+              const Spacer(),
+              PopupMenuButton<int>(
+                icon: Icon(Icons.more_horiz_rounded, color: k.sub),
+                onSelected: (v) => v == 0 ? _renameBox(c, x.id) : _deleteBox(c, x.id),
+                itemBuilder: (_) => [PopupMenuItem(value: 0, child: Text(tr('Umbenennen'))), PopupMenuItem(value: 1, child: Text(tr('Ordner löschen')))],
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(x.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            const SizedBox(height: 2),
+            Text(n == 1 ? tr('1 Datei') : tr('{n} Dateien', {'n': '$n'}), style: TextStyle(color: k.sub, fontSize: 13)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _newFolderCard(AppController c, AngaroColors k) => InkWell(
+        borderRadius: BorderRadius.circular(k.calm ? 8 : 16),
+        onTap: () async { await _newFolder(c); if (mounted) setState(() {}); },
+        child: Container(
+          height: 122,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 8 : 16), border: Border.all(color: k.accent.withValues(alpha: .45), width: 1.5)),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            if (!k.calm) Icon(Icons.create_new_folder_outlined, size: 28, color: k.accent),
+            const SizedBox(height: 6),
+            Text(tr('Neuer Ordner'), style: TextStyle(color: k.sub)),
+          ]),
+        ),
+      );
 
   Widget _preview(_File f, {double? size}) {
     final color = _kindColor[f.kind]!;

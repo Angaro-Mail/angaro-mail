@@ -1814,4 +1814,8 @@ const daTexts = <String, String>{
   'Monatsrückblick': 'Månedsoverblik',
   'Was Angaro im letzten Monat für dich getan hat.': 'Hvad Angaro gjorde for dig sidste måned.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Mails fra ukendte afsendere venter, til du lukker dem ind.',
+  'Meine Ordner': 'Mine mapper',
+  '{n} Dateien': '{n} filer',
+  '1 Datei': '1 fil',
+  'Alle Dateien': 'Alle filer',
 };

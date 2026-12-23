@@ -1814,4 +1814,8 @@ const trTexts = <String, String>{
   'Monatsrückblick': 'Aylık özet',
   'Was Angaro im letzten Monat für dich getan hat.': 'Angaro’nun geçen ay senin için yaptıkları.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Bilinmeyen gönderenlerin e-postaları sen izin verene kadar bekler.',
+  'Meine Ordner': 'Klasörlerim',
+  '{n} Dateien': '{n} dosya',
+  '1 Datei': '1 dosya',
+  'Alle Dateien': 'Tüm dosyalar',
 };

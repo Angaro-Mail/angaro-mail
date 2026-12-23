@@ -1814,4 +1814,8 @@ const svTexts = <String, String>{
   'Monatsrückblick': 'Månadssammanfattning',
   'Was Angaro im letzten Monat für dich getan hat.': 'Vad Angaro gjorde för dig förra månaden.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Mejl från okända avsändare väntar tills du släpper igenom dem.',
+  'Meine Ordner': 'Mina mappar',
+  '{n} Dateien': '{n} filer',
+  '1 Datei': '1 fil',
+  'Alle Dateien': 'Alla filer',
 };

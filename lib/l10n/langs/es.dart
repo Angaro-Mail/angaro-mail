@@ -1814,4 +1814,8 @@ const esTexts = <String, String>{
   'Monatsrückblick': 'Resumen mensual',
   'Was Angaro im letzten Monat für dich getan hat.': 'Lo que Angaro hizo por ti el mes pasado.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Los correos de remitentes desconocidos esperan hasta que los dejes pasar.',
+  'Meine Ordner': 'Mis carpetas',
+  '{n} Dateien': '{n} archivos',
+  '1 Datei': '1 archivo',
+  'Alle Dateien': 'Todos los archivos',
 };

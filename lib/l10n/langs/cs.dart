@@ -1814,4 +1814,8 @@ const csTexts = <String, String>{
   'Monatsrückblick': 'Měsíční přehled',
   'Was Angaro im letzten Monat für dich getan hat.': 'Co pro vás Angaro udělal minulý měsíc.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'E-maily od neznámých odesílatelů čekají, dokud je nepustíte dál.',
+  'Meine Ordner': 'Moje složky',
+  '{n} Dateien': 'Souborů: {n}',
+  '1 Datei': '1 soubor',
+  'Alle Dateien': 'Všechny soubory',
 };

@@ -1814,4 +1814,8 @@ const plTexts = <String, String>{
   'Monatsrückblick': 'Podsumowanie miesiąca',
   'Was Angaro im letzten Monat für dich getan hat.': 'Co Angaro zrobił dla Ciebie w zeszłym miesiącu.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'E-maile od nieznanych nadawców czekają, aż je przepuścisz.',
+  'Meine Ordner': 'Moje foldery',
+  '{n} Dateien': 'Pliki: {n}',
+  '1 Datei': '1 plik',
+  'Alle Dateien': 'Wszystkie pliki',
 };

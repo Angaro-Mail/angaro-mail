@@ -1814,4 +1814,8 @@ const itTexts = <String, String>{
   'Monatsrückblick': 'Riepilogo mensile',
   'Was Angaro im letzten Monat für dich getan hat.': 'Cosa ha fatto Angaro per te il mese scorso.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Le email di mittenti sconosciuti aspettano finché non le lasci passare.',
+  'Meine Ordner': 'Le mie cartelle',
+  '{n} Dateien': '{n} file',
+  '1 Datei': '1 file',
+  'Alle Dateien': 'Tutti i file',
 };

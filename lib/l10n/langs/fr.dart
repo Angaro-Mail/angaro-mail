@@ -1814,4 +1814,8 @@ const frTexts = <String, String>{
   'Monatsrückblick': 'Bilan mensuel',
   'Was Angaro im letzten Monat für dich getan hat.': 'Ce qu’Angaro a fait pour vous le mois dernier.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Les e-mails d’expéditeurs inconnus attendent que vous les laissiez passer.',
+  'Meine Ordner': 'Mes dossiers',
+  '{n} Dateien': '{n} fichiers',
+  '1 Datei': '1 fichier',
+  'Alle Dateien': 'Tous les fichiers',
 };

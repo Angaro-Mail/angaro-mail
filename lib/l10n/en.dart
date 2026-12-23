@@ -1814,4 +1814,8 @@ const en = <String, String>{
   'Monatsrückblick': 'Monthly recap',
   'Was Angaro im letzten Monat für dich getan hat.': 'What Angaro did for you last month.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Emails from unknown senders wait until you let them through.',
+  'Meine Ordner': 'My folders',
+  '{n} Dateien': '{n} files',
+  '1 Datei': '1 file',
+  'Alle Dateien': 'All files',
 };

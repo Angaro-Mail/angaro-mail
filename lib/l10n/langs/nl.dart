@@ -1814,4 +1814,8 @@ const nlTexts = <String, String>{
   'Monatsrückblick': 'Maandoverzicht',
   'Was Angaro im letzten Monat für dich getan hat.': 'Wat Angaro vorige maand voor je deed.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Mails van onbekende afzenders wachten tot je ze doorlaat.',
+  'Meine Ordner': 'Mijn mappen',
+  '{n} Dateien': '{n} bestanden',
+  '1 Datei': '1 bestand',
+  'Alle Dateien': 'Alle bestanden',
 };

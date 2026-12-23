@@ -1814,4 +1814,8 @@ const ukTexts = <String, String>{
   'Monatsrückblick': 'Підсумок місяця',
   'Was Angaro im letzten Monat für dich getan hat.': 'Що Angaro зробив для вас минулого місяця.',
   'Mails von unbekannten Absendern warten, bis du sie durchlässt.': 'Листи від невідомих відправників чекають, доки ви їх не пропустите.',
+  'Meine Ordner': 'Мої папки',
+  '{n} Dateien': 'Файлів: {n}',
+  '1 Datei': '1 файл',
+  'Alle Dateien': 'Усі файли',
 };
