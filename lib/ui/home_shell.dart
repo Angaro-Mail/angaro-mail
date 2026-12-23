@@ -1,3 +1,4 @@
+import 'whats_new.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -197,6 +198,8 @@ class _HomeShellState extends State<HomeShell> {
       final pending = c.pendingNotificationOpen;
       if (pending != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openFromNote(pending));
       _widgetSub = HomeWidgets.taps.listen(_onWidgetTap);
+      // „Was ist neu“ nach einem Update (einmal je Version auf diesem Gerät)
+      Future<void>.delayed(const Duration(seconds: 2), () { if (mounted) WhatsNewDialog.maybeShow(context); });
       unawaited(HomeWidgets.initialTap().then((u) {
         if (u != null) WidgetsBinding.instance.addPostFrameCallback((_) => _onWidgetTap(u));
       }));

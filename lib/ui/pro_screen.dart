@@ -268,6 +268,10 @@ class _ComparisonTable extends StatelessWidget {
         row(tr('Blockieren & Stumm'), tr('Blockierte Absender landen im Spam-Ordner, stummgeschaltete melden sich nicht. Gilt auf allen deinen Geräten.'), false),
         row(tr('Kurzlinks durchleuchten'), tr('Der Safety Check schaut hinter Kurzlinks und Freigabe-Links und warnt, wenn ein Programm oder Archiv (.exe, .zip …) dahintersteckt.'), false),
         row(tr('Quarantäne für verdächtige Mails'), tr('Die Mail kommt in den Ordner „Quarantäne“ – dort sind Links und Bilder gesperrt.'), false),
+        row(tr('Anhang-Bibliothek'), tr('Alle Anhänge aller Postfächer an einem Ort – Free: letzte 30 Tage, Pro: letzte 12 Monate.'), true),
+        row(tr('Ordner vorschlagen'), tr('Neue Mails dorthin, wo die alten des Absenders liegen – auf Wunsch gleich als Regel.'), true),
+        row(tr('Monatsrückblick'), tr('Was Angaro im letzten Monat für dich getan hat.'), true),
+        row('Sender Guard', tr('Mails von unbekannten Absendern warten, bis du sie durchlässt.'), false),
         row(tr('Chapar – Wegwerf-Adressen'), tr('Eigene Adressen @chaparbox.com für Gewinnspiele, Shops und Newsletter. Sie erscheinen als Ordner „Chapar“.'), false),
       ]),
     );

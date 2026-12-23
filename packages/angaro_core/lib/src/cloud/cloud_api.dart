@@ -90,6 +90,9 @@ class CloudApi {
   Future<Map<String, Object?>> pgpPublish(String email, String armoredPublic) =>
       _send('POST', '/api/pgp', {'email': email, 'armored': armoredPublic}, webUrl);
 
+  /// „Was ist neu“: kurze Fassung der neuesten Release Notes (öffentlich, über angaro.io)
+  Future<Map<String, Object?>> whatsNew(String lang) => _send('GET', '/api/whats-new?lang=${Uri.encodeQueryComponent(lang)}', null, webUrl);
+
   /// Safety Check: Marke bestätigt? (BIMI-Logo mit gültigem Zertifikat) – nur die Domain wird übertragen
   Future<Map<String, Object?>> bimi(String domain) => _send('GET', '/api/bimi/${Uri.encodeComponent(domain)}', null, webUrl);
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
 import '../l10n/tr.dart';
+import '../state/app_controller.dart';
 import 'attachment_preview.dart';
 import 'format.dart';
 import 'kit.dart';
@@ -27,11 +28,12 @@ class AttachmentsScreen extends StatefulWidget {
 enum _Kind { pdf, images, docs, sheets, events, archives, other }
 
 class _File {
-  _File(this.acc, this.folder, this.uid, this.date, this.who, this.subject, this.sent, this.part, this.name, this.size, this.type)
+  _File(this.acc, this.folder, this.uid, this.mid, this.date, this.who, this.subject, this.sent, this.part, this.name, this.size, this.type)
       : kind = _kindOf(name, type);
   final Account acc;
   final String folder;
   final int uid;
+  final String mid;
   final DateTime date;
   final Address? who;
   final String subject;
@@ -42,6 +44,8 @@ class _File {
   final String type;
   final _Kind kind;
   String get key => '${acc.id}|$folder|$uid|$part';
+  /// Schlüssel für eigene Ordner – gleich im Webmailer (settings/attach_folders)
+  String get fkey => '${acc.email.toLowerCase()}|${mid.isNotEmpty ? mid : '$folder#$uid'}|$part';
   MessageRef get ref => MessageRef(acc.id, folder, uid);
   MailAttachment get attachment => MailAttachment(fetchId: part, fileName: name, mimeType: type, size: size);
 }
@@ -88,6 +92,108 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
   bool _sentOnly = false;
   String _q = '';
   String _sort = 'newest';
+  String? _box;
+
+  // Eigene Ordner (settings/attach_folders: {folders: [{id, name}], map: {fkey: id}}) – gleich im Webmailer
+  List<({String id, String name})> _folders(AppController c) => [
+        for (final f in (c.settingsDoc('attach_folders')['folders'] as List? ?? const []))
+          if (f is Map && f['id'] is String && f['name'] is String) (id: f['id'] as String, name: f['name'] as String),
+      ];
+  Map<String, String> _map(AppController c) => {
+        for (final e in ((c.settingsDoc('attach_folders')['map'] as Map?) ?? const {}).entries)
+          if (e.value is String) '${e.key}': e.value as String,
+      };
+  void _saveFolders(AppController c, List<({String id, String name})> folders, Map<String, String> map) => c.setSettingsDoc('attach_folders', {
+        'folders': [for (final f in folders) {'id': f.id, 'name': f.name}],
+        'map': map,
+      });
+
+  Future<String?> _askName(String title, [String initial = '']) {
+    final ctl = TextEditingController(text: initial);
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title, textAlign: TextAlign.center),
+        content: TextField(controller: ctl, autofocus: true, decoration: InputDecoration(hintText: tr('Name des Ordners')), onSubmitted: (v) => Navigator.pop(ctx, v)),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: Text(tr('OK'))),
+        ],
+      ),
+    ).then((v) => v?.trim().isEmpty ?? true ? null : v!.trim());
+  }
+
+  Future<String?> _newFolder(AppController c) async {
+    final name = await _askName(tr('Neuer Ordner'));
+    if (name == null) return null;
+    final id = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    _saveFolders(c, [..._folders(c), (id: id, name: name.length > 60 ? name.substring(0, 60) : name)], _map(c));
+    return id;
+  }
+
+  Future<void> _fileInto(_File f) async {
+    final c = AppScope.read(context);
+    final folders = _folders(c);
+    final map = _map(c);
+    final cur = map[f.fkey];
+    final pick = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 6), child: Text(tr('In Ordner legen'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700))),
+          for (final x in folders)
+            ListTile(leading: Icon(cur == x.id ? Icons.folder_rounded : Icons.folder_outlined), title: Text(x.name), onTap: () => Navigator.pop(ctx, x.id)),
+          ListTile(leading: const Icon(Icons.create_new_folder_outlined), title: Text(tr('Neuer Ordner')), onTap: () => Navigator.pop(ctx, '+')),
+          if (cur != null) ListTile(leading: const Icon(Icons.folder_off_outlined), title: Text(tr('Aus dem Ordner nehmen')), onTap: () => Navigator.pop(ctx, '-')),
+        ]),
+      ),
+    );
+    if (pick == null || !mounted) return;
+    var id = pick;
+    if (pick == '+') {
+      final n = await _newFolder(c);
+      if (n == null) return;
+      id = n;
+    }
+    final m = _map(c);
+    if (id == '-') {
+      m.remove(f.fkey);
+    } else {
+      m[f.fkey] = id;
+    }
+    _saveFolders(c, _folders(c), m);
+    setState(() {});
+  }
+
+  Future<void> _renameBox(AppController c, String id) async {
+    final folders = _folders(c);
+    final cur = folders.where((x) => x.id == id).firstOrNull;
+    final name = await _askName(tr('Umbenennen'), cur?.name ?? '');
+    if (name == null) return;
+    _saveFolders(c, [for (final x in folders) x.id == id ? (id: id, name: name) : x], _map(c));
+    setState(() {});
+  }
+
+  Future<void> _deleteBox(AppController c, String id) async {
+    final cur = _folders(c).where((x) => x.id == id).firstOrNull;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Ordner löschen'), textAlign: TextAlign.center),
+        content: Text(tr('Ordner „{name}“ löschen? Die Anhänge bleiben in ihren Mails.', {'name': cur?.name ?? ''})),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Ordner löschen'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final m = _map(c)..removeWhere((_, v) => v == id);
+    _saveFolders(c, _folders(c).where((x) => x.id != id).toList(), m);
+    setState(() => _box = null);
+  }
 
   Duration get _limit => AppScope.read(context).isPro ? const Duration(days: 365) : const Duration(days: 30);
   bool get _done => _start.difference(_until) >= _limit + _day;
@@ -116,8 +222,8 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
             final f = m['from'];
             final who = f is Map && f['address'] is String ? Address(f['address'] as String, (f['name'] as String?)?.isEmpty ?? true ? null : f['name'] as String) : null;
             for (final x in (m['files'] as List? ?? const [])) {
-              if (x is! Map) continue;
-              found.add(_File(a, '${m['folder']}', (m['uid'] as num).toInt(), DateTime.fromMillisecondsSinceEpoch((m['date'] as num?)?.toInt() ?? 0), who,
+              if (x is! Map || x['embedded'] == true) continue; // Logos, Kopfbilder, Signaturen
+              found.add(_File(a, '${m['folder']}', (m['uid'] as num).toInt(), '${m['mid'] ?? ''}', DateTime.fromMillisecondsSinceEpoch((m['date'] as num?)?.toInt() ?? 0), who,
                   '${m['subject'] ?? ''}', m['sent'] == true, '${x['part']}', '${x['name']}', (x['size'] as num?)?.toInt() ?? 0, '${x['type'] ?? ''}'));
             }
           }
@@ -138,7 +244,10 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
 
   List<_File> get _shown {
     final s = _q.trim().toLowerCase();
+    final box = _box;
+    final map = box == null ? const <String, String>{} : _map(AppScope.read(context));
     final l = _files.where((f) =>
+        (box == null || map[f.fkey] == box) &&
         (_kind == null || f.kind == _kind) &&
         (!_sentOnly || f.sent) &&
         (s.isEmpty || f.name.toLowerCase().contains(s) || (f.who?.label ?? '').toLowerCase().contains(s) || (f.who?.email ?? '').toLowerCase().contains(s) || f.subject.toLowerCase().contains(s))).toList();
@@ -230,6 +339,29 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
                       chip(tr('Von mir gesendet'), _sentOnly, () => setState(() { _sentOnly = !_sentOnly; _kind = null; })),
                     ]),
                   ),
+                  const SizedBox(height: 6),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      for (final x in _folders(c))
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            avatar: k.calm ? null : const Icon(Icons.folder_outlined, size: 16),
+                            label: Text(() { final n = _files.where((f) => _map(c)[f.fkey] == x.id).length; return n > 0 ? '${x.name} $n' : x.name; }()),
+                            selected: _box == x.id,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() => _box = _box == x.id ? null : x.id),
+                          ),
+                        ),
+                      ActionChip(label: Text('+ ${tr('Neuer Ordner')}'), onPressed: () async { await _newFolder(c); if (mounted) setState(() {}); }),
+                      if (_box != null) ...[
+                        const SizedBox(width: 8),
+                        TextButton(onPressed: () => _renameBox(c, _box!), child: Text(tr('Umbenennen'))),
+                        TextButton(onPressed: () => _deleteBox(c, _box!), child: Text(tr('Ordner löschen'))),
+                      ],
+                    ]),
+                  ),
                   const SizedBox(height: 12),
                 ]),
               ),
@@ -290,6 +422,7 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(leading: const Icon(Icons.folder_outlined), title: Text(tr('In Ordner legen')), onTap: () { Navigator.pop(ctx); _fileInto(f); }),
           ListTile(leading: const Icon(Icons.mail_outline_rounded), title: Text(tr('Zur Mail')), onTap: () { Navigator.pop(ctx); _toMail(f); }),
           ListTile(leading: const Icon(Icons.download_rounded), title: Text(tr('Herunterladen')), onTap: () { Navigator.pop(ctx); AttachmentPreview.save(context, f.ref, f.attachment); }),
         ]),
@@ -312,6 +445,8 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
                   right: 6,
                   top: 6,
                   child: Row(children: [
+                    _mini(Icons.folder_outlined, tr('In Ordner legen'), () => _fileInto(f)),
+                    const SizedBox(width: 6),
                     _mini(Icons.mail_outline_rounded, tr('Zur Mail'), () => _toMail(f)),
                     const SizedBox(width: 6),
                     _mini(Icons.download_rounded, tr('Herunterladen'), () => AttachmentPreview.save(context, f.ref, f.attachment)),
