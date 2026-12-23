@@ -123,15 +123,74 @@ Widget _hoverTip(BuildContext context, UiEvent e, String? day, Widget child) {
       ],
     ]),
   );
-  return Tooltip(
-    richMessage: WidgetSpan(child: card),
-    decoration: const BoxDecoration(),
-    padding: EdgeInsets.zero,
-    waitDuration: const Duration(milliseconds: 350),
-    verticalOffset: 14,
-    preferBelow: true,
-    child: child,
-  );
+  return _HoverTip(card: card, child: child);
+}
+
+/// Zeigt [card] nach kurzer Pause genau beim Mauszeiger (nicht am Termin ausgerichtet)
+class _HoverTip extends StatefulWidget {
+  const _HoverTip({required this.card, required this.child});
+  final Widget card;
+  final Widget child;
+  @override
+  State<_HoverTip> createState() => _HoverTipState();
+}
+
+class _HoverTipState extends State<_HoverTip> {
+  final _portal = OverlayPortalController();
+  Timer? _timer;
+  Offset _pos = Offset.zero;
+  Offset _shown = Offset.zero;
+
+  void _hide() {
+    _timer?.cancel();
+    _timer = null;
+    if (_portal.isShowing) _portal.hide();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (e) {
+        _pos = e.position;
+        _timer?.cancel();
+        _timer = Timer(const Duration(milliseconds: 350), () {
+          if (!mounted) return;
+          setState(() => _shown = _pos);
+          _portal.show();
+        });
+      },
+      onHover: (e) => _pos = e.position,
+      onExit: (_) => _hide(),
+      child: Listener(
+        onPointerDown: (_) => _hide(),
+        child: OverlayPortal(
+          controller: _portal,
+          overlayChildBuilder: (ctx) {
+            final size = MediaQuery.sizeOf(ctx);
+            final below = _shown.dy + 200 < size.height;
+            // zentriert unter dem Mauszeiger (Karte höchstens 300 px breit, bleibt im Fenster)
+            final cx = math.max(158.0, math.min(_shown.dx, size.width - 158));
+            return Positioned(
+              left: cx,
+              top: below ? _shown.dy + 16 : null,
+              bottom: below ? null : size.height - _shown.dy + 10,
+              child: FractionalTranslation(
+                translation: const Offset(-.5, 0),
+                child: IgnorePointer(child: Material(color: Colors.transparent, child: widget.card)),
+              ),
+            );
+          },
+          child: widget.child,
+        ),
+      ),
+    );
+  }
 }
 
 /// Text der kleinen Chips (Monat/Woche): Uhrzeit nur am ersten Tag, „– Ende“ am letzten
