@@ -1776,4 +1776,8 @@ const en = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Emails from unknown senders, until you let them through',
   'Niemand wartet': 'Nobody is waiting',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Emails from senders who have never written to you wait here until you let them through.',
+  'Weitere Mails von {name} liegen in „{folder}“.': 'More emails from {name} are in “{folder}”.',
+  'Immer so': 'Always',
+  'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Rule created: emails from {name} will go to “{folder}” from now on.',
+  'Von {name} nach {folder}': 'From {name} to {folder}',
 };

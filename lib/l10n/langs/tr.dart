@@ -1776,4 +1776,8 @@ const trTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Bilinmeyen gönderenlerin e-postaları, sen izin verene kadar',
   'Niemand wartet': 'Bekleyen yok',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Sana hiç yazmamış gönderenlerin e-postaları sen izin verene kadar burada bekler.',
+  'Weitere Mails von {name} liegen in „{folder}“.': '{name} gönderenin diğer e-postaları “{folder}” klasöründe.',
+  'Immer so': 'Her zaman',
+  'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Kural oluşturuldu: {name} gönderenin e-postaları bundan sonra “{folder}” klasörüne gidecek.',
+  'Von {name} nach {folder}': '{name} → {folder}',
 };

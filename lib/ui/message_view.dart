@@ -482,6 +482,18 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     super.initState();
     _allowRemote = AppScope.read(context).loadRemoteImages;
     _load();
+    _askFolderHint();
+  }
+
+  /// Ordner vorschlagen: frühere Mails des Absenders liegen in einem eigenen Ordner
+  Folder? _folderHint;
+
+  Future<void> _askFolderHint() async {
+    final c = AppScope.read(context);
+    final m = c.store.message(widget.messageRef);
+    if (m == null) return;
+    final f = await c.folderHintFor(m);
+    if (mounted && f != null) setState(() => _folderHint = f);
   }
 
   @override
@@ -781,6 +793,40 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                     kind: PillKind.primary,
                     onPressed: () async {
                       await c.guardLet(summary.from.email);
+                      if (context.mounted) Navigator.maybePop(context);
+                    }),
+              ],
+            ),
+          if (_folderHint != null && !(c.isPro && c.inSenderGuard(summary.ref)))
+            _Banner(
+              icon: Icons.folder_outlined,
+              text: tr('Weitere Mails von {name} liegen in „{folder}“.',
+                  {'name': summary.from.label, 'folder': _folderHint!.customName ?? _folderHint!.name}),
+              actions: [
+                PillButton(
+                    label: tr('Nein'),
+                    small: true,
+                    onPressed: () {
+                      c.folderHintNo(summary);
+                      setState(() => _folderHint = null);
+                    }),
+                PillButton(
+                    label: tr('Immer so'),
+                    small: true,
+                    onPressed: () async {
+                      final f = _folderHint!;
+                      setState(() => _folderHint = null);
+                      await c.folderHintAlways(summary, f);
+                      if (context.mounted) Navigator.maybePop(context);
+                    }),
+                PillButton(
+                    label: tr('Verschieben'),
+                    small: true,
+                    kind: PillKind.primary,
+                    onPressed: () async {
+                      final f = _folderHint!;
+                      setState(() => _folderHint = null);
+                      await c.folderHintMove(summary, f);
                       if (context.mounted) Navigator.maybePop(context);
                     }),
               ],

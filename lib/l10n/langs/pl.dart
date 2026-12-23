@@ -1776,4 +1776,8 @@ const plTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Wiadomości od nieznanych nadawców, dopóki ich nie przepuścisz',
   'Niemand wartet': 'Nikt nie czeka',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Wiadomości od nadawców, którzy nigdy do ciebie nie pisali, czekają tutaj, aż je przepuścisz.',
+  'Weitere Mails von {name} liegen in „{folder}“.': 'Więcej e-maili od {name} jest w folderze „{folder}”.',
+  'Immer so': 'Zawsze',
+  'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Utworzono regułę: e-maile od {name} będą odtąd trafiać do „{folder}”.',
+  'Von {name} nach {folder}': 'Od {name} do {folder}',
 };

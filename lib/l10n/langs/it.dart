@@ -1776,4 +1776,8 @@ const itTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Email di mittenti sconosciuti, finché non le lasci passare',
   'Niemand wartet': 'Nessuno in attesa',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Le email di mittenti che non ti hanno mai scritto aspettano qui finché non le lasci passare.',
+  'Weitere Mails von {name} liegen in „{folder}“.': 'Altre email di {name} si trovano in “{folder}”.',
+  'Immer so': 'Sempre',
+  'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Regola creata: d’ora in poi le email di {name} andranno in “{folder}”.',
+  'Von {name} nach {folder}': 'Da {name} a {folder}',
 };

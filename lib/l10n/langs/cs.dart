@@ -1776,4 +1776,8 @@ const csTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'E-maily od neznámých odesílatelů, dokud je nepustíš',
   'Niemand wartet': 'Nikdo nečeká',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'E-maily od odesílatelů, kteří ti ještě nikdy nepsali, tu čekají, dokud je nepustíš.',
+  'Weitere Mails von {name} liegen in „{folder}“.': 'Další e-maily od {name} jsou ve složce „{folder}“.',
+  'Immer so': 'Vždy',
+  'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Pravidlo vytvořeno: e-maily od {name} budou nově chodit do „{folder}“.',
+  'Von {name} nach {folder}': 'Od {name} do {folder}',
 };

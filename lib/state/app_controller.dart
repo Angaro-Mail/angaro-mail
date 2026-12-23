@@ -1174,6 +1174,88 @@ class AppController extends ChangeNotifier {
     await _guard(service.move(ref, targetPath));
   }
 
+  // ── Ordner vorschlagen: neue Mail im Posteingang, frühere Mails des Absenders liegen in einem eigenen Ordner.
+  //    Suche über angaro.io (nur IMAP SEARCH am Mailserver), je Absender höchstens alle 12 h; abgelehnte Vorschläge in
+  //    settings/folder_hints {no: ['konto|absender']} – gleich im Webmailer.
+  final _folderHintCache = <String, ({DateTime at, String? path})>{};
+
+  String _folderHintKey(String accEmail, String addr) => '${accEmail.toLowerCase()}|${addr.toLowerCase()}';
+
+  Future<Folder?> folderHintFor(MessageSummary m) async {
+    final acc = account(m.ref.accountId);
+    final addr = m.from.email.trim().toLowerCase();
+    if (acc == null || acc.isPop || addr.isEmpty || !cloud.isSignedIn) return null;
+    if (store.folder(acc.id, m.ref.folderPath)?.role != FolderRole.inbox) return null;
+    if (allAccounts.any((a) => a.email.toLowerCase() == addr)) return null;
+    final key = _folderHintKey(acc.email, addr);
+    final no = (settingsDoc('folder_hints')['no'] as List?) ?? const [];
+    if (no.contains(key)) return null;
+    Folder? pick(String? path) {
+      if (path == null) return null;
+      final f = store.folder(acc.id, path);
+      return f != null && f.selectable && f.role == FolderRole.other ? f : null;
+    }
+    final hit = _folderHintCache[key];
+    if (hit != null && DateTime.now().difference(hit.at) < const Duration(hours: 12)) return pick(hit.path);
+    try {
+      final r = await cloud.webMail('senderFolders', acc.email, {'email': addr});
+      final list = (r['folders'] as List?) ?? const [];
+      final path = list.isEmpty ? null : ((list.first as Map)['path'] as String?);
+      _folderHintCache[key] = (at: DateTime.now(), path: path);
+      return pick(path);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void folderHintNo(MessageSummary m) {
+    final acc = account(m.ref.accountId);
+    if (acc == null) return;
+    final no = [...((settingsDoc('folder_hints')['no'] as List?) ?? const []).whereType<String>()];
+    final key = _folderHintKey(acc.email, m.from.email);
+    if (!no.contains(key)) no.add(key);
+    setSettingsDoc('folder_hints', {'no': no.length > 1000 ? no.sublist(no.length - 1000) : no});
+  }
+
+  Future<void> folderHintMove(MessageSummary m, Folder f) async {
+    final acc = account(m.ref.accountId);
+    if (acc != null) _folderHintCache.remove(_folderHintKey(acc.email, m.from.email));
+    await move(m.ref, f.path);
+  }
+
+  /// „Immer so“: Regel „Absender ist … → in Ordner“ am Mailserver (Sieve) bzw. als lokale Regel, dann verschieben
+  Future<void> folderHintAlways(MessageSummary m, Folder f) async {
+    final acc = account(m.ref.accountId);
+    if (acc == null) return;
+    final addr = m.from.email.trim().toLowerCase();
+    final label = f.customName ?? f.name;
+    final rule = <String, Object?>{
+      'id': DateTime.now().microsecondsSinceEpoch.toRadixString(36),
+      'name': tr('Von {name} nach {folder}', {'name': addr, 'folder': label}),
+      'enabled': true,
+      'match': 'all',
+      'conds': [{'field': 'from', 'op': 'is', 'value': addr}],
+      'actions': {'fileinto': f.path, 'seen': false, 'flag': false, 'forward': null, 'stop': true},
+    };
+    bool has(List l) => l.any((r) => r is Map && r['enabled'] != false && (r['actions'] as Map?)?['fileinto'] == f.path &&
+        ((r['conds'] as List?) ?? const []).any((c) => c is Map && c['field'] == 'from' && '${c['value']}'.trim().toLowerCase() == addr));
+    try {
+      try {
+        final cur = await cloud.webMail('rulesGet', acc.email);
+        final list = (cur['rules'] as List?) ?? const [];
+        if (!has(list)) await cloud.webMail('rulesSet', acc.email, {'rules': [...list, rule]});
+      } on CloudException catch (e) {
+        if (e.code != 'unsupported') rethrow;
+        final list = localRules(acc.email);
+        if (!has(list)) setLocalRules(acc.email, [for (final x in list) if (x is Map) x.cast<String, Object?>(), rule]);
+      }
+      await folderHintMove(m, f);
+      errors.value = tr('Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.', {'name': addr, 'folder': label});
+    } catch (e) {
+      errors.value = tr('Aktion fehlgeschlagen: {e}', {'e': friendlyError(e)});
+    }
+  }
+
   /// Quarantäne (Pro): Mail von Hand in den Ordner „Quarantine“ schieben (wird bei Bedarf angelegt)
   Future<void> quarantine(MessageRef ref) async {
     try {

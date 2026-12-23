@@ -1776,4 +1776,8 @@ const daTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Mails fra ukendte afsendere, indtil du lukker dem ind',
   'Niemand wartet': 'Ingen venter',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Mails fra afsendere, der aldrig har skrevet til dig, venter her, indtil du lukker dem ind.',
+  'Weitere Mails von {name} liegen in „{folder}“.': 'Flere mails fra {name} ligger i “{folder}”.',
+  'Immer so': 'Altid',
+  'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Regel oprettet: mails fra {name} kommer fremover i “{folder}”.',
+  'Von {name} nach {folder}': 'Fra {name} til {folder}',
 };

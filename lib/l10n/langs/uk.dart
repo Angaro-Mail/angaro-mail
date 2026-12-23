@@ -1776,4 +1776,8 @@ const ukTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Листи від невідомих відправників, доки ти їх не пропустиш',
   'Niemand wartet': 'Ніхто не чекає',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Листи від відправників, які ще ніколи тобі не писали, чекають тут, доки ти їх не пропустиш.',
+  'Weitere Mails von {name} liegen in „{folder}“.': 'Інші листи від {name} лежать у «{folder}».',
+  'Immer so': 'Завжди',
+  'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Правило створено: листи від {name} відтепер потраплятимуть у «{folder}».',
+  'Von {name} nach {folder}': 'Від {name} у {folder}',
 };
