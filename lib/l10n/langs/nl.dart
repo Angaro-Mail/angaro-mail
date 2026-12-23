@@ -732,6 +732,7 @@ const nlTexts = <String, String>{
   'Geprüft': 'Geverifieerd',
   'Auffällig': 'Opvallend',
   'Nicht geprüft': 'Niet geverifieerd',
+  'Gefahr': 'Gevaar',
   'Vorsicht': 'Let op',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Naam „{name}” past niet bij het afzenderadres ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Bijlage is een programma of webpagina: {file}',

@@ -732,6 +732,7 @@ const trTexts = <String, String>{
   'Geprüft': 'Doğrulandı',
   'Auffällig': 'Şüpheli',
   'Nicht geprüft': 'Doğrulanmadı',
+  'Gefahr': 'Tehlike',
   'Vorsicht': 'Dikkat',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': '“{name}” adı gönderen adresiyle uyuşmuyor ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Ek bir program veya web sayfası: {file}',

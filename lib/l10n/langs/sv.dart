@@ -732,6 +732,7 @@ const svTexts = <String, String>{
   'Geprüft': 'Verifierad',
   'Auffällig': 'Misstänkt',
   'Nicht geprüft': 'Inte verifierad',
+  'Gefahr': 'Fara',
   'Vorsicht': 'Varning',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Namnet ”{name}” passar inte till avsändaradressen ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Bilagan är ett program eller en webbsida: {file}',

@@ -732,6 +732,7 @@ const csTexts = <String, String>{
   'Geprüft': 'Ověřeno',
   'Auffällig': 'Podezřelé',
   'Nicht geprüft': 'Neověřeno',
+  'Gefahr': 'Nebezpečí',
   'Vorsicht': 'Pozor',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Jméno „{name}“ neodpovídá adrese odesílatele ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Příloha je program nebo webová stránka: {file}',

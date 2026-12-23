@@ -732,6 +732,7 @@ const en = <String, String>{
   'Geprüft': 'Verified',
   'Auffällig': 'Suspicious',
   'Nicht geprüft': 'Not verified',
+  'Gefahr': 'Danger',
   'Vorsicht': 'Caution',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Name “{name}” doesn’t match the sender address ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Attachment is a program or web page: {file}',

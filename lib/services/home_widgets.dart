@@ -165,7 +165,7 @@ class HomeWidgets {
         'all': tr('Alle Posteingänge'),
         'new': tr('{n} neu', {'n': c.unifiedUnread}),
         'warn': warn == 1 ? tr('1 Warnung vom Safety Check') : tr('{n} Warnungen vom Safety Check', {'n': warn}),
-        'caution': tr('Vorsicht'),
+        'caution': tr('Gefahr'),
         'empty': tr('Alles gelesen'),
         'hidden': tr('Inhalte ausgeblendet'),
       },

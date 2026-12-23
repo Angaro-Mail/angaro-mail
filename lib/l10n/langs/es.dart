@@ -732,6 +732,7 @@ const esTexts = <String, String>{
   'Geprüft': 'Verificado',
   'Auffällig': 'Sospechoso',
   'Nicht geprüft': 'Sin verificar',
+  'Gefahr': 'Peligro',
   'Vorsicht': 'Precaución',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'El nombre «{name}» no coincide con la dirección del remitente ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'El adjunto es un programa o una página web: {file}',

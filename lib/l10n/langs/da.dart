@@ -732,6 +732,7 @@ const daTexts = <String, String>{
   'Geprüft': 'Verificeret',
   'Auffällig': 'Mistænkelig',
   'Nicht geprüft': 'Ikke verificeret',
+  'Gefahr': 'Fare',
   'Vorsicht': 'Pas på',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Navnet “{name}” passer ikke til afsenderadressen ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Vedhæftningen er et program eller en webside: {file}',

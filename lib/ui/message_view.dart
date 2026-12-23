@@ -2199,7 +2199,7 @@ class _MutedChip extends StatelessWidget {
   }
 }
 
-/// Schild neben dem Absender: Geprüft / Auffällig / Vorsicht / Nicht geprüft (wie im Webmailer).
+/// Schild neben dem Absender: Geprüft / Auffällig / Gefahr / Nicht geprüft (wie im Webmailer).
 /// Gelb und Rot pulsieren sanft, damit man sie nicht übersieht.
 class _TrustPill extends StatefulWidget {
   const _TrustPill({required this.verdict, this.onTap});
@@ -2252,7 +2252,7 @@ class _TrustPillState extends State<_TrustPill> with SingleTickerProviderStateMi
     final (color, icon, label) = switch (verdict) {
       TrustVerdict.ok => (const Color(0xFF1D7A58), Icons.verified_user_outlined, tr('Geprüft')),
       TrustVerdict.warn => (const Color(0xFF9A6A00), Icons.error_outline_rounded, tr('Auffällig')),
-      TrustVerdict.danger => (const Color(0xFFB4412B), Icons.gpp_maybe_outlined, tr('Vorsicht')),
+      TrustVerdict.danger => (const Color(0xFFB4412B), Icons.gpp_maybe_outlined, tr('Gefahr')),
       TrustVerdict.unknown => (k.sub, Icons.shield_outlined, tr('Nicht geprüft')),
     };
     final pill = Material(
@@ -2454,7 +2454,7 @@ class TrustPanel extends StatelessWidget {
           ]),
         );
     final relaxed = t.verdict == TrustVerdict.ok;
-    // Auffällig/Vorsicht: getönter Kasten, kräftiger Rand und Hinweis oben – gut sichtbar
+    // Auffällig/Gefahr: getönter Kasten, kräftiger Rand und Hinweis oben – gut sichtbar
     final alertColor = switch (t.verdict) {
       TrustVerdict.warn => const Color(0xFFD49B0B),
       TrustVerdict.danger => const Color(0xFFB4412B),
@@ -2532,7 +2532,7 @@ class TrustPanel extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.verdict == TrustVerdict.danger ? tr('Vorsicht') : tr('Auffällig'),
+                  Text(t.verdict == TrustVerdict.danger ? tr('Gefahr') : tr('Auffällig'),
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color.lerp(alertColor, Colors.black, .25))),
                   const SizedBox(height: 2),
                   Text(

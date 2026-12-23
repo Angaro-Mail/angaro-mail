@@ -732,6 +732,7 @@ const frTexts = <String, String>{
   'Geprüft': 'Vérifié',
   'Auffällig': 'Suspect',
   'Nicht geprüft': 'Non vérifié',
+  'Gefahr': 'Danger',
   'Vorsicht': 'Prudence',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Le nom « {name} » ne correspond pas à l’adresse de l’expéditeur ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'La pièce jointe est un programme ou une page web : {file}',

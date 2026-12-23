@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'mail_store.dart';
 
 /// Schutz-Statistik (wie im Webmailer, web/lib/protect.ts): nur Summen je Tag – blockierte Zählpixel,
-/// entfernte Skripte, Safety Check (auffällig, Vorsicht). Keine Absender, Betreffe oder Kennungen.
+/// entfernte Skripte, Safety Check (auffällig, Gefahr). Keine Absender, Betreffe oder Kennungen.
 class ProtectStats {
   ProtectStats(this.store);
 
@@ -40,7 +40,7 @@ class ProtectStats {
   }
 
   /// Einmal je Mail zählen (nur ein kurzer Hash der lokalen Kennung bleibt auf dem Gerät)
-  /// [warned] = Safety Check gelb (auffällig), [danger] = rot (Vorsicht)
+  /// [warned] = Safety Check gelb (auffällig), [danger] = rot (Gefahr)
   void countMail(String key, {int trackers = 0, int scripts = 0, bool warned = false, bool danger = false, int links = 0}) {
     if (trackers == 0 && scripts == 0 && !warned && !danger && links == 0) return;
     if (danger) {

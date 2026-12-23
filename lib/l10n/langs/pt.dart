@@ -732,6 +732,7 @@ const ptTexts = <String, String>{
   'Geprüft': 'Verificado',
   'Auffällig': 'Suspeito',
   'Nicht geprüft': 'Não verificado',
+  'Gefahr': 'Perigo',
   'Vorsicht': 'Cuidado',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'O nome “{name}” não corresponde ao endereço do remetente ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'O anexo é um programa ou uma página web: {file}',

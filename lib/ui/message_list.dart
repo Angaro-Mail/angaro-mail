@@ -2279,7 +2279,7 @@ class _TrustRingState extends State<TrustRing> with SingleTickerProviderStateMix
     final k = AngaroColors.of(context);
     const badge = 19.0;
     return Semantics(
-      label: verdict == TrustVerdict.danger ? tr('Vorsicht') : tr('Auffällig'),
+      label: verdict == TrustVerdict.danger ? tr('Gefahr') : tr('Auffällig'),
       child: SizedBox(
         width: widget.size,
         height: widget.size,

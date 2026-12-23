@@ -1,7 +1,7 @@
 // Safety Check (Angaro Pro, früher „Identitätscheck“): Absenderprüfung (SPF/DKIM/DMARC),
 // Name ↔ Domain, verdächtige Links und Umleitungen, gefährliche Anhänge, Antwortadresse und Herkunft.
 // Gleiche Regeln wie im Webmailer (web/lib/mail/trust.ts), geprüft mit denselben Fällen
-// (web/test/trust-vectors.json). Ampel: ok = grün, warn = gelb (auffällig), danger = rot (Vorsicht).
+// (web/test/trust-vectors.json). Ampel: ok = grün, warn = gelb (auffällig), danger = rot (Gefahr).
 
 import 'self_auth.dart';
 import 'dart:convert';

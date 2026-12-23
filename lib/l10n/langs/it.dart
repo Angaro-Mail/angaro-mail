@@ -732,6 +732,7 @@ const itTexts = <String, String>{
   'Geprüft': 'Verificata',
   'Auffällig': 'Sospetta',
   'Nicht geprüft': 'Non verificata',
+  'Gefahr': 'Pericolo',
   'Vorsicht': 'Attenzione',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Il nome “{name}” non corrisponde all’indirizzo del mittente ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'L’allegato è un programma o una pagina web: {file}',

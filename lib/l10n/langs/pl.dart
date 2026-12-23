@@ -732,6 +732,7 @@ const plTexts = <String, String>{
   'Geprüft': 'Zweryfikowany',
   'Auffällig': 'Podejrzany',
   'Nicht geprüft': 'Niezweryfikowany',
+  'Gefahr': 'Niebezpieczne',
   'Vorsicht': 'Uwaga',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Nazwa „{name}” nie pasuje do adresu nadawcy ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Załącznik to program lub strona internetowa: {file}',

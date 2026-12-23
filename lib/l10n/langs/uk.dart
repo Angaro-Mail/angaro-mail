@@ -732,6 +732,7 @@ const ukTexts = <String, String>{
   'Geprüft': 'Перевірено',
   'Auffällig': 'Підозріло',
   'Nicht geprüft': 'Не перевірено',
+  'Gefahr': 'Небезпека',
   'Vorsicht': 'Обережно',
   'Name „{name}“ passt nicht zur Absenderadresse ({domain})': 'Ім’я «{name}» не відповідає адресі відправника ({domain})',
   'Anhang ist ein Programm oder eine Webseite: {file}': 'Вкладення – програма або вебсторінка: {file}',
