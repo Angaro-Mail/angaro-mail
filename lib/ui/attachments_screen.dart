@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:angaro_core/angaro_core.dart';
@@ -48,6 +49,14 @@ class _File {
   String get fkey => '${acc.email.toLowerCase()}|${mid.isNotEmpty ? mid : '$folder#$uid'}|$part';
   MessageRef get ref => MessageRef(acc.id, folder, uid);
   MailAttachment get attachment => MailAttachment(fetchId: part, fileName: name, mimeType: type, size: size);
+  Map<String, Object?> toJson() => {'a': acc.id, 'f': folder, 'u': uid, 'm': mid, 'd': date.millisecondsSinceEpoch, 'w': who?.email, 'wn': who?.name, 's': subject, 'x': sent, 'p': part, 'n': name, 'z': size, 't': type};
+  static _File? fromJson(Map j, List<Account> accs) {
+    final acc = accs.where((a) => a.id == j['a']).firstOrNull;
+    if (acc == null) return null;
+    final w = j['w'] as String?;
+    return _File(acc, '${j['f']}', (j['u'] as num).toInt(), '${j['m'] ?? ''}', DateTime.fromMillisecondsSinceEpoch((j['d'] as num).toInt()), w == null ? null : Address(w, j['wn'] as String?),
+        '${j['s'] ?? ''}', j['x'] == true, '${j['p']}', '${j['n']}', (j['z'] as num?)?.toInt() ?? 0, '${j['t'] ?? ''}');
+  }
 }
 
 String _ext(String n) => n.contains('.') ? n.split('.').last.toLowerCase() : '';
@@ -166,6 +175,49 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
     setState(() {});
   }
 
+  /// Ziehen & Ablegen: Datei in einen Ordner legen (null = aus dem Ordner nehmen, '+' = neuer Ordner).
+  Future<void> _dropInto(AppController c, _File f, String? id) async {
+    var target = id;
+    if (target == '+') {
+      target = await _newFolder(c);
+      if (target == null) return;
+    }
+    final m = _map(c);
+    if (target == null) {
+      m.remove(f.fkey);
+    } else {
+      m[f.fkey] = target;
+    }
+    _saveFolders(c, _folders(c), m);
+    if (mounted) setState(() {});
+  }
+
+  Widget _dropTarget(AppController c, AngaroColors k, String? id, Widget Function(bool over) child) => DragTarget<_File>(
+        onWillAcceptWithDetails: (_) => true,
+        onAcceptWithDetails: (d) => _dropInto(c, d.data, id),
+        builder: (ctx, cand, _) => AnimatedScale(scale: cand.isNotEmpty && !k.calm ? 1.03 : 1, duration: const Duration(milliseconds: 120), child: child(cand.isNotEmpty)),
+      );
+
+  Widget _draggable(BuildContext context, _File f, AngaroColors k, Widget child) {
+    final feedback = Material(
+      color: Colors.transparent,
+      child: Opacity(opacity: .9, child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(k.calm ? 6 : 12), border: Border.all(color: k.accent)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(6), child: SizedBox(width: 32, height: 32, child: _preview(f, size: 32))),
+          const SizedBox(width: 8),
+          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 200), child: Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ]),
+      )),
+    );
+    final ghost = Opacity(opacity: .4, child: child);
+    final desktop = {TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux}.contains(Theme.of(context).platform);
+    return desktop
+        ? Draggable<_File>(data: f, feedback: feedback, childWhenDragging: ghost, child: child)
+        : LongPressDraggable<_File>(data: f, feedback: feedback, childWhenDragging: ghost, child: child);
+  }
+
   Future<void> _renameBox(AppController c, String id) async {
     final folders = _folders(c);
     final cur = folders.where((x) => x.id == id).firstOrNull;
@@ -201,18 +253,92 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _more());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fromCache() ? _refreshNew() : _more());
+  }
+
+  // Zwischenspeicher auf dem Gerät (nur die Liste, keine Inhalte): sofort zeigen, danach nur Neues holen
+  static const _cacheKey = 'attach.cache.v1';
+  DateTime? _cacheAt;
+  String _accSig(AppController c) => (c.accounts.where((a) => !a.isPop).map((a) => a.id).toList()..sort()).join(',');
+
+  bool _fromCache() {
+    final c = AppScope.read(context);
+    try {
+      final raw = c.store.kvGet(_cacheKey);
+      if (raw == null) return false;
+      final j = jsonDecode(raw) as Map;
+      final at = DateTime.fromMillisecondsSinceEpoch((j['at'] as num).toInt());
+      if (j['accts'] != _accSig(c) || j['pro'] != c.isPro || DateTime.now().difference(at) > const Duration(days: 7)) return false;
+      final accs = c.accounts.where((a) => !a.isPop).toList();
+      final floor = _start.subtract(_limit + _day);
+      setState(() {
+        for (final x in (j['files'] as List? ?? const [])) {
+          final f = x is Map ? _File.fromJson(x, accs) : null;
+          if (f != null && _seen.add(f.key)) _files.add(f);
+        }
+        final u = DateTime.fromMillisecondsSinceEpoch((j['until'] as num).toInt());
+        _until = u.isBefore(floor) ? floor : u;
+        _started = true;
+        _cacheAt = at;
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _saveCache() {
+    final c = AppScope.read(context);
+    try {
+      c.store.kvSet(_cacheKey, jsonEncode({
+        'at': DateTime.now().millisecondsSinceEpoch, 'accts': _accSig(c), 'pro': c.isPro, 'until': _until.millisecondsSinceEpoch,
+        'files': [for (final f in _files.take(3000)) f.toJson()],
+      }));
+    } catch (_) {/* egal */}
+  }
+
+  Future<void> _refreshNew() async {
+    final at = _cacheAt;
+    if (at == null || _busy) return;
+    setState(() => _busy = true);
+    final since = at.subtract(const Duration(days: 2));
+    final found = await _fetch(since, _start);
+    if (!mounted) return;
+    setState(() {
+      final keys = {for (final f in found) f.key};
+      _files.removeWhere((f) => !f.date.isBefore(since) || keys.contains(f.key));
+      _files.insertAll(0, found);
+      _seen..clear()..addAll(_files.map((f) => f.key));
+      _busy = false;
+    });
+    _saveCache();
   }
 
   Future<void> _more() async {
     if (_busy || _done) return;
-    final c = AppScope.read(context);
-    final accs = c.accounts.where((a) => !a.isPop).toList();
     setState(() => _busy = true);
     final before = _until;
     var since = before.subtract(_step);
     final floor = _start.subtract(_limit + _day);
     if (since.isBefore(floor)) since = floor;
+    final found = await _fetch(since, before);
+    if (!mounted) return;
+    setState(() {
+      for (final f in found) {
+        if (_seen.add(f.key)) _files.add(f);
+      }
+      _until = since;
+      _busy = false;
+      _started = true;
+    });
+    _saveCache();
+    // Zeitraum ohne Treffer: gleich weiter, bis etwas da ist oder das Ende erreicht ist
+    if (found.isEmpty && !_done) _more();
+  }
+
+  Future<List<_File>> _fetch(DateTime since, DateTime before) async {
+    final c = AppScope.read(context);
+    final accs = c.accounts.where((a) => !a.isPop).toList();
     final found = <_File>[];
     await Future.wait([
       for (final a in accs)
@@ -229,17 +355,7 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
           }
         }).catchError((Object _) {}),
     ]);
-    if (!mounted) return;
-    setState(() {
-      for (final f in found) {
-        if (_seen.add(f.key)) _files.add(f);
-      }
-      _until = since;
-      _busy = false;
-      _started = true;
-    });
-    // Zeitraum ohne Treffer: gleich weiter, bis etwas da ist oder das Ende erreicht ist
-    if (found.isEmpty && !_done) _more();
+    return found;
   }
 
   List<_File> get _shown {
@@ -342,7 +458,6 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
                   const SizedBox(height: 14),
                   Row(children: [
                     Expanded(child: Text(tr('Meine Ordner'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                    TextButton(onPressed: () async { await _newFolder(c); if (mounted) setState(() {}); }, child: Text('+ ${tr('Neuer Ordner')}')),
                   ]),
                   const SizedBox(height: 6),
                   LayoutBuilder(builder: (ctx, box) {
@@ -350,14 +465,14 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
                     final w = (box.maxWidth - (cols - 1) * 12) / cols;
                     final map = _map(c);
                     return Wrap(spacing: 12, runSpacing: 12, children: [
-                      for (final x in _folders(c)) SizedBox(width: w, child: _folderCard(c, k, x, _files.where((f) => map[f.fkey] == x.id).length)),
-                      SizedBox(width: w, child: _newFolderCard(c, k)),
+                      for (final x in _folders(c)) SizedBox(width: w, child: _dropTarget(c, k, x.id, (o) => _folderCard(c, k, x, _files.where((f) => map[f.fkey] == x.id).length, over: o))),
+                      SizedBox(width: w, child: _dropTarget(c, k, '+', (o) => _newFolderCard(c, k, over: o))),
                     ]);
                   }),
                   const SizedBox(height: 18),
                   Row(children: [
                     Expanded(child: Text(_box == null ? tr('Alle Dateien') : (_folders(c).where((x) => x.id == _box).firstOrNull?.name ?? ''), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                    if (_box != null) TextButton(onPressed: () => setState(() => _box = null), child: Text(tr('Alle anzeigen'))),
+                    if (_box != null) _dropTarget(c, k, null, (_) => TextButton(onPressed: () => setState(() => _box = null), child: Text(tr('Alle anzeigen')))),
                   ]),
                   const SizedBox(height: 12),
                 ]),
@@ -368,11 +483,11 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 220, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.05),
-                  delegate: SliverChildBuilderDelegate((ctx, i) => _card(ctx, shown[i], k), childCount: shown.length),
+                  delegate: SliverChildBuilderDelegate((ctx, i) => _draggable(ctx, shown[i], k, _card(ctx, shown[i], k)), childCount: shown.length),
                 ),
               )
             else
-              SliverList(delegate: SliverChildBuilderDelegate((ctx, i) => _row(ctx, shown[i], k), childCount: shown.length)),
+              SliverList(delegate: SliverChildBuilderDelegate((ctx, i) => _draggable(ctx, shown[i], k, _row(ctx, shown[i], k)), childCount: shown.length)),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(20),
@@ -398,10 +513,10 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
     );
   }
 
-  Widget _folderCard(AppController c, AngaroColors k, ({String id, String name}) x, int n) {
-    final on = _box == x.id;
+  Widget _folderCard(AppController c, AngaroColors k, ({String id, String name}) x, int n, {bool over = false}) {
+    final on = _box == x.id || over;
     return Material(
-      color: k.pane,
+      color: over ? Color.alphaBlend(k.accent.withValues(alpha: .10), k.pane) : k.pane,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(k.calm ? 8 : 16), side: BorderSide(color: on ? k.accent : k.border, width: on ? 2 : 1)),
       child: InkWell(
         borderRadius: BorderRadius.circular(k.calm ? 8 : 16),
@@ -428,12 +543,12 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
     );
   }
 
-  Widget _newFolderCard(AppController c, AngaroColors k) => InkWell(
+  Widget _newFolderCard(AppController c, AngaroColors k, {bool over = false}) => InkWell(
         borderRadius: BorderRadius.circular(k.calm ? 8 : 16),
         onTap: () async { await _newFolder(c); if (mounted) setState(() {}); },
         child: Container(
           height: 122,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 8 : 16), border: Border.all(color: k.accent.withValues(alpha: .45), width: 1.5)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 8 : 16), color: over ? k.accent.withValues(alpha: .10) : null, border: Border.all(color: over ? k.accent : k.accent.withValues(alpha: .45), width: over ? 2 : 1.5)),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             if (!k.calm) Icon(Icons.create_new_folder_outlined, size: 28, color: k.accent),
             const SizedBox(height: 6),

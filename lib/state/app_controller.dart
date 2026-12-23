@@ -1660,6 +1660,7 @@ class AppController extends ChangeNotifier {
       debugPrint('Abmelden (Käufe): $e');
     }
     await cloud.logout();
+    store.kvSet('attach.cache.v1', ''); // Zwischenspeicher der Anhang-Bibliothek
     _reload();
   }
 
