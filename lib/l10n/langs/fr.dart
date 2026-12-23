@@ -1776,7 +1776,7 @@ const frTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'E-mails d’expéditeurs inconnus, jusqu’à ce que vous les laissiez passer',
   'Niemand wartet': 'Personne n’attend',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Les e-mails d’expéditeurs qui ne vous ont jamais écrit attendent ici jusqu’à ce que vous les laissiez passer.',
-  'Weitere Mails von {name} liegen in „{folder}“.': 'D’autres e-mails de {name} se trouvent dans « {folder} ».',
+  'Weitere Mails von {name} liegen im Ordner {folder}.': 'D’autres e-mails de {name} se trouvent dans le dossier {folder}.',
   'Immer so': 'Toujours',
   'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Règle créée : les e-mails de {name} iront désormais dans « {folder} ».',
   'Von {name} nach {folder}': 'De {name} vers {folder}',

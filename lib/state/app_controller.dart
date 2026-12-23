@@ -1181,6 +1181,21 @@ class AppController extends ChangeNotifier {
 
   String _folderHintKey(String accEmail, String addr) => '${accEmail.toLowerCase()}|${addr.toLowerCase()}';
 
+  /// Ordner mit übergeordneten Ordnern für Hinweise: „Tauchen ➝ Werbung“ (Posteingang als Elternteil ausgelassen)
+  String folderTrail(String accId, Folder f) {
+    for (final d in const ['/', '.']) {
+      if (!f.path.contains(d)) continue;
+      final parts = f.path.split(d);
+      final names = <String>[];
+      for (var n = 1; n < parts.length; n++) {
+        final p = store.folder(accId, parts.sublist(0, n).join(d));
+        if (p != null && p.role != FolderRole.inbox) names.add(p.label);
+      }
+      if (names.isNotEmpty) return [...names, f.label].join(' ➝ ');
+    }
+    return f.label;
+  }
+
   Future<Folder?> folderHintFor(MessageSummary m) async {
     final acc = account(m.ref.accountId);
     final addr = m.from.email.trim().toLowerCase();

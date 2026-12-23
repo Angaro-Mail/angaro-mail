@@ -1776,7 +1776,7 @@ const nlTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'E-mails van onbekende afzenders, tot jij ze doorlaat',
   'Niemand wartet': 'Niemand wacht',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'E-mails van afzenders die je nog nooit hebben geschreven wachten hier tot jij ze doorlaat.',
-  'Weitere Mails von {name} liegen in „{folder}“.': 'Meer e-mails van {name} staan in ‘{folder}’.',
+  'Weitere Mails von {name} liegen im Ordner {folder}.': 'Meer e-mails van {name} staan in de map {folder}.',
   'Immer so': 'Altijd',
   'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Regel aangemaakt: e-mails van {name} gaan voortaan naar ‘{folder}’.',
   'Von {name} nach {folder}': 'Van {name} naar {folder}',

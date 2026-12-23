@@ -800,8 +800,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           if (_folderHint != null && !(c.isPro && c.inSenderGuard(summary.ref)))
             _Banner(
               icon: Icons.folder_outlined,
-              text: tr('Weitere Mails von {name} liegen in „{folder}“.',
-                  {'name': summary.from.label, 'folder': _folderHint!.customName ?? _folderHint!.name}),
+              text: tr('Weitere Mails von {name} liegen im Ordner {folder}.',
+                  {'name': summary.from.label, 'folder': c.folderTrail(summary.ref.accountId, _folderHint!)}),
               actions: [
                 PillButton(
                     label: tr('Nein'),

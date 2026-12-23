@@ -1776,7 +1776,7 @@ const svTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Mejl från okända avsändare, tills du släpper in dem',
   'Niemand wartet': 'Ingen väntar',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Mejl från avsändare som aldrig har skrivit till dig väntar här tills du släpper in dem.',
-  'Weitere Mails von {name} liegen in „{folder}“.': 'Fler mejl från {name} ligger i ”{folder}”.',
+  'Weitere Mails von {name} liegen im Ordner {folder}.': 'Fler mejl från {name} ligger i mappen {folder}.',
   'Immer so': 'Alltid',
   'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Regel skapad: mejl från {name} hamnar i ”{folder}” från och med nu.',
   'Von {name} nach {folder}': 'Från {name} till {folder}',

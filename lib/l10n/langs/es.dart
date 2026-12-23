@@ -1776,7 +1776,7 @@ const esTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'Correos de remitentes desconocidos, hasta que los dejes pasar',
   'Niemand wartet': 'Nadie espera',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Los correos de remitentes que nunca te han escrito esperan aquí hasta que los dejes pasar.',
-  'Weitere Mails von {name} liegen in „{folder}“.': 'Hay más correos de {name} en «{folder}».',
+  'Weitere Mails von {name} liegen im Ordner {folder}.': 'Hay más correos de {name} en la carpeta {folder}.',
   'Immer so': 'Siempre',
   'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Regla creada: los correos de {name} irán a «{folder}» a partir de ahora.',
   'Von {name} nach {folder}': 'De {name} a {folder}',

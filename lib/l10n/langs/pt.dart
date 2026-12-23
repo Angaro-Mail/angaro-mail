@@ -1776,7 +1776,7 @@ const ptTexts = <String, String>{
   'Mails unbekannter Absender, bis du sie durchlässt': 'E-mails de remetentes desconhecidos, até os deixar passar',
   'Niemand wartet': 'Ninguém à espera',
   'Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.': 'Os e-mails de remetentes que nunca lhe escreveram esperam aqui até os deixar passar.',
-  'Weitere Mails von {name} liegen in „{folder}“.': 'Há mais e-mails de {name} em “{folder}”.',
+  'Weitere Mails von {name} liegen im Ordner {folder}.': 'Há mais e-mails de {name} na pasta {folder}.',
   'Immer so': 'Sempre',
   'Regel angelegt: Mails von {name} kommen künftig nach „{folder}“.': 'Regra criada: os e-mails de {name} passam a ir para “{folder}”.',
   'Von {name} nach {folder}': 'De {name} para {folder}',
