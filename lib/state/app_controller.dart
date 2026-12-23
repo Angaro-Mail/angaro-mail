@@ -2239,7 +2239,7 @@ class AppController extends ChangeNotifier {
 
   /// Wartende Mails in allen Postfächern
   int get guardWaiting {
-    if (!isPro || !guardPrefs.on) return 0;
+    if (!isPro) return 0;
     var n = 0;
     for (final a in accounts) {
       for (final f in store.folders(a.id)) {

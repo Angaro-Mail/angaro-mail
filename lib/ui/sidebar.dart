@@ -194,7 +194,7 @@ class Sidebar extends StatelessWidget {
                   ),
               ],
               // Sender Guard (Pro, eingeschaltet): wartende Mails aller Postfächer – auch leer sichtbar
-              if (c.isPro && c.guardPrefs.on)
+              if (c.isPro && (c.guardPrefs.on || c.guardFolderWithMail != null))
                 _Item(
                   icon: Icons.shield_outlined,
                   label: 'Sender Guard',
@@ -297,7 +297,8 @@ class Sidebar extends StatelessWidget {
                 )),
                 if (!_isCollapsed(c, a))
                 for (final f in c.folders[a.id] ?? const <Folder>[])
-                  if (f.selectable)
+                  // Sender Guard steht übergeordnet oben (alle Postfächer), nicht je Konto
+                  if (f.selectable && !f.isSenderGuard)
                     _FolderDrop(
                       accountId: a.id,
                       folder: f,
