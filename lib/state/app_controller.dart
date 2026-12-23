@@ -117,6 +117,7 @@ class AppController extends ChangeNotifier {
       if (c.docs == 'events' || c.docs == 'settings') _scheduleWidgetCalendar();
       if (c.docs == 'commitments') _scheduleCommitments();
       if (c.docs == 'contacts') _applyFocus();
+      if (c.docs == 'contacts' || c.docs == 'settings') _scheduleGuardSync();
       if (c.docs != null || c.accountsChanged) _docsDirty = true;
       _scheduleReload(docs: false);
     });
@@ -699,7 +700,7 @@ class AppController extends ChangeNotifier {
     allAccounts = _ordered(store.accounts());
     accounts = [for (final a in allAccounts) if (!a.mailOff) a];
     // Quarantäne-Ordner nur mit Pro zeigen
-    folders = {for (final a in accounts) a.id: [for (final f in store.folders(a.id)) if (isPro || !f.isQuarantine) f]};
+    folders = {for (final a in accounts) a.id: [for (final f in store.folders(a.id)) if (isPro || (!f.isQuarantine && !f.isSenderGuard)) f]};
     final sel = selection;
     if ((sel is FolderSelection && account(sel.accountId) == null) ||
         (sel is InboxSelection && sel.accountId != null && account(sel.accountId!) == null)) {
@@ -1615,6 +1616,12 @@ class AppController extends ChangeNotifier {
   Future<bool> send(OutgoingMessage msg) async {
     _updateSendFooter();
     final queued = await service.send(msg);
+    // Sender Guard: wem man schreibt, der kommt künftig direkt durch
+    final g = guardPrefs;
+    if (g.on) {
+      final next = g.allowAll([for (final a in [...msg.to, ...msg.cc, ...msg.bcc]) a.email]);
+      if (!identical(next, g)) setGuardPrefs(next);
+    }
     // Guter Moment für die (seltene) Bitte um eine Bewertung – nicht abwarten
     if (!queued) unawaited(ReviewPrompt.afterSent(store));
     return queued;
@@ -2088,6 +2095,134 @@ class AppController extends ChangeNotifier {
     return n;
   }
 
+  // ------------------------------------------------ Pro: Sender Guard (ein Schalter für alle Postfächer)
+
+  GuardPrefs get guardPrefs => GuardPrefs.fromJson(settingsDoc('sender_guard'));
+
+  void setGuardPrefs(GuardPrefs g) {
+    setSettingsDoc('sender_guard', g.toJson());
+    _scheduleGuardSync();
+    notifyListeners();
+  }
+
+  /// Einschalten: ab jetzt; bisherige Absender (Posteingang) und Empfänger (Gesendet) kommen weiter direkt
+  Future<void> setGuardOn(bool on) async {
+    final g = guardPrefs;
+    if (!on) return setGuardPrefs(g.copyWith(on: false));
+    final found = <String>[];
+    for (final a in accounts) {
+      if (a.isPop) continue;
+      final inbox = store.folderByRole(a.id, FolderRole.inbox);
+      final sent = store.folderByRole(a.id, FolderRole.sent);
+      if (inbox != null) for (final m in store.messages(a.id, inbox.path, limit: 2000)) found.add(m.from.email);
+      if (sent != null) {
+        for (final m in store.messages(a.id, sent.path, limit: 1000)) {
+          for (final x in [...m.to, ...m.cc]) found.add(x.email);
+        }
+      }
+    }
+    final own = {for (final a in allAccounts) a.email.toLowerCase()};
+    setGuardPrefs(GuardPrefs(on: true, since: DateTime.now().millisecondsSinceEpoch, allow: g.allow, seeded: true)
+        .allowAll(found.where((e) => !own.contains(e.toLowerCase()))));
+  }
+
+  Set<String> get _contactEmails => {for (final c in contacts) for (final e in c.emails) e.trim().toLowerCase()};
+
+  bool _guardHolds(GuardPrefs g, MessageSummary m) {
+    final own = {for (final a in allAccounts) a.email.toLowerCase()};
+    final cts = _contactEmails;
+    return g.shouldHold(
+      fromEmail: m.from.email,
+      date: m.date,
+      seen: m.isSeen,
+      reply: (m.inReplyTo ?? '').isNotEmpty,
+      known: (e) => own.contains(e) || cts.contains(e) || isBlocked(e),
+    );
+  }
+
+  Future<void> _moveToGuard(List<MessageSummary> list) async {
+    for (final m in list) {
+      try {
+        final f = await service.guardFolder(m.accountId);
+        await move(m.ref, f.path);
+      } catch (_) {}
+    }
+  }
+
+  /// Wartende Mails in allen Postfächern
+  int get guardWaiting {
+    if (!isPro || !guardPrefs.on) return 0;
+    var n = 0;
+    for (final a in accounts) {
+      for (final f in store.folders(a.id)) {
+        if (f.isSenderGuard) n += f.totalCount;
+      }
+    }
+    return n;
+  }
+
+  /// Erster Sender-Guard-Ordner mit wartenden Mails (zum Öffnen aus dem Hinweis)
+  Folder? get guardFolderWithMail {
+    for (final a in accounts) {
+      for (final f in store.folders(a.id)) {
+        if (f.isSenderGuard && f.totalCount > 0) return f;
+      }
+    }
+    return null;
+  }
+
+  bool inSenderGuard(MessageRef ref) => store.folder(ref.accountId, ref.folderPath)?.isSenderGuard ?? false;
+
+  /// Durchlassen: Absender zulassen, seine wartenden Mails (alle Postfächer) zurück in den Posteingang
+  Future<void> guardLet(String email) async {
+    final e = email.trim().toLowerCase();
+    setGuardPrefs(guardPrefs.allowAll([e]));
+    for (final a in accounts) {
+      if (a.isPop) continue;
+      final inbox = store.folderByRole(a.id, FolderRole.inbox);
+      if (inbox == null) continue;
+      for (final f in store.folders(a.id)) {
+        if (!f.isSenderGuard) continue;
+        for (final m in store.messages(a.id, f.path, limit: 2000)) {
+          if (m.from.email.toLowerCase() == e) await move(m.ref, inbox.path);
+        }
+      }
+    }
+  }
+
+  /// Blockieren: wie „Absender blockieren“ (künftig Spam) und diese Mail in den Spam-Ordner
+  Future<void> guardBlock(MessageRef ref, String email) async {
+    await blockSender(email, true);
+    final junk = store.folderByRole(ref.accountId, FolderRole.junk);
+    if (junk != null) await move(ref, junk.path);
+  }
+
+  Timer? _guardTimer;
+  String? _guardSig;
+  void _scheduleGuardSync() {
+    _guardTimer?.cancel();
+    _guardTimer = Timer(const Duration(seconds: 2), () => unawaited(syncGuard()));
+  }
+
+  /// Push-Dienst: Konten (bei „an“ alle Postfächer) + Hashes der zugelassenen Adressen
+  Future<void> syncGuard() async {
+    if (!cloud.isSignedIn) return;
+    final g = guardPrefs;
+    final active = g.on && g.seeded && isPro;
+    final ids = active
+        ? [for (final a in allAccounts) if (!a.isPop && !a.mailOff) PushCrypto.accountId(a.email, a.imap.host)]
+        : <String>[];
+    final emails = {...g.allow.keys, ..._contactEmails, for (final a in allAccounts) a.email.toLowerCase()};
+    final allow = active ? [for (final e in emails.take(20000)) quietHash(e)] : <String>[];
+    // nur bei Änderungen hochladen (Einstellungen ändern sich oft aus anderen Gründen)
+    final sig = '${ids.join(',')}|${allow.length}|${allow.isEmpty ? '' : quietHash(allow.join())}';
+    if (sig == _guardSig) return;
+    try {
+      await cloud.api.put('/v1/push/guard', {'accounts': ids, 'allow': allow});
+      _guardSig = sig;
+    } catch (_) {}
+  }
+
   /// Mails blockierter Absender aus den Posteingängen in den Spam-Ordner
   Future<int> sweepBlocked({String? only}) async {
     if (!isPro) return 0;
@@ -2156,6 +2291,18 @@ class AppController extends ChangeNotifier {
     // Regeln, die Angaro selbst anwendet (Mailserver ohne Sieve) – verschobene Mails melden sich nicht
     _applyLocalRules(report);
     if (report.newInboxMessages.isEmpty) return MailNotifications.instance.note('rules');
+    // Pro: Sender Guard – Rückfall, falls der Push-Dienst nicht schneller war
+    if (isPro) {
+      final g = guardPrefs;
+      if (g.on && g.seeded) {
+        final held = [for (final m in report.newInboxMessages) if (_guardHolds(g, m)) m];
+        if (held.isNotEmpty) {
+          report.newInboxMessages.removeWhere(held.contains);
+          unawaited(_moveToGuard(held));
+          if (report.newInboxMessages.isEmpty) return MailNotifications.instance.note('guard');
+        }
+      }
+    }
     // Pro: blockierte Absender → Spam, blockierte und stumme melden sich nicht
     if (isPro) {
       if (report.newInboxMessages.any((m) => isBlocked(m.from.email))) unawaited(sweepBlocked());

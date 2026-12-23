@@ -1750,4 +1750,13 @@ const ukTexts = <String, String>{
   'Verspielt': 'Грайливий',
   'Ruhig': 'Спокійний',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Спокійний: прості нейтральні поверхні без градієнтів, ефектів і значків у налаштуваннях. Діє на всіх пристроях.',
+  'Sender Guard einschalten': 'Увімкнути Sender Guard',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Листи від відправників, які ще ніколи вам не писали, чекають у теці «Sender Guard», доки ви їх не пропустите. Діє для всіх скриньок. Контакти, відповіді на ваші листи та адреси, яким ви писали, завжди надходять напряму.',
+  'Durchgelassen': 'Пропущені',
+  'Noch niemand durchgelassen.': 'Поки нікого.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Невідомий відправник – цей лист чекає в Sender Guard.',
+  'Blockieren': 'Заблокувати',
+  'Durchlassen': 'Пропустити',
+  '{n} Mails warten im Sender Guard': '{n} листів чекають у Sender Guard',
+  'Ansehen': 'Переглянути',
 };

@@ -763,6 +763,28 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                     : null,
               ),
             ),
+          if (c.isPro && c.inSenderGuard(summary.ref))
+            _Banner(
+              icon: Icons.shield_outlined,
+              text: tr('Unbekannter Absender – diese Mail wartet im Sender Guard.'),
+              actions: [
+                PillButton(
+                    label: tr('Blockieren'),
+                    small: true,
+                    onPressed: () async {
+                      await c.guardBlock(summary.ref, summary.from.email);
+                      if (context.mounted) Navigator.maybePop(context);
+                    }),
+                PillButton(
+                    label: tr('Durchlassen'),
+                    small: true,
+                    kind: PillKind.primary,
+                    onPressed: () async {
+                      await c.guardLet(summary.from.email);
+                      if (context.mounted) Navigator.maybePop(context);
+                    }),
+              ],
+            ),
           if (quarantined)
             _Banner(
               icon: Icons.gpp_maybe_outlined,

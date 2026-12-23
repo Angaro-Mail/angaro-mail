@@ -1750,4 +1750,13 @@ const svTexts = <String, String>{
   'Verspielt': 'Lekfull',
   'Ruhig': 'Lugn',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Lugn: enkla, neutrala ytor utan övertoningar, effekter eller ikoner i inställningarna. Gäller på alla enheter.',
+  'Sender Guard einschalten': 'Slå på Sender Guard',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Mejl från avsändare som aldrig har skrivit till dig väntar i mappen ”Sender Guard” tills du släpper igenom dem. Gäller alla brevlådor. Kontakter, svar på dina mejl och adresser du har skrivit till kommer alltid direkt.',
+  'Durchgelassen': 'Släppta igenom',
+  'Noch niemand durchgelassen.': 'Ingen ännu.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Okänd avsändare – mejlet väntar i Sender Guard.',
+  'Blockieren': 'Blockera',
+  'Durchlassen': 'Släpp igenom',
+  '{n} Mails warten im Sender Guard': '{n} mejl väntar i Sender Guard',
+  'Ansehen': 'Visa',
 };

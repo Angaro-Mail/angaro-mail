@@ -16,6 +16,7 @@ import 'mime_utils.dart';
 import 'oauth.dart';
 import 'pop_engine.dart';
 import 'models.dart';
+import 'sender_guard.dart';
 import 'smart.dart';
 import 'sync_engine.dart';
 import 'sync_worker.dart';
@@ -504,6 +505,25 @@ class MailService {
     await engine.syncFolderList(session);
     final created = store.folder(accountId, path) ?? store.folders(accountId).where((f) => f.isQuarantine).firstOrNull;
     if (created == null) throw MailConnectionException(MailErrorKind.server, CoreText.current.folderMissing(Folder.quarantineName));
+    return created;
+  }
+
+  /// Sender Guard (Pro): Ordner „Sender Guard“ finden oder anlegen (wie die Quarantäne)
+  Future<Folder> guardFolder(String accountId) async {
+    final found = store.folders(accountId).where((f) => f.isSenderGuard).firstOrNull;
+    if (found != null) return found;
+    final session = _session(accountId);
+    final existing = store.folders(accountId);
+    final usesInboxPrefix = existing.any((f) => f.role != FolderRole.inbox && f.path.toUpperCase().startsWith('INBOX.'));
+    final path = usesInboxPrefix ? 'INBOX.$senderGuardFolder' : senderGuardFolder;
+    await session.run((c) async {
+      try {
+        await c.createMailbox(path);
+      } catch (_) {/* existiert evtl. schon (Push-Dienst) */}
+    });
+    await engine.syncFolderList(session);
+    final created = store.folder(accountId, path) ?? store.folders(accountId).where((f) => f.isSenderGuard).firstOrNull;
+    if (created == null) throw MailConnectionException(MailErrorKind.server, CoreText.current.folderMissing(senderGuardFolder));
     return created;
   }
 

@@ -1750,4 +1750,13 @@ const daTexts = <String, String>{
   'Verspielt': 'Legende',
   'Ruhig': 'Rolig',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Rolig: enkle, neutrale flader uden overgange, effekter eller ikoner i indstillingerne. Gælder på alle enheder.',
+  'Sender Guard einschalten': 'Slå Sender Guard til',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Mails fra afsendere, der aldrig har skrevet til dig, venter i mappen “Sender Guard”, indtil du lukker dem ind. Gælder alle postkasser. Kontakter, svar på dine mails og adresser, du har skrevet til, kommer altid direkte igennem.',
+  'Durchgelassen': 'Lukket ind',
+  'Noch niemand durchgelassen.': 'Ingen endnu.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Ukendt afsender – denne mail venter i Sender Guard.',
+  'Blockieren': 'Bloker',
+  'Durchlassen': 'Luk ind',
+  '{n} Mails warten im Sender Guard': '{n} mails venter i Sender Guard',
+  'Ansehen': 'Vis',
 };

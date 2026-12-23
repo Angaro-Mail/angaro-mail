@@ -204,11 +204,14 @@ class Folder {
   /// Quarantäne-Ordner (Angaro Pro): am Server „Quarantine“, auch unter INBOX. bzw. INBOX/
   static const quarantineName = 'Quarantine';
   bool get isQuarantine => name == quarantineName || RegExp(r'(^|[./])Quarantine$').hasMatch(path);
+  /// Sender Guard (Angaro Pro): Ordner „Sender Guard“ am Server
+  bool get isSenderGuard => name == 'Sender Guard' || RegExp(r'(^|[./])Sender Guard$').hasMatch(path);
 
   String get label {
     final custom = customName?.trim();
     if (custom != null && custom.isNotEmpty) return custom;
     if (isQuarantine) return CoreText.current.quarantineName;
+    if (isSenderGuard) return 'Sender Guard';
     if (!isSystem) return name;
     // Gmail: „Alle Nachrichten“ ist technisch das Archiv
     if (role == FolderRole.archive && name.toLowerCase().contains('all')) return CoreText.current.allMail;

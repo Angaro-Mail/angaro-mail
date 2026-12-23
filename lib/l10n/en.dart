@@ -1750,4 +1750,13 @@ const en = <String, String>{
   'Verspielt': 'Playful',
   'Ruhig': 'Calm',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Calm: plain, neutral surfaces without gradients, effects or icons in the settings. Applies on all devices.',
+  'Sender Guard einschalten': 'Turn on Sender Guard',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Emails from senders who have never written to you wait in the “Sender Guard” folder until you let them through. Applies to all mailboxes. Contacts, replies to your emails and addresses you have written to always come straight through.',
+  'Durchgelassen': 'Let through',
+  'Noch niemand durchgelassen.': 'Nobody let through yet.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Unknown sender – this email is waiting in Sender Guard.',
+  'Blockieren': 'Block',
+  'Durchlassen': 'Let through',
+  '{n} Mails warten im Sender Guard': '{n} emails waiting in Sender Guard',
+  'Ansehen': 'View',
 };

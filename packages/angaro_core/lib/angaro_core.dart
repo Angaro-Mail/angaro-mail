@@ -49,6 +49,7 @@ export 'src/sync_engine.dart';
 export 'src/sync_worker.dart';
 export 'src/user_data.dart';
 export 'src/quiet.dart';
+export 'src/sender_guard.dart';
 export 'src/colors.dart';
 export 'src/securemail.dart';
 export 'src/trust.dart';

@@ -1750,4 +1750,13 @@ const plTexts = <String, String>{
   'Verspielt': 'Zabawny',
   'Ruhig': 'Spokojny',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Spokojny: proste, neutralne powierzchnie bez gradientów, efektów i ikon w ustawieniach. Dotyczy wszystkich urządzeń.',
+  'Sender Guard einschalten': 'Włącz Sender Guard',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Wiadomości od nadawców, którzy nigdy do Ciebie nie pisali, czekają w folderze „Sender Guard”, dopóki ich nie przepuścisz. Dotyczy wszystkich skrzynek. Kontakty, odpowiedzi na Twoje wiadomości i adresy, do których pisałeś, zawsze trafiają bezpośrednio.',
+  'Durchgelassen': 'Przepuszczeni',
+  'Noch niemand durchgelassen.': 'Jeszcze nikt.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Nieznany nadawca – ta wiadomość czeka w Sender Guard.',
+  'Blockieren': 'Zablokuj',
+  'Durchlassen': 'Przepuść',
+  '{n} Mails warten im Sender Guard': '{n} wiadomości czeka w Sender Guard',
+  'Ansehen': 'Zobacz',
 };

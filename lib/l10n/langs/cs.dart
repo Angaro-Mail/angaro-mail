@@ -1750,4 +1750,13 @@ const csTexts = <String, String>{
   'Verspielt': 'Hravý',
   'Ruhig': 'Klidný',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Klidný: jednoduché neutrální plochy bez přechodů, efektů a ikon v nastavení. Platí na všech zařízeních.',
+  'Sender Guard einschalten': 'Zapnout Sender Guard',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'E-maily od odesílatelů, kteří vám nikdy nepsali, čekají ve složce „Sender Guard“, dokud je nepustíte dál. Platí pro všechny schránky. Kontakty, odpovědi na vaše e-maily a adresy, kterým jste psali, přicházejí vždy přímo.',
+  'Durchgelassen': 'Propuštění',
+  'Noch niemand durchgelassen.': 'Zatím nikdo.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Neznámý odesílatel – tento e-mail čeká v Sender Guard.',
+  'Blockieren': 'Zablokovat',
+  'Durchlassen': 'Propustit',
+  '{n} Mails warten im Sender Guard': 'V Sender Guard čeká {n} e-mailů',
+  'Ansehen': 'Zobrazit',
 };

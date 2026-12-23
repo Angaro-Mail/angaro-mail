@@ -1750,4 +1750,13 @@ const trTexts = <String, String>{
   'Verspielt': 'Eğlenceli',
   'Ruhig': 'Sade',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Sade: geçişsiz, efektsiz, ayarlarda simgesiz yalın ve nötr yüzeyler. Tüm cihazlarda geçerlidir.',
+  'Sender Guard einschalten': 'Sender Guard’ı aç',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Size daha önce hiç yazmamış gönderenlerin e-postaları, siz izin verene kadar “Sender Guard” klasöründe bekler. Tüm posta kutuları için geçerlidir. Kişiler, e-postalarınıza verilen yanıtlar ve yazdığınız adresler her zaman doğrudan gelir.',
+  'Durchgelassen': 'İzin verilenler',
+  'Noch niemand durchgelassen.': 'Henüz kimse yok.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Bilinmeyen gönderen – bu e-posta Sender Guard’da bekliyor.',
+  'Blockieren': 'Engelle',
+  'Durchlassen': 'İzin ver',
+  '{n} Mails warten im Sender Guard': 'Sender Guard’da {n} e-posta bekliyor',
+  'Ansehen': 'Görüntüle',
 };

@@ -1750,4 +1750,13 @@ const nlTexts = <String, String>{
   'Verspielt': 'Speels',
   'Ruhig': 'Rustig',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Rustig: eenvoudige, neutrale vlakken zonder verlopen, effecten of pictogrammen in de instellingen. Geldt op alle apparaten.',
+  'Sender Guard einschalten': 'Sender Guard inschakelen',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Mails van afzenders die je nog nooit hebben geschreven, wachten in de map ‘Sender Guard’ tot je ze doorlaat. Geldt voor alle postvakken. Contacten, antwoorden op je mails en adressen waarnaar je hebt geschreven komen altijd direct door.',
+  'Durchgelassen': 'Doorgelaten',
+  'Noch niemand durchgelassen.': 'Nog niemand doorgelaten.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Onbekende afzender – deze mail wacht in Sender Guard.',
+  'Blockieren': 'Blokkeren',
+  'Durchlassen': 'Doorlaten',
+  '{n} Mails warten im Sender Guard': '{n} mails wachten in Sender Guard',
+  'Ansehen': 'Bekijken',
 };

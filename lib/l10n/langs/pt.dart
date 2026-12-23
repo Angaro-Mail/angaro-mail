@@ -1750,4 +1750,13 @@ const ptTexts = <String, String>{
   'Verspielt': 'Divertido',
   'Ruhig': 'Sóbrio',
   'Ruhig: schlichte, neutrale Flächen ohne Verläufe, Effekte und Symbole in den Einstellungen. Gilt auf allen Geräten.': 'Sóbrio: superfícies simples e neutras, sem gradientes, efeitos ou ícones nas configurações. Aplica-se em todos os dispositivos.',
+  'Sender Guard einschalten': 'Ativar Sender Guard',
+  'Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.': 'Os e-mails de remetentes que nunca lhe escreveram esperam na pasta «Sender Guard» até os deixar passar. Vale para todas as caixas. Contactos, respostas aos seus e-mails e endereços para os quais escreveu chegam sempre diretamente.',
+  'Durchgelassen': 'Permitidos',
+  'Noch niemand durchgelassen.': 'Ainda ninguém.',
+  'Unbekannter Absender – diese Mail wartet im Sender Guard.': 'Remetente desconhecido – este e-mail espera no Sender Guard.',
+  'Blockieren': 'Bloquear',
+  'Durchlassen': 'Deixar passar',
+  '{n} Mails warten im Sender Guard': '{n} e-mails esperam no Sender Guard',
+  'Ansehen': 'Ver',
 };

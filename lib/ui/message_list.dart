@@ -158,6 +158,9 @@ class _MessageListState extends State<MessageList> {
                 const SliverToBoxAdapter(child: BriefingCard()),
               if (isInbox && sel.kind == MailKind.all && c.birthdayStrip.isNotEmpty)
                 SliverToBoxAdapter(child: _BirthdayStrip(items: c.birthdayStrip, onDismiss: c.hideBirthdays)),
+              // Sender Guard (Pro): wartende Mails unbekannter Absender
+              if (isInbox && sel.kind == MailKind.all && c.guardWaiting > 0)
+                SliverToBoxAdapter(child: _GuardStrip(count: c.guardWaiting)),
               if (isInbox && sel.kind == MailKind.all && c.awaiting.isNotEmpty)
                 SliverToBoxAdapter(child: _AwaitingStrip(items: c.awaiting)),
               if (sel is ScheduledSelection)
@@ -1070,6 +1073,42 @@ class _ScheduledCard extends StatelessWidget {
 }
 
 /// Hinweis-Leiste über der Liste: eigene Fragen ohne Antwort.
+/// Hinweis „N Mails warten im Sender Guard“ – öffnet den Ordner
+class _GuardStrip extends StatelessWidget {
+  const _GuardStrip({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppScope.read(context);
+    final k = AngaroColors.of(context);
+    final r = BorderRadius.circular(k.calm ? 8 : 16);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+      child: Material(
+        color: Color.alphaBlend(k.accent.withValues(alpha: .08), k.pane),
+        shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: k.accent.withValues(alpha: .28))),
+        child: InkWell(
+          borderRadius: r,
+          onTap: () {
+            final f = c.guardFolderWithMail;
+            if (f != null) c.select(FolderSelection(f.accountId, f.path));
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+            child: Row(children: [
+              if (!k.calm) ...[Icon(Icons.shield_outlined, size: 18, color: k.accent), const SizedBox(width: 10)],
+              Expanded(child: Text(tr('{n} Mails warten im Sender Guard', {'n': count}), style: TextStyle(color: k.text, fontSize: 13.5))),
+              Text(tr('Ansehen'), style: TextStyle(color: k.accent, fontWeight: FontWeight.w700, fontSize: 13.5)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AwaitingStrip extends StatelessWidget {
   const _AwaitingStrip({required this.items});
 
@@ -1369,7 +1408,7 @@ class MessageCard extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 14, color: unread ? k.text : k.sub, fontWeight: unread ? FontWeight.w600 : FontWeight.w400)),
                   ),
-                  if (threadCount != null && !threadChild) _ThreadCount(count: threadCount!, open: threadOpen, onTap: onThread),
+                  if (threadCount != null && !threadChild) _HideOnRowHover(child: _ThreadCount(count: threadCount!, open: threadOpen, onTap: onThread)),
                   if (calm && (m.isFlagged || pinned)) SizedBox(width: m.isFlagged && pinned ? 40 : 20),
                 ]),
                 if (preview && m.preview.trim().isNotEmpty) ...[

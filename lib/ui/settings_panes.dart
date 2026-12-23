@@ -1089,8 +1089,27 @@ class SendersPane extends StatelessWidget {
             TextButton(onPressed: onTap, child: Text(action)),
           ]),
         );
+    final guard = c.guardPrefs;
+    final allowed = guard.allow.keys.toList()..sort();
     return KitPane(children: [
       if (!c.isPro) const _ProNote(),
+      // Sender Guard: ein Schalter für alle Postfächer
+      Row(children: [SectionLabel('Sender Guard'), const SizedBox(width: 8), const ProPill()]),
+      ToggleRow(
+        title: tr('Sender Guard einschalten'),
+        subtitle: tr('Mails von Absendern, die dir noch nie geschrieben haben, warten im Ordner „Sender Guard“, bis du sie durchlässt. Gilt für alle Postfächer. Kontakte, Antworten auf deine Mails und Adressen, denen du geschrieben hast, kommen immer direkt durch.'),
+        value: guard.on,
+        onChanged: c.isPro ? (v) => c.setGuardOn(v) : null,
+      ),
+      if (guard.on) ...[
+        const SizedBox(height: 8),
+        SectionLabel(tr('Durchgelassen')),
+        if (allowed.isEmpty) _Hint(tr('Noch niemand durchgelassen.')),
+        for (final e in allowed.take(300))
+          row(Icons.check_circle_outline_rounded, e, null, tr('Entfernen'), () => c.setGuardPrefs(guard.disallow(e))),
+        if (allowed.length > 300) _Hint('+ ${allowed.length - 300}'),
+      ],
+      const SizedBox(height: 14),
       _Hint(tr('Blockierte Absender landen im Spam-Ordner, stummgeschaltete melden sich nicht. Gilt auf allen deinen Geräten.')),
       Row(children: [SectionLabel(tr('Blockierte Absender')), const SizedBox(width: 8), const ProPill()]),
       if (blocked.isEmpty) _Hint(tr('Niemand blockiert.')),
