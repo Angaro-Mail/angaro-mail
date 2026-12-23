@@ -267,4 +267,5 @@ TextStyle serif(double size, {Color? color, FontWeight weight = FontWeight.w600}
     letterSpacing: headingFontId == 'fraunces' ? -0.2 : 0);
 
 /// Symbol einer Schaltfläche mit Text (TextButton.icon …): bei „Ruhig“ ohne Symbol.
-Widget? btnIcon(BuildContext context, Widget icon) => AngaroColors.of(context).calm ? null : icon;
+/// Sicher auch in Fenstern ohne Angaro-Theme (z. B. Wiederherstellungscode bei der Anmeldung) – dort mit Symbol.
+Widget? btnIcon(BuildContext context, Widget icon) => (Theme.of(context).extension<AngaroColors>()?.calm ?? false) ? null : icon;
