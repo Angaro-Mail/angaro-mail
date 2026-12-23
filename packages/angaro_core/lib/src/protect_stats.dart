@@ -167,6 +167,18 @@ class ProtectStats {
   }
 
   /// Zu meldende Tage (höchstens alle 2 Minuten); [sent] nach erfolgreicher Meldung aufrufen
+  /// Sender Guard: so viele Mails hat dieses Gerät selbst zurückgehalten (Monatsrückblick, nur die Zahl)
+  void countHeld(int n) {
+    if (n <= 0) return;
+    final all = _read();
+    final days = ((all['days'] as Map?) ?? {}).cast<String, Object?>();
+    final d = ((days[_today()] as Map?) ?? {'pixels': 0, 'scripts': 0, 'warned': 0}).cast<String, Object?>();
+    d['held'] = (d['held'] as int? ?? 0) + n;
+    days[_today()] = d;
+    all['days'] = days;
+    store.kvSet('protect.stats', jsonEncode(all));
+  }
+
   List<Map<String, Object?>>? pending() {
     final all = _read();
     final at = all['sentAt'] as int? ?? 0;

@@ -193,6 +193,15 @@ class Sidebar extends StatelessWidget {
                     ),
                   ),
               ],
+              // Sender Guard (Pro, eingeschaltet): wartende Mails aller Postfächer – auch leer sichtbar
+              if (c.isPro && c.guardPrefs.on)
+                _Item(
+                  icon: Icons.shield_outlined,
+                  label: 'Sender Guard',
+                  count: c.guardWaiting,
+                  selected: sel is GuardSelection,
+                  onTap: () => select(const GuardSelection()),
+                ),
               // Tresor (Pro) – wie im Webmailer
               _Item(
                 icon: Icons.lock_outline_rounded,

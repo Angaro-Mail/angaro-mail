@@ -85,6 +85,17 @@ class ScheduledSelection extends MailboxSelection {
   int get hashCode => 4;
 }
 
+/// Sender Guard (Pro): wartende Mails aller Postfächer in einer Liste (wie im Webmailer)
+class GuardSelection extends MailboxSelection {
+  const GuardSelection();
+
+  @override
+  bool operator ==(Object other) => other is GuardSelection;
+
+  @override
+  int get hashCode => 5;
+}
+
 class AwaitingSelection extends MailboxSelection {
   const AwaitingSelection();
 
@@ -568,6 +579,7 @@ class AppController extends ChangeNotifier {
         SnoozedSelection() => tr('Später'),
         ScheduledSelection() => tr('Geplant'),
         AwaitingSelection() => tr('Wartet auf Antwort'),
+        GuardSelection() => 'Sender Guard',
       };
 
   /// Unter dem Titel: „1.234 Mails · 12 ungelesen“ (Stand am Server; null, wenn unbekannt)
@@ -576,6 +588,7 @@ class AppController extends ChangeNotifier {
       InboxSelection(:final accountId?) => [store.folderByRole(accountId, FolderRole.inbox)],
       InboxSelection() => [for (final a in accounts) store.folderByRole(a.id, FolderRole.inbox)],
       FolderSelection(:final accountId, :final path) => [store.folder(accountId, path)],
+      GuardSelection() => _guardFolders.map((x) => x.$2).toList(),
       _ => const <Folder?>[],
     }.whereType<Folder>().toList();
     final total = fs.fold<int>(0, (n, f) => n + f.totalCount);
@@ -593,6 +606,7 @@ class AppController extends ChangeNotifier {
         SnoozedSelection() => tr('Kommt zur gewählten Zeit zurück'),
         ScheduledSelection() => tr('Wird zur gewählten Zeit gesendet'),
         AwaitingSelection() => tr('Deine Fragen ohne Antwort'),
+        GuardSelection() => tr('Mails unbekannter Absender, bis du sie durchlässt'),
       };
 
   // --------------------------------------------------------------- Laden
@@ -755,6 +769,9 @@ class AppController extends ChangeNotifier {
       SnoozedSelection() => snoozed,
       ScheduledSelection() => const [],
       AwaitingSelection() => [for (final a in awaiting) a.message],
+      GuardSelection() => ([
+          for (final (a, f) in _guardFolders) ...store.messages(a, f.path, limit: _pageSize),
+        ]..sort((x, y) => y.date.compareTo(x.date))),
     };
     final open = openMessage;
     if (open != null && store.message(open) == null) openMessage = null;
@@ -857,7 +874,7 @@ class AppController extends ChangeNotifier {
     _pageSize = 100;
     _endReached = false;
     _reload();
-    if (s is InboxSelection || s is FolderSelection) unawaited(refresh(silent: true));
+    if (s is InboxSelection || s is FolderSelection || s is GuardSelection) unawaited(refresh(silent: true));
   }
 
   /// Entwürfe-Ordner: keine Auswahl „Alle/Ungelesen“, die Liste zeigt immer alle
@@ -881,6 +898,8 @@ class AppController extends ChangeNotifier {
           await service.syncFolder(accountId, path);
         case InboxSelection(:final accountId?):
           await service.sync(accountId);
+        case GuardSelection():
+          await Future.wait([for (final (a, f) in _guardFolders) service.syncFolder(a, f.path)]);
         default:
           final reports = await service.syncAll();
           unawaited(HomeWidgets.calendarChanged(this));
@@ -915,6 +934,7 @@ class AppController extends ChangeNotifier {
         var got = 0;
         final targets = switch (sel) {
           FolderSelection(:final accountId, :final path) => [(accountId, path)],
+          GuardSelection() => [for (final (a, f) in _guardFolders) (a, f.path)],
           InboxSelection(:final accountId) => [
               for (final a in accounts)
                 if (accountId == null || a.id == accountId)
@@ -1348,6 +1368,8 @@ class AppController extends ChangeNotifier {
       unawaited(cloud.reportProtect().catchError((_) {}));
       unawaited(loadChapar());
       unawaited(syncContacts());
+      unawaited(loadRecap());
+      unawaited(ensureGuardFolders());
       // Pro-Status kann sich geändert haben
       _applyFocus();
       _scheduleCommitments();
@@ -2097,6 +2119,45 @@ class AppController extends ChangeNotifier {
 
   // ------------------------------------------------ Pro: Sender Guard (ein Schalter für alle Postfächer)
 
+  // ------------------------------------------------ Monatsrückblick
+  /// Rückblick auf den Vormonat (erste 7 Tage im Monat, bis weggeklickt); `mail` = auch per Mail
+  Map<String, Object?>? recap;
+  bool recapByMail = true;
+  bool _recapLoaded = false;
+
+  static bool recapWorth(Map<String, Object?> r) =>
+      ['checked', 'pixels', 'links', 'held', 'chapar', 'peyk', 'leaks'].any((k) => ((r[k] as num?) ?? 0) > 0);
+
+  Future<void> loadRecap() async {
+    if (_recapLoaded || !cloud.isSignedIn || DateTime.now().day > 7) return;
+    _recapLoaded = true;
+    try {
+      final j = await cloud.recap();
+      final last = (j['last'] as Map?)?.cast<String, Object?>();
+      if (last == null || !recapWorth(last) || store.kvGet('recap.seen') == last['month']) return;
+      recap = last;
+      recapByMail = j['mail'] != false;
+      notifyListeners();
+    } catch (_) {
+      _recapLoaded = false;
+    }
+  }
+
+  void dismissRecap() {
+    final m = recap?['month'];
+    if (m is String) store.kvSet('recap.seen', m);
+    recap = null;
+    notifyListeners();
+  }
+
+  Future<void> setRecapMail(bool on) async {
+    recapByMail = on;
+    notifyListeners();
+    try {
+      await cloud.recapMail(on);
+    } catch (_) {}
+  }
+
   GuardPrefs get guardPrefs => GuardPrefs.fromJson(settingsDoc('sender_guard'));
 
   void setGuardPrefs(GuardPrefs g) {
@@ -2124,6 +2185,7 @@ class AppController extends ChangeNotifier {
     final own = {for (final a in allAccounts) a.email.toLowerCase()};
     setGuardPrefs(GuardPrefs(on: true, since: DateTime.now().millisecondsSinceEpoch, allow: g.allow, seeded: true)
         .allowAll(found.where((e) => !own.contains(e.toLowerCase()))));
+    unawaited(ensureGuardFolders());
   }
 
   Set<String> get _contactEmails => {for (final c in contacts) for (final e in c.emails) e.trim().toLowerCase()};
@@ -2141,11 +2203,37 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> _moveToGuard(List<MessageSummary> list) async {
+    var n = 0;
     for (final m in list) {
       try {
         final f = await service.guardFolder(m.accountId);
         await move(m.ref, f.path);
+        n++;
       } catch (_) {}
+    }
+    if (n > 0) ProtectStats(cloud.store).countHeld(n);
+  }
+
+  /// Ordner „Sender Guard“ aller Postfächer (Konto-ID, Ordner)
+  List<(String, Folder)> get _guardFolders => [
+        for (final a in accounts)
+          for (final f in store.folders(a.id))
+            if (f.isSenderGuard) (a.id, f),
+      ];
+
+  /// Beim Einschalten: Ordner „Sender Guard“ in jedem Postfach gleich anlegen (erscheint auch leer)
+  final _guardMade = <String>{};
+  Future<void> ensureGuardFolders() async {
+    if (!isPro || !guardPrefs.on) return;
+    for (final a in accounts) {
+      if (a.isPop || _guardMade.contains(a.id) || store.folders(a.id).isEmpty) continue;
+      if (store.folders(a.id).any((f) => f.isSenderGuard)) continue;
+      _guardMade.add(a.id);
+      try {
+        await service.guardFolder(a.id);
+      } catch (_) {
+        _guardMade.remove(a.id);
+      }
     }
   }
 

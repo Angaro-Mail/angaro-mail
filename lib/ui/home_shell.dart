@@ -21,6 +21,7 @@ import 'commitments_screen.dart';
 import '../calendar/calendar_view.dart';
 import 'message_list.dart';
 import 'message_view.dart';
+import 'recap_card.dart';
 import 'search_screen.dart';
 import 'kit.dart';
 import 'sidebar.dart';
@@ -547,6 +548,11 @@ class EmptyReader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
+    // Monatsrückblick (erste 7 Tage im Monat, bis weggeklickt) statt „Keine Nachricht ausgewählt“
+    final recap = text == null ? AppScope.of(context).recap : null;
+    if (recap != null) {
+      return ColoredBox(color: k.pane, child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: RecapCard(r: recap))));
+    }
     return ColoredBox(
       color: k.pane,
       child: Center(

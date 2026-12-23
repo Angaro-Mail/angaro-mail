@@ -474,6 +474,17 @@ class CloudService {
     return r;
   }
 
+  /// Monatsrückblick: `last`/`current` (Zahlen je Monat), `mail` (Rückblick per Mail an)
+  Future<Map<String, Object?>> recap() async {
+    _requireSession();
+    return _guarded(() => api.get('/v1/recap'));
+  }
+
+  Future<void> recapMail(bool on) async {
+    _requireSession();
+    await _guarded(() => api.put('/v1/recap', {'mail': on}));
+  }
+
   /// Freunde einladen: eigener Link und Zähler (`code`, `url`, `rewarded`, `pending`)
   Future<Map<String, Object?>> referral() async {
     _requireSession();

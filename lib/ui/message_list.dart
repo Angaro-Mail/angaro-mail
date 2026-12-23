@@ -19,6 +19,8 @@ import 'search_screen.dart';
 import '../services/haptics.dart';
 import '../services/update_check.dart';
 import 'briefing_card.dart';
+import 'home_shell.dart';
+import 'recap_card.dart';
 import 'kit.dart';
 import 'style.dart';
 import '../l10n/tr.dart';
@@ -158,6 +160,9 @@ class _MessageListState extends State<MessageList> {
                 const SliverToBoxAdapter(child: BriefingCard()),
               if (isInbox && sel.kind == MailKind.all && c.birthdayStrip.isNotEmpty)
                 SliverToBoxAdapter(child: _BirthdayStrip(items: c.birthdayStrip, onDismiss: c.hideBirthdays)),
+              // Monatsrückblick am Handy (ohne Lesebereich) über der Liste
+              if (isInbox && sel.kind == MailKind.all && c.recap != null && !HomeShell.split(context))
+                SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 4), child: Center(child: RecapCard(r: c.recap!)))),
               // Sender Guard (Pro): wartende Mails unbekannter Absender
               if (isInbox && sel.kind == MailKind.all && c.guardWaiting > 0)
                 SliverToBoxAdapter(child: _GuardStrip(count: c.guardWaiting)),
@@ -1092,8 +1097,7 @@ class _GuardStrip extends StatelessWidget {
         child: InkWell(
           borderRadius: r,
           onTap: () {
-            final f = c.guardFolderWithMail;
-            if (f != null) c.select(FolderSelection(f.accountId, f.path));
+            c.select(const GuardSelection());
           },
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
@@ -1177,6 +1181,7 @@ class _EmptyState extends StatelessWidget {
           tr('Im Editor: Pfeil neben „Senden“ → „Später senden“.')),
       AwaitingSelection() => (Icons.hourglass_empty_rounded, tr('Niemand lässt dich warten'),
           tr('Fragen, die du stellst, erscheinen hier, wenn nach 2 Tagen keine Antwort kam.')),
+      GuardSelection() => (Icons.shield_outlined, tr('Niemand wartet'), tr('Mails von Absendern, die dir noch nie geschrieben haben, warten hier, bis du sie durchlässt.')),
       FolderSelection(kind: MailKind.unread) => (Icons.mark_email_read_outlined, tr('Alles gelesen'), ''),
       FolderSelection() => (Icons.inbox_outlined, tr('Keine Nachrichten'), ''),
     };
