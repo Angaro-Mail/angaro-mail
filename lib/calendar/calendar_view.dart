@@ -386,6 +386,8 @@ class _CalendarViewState extends State<CalendarView> {
   }
 
   Future<void> _load() async {
+    // kann nach einem await (Einstellungen, Papierkorb …) aufgerufen werden, wenn die Ansicht schon weg ist
+    if (!mounted) return;
     final gen = ++_gen;
     setState(() => _loading = true);
     final (from, to) = _range;

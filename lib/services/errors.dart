@@ -63,8 +63,8 @@ bool isTransientNetworkError(Object e) {
   // Überwachung (IDLE): Verbindung im Hintergrund vom System getrennt – kommt als StateError/Text
   // („Bad state: connection lost: SocketException: Bad file descriptor“), verbindet sich von selbst neu
   if (e is StateError || e is String) {
-    return RegExp(r'connection lost|SocketException|Bad file descriptor|Connection reset|Broken pipe|Connection closed', caseSensitive: false)
-        .hasMatch('$e');
+    return RegExp(r'connection lost|SocketException|Bad file descriptor|Connection reset|Broken pipe|Connection closed|^Bad state: timeout$|timed? ?out', caseSensitive: false)
+        .hasMatch('$e'.trim());
   }
   return false;
 }

@@ -6,6 +6,7 @@ void main() {
     expect(isTransientNetworkError(StateError('connection lost: SocketException: Bad file descriptor (OS Error: Bad file descriptor, errno = 9)')), isTrue);
     expect(isTransientNetworkError(StateError('connection lost')), isTrue);
     expect(isTransientNetworkError(StateError('No element')), isFalse);
+    expect(isTransientNetworkError(StateError('timeout')), isTrue);
     expect(isTransientNetworkError(ArgumentError('x')), isFalse);
   });
 }
