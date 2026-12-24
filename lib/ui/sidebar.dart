@@ -198,7 +198,7 @@ class Sidebar extends StatelessWidget {
               _Item(
                 icon: Icons.attach_file_rounded,
                 label: tr('Anhänge'),
-                selected: false,
+                selected: c.page == 'attachments',
                 onTap: () {
                   close();
                   AttachmentsScreen.open(context);
@@ -247,7 +247,7 @@ class Sidebar extends StatelessWidget {
                     count: x.unread,
                     indent: 1,
                     dim: x.state != ChaparState.active,
-                    selected: false,
+                    selected: c.page == 'chapar' && c.chaparOpen == x.id,
                     onTap: () {
                       close();
                       ChaparScreen.open(context, x.id);

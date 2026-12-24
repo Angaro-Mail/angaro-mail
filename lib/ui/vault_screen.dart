@@ -146,14 +146,15 @@ class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
     final k = AngaroColors.of(context);
     final items = c.vaultItems;
     return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        automaticallyImplyLeading: !widget.embedded,
-        title: Text(tr('Tresor')),
-        actions: [
-          if (_open) IconButton(tooltip: tr('Sperren'), icon: const Icon(Icons.lock_rounded), onPressed: _lock),
-        ],
-      ),
-      body: !_open
+      body: SafeArea(bottom: false, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ColumnHead(
+          title: tr('Tresor'),
+          subtitle: _open ? tr('{n} Mails', {'n': items.length}) : null,
+          leading: widget.embedded ? null : ColumnHead.back(context),
+          actions: [if (_open) RoundIconButton(tooltip: tr('Sperren'), icon: Icons.lock_rounded, onPressed: _lock)],
+        ),
+        const SizedBox(height: 10),
+        Expanded(child: !_open
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -227,6 +228,8 @@ class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
                     );
                   },
                 ),
+        ),
+      ])),
     ));
   }
 }

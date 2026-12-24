@@ -173,12 +173,21 @@ class _NewChaparState extends State<_NewChapar> {
 
 /// Ordner einer Chapar-Adresse
 class ChaparScreen extends StatefulWidget {
-  const ChaparScreen({super.key, required this.aliasId});
+  const ChaparScreen({super.key, required this.aliasId, this.onOpenMail});
 
   final String aliasId;
 
-  static Future<void> open(BuildContext context, String aliasId) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChaparScreen(aliasId: aliasId)));
+  /// In den Spalten der Startseite: Mail rechts im Lesebereich öffnen (liefert true, wenn sie gelöscht wurde)
+  final Future<bool?> Function(ChaparMail m)? onOpenMail;
+
+  static Future<void> open(BuildContext context, String aliasId) async {
+    final c = AppScope.read(context);
+    if (MediaQuery.sizeOf(context).width >= 1100) {
+      c.openChapar(aliasId);
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChaparScreen(aliasId: aliasId)));
+  }
 
   @override
   State<ChaparScreen> createState() => _ChaparScreenState();
@@ -298,7 +307,8 @@ class _ChaparScreenState extends State<ChaparScreen> {
     final c = AppScope.of(context);
     final k = AngaroColors.of(context);
     final a = c.chapar?.aliases.where((x) => x.id == widget.aliasId).firstOrNull;
-    if (a == null) return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(), body: const Center(child: CircularProgressIndicator())));
+    final embedded = widget.onOpenMail != null;
+    if (a == null) return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: embedded ? null : AppBar(), body: const Center(child: CircularProgressIndicator())));
     final state = switch (a.state) {
       ChaparState.off => tr('abgeschaltet'),
       ChaparState.expired => tr('abgelaufen'),
@@ -314,8 +324,17 @@ class _ChaparScreenState extends State<ChaparScreen> {
           onPressed: onTap,
         );
 
-    return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(title: Text(a.label)),
-      body: RefreshIndicator(
+    return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent,
+      body: SafeArea(bottom: false, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Kopf wie die Mail-Liste
+      ColumnHead(
+        title: a.label,
+        subtitle: tr('{n} Mails', {'n': a.total}),
+        leading: embedded ? null : ColumnHead.back(context),
+        actions: [RoundIconButton(icon: Icons.refresh_rounded, tooltip: tr('Jetzt abrufen'), onPressed: () { _load(); c.loadChapar(); })],
+      ),
+      const SizedBox(height: 10),
+      Expanded(child: RefreshIndicator(
         onRefresh: () async {
           await _load();
           await c.loadChapar();
@@ -410,7 +429,9 @@ class _ChaparScreenState extends State<ChaparScreen> {
                   borderRadius: BorderRadius.circular(16),
                   hoverColor: k.hover,
                   onTap: () async {
-                    final deleted = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => ChaparMailScreen(mail: m)));
+                    final deleted = widget.onOpenMail != null
+                        ? await widget.onOpenMail!(m)
+                        : await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => ChaparMailScreen(mail: m)));
                     if (!mounted) return;
                     setState(() {
                       m.seen = true;
@@ -454,16 +475,20 @@ class _ChaparScreenState extends State<ChaparScreen> {
               const SizedBox(height: 8),
             ],
         ]),
-      ),
+      )),
+      ])),
     ));
   }
 }
 
 /// Eine Mail aus Chapar – gleicher Kopf und Mail-Körper wie im Posteingang, ohne Antworten
 class ChaparMailScreen extends StatefulWidget {
-  const ChaparMailScreen({super.key, required this.mail});
+  const ChaparMailScreen({super.key, required this.mail, this.onDeleted});
 
   final ChaparMail mail;
+
+  /// Im Lesebereich der Startseite: nach dem Löschen schließen statt Seite zurück
+  final VoidCallback? onDeleted;
 
   @override
   State<ChaparMailScreen> createState() => _ChaparMailScreenState();
@@ -486,7 +511,11 @@ class _ChaparMailScreenState extends State<ChaparMailScreen> {
     final nav = Navigator.of(context);
     try {
       await AppScope.read(context).cloud.chaparDeleteMails([widget.mail.id]);
-      nav.pop(true);
+      if (widget.onDeleted != null) {
+        widget.onDeleted!();
+      } else {
+        nav.pop(true);
+      }
     } catch (e) {
       if (mounted) _toast(context, '$e');
     }
@@ -497,7 +526,7 @@ class _ChaparMailScreenState extends State<ChaparMailScreen> {
     final k = AngaroColors.of(context);
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final summary = widget.mail.summary;
-    return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(actions: [
+    final page = Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(automaticallyImplyLeading: widget.onDeleted == null, actions: [
         IconButton(tooltip: tr('Löschen'), icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete),
       ]),
       body: FutureBuilder<MessageContent>(
@@ -535,6 +564,7 @@ class _ChaparMailScreenState extends State<ChaparMailScreen> {
           ],
         ]),
       ),
-    ));
+    );
+    return widget.onDeleted != null ? page : AngaroBackdrop(child: page);
   }
 }

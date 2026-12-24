@@ -17,10 +17,19 @@ import 'style.dart';
 /// (nur die Struktur der Mails, keine Inhalte); Dateien lädt die App erst beim Öffnen direkt vom Mailserver.
 /// Free: letzte 30 Tage, Pro: letzte 12 Monate (in Abschnitten von 60 Tagen).
 class AttachmentsScreen extends StatefulWidget {
-  const AttachmentsScreen({super.key});
+  const AttachmentsScreen({super.key, this.embedded = false, this.listWidth = 280});
 
-  static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AttachmentsScreen()));
+  /// In den Spalten der Startseite (breit): Ordner in der mittleren, Dateien in der rechten Spalte
+  final bool embedded;
+  final double listWidth;
+
+  static Future<void> open(BuildContext context) async {
+    if (MediaQuery.sizeOf(context).width >= 1100) {
+      AppScope.read(context).setPage('attachments');
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AttachmentsScreen()));
+  }
 
   @override
   State<AttachmentsScreen> createState() => _AttachmentsScreenState();
@@ -414,36 +423,45 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
         );
     final split = MediaQuery.sizeOf(context).width >= _splitAt;
     final files = _filesView(c, k, shown, counts, wide, chip, split);
+    final total = _started ? tr('{n} Dateien · {size}', {'n': '${_files.length}', 'size': fileSize(_files.fold<int>(0, (n, f) => n + f.size))}) : null;
+    final sort = PopupMenuButton<String>(
+      tooltip: tr('Neueste zuerst'),
+      onSelected: (v) => setState(() => _sort = v),
+      itemBuilder: (_) => [
+        CheckedPopupMenuItem(value: 'newest', checked: _sort == 'newest', child: Text(tr('Neueste zuerst'))),
+        CheckedPopupMenuItem(value: 'oldest', checked: _sort == 'oldest', child: Text(tr('Älteste zuerst'))),
+        CheckedPopupMenuItem(value: 'largest', checked: _sort == 'largest', child: Text(tr('Größte zuerst'))),
+      ],
+      child: IgnorePointer(child: RoundIconButton(icon: Icons.sort_rounded, onPressed: () {})),
+    );
+    // Kopf wie die Mail-Liste: Titel links, Anzahl darunter, runde Schaltflächen rechts
+    Widget head({Widget? leading}) => ColumnHead(title: tr('Anhänge'), subtitle: total, leading: leading, actions: [sort]);
+    Widget column(Widget child, {Widget? leading}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SafeArea(bottom: false, child: head(leading: leading)),
+          const SizedBox(height: 6),
+          Expanded(child: child),
+        ]);
+    if (split) {
+      final body = Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(width: widget.embedded ? widget.listWidth : 320, child: ColumnPane(child: column(_tree(c, k), leading: widget.embedded ? null : ColumnHead.back(context)))),
+        const ColumnLine(),
+        Expanded(child: ReaderPane(child: SafeArea(bottom: false, left: false, child: files))),
+      ]);
+      return widget.embedded ? body : Scaffold(body: body);
+    }
     return PopScope(
-      canPop: split || !_narrowFiles,
+      canPop: !_narrowFiles,
       onPopInvokedWithResult: (did, _) { if (!did) setState(() => _narrowFiles = false); },
       child: AngaroBackdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(tr('Anhänge')),
-          leading: !split && _narrowFiles ? IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => setState(() => _narrowFiles = false)) : null,
-          actions: [
-            PopupMenuButton<String>(
-              tooltip: tr('Neueste zuerst'),
-              icon: const Icon(Icons.sort_rounded),
-              onSelected: (v) => setState(() => _sort = v),
-              itemBuilder: (_) => [
-                CheckedPopupMenuItem(value: 'newest', checked: _sort == 'newest', child: Text(tr('Neueste zuerst'))),
-                CheckedPopupMenuItem(value: 'oldest', checked: _sort == 'oldest', child: Text(tr('Älteste zuerst'))),
-                CheckedPopupMenuItem(value: 'largest', checked: _sort == 'largest', child: Text(tr('Größte zuerst'))),
-              ],
-            ),
-          ],
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: column(
+            _narrowFiles ? files : _tree(c, k),
+            leading: _narrowFiles
+                ? IconButton(tooltip: tr('Zurück'), icon: Icon(Icons.arrow_back_rounded, color: k.text), onPressed: () => setState(() => _narrowFiles = false))
+                : ColumnHead.back(context),
+          ),
         ),
-        body: split
-            ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(width: 280, child: _tree(c, k)),
-                VerticalDivider(width: 1, color: k.border),
-                Expanded(child: files),
-              ])
-            : (_narrowFiles ? files : _tree(c, k)),
-      ),
       ),
     );
   }
@@ -484,11 +502,6 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
           );
         });
     return ListView(padding: const EdgeInsets.fromLTRB(10, 8, 10, 24), children: [
-      if (_started)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Text(tr('{n} Dateien · {size}', {'n': '${_files.length}', 'size': fileSize(_files.fold<int>(0, (n, f) => n + f.size))}), style: TextStyle(color: k.sub, fontSize: 13)),
-        ),
       row(null, Icons.attach_file_rounded, tr('Alle Dateien'), _files.length),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/haptics.dart';
+import '../l10n/tr.dart';
 import 'style.dart';
 import '../services/frame_stats.dart' show listScrolling;
 export '../services/frame_stats.dart' show listScrolling;
@@ -1357,6 +1358,77 @@ class _GlowBorder extends CustomPainter {
   bool shouldRepaint(_GlowBorder old) => old.color != color || old.anim != anim;
 }
 
+
+/// Kopf einer Spalte (Vorbild: Mail-Liste) – gilt für alle mittleren Spalten (Mail, Tresor, Zusagen, Kontakte,
+/// Chapar, Anhänge): Titel links in Überschriftgröße 25, darunter optional eine Zeile in Grau, rechts runde Schaltflächen.
+class ColumnHead extends StatelessWidget {
+  const ColumnHead({super.key, required this.title, this.subtitle, this.leading, this.actions = const [], this.busy = false});
+
+  final String title;
+  final String? subtitle;
+  /// z. B. Zurück (Handy) oder Menü
+  final Widget? leading;
+  /// runde Schaltflächen ([RoundIconButton])
+  final List<Widget> actions;
+  /// Ladeanzeige als letzte Schaltfläche
+  final bool busy;
+
+  /// Zurück-Schaltfläche, wenn die Spalte als eigene Seite geöffnet ist
+  static Widget? back(BuildContext context) =>
+      Navigator.of(context).canPop() ? IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: tr('Zurück'), icon: Icon(Icons.arrow_back_rounded, color: AngaroColors.of(context).text)) : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      child: Row(children: [
+        if (leading != null) leading!,
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(25, color: k.text, weight: FontWeight.w700)),
+            if (subtitle != null && subtitle!.isNotEmpty)
+              Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
+          ]),
+        ),
+        for (final a in actions) ...[const SizedBox(width: 6), a],
+        if (busy) ...[
+          const SizedBox(width: 6),
+          Container(
+            width: 38,
+            height: 38,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: k.pane, shape: BoxShape.circle, boxShadow: softShadow(context)),
+            child: const CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Mittlere Spalte: Hintergrund mit Verlauf wie die Mail-Liste
+class ColumnPane extends StatelessWidget {
+  const ColumnPane({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => AngaroBackdrop(child: Material(type: MaterialType.transparency, child: child));
+}
+
+/// Rechte Spalte: helle Fläche wie der Lesebereich
+class ReaderPane extends StatelessWidget {
+  const ReaderPane({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ColoredBox(color: AngaroColors.of(context).pane, child: Material(type: MaterialType.transparency, child: child));
+}
+
+/// Trennlinie zwischen den Spalten (wie in der Mail-Ansicht)
+class ColumnLine extends StatelessWidget {
+  const ColumnLine({super.key});
+  @override
+  Widget build(BuildContext context) => SizedBox(width: 7, child: Center(child: Container(width: 1, color: AngaroColors.of(context).border)));
+}
 
 /// Kopfzeile wie auf allen Seiten (Vorbild Kontakte): „Zurück“ links, Titel mittig in Überschriftgröße,
 /// Schaltflächen rechts, ohne eigenen Hintergrund – nutzt das AppBar-Design der App.

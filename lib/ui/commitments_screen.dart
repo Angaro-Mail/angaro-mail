@@ -196,26 +196,16 @@ class _CommitmentsViewState extends State<CommitmentsView> {
     ];
 
     final list = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // als eigene Seite: Kopf wie bei Kontakte (Zurück links, Titel mittig, Aktualisieren rechts)
-      if (widget.standalone)
-        PageHead(title: tr('Offene Zusagen'), onBack: () => Navigator.of(context).maybePop(), actions: [
-          _syncing
-              ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
-              : IconButton(tooltip: tr('Mails durchsuchen'), icon: const Icon(Icons.refresh_rounded), onPressed: _refresh),
-        ]),
+      // Kopf wie die Mail-Liste (Titel links, runde Schaltflächen rechts)
+      ColumnHead(
+        title: tr('Offene Zusagen'),
+        leading: widget.standalone ? ColumnHead.back(context) : (widget.onMenu == null ? null : IconButton(icon: Icon(Icons.menu_rounded, color: a.text), onPressed: widget.onMenu)),
+        busy: _syncing,
+        actions: [if (!_syncing) RoundIconButton(tooltip: tr('Mails durchsuchen'), icon: Icons.refresh_rounded, onPressed: _refresh)],
+      ),
       Container(
-        padding: EdgeInsets.fromLTRB(16, widget.standalone ? 2 : 14, 10, 12),
-        decoration: widget.standalone ? null : BoxDecoration(border: Border(bottom: BorderSide(color: a.border))),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (!widget.standalone)
-          Row(children: [
-            if (widget.onMenu != null)
-              IconButton(icon: Icon(Icons.menu_rounded, color: a.text), onPressed: widget.onMenu),
-            Expanded(child: Text(tr('Offene Zusagen'), style: serif(26, color: a.text))),
-            _syncing
-                ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
-                : IconButton(tooltip: tr('Mails durchsuchen'), icon: Icon(Icons.refresh_rounded, color: a.sub), onPressed: _refresh),
-          ]),
           const SizedBox(height: 10),
           // Auswahl als Aufklappmenü – wie „Alle“ in der Mail-Liste
           PillDropdown<String>(
@@ -267,20 +257,18 @@ class _CommitmentsViewState extends State<CommitmentsView> {
     // als eigene Seite liefert die Seite den Hintergrund – ein zweiter darunter ergäbe eine Kante unter der Statusleiste
     if (!_wide) return widget.standalone ? list : AngaroBackdrop(child: list);
     final cur = all.where((c) => c.id == _selected).firstOrNull;
-    return ColoredBox(
-      color: a.pane,
-      child: Row(children: [
-        SizedBox(width: widget.listWidth, child: list),
-        VerticalDivider(width: 1, color: a.border),
+    return Row(children: [
+        SizedBox(width: widget.listWidth, child: ColumnPane(child: list)),
+        const ColumnLine(),
         Expanded(
-          child: cur == null
+          child: ReaderPane(child: cur == null
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Image.asset('assets/brand/angaro-bote.webp', width: 220),
-                      const SizedBox(height: 12),
-                      Text(tr('Wähle einen Eintrag aus.'), style: TextStyle(color: a.text, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 16),
+                      Text(tr('Wähle einen Eintrag aus.'), style: TextStyle(color: a.sub, fontSize: 17)),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: 360,
@@ -290,10 +278,9 @@ class _CommitmentsViewState extends State<CommitmentsView> {
                     ]),
                   ),
                 )
-              : _Detail(key: ValueKey(cur.id), c: cur, onUpdate: (p) => _update(cur, p), onBack: () => setState(() => _selected = null)),
+              : _Detail(key: ValueKey(cur.id), c: cur, onUpdate: (p) => _update(cur, p), onBack: () => setState(() => _selected = null))),
         ),
-      ]),
-    );
+      ]);
   }
 }
 

@@ -19,6 +19,8 @@ import 'contact_detail.dart';
 import 'contacts_screen.dart';
 import 'vault_screen.dart';
 import 'commitments_screen.dart';
+import 'attachments_screen.dart';
+import 'chapar_screen.dart';
 import '../calendar/calendar_view.dart';
 import 'message_list.dart';
 import 'message_view.dart';
@@ -327,6 +329,40 @@ class _HomeShellState extends State<HomeShell> {
     ]);
   }
 
+  ChaparMail? _chaparMail;
+  int _chaparRev = 0;
+
+  Widget _chaparPage(String aliasId, double listW, double width) {
+    final open = _chaparMail;
+    return Row(children: [
+      SizedBox(
+        width: listW,
+        child: ChaparScreen(
+          key: ValueKey('$aliasId#$_chaparRev'),
+          aliasId: aliasId,
+          onOpenMail: (m) async {
+            setState(() => _chaparMail = m);
+            return false;
+          },
+        ),
+      ),
+      _Splitter(onDrag: (d) => _resize(list: d, width: width), onEnd: _saveWidths, line: true),
+      Expanded(
+        child: ReaderPane(
+          child: open != null
+              ? ChaparMailScreen(key: ValueKey(open.id), mail: open, onDeleted: () {
+                  setState(() {
+                    _chaparMail = null;
+                    _chaparRev++;
+                  });
+                  AppScope.read(context).loadChapar();
+                })
+              : EmptyReader(text: tr('Keine Nachricht ausgewählt')),
+        ),
+      ),
+    ]);
+  }
+
   void _resize({double side = 0, double list = 0, required double width}) {
     setState(() {
       _sideW = (_sideW + side).clamp(200.0, 380.0);
@@ -408,6 +444,10 @@ class _HomeShellState extends State<HomeShell> {
               Expanded(child: _vaultPage(listW, width))
             else if (c.page == 'commitments')
               Expanded(child: CommitmentsView(listWidth: listW))
+            else if (c.page == 'attachments')
+              Expanded(child: AttachmentsScreen(embedded: true, listWidth: listW))
+            else if (c.page == 'chapar' && c.chaparOpen != null)
+              Expanded(child: _chaparPage(c.chaparOpen!, listW, width))
             else ...[
               SizedBox(width: listW, child: list),
               _Splitter(onDrag: (d) => _resize(list: d, width: width), onEnd: _saveWidths, line: true),

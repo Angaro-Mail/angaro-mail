@@ -423,52 +423,36 @@ class _Header extends StatelessWidget {
     final counts = c.countLine;
     final subtitle = [c.subtitle, counts].whereType<String>().join(' · ');
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          if (onMenu != null)
-            IconButton(onPressed: onMenu, tooltip: tr('Ordner'), icon: Icon(Icons.menu_rounded, color: k.text)),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(c.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: serif(25, color: k.text, weight: FontWeight.w700)),
-              if (subtitle.isNotEmpty)
-                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
-            ]),
-          ),
-          if (c.emptyableRole != null && !c.picking && c.messages.isNotEmpty) _EmptyFolderButton(role: c.emptyableRole!),
-          // Alle als gelesen markieren – nur, wenn es Ungelesene gibt (wie im Webmailer)
-          if (c.emptyableRole == null && !c.picking && c.messages.any((m) => !m.isSeen)) ...[
-            const SizedBox(width: 6),
-            RoundIconButton(
-                icon: Icons.done_all_rounded,
-                tooltip: tr('Alle als gelesen markieren'),
-                onPressed: () {
-                  Haptics.tap();
-                  c.markAllRead();
-                }),
+        ColumnHead(
+          title: c.title,
+          subtitle: subtitle,
+          leading: onMenu == null ? null : IconButton(onPressed: onMenu, tooltip: tr('Ordner'), icon: Icon(Icons.menu_rounded, color: k.text)),
+          busy: c.isSyncing,
+          actions: [
+            if (c.emptyableRole != null && !c.picking && c.messages.isNotEmpty) _EmptyFolderButton(role: c.emptyableRole!),
+            // Alle als gelesen markieren – nur, wenn es Ungelesene gibt (wie im Webmailer)
+            if (c.emptyableRole == null && !c.picking && c.messages.any((m) => !m.isSeen))
+              RoundIconButton(
+                  icon: Icons.done_all_rounded,
+                  tooltip: tr('Alle als gelesen markieren'),
+                  onPressed: () {
+                    Haptics.tap();
+                    c.markAllRead();
+                  }),
+            if (!c.isSyncing)
+              RoundIconButton(
+                  icon: Icons.refresh_rounded,
+                  tooltip: tr('Jetzt abrufen'),
+                  onPressed: () {
+                    Haptics.tap();
+                    c.refresh();
+                  }),
           ],
-          const SizedBox(width: 6),
-          if (c.isSyncing)
-            Container(
-              width: 38,
-              height: 38,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: k.pane, shape: BoxShape.circle, boxShadow: softShadow(context)),
-              child: const CircularProgressIndicator(strokeWidth: 2),
-            )
-          else
-            RoundIconButton(
-                icon: Icons.refresh_rounded,
-                tooltip: tr('Jetzt abrufen'),
-                onPressed: () {
-                  Haptics.tap();
-                  c.refresh();
-                }),
-        ]),
+        ),
         const SizedBox(height: 10),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (c.picking)
           const _SelectionBar()
         else ...[
@@ -493,6 +477,7 @@ class _Header extends StatelessWidget {
         ),
         if (pills != null) ...[const SizedBox(height: 10), pills!],
         ],
+        ])),
       ]),
     );
   }

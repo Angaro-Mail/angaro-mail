@@ -186,17 +186,28 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
     return AngaroBackdrop(child: Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        automaticallyImplyLeading: !widget.embedded,
-        title: Text(tr('Kontakte')),
-        actions: [
+      // beim Scrollen nur das Symbol (wie „Schreiben“)
+      floatingActionButton: ValueListenableBuilder<bool>(
+        valueListenable: _fab,
+        builder: (context, small, _) => ShrinkFab(
+          small: small,
+          onPressed: () => ContactsHost.openContact(context),
+          icon: birthdayView ? Icons.cake_outlined : Icons.person_add_alt_1_rounded,
+          label: birthdayView ? tr('Neuer Geburtstag') : tr('Neuer Kontakt'),
+        ),
+      ),
+      // Suche und Filter fest oben (wie im Posteingang) – nur die Liste darunter scrollt
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SafeArea(bottom: false, child: ColumnHead(
+          title: tr('Kontakte'),
+          leading: widget.embedded ? null : ColumnHead.back(context),
+          busy: c.settingsDoc('contact_sync')['on'] == true && c.contactSyncBusy,
+          actions: [
           // Mit dem Adressbuch des Mail-Kontos abgleichen (nur wenn in den Kontoeinstellungen eingeschaltet)
-          if (c.settingsDoc('contact_sync')['on'] == true)
-            IconButton(
+          if (c.settingsDoc('contact_sync')['on'] == true && !c.contactSyncBusy)
+            RoundIconButton(
               tooltip: tr('Mit Mail-Konto abgleichen'),
-              icon: c.contactSyncBusy
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.sync_rounded),
+              icon: Icons.sync_rounded,
               onPressed: c.contactSyncBusy
                   ? null
                   : () async {
@@ -211,15 +222,15 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     },
             ),
           // Eigene digitale Visitenkarte (QR-Code)
-          IconButton(
+          RoundIconButton(
             tooltip: tr('Meine Visitenkarte'),
-            icon: const Icon(Icons.qr_code_2_rounded),
+            icon: Icons.qr_code_2_rounded,
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyCardScreen())),
           ),
           if (c.contacts.isNotEmpty)
-            IconButton(
+            RoundIconButton(
               tooltip: tr('Kontakte aufräumen'),
-              icon: const Icon(Icons.cleaning_services_outlined),
+              icon: Icons.cleaning_services_outlined,
               onPressed: () async {
                 if (!c.isPro) {
                   await ProScreen.open(context);
@@ -231,32 +242,18 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ),
           // Papierkorb: gelöschte Kontakte 30 Tage wiederherstellbar
           if (c.data.trashedContacts().isNotEmpty)
-            IconButton(
+            RoundIconButton(
               tooltip: tr('Papierkorb'),
-              icon: const Icon(Icons.restore_from_trash_outlined),
+              icon: Icons.restore_from_trash_outlined,
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContactsTrashScreen())),
             ),
           if (!c.cloud.isSignedIn)
-            Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: Tooltip(message: tr('Nur auf diesem Gerät – mit Angaro-Konto überall'), child: Icon(Icons.cloud_off_rounded)),
-            ),
-        ],
-      ),
-      // beim Scrollen nur das Symbol (wie „Schreiben“)
-      floatingActionButton: ValueListenableBuilder<bool>(
-        valueListenable: _fab,
-        builder: (context, small, _) => ShrinkFab(
-          small: small,
-          onPressed: () => ContactsHost.openContact(context),
-          icon: birthdayView ? Icons.cake_outlined : Icons.person_add_alt_1_rounded,
-          label: birthdayView ? tr('Neuer Geburtstag') : tr('Neuer Kontakt'),
-        ),
-      ),
-      // Suche und Filter fest oben (wie im Posteingang) – nur die Liste darunter scrollt
-      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Tooltip(message: tr('Nur auf diesem Gerät – mit Angaro-Konto überall'), child: Icon(Icons.cloud_off_rounded, color: AngaroColors.of(context).sub)),
+          ],
+        )),
+        const SizedBox(height: 4),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
           child: SearchPill(hint: tr('Kontakte durchsuchen'), onChanged: (v) => setState(() => _query = v)),
         ),
         Padding(

@@ -1758,6 +1758,15 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Chapar-Adresse in den Spalten (breit): Seite 'chapar'
+  String? chaparOpen;
+
+  void openChapar(String aliasId) {
+    chaparOpen = aliasId;
+    page = 'chapar';
+    notifyListeners();
+  }
+
   /// Lokale Daten geändert (Kalender, Zusagen) → Oberfläche neu aufbauen
   void dataChanged() => notifyListeners();
 
