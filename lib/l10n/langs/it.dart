@@ -1675,6 +1675,7 @@ const itTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'L’allegato è troppo grande (max. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK non può leggere questo tipo di allegato (PDF, immagine o testo)',
   'Der Anhang ist nicht lesbar': 'L’allegato non è leggibile',
+  'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'L\'oggetto attira con un premio («{word}») – le email di concorsi, casinò e criptovalute sono quasi sempre truffe.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Il mittente sembra un indirizzo usa e getta ({host}) – tipico degli invii di massa truffaldini.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'L\'oggetto camuffa delle lettere (l minuscola al posto di I maiuscola) – in realtà: “{text}”',
   'Datum hinzufügen': 'Aggiungi data',

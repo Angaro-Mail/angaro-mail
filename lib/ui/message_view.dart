@@ -2348,6 +2348,7 @@ class TrustPanel extends StatelessWidget {
       if (t.subjectIl != null) (false, tr('Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“', {'text': t.subjectIl})),
       if (t.throwaway != null && !(t.throwaway == 'host' && t.dkim == 'pass'))
         (false, tr('Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.', {'host': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
+      if (t.prize != null) (false, tr('Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.', {'word': t.prize})),
       if (t.callback != null)
         (false, t.callback!.brand != null
             ? tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung von {brand}. Nicht anrufen.', {'phone': t.callback!.phone, 'brand': t.callback!.brand})

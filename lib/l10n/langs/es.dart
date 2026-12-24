@@ -1675,6 +1675,7 @@ const esTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'El adjunto es demasiado grande (máx. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK no puede leer este tipo de adjunto (PDF, imagen o texto)',
   'Der Anhang ist nicht lesbar': 'El adjunto no se puede leer',
+  'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'El asunto atrae con un premio («{word}»): los correos de sorteos, casinos y criptomonedas casi siempre son estafas.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'El remitente parece una dirección desechable ({host}), típica de los envíos masivos fraudulentos.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'El asunto disfraza letras (l minúscula en lugar de I mayúscula): en realidad dice «{text}»',
   'Datum hinzufügen': 'Añadir fecha',

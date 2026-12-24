@@ -1675,6 +1675,7 @@ const nlTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'De bijlage is te groot (max. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'Dit soort bijlage kan PEYK niet lezen (pdf, afbeelding of tekst)',
   'Der Anhang ist nicht lesbar': 'De bijlage is niet leesbaar',
+  'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Het onderwerp lokt met een prijs (“{word}”) – mails over prijzen, casino\'s en crypto zijn bijna altijd oplichting.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'De afzender lijkt een wegwerpadres ({host}) – typisch voor oplichters die massaal mailen.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Het onderwerp vermomt letters (kleine l in plaats van hoofdletter I) – eigenlijk: “{text}”',
   'Datum hinzufügen': 'Datum toevoegen',

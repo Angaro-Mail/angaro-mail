@@ -2094,5 +2094,44 @@
     "links": [],
     "verdict": "ok",
     "fromName": "LinkedIn"
+  },
+  {
+    "replyTo": [],
+    "links": [],
+    "name": "Gewinn-Köder: Freispiele von Gratis-Adresse → rot (B18)",
+    "ar": "mx; spf=pass smtp.mailfrom=gmail.com; dkim=pass header.d=gmail.com; dmarc=pass header.from=gmail.com",
+    "html": "",
+    "from": "bonus.club@gmail.com",
+    "subject": "Exklusiv: 250 Freispiele für dich",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "verdict": "danger"
+  },
+  {
+    "replyTo": [],
+    "links": [],
+    "name": "Gewinn-Köder: Casino-Bonus echt signiert → gelb (C24)",
+    "ar": "mx; spf=pass smtp.mailfrom=casino.example; dkim=pass header.d=casino.example; dmarc=pass header.from=casino.example",
+    "html": "",
+    "from": "news@casino.example",
+    "subject": "Your 600% welcome bonus is waiting",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "verdict": "warn"
+  },
+  {
+    "replyTo": [],
+    "links": [],
+    "name": "Gewinn-Köder ohne Prüfung → rot (B18)",
+    "ar": "",
+    "html": "",
+    "from": "info@lotto.example",
+    "subject": "You have won the lottery!",
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "verdict": "danger"
   }
 ]

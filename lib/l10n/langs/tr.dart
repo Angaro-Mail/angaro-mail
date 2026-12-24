@@ -1675,6 +1675,7 @@ const trTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Ek çok büyük (en fazla 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK bu tür eki okuyamaz (PDF, görsel veya metin)',
   'Der Anhang ist nicht lesbar': 'Ek okunamıyor',
+  'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Konu bir ödülle cezbediyor (“{word}”) – ödül, casino ve kripto e-postaları neredeyse her zaman dolandırıcılıktır.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Gönderen tek kullanımlık bir adrese benziyor ({host}) – toplu dolandırıcılık e-postalarına özgü.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Konu harfleri gizliyor (büyük I yerine küçük l) – aslında: “{text}”',
   'Datum hinzufügen': 'Tarih ekle',

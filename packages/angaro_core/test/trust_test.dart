@@ -107,6 +107,8 @@ void main() {
     expect(t([('received', 'from smtp.evil.example by mx1.hostinger.com'), ('received', 'from pc by smtp.evil.example'), ('authentication-results', 'mx1.hostinger.com; dmarc=pass')]).ar, isNull);
     expect(t([('received', 'from AM0 by AM9PR.eurprd.prod.outlook.com'), ('authentication-results', 'spf=pass smtp.mailfrom=shop.at; dmarc=pass header.from=shop.at'), ('received', 'from x by AM0.eurprd.protection.outlook.com'), ('received', 'from y by mail.shop.at')]).ar, contains('dmarc=pass'));
     expect(t([('authentication-results', 'mx; dmarc=pass')]).ar, 'mx; dmarc=pass');
+    // Outlook.com reicht intern von outlook.com über outlook.office365.com weiter – gleicher Betreiber
+    expect(t([('received', 'from SN7PR by MW4PR10MB5749.namprd10.prod.outlook.com with HTTPS'), ('received', 'from PH7P by SN7PR10MB6408.namprd10.prod.outlook.com'), ('received', 'from MW1P by PH7P221CA0025.outlook.office365.com'), ('authentication-results', 'spf=fail smtp.mailfrom=x.onmicrosoft.com; dkim=pass; dmarc=none'), ('received', 'from mail-yx1-f43.google.com by MW1PEPF00016160.mail.protection.outlook.com')]).ar, contains('spf=fail'));
     // Hostinger: nur ARC-Authentication-Results
     expect(t([('arc-authentication-results', 'i=1; fr-int-smtpin19.hostinger.io; dkim=pass; dmarc=pass (policy=reject) header.from=email.link.com; spf=pass'), ('received', 'from h148-191.smtp-out.us-west-2.amazonses.com by fr-int-smtpin19.hostinger.io (mx.hostinger.com)')]).ar, contains('dmarc=pass'));
     expect(t([('received', 'from smtp.evil.example by mx1.hostinger.com'), ('arc-authentication-results', 'i=1; mx.google.com; dmarc=pass')]).ar, isNull);

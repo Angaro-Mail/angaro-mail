@@ -274,7 +274,8 @@ class AppController extends ChangeNotifier {
       _openedClear();
       final map = <String, String>{};
       for (final f in (r['flags'] as List? ?? const [])) {
-        if (f is Map && f['key'] is String && f['status'] is String) map[f['key'] as String] = f['status'] as String;
+        // doppelt: der erste Eintrag gilt (Bewertung des Teams steht vor den KI-Funden)
+        if (f is Map && f['key'] is String && f['status'] is String) map.putIfAbsent((f['key'] as String).trim().toLowerCase(), () => f['status'] as String);
       }
       _safetyFlags = map;
       _lureWords = [for (final w in (r['lureWords'] as List? ?? const [])) if (w is String) w];
@@ -357,7 +358,10 @@ class AppController extends ChangeNotifier {
     final a = address.trim().toLowerCase();
     final domain = a.contains('@') ? a.split('@')[1] : '';
     final parts = domain.split('.');
-    return map[a] ?? map[domain] ?? (parts.length > 2 ? map[parts.sublist(parts.length - 2).join('.')] : null);
+    final hits = [map[a], map[domain], parts.length > 2 ? map[parts.sublist(parts.length - 2).join('.')] : null];
+    // Rot gilt immer, egal ob für Adresse oder Domain – sonst die genaueste Bewertung
+    if (hits.contains('red')) return 'red';
+    return hits.firstWhere((x) => x != null, orElse: () => null);
   }
 
   /// „Verdächtig melden“ – nur Absender, Anzeigename, Betreff und Prüfergebnisse

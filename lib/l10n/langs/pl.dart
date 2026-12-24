@@ -1675,6 +1675,7 @@ const plTexts = <String, String>{
   'Der Anhang ist zu groß (höchstens 8 MB)': 'Załącznik jest za duży (maks. 8 MB)',
   'Diese Art von Anhang kann PEYK nicht lesen (PDF, Bild oder Text)': 'PEYK nie odczyta tego rodzaju załącznika (PDF, obraz lub tekst)',
   'Der Anhang ist nicht lesbar': 'Nie można odczytać załącznika',
+  'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Temat kusi wygraną („{word}”) – wiadomości o wygranych, kasynach i kryptowalutach to prawie zawsze oszustwo.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Nadawca wygląda na jednorazowy adres ({host}) – typowe dla masowych oszustw mailowych.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Temat maskuje litery (małe l zamiast wielkiego I) – w rzeczywistości: „{text}”',
   'Datum hinzufügen': 'Dodaj datę',

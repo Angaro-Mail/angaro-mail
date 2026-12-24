@@ -70,6 +70,7 @@ class TrustInfo {
     this.hasLinks = false,
     this.hidden,
     this.throwaway,
+    this.prize,
     this.subjectIl,
     this.foreignLinks = false,
     this.doubleExt,
@@ -131,6 +132,9 @@ class TrustInfo {
 
   /// Absender wirkt wie eine Wegwerf-Adresse: 'bulk', 'host', 'zone', 'random' (wie trust.ts)
   final String? throwaway;
+
+  /// Gewinn-, Casino- oder Krypto-Köder im Betreff (Freispiele, Jackpot, „Sie haben gewonnen“, Airdrop) – wie trust.ts
+  final String? prize;
 
   /// Betreff tarnt Buchstaben (kleines l statt großem I: „lmportant“) – korrigierter Betreff
   final String? subjectIl;
@@ -395,6 +399,7 @@ class TrustInfo {
         hasLinks: hasLinks,
         hidden: hidden,
         throwaway: throwaway,
+        prize: prize,
         subjectIl: subjectIl,
         foreignLinks: foreignLinks,
         doubleExt: doubleExt,
@@ -543,6 +548,8 @@ class TrustInfo {
       ('B16', throwaway != null && throwaway != 'host' && (hit != null || pressure || brandish || redirects || qr || files), TrustVerdict.danger),
       // Absender auf einem Hosting-Dienst: rot nur mit Markenanspruch oder Tarnlink
       ('B17', throwaway == 'host' && (brandish || redirects || qr || files), TrustVerdict.danger),
+      // Gewinn-/Casino-Köder von Wegwerf-, Gratis- oder ungeprüftem Absender (phishing_pot 2026)
+      ('B18', prize != null && (throwaway != null || freemail != null || !_authOk || young || fakeReply || replyToOther != null), TrustVerdict.danger),
       // Eigene Regeln des Admins
       ('X:${customDanger?.id ?? ''}', customDanger != null, TrustVerdict.danger),
       // KI-Prüfung (nur wenn eingeschaltet): darf nur verschärfen
@@ -574,6 +581,8 @@ class TrustInfo {
       ('C19', hit != null && hit.where == 'subject' && history?.count == 0 && brand == null && const ['document', 'credential', 'account', 'payment', 'delivery'].contains(hit.cat), TrustVerdict.warn),
       ('C20', !_authOk && mismatchLinks, TrustVerdict.warn),
       ('C21', throwaway != null && !(throwaway == 'host' && dkim == 'pass'), TrustVerdict.warn),
+      // Gewinn-/Casino-Köder im Betreff: gelb, außer bekannter Absender oder bestätigte Marke
+      ('C24', prize != null && brand == null && !((history?.count ?? 0) > 0), TrustVerdict.warn),
       ('K2', aiV == 'suspicious', TrustVerdict.warn),
       ('X:${customWarn?.id ?? ''}', customWarn != null, TrustVerdict.warn),
     ];
@@ -645,8 +654,15 @@ class TrustInfo {
   /// Gleicher Betreiber: gleiche Hauptdomain oder gleicher Name davor (hostinger.com ↔ hostinger.io)
   static bool _sameOrg(String a, String b) {
     final x = baseDomain(a), y = baseDomain(b);
-    return x == y || x.split('.').first == y.split('.').first;
+    return x == y || x.split('.').first == y.split('.').first || (_orgFamily[x] != null && _orgFamily[x] == _orgFamily[y]);
   }
+
+  /// Große Anbieter reichen Mails intern über mehrere eigene Domains weiter (Outlook.com: outlook.com → office365.com)
+  static const _orgFamily = {
+    'outlook.com': 'microsoft', 'office365.com': 'microsoft', 'microsoft.com': 'microsoft', 'hotmail.com': 'microsoft', 'live.com': 'microsoft', 'msn.com': 'microsoft',
+    'google.com': 'google', 'gmail.com': 'google', 'googlemail.com': 'google',
+    'yahoo.com': 'yahoo', 'yahoodns.net': 'yahoo', 'aol.com': 'yahoo',
+  };
 
   /// Prüfergebnisse nur vom eigenen Mailserver (gleich in trust.ts → trustedAuthHeaders):
   /// Authentication-Results kann auch der Absender hineinschreiben. Gewertet wird die oberste Zeile vor
@@ -1199,6 +1215,7 @@ class TrustInfo {
         return h == 'il' && ilOwnName(fromName, fromDomain) ? null : h;
       })(),
       throwaway: throwawayOf(from, dkim == 'pass'),
+      prize: prizeOf(subject),
       subjectIl: subjectIlOf(subject),
       foreignLinks: foreignLinksOf(html, from),
       custom: _custom.isEmpty ? const [] : customHitsOf(_custom, subject: subject, fromName: fromName, from: from, hosts: [for (final t in linkTargets(html)) t.host], text: plain),
@@ -1333,6 +1350,31 @@ class TrustInfo {
   static bool _randomLabel(String l) => RegExp(r'^[a-z]{8,}$').hasMatch(l) && ((l.length >= 9 && _vowels(l) <= 0.2 && _rareCount(l) >= 1) || _rareCount(l) >= 2);
 
   /// Wirkt der Absender wie eine Wegwerf-Adresse? Grund oder null – gleiche Regeln wie trust.ts
+  /// Gewinn-, Casino- und Krypto-Köder im Betreff (13 Sprachen) – gleich wie PRIZE_RX in trust.ts
+  static final _prizeRx = RegExp([
+    r'free\s*spins?', r'no\s*deposit', r'jackpots?', r'casino', r'welcome\s*bonus', r'bonus\s*code',
+    r'\d{2,4}\s*%\s*(?:match\s*)?bonus', r'(?:lucky|lottery|grand)\s*winner', r"you(?:'ve|\s*have)?\s*(?:just\s*)?won", r'lottery', r'sweepstakes?',
+    r'claim\s*(?:your\s*)?(?:free\s*)?(?:reward|prize|bonus|tokens?|airdrop|winnings|cash)', r'airdrop', r'rewards?\s*(?:are|is)\s*(?:ready|waiting|pending)',
+    r'freispiele?', r'gewinnbenachrichtigung', r'(?:sie\s*haben|du\s*hast)\s*gewonnen', r'lotteriegewinn', r'einzahlungsbonus',
+    r'tours?\s*gratuits?', r'vous\s*avez\s*gagn', r'gagnant\s*de\s*la', r'loterie',
+    r'giros?\s*gr[aá]tis', r'(?:has|ha)\s*ganado', r'ganador\s*de', r'loter[ií]a',
+    r'giri\s*gratis', r'hai\s*vinto', r'vincitore', r'lotteria',
+    r'rodadas?\s*gr[aá]tis', r'voc[eê]\s*ganhou', r'ganhador',
+    r'gratis\s*spins?', r'(?:je|u)\s*(?:hebt|heeft)\s*gewonnen', r'loterij', r'postcode\s*loterij',
+    r'darmowe\s*spiny', r'wygra(?:łeś|łaś|les|las)', r'zwyci[eę]zc',
+    r'bedava\s*(?:d[oö]n[uü][sş]|spin)', r'kazand[ıi]n[ıi]z', r'piyango',
+    r'безкоштовн\S*\s*оберт', r'ви\s*виграли', r'лотере',
+    r'roto[čc]en[ií]\s*zdarma', r'vyhr[aá]l', r'v[yý]herce',
+    r'gratissnurr', r'du\s*har\s*vunnit', r'du\s*har\s*vundet', r'lotteri',
+  ].join('|'), caseSensitive: false, unicode: true);
+
+  static String? prizeOf(String? subject) {
+    final m = _prizeRx.firstMatch(subject ?? '');
+    if (m == null) return null;
+    final w = m.group(0)!.trim();
+    return w.length > 60 ? w.substring(0, 60) : w;
+  }
+
   static String? throwawayOf(String? from, [bool dkimPass = false]) {
     final parts = (from ?? '').trim().toLowerCase().split('@');
     if (parts.length < 2 || parts[1].isEmpty) return null;
