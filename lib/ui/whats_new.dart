@@ -45,6 +45,7 @@ class WhatsNewDialog {
               'folder' => Icons.folder_outlined,
               'calendar' => Icons.calendar_month_outlined,
               'shield' => Icons.shield_outlined,
+              'shieldWarn' => Icons.gpp_maybe_outlined,
               _ => Icons.auto_awesome_outlined,
             };
         return AlertDialog(
