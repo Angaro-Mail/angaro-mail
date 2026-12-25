@@ -71,6 +71,12 @@ class TrustInfo {
     this.hidden,
     this.throwaway,
     this.prize,
+    this.mailboxLure,
+    this.mailboxForeign = false,
+    this.rcptBait = false,
+    this.rcptLabel = false,
+    this.subjectBrand,
+    this.subjectAccent,
     this.subjectIl,
     this.foreignLinks = false,
     this.doubleExt,
@@ -135,6 +141,18 @@ class TrustInfo {
 
   /// Gewinn-, Casino- oder Krypto-Köder im Betreff (Freispiele, Jackpot, „Sie haben gewonnen“, Airdrop) – wie trust.ts
   final String? prize;
+  /// Betreff droht mit Postfach/Passwort („Password Expiry Notice“) – nur von fremden Absendern; „~…“ = weichere Form (nur gelb)
+  final String? mailboxLure;
+  /// …und der Empfänger gehört sicher zu einer anderen Domain als der Absender
+  final bool mailboxForeign;
+  /// Betreff nennt die Adresse oder Domain des Empfängers („… for jose@monkey.org“)
+  final bool rcptBait;
+  /// Betreff nennt den Firmennamen aus der Empfänger-Domain – nur zusammen mit Druck
+  final bool rcptLabel;
+  /// Marke im Betreff/Anzeigenamen, die nicht zum Absender gehört
+  final String? subjectBrand;
+  /// Warnwort im Betreff mit Akzent-Buchstaben getarnt – Betreff ohne Akzente
+  final String? subjectAccent;
 
   /// Betreff tarnt Buchstaben (kleines l statt großem I: „lmportant“) – korrigierter Betreff
   final String? subjectIl;
@@ -400,6 +418,12 @@ class TrustInfo {
         hidden: hidden,
         throwaway: throwaway,
         prize: prize,
+        mailboxLure: mailboxLure,
+        mailboxForeign: mailboxForeign,
+        rcptBait: rcptBait,
+        rcptLabel: rcptLabel,
+        subjectBrand: subjectBrand,
+        subjectAccent: subjectAccent,
         subjectIl: subjectIl,
         foreignLinks: foreignLinks,
         doubleExt: doubleExt,
@@ -510,6 +534,7 @@ class TrustInfo {
     final moneyLure = hit != null && const ['bec', 'giftcard', 'crypto', 'payment'].contains(hit.cat);
     final advance = hit?.cat == 'advance';
     final young = domainAge != null && domainAge!.days < 30;
+    final replyFree = replyToOther != null && _freemail.contains(replyToOther) && freemail == null && listId == null;
     final aiV = ai?.verdict;
     final customDanger = custom.where((c) => c.level == 'danger').firstOrNull;
     final customWarn = custom.where((c) => c.level == 'warn').firstOrNull;
@@ -532,7 +557,7 @@ class TrustInfo {
       ('B1', brandish && pressure, TrustVerdict.danger),
       ('B2', callback != null, TrustVerdict.danger),
       ('B3', young && (links.isNotEmpty || hasLinks || hit != null || brandish || replyToOther != null || freemailOrg != null || spam), TrustVerdict.danger),
-      ('B4', (hidden != null || subjectIl != null) && (hit != null || brandish || throwaway != null), TrustVerdict.danger),
+      ('B4', (hidden != null || subjectIl != null || subjectAccent != null) && (hit != null || brandish || throwaway != null), TrustVerdict.danger),
       ('B5', brandClaim != null && (spam || hit != null || fakeReply || !_authOk || brandLink != null || links.isNotEmpty), TrustVerdict.danger),
       ('B6', advance && (fakeReply || spam || replyToOther != null || !_authOk || freemailOrg != null), TrustVerdict.danger),
       ('B7', impostor != null && (!_authOk || replyToOther != null || ibanChanged != null), TrustVerdict.danger),
@@ -549,7 +574,17 @@ class TrustInfo {
       // Absender auf einem Hosting-Dienst: rot nur mit Markenanspruch oder Tarnlink
       ('B17', throwaway == 'host' && (brandish || redirects || qr || files), TrustVerdict.danger),
       // Gewinn-/Casino-Köder von Wegwerf-, Gratis- oder ungeprüftem Absender (phishing_pot 2026)
-      ('B18', prize != null && (throwaway != null || freemail != null || !_authOk || young || fakeReply || replyToOther != null), TrustVerdict.danger),
+      ('B18', prize != null && (throwaway != null || freemail != null || !_authOk || young || fakeReply || replyToOther != null || (foreignLinks && listId == null)), TrustVerdict.danger),
+      // Absender auf einem Hosting-Dienst (…firebaseapp.com) + Gewinn-, Wallet- oder Punkte-Köder
+      ('B19', throwaway == 'host' && prize != null, TrustVerdict.danger),
+      // Antworten gehen an eine Gratis-Adresse, obwohl der Absender keine ist + Köder
+      ('B20', replyFree && (hit != null || prize != null || fakeReply || pressure), TrustVerdict.danger),
+      // Postfach-/Passwort-Köder von einer fremden Domain – echte Hinweise kommen vom eigenen Mailanbieter
+      ('B21', mailboxLure != null && (!mailboxLure!.startsWith('~') ? mailboxForeign || rcptBait : rcptBait && mailboxForeign), TrustVerdict.danger),
+      // Betreff nennt die Adresse des Empfängers + Druck oder Köder
+      ('B22', (rcptBait || rcptLabel) && (pressure || hit != null || prize != null || mailboxLure != null), TrustVerdict.danger),
+      // Fremde Marke im Betreff + Köder + weiterer Hinweis
+      ('B23', subjectBrand != null && (pressure || hit != null || prize != null || mailboxLure != null) && (!_authOk || foreignLinks || replyToOther != null || throwaway != null || freemail != null || young || mismatchLinks), TrustVerdict.danger),
       // Eigene Regeln des Admins
       ('X:${customDanger?.id ?? ''}', customDanger != null, TrustVerdict.danger),
       // KI-Prüfung (nur wenn eingeschaltet): darf nur verschärfen
@@ -571,7 +606,7 @@ class TrustInfo {
       ('C12', advance, TrustVerdict.warn),
       ('C13', spam, TrustVerdict.warn),
       ('C14', young, TrustVerdict.warn),
-      ('C15', hidden != null || subjectIl != null, TrustVerdict.warn),
+      ('C15', hidden != null || subjectIl != null || subjectAccent != null, TrustVerdict.warn),
       ('C16', fakeReply && (hit != null || brokenAuth), TrustVerdict.warn),
       // Warnwort: gelb – auch echt signiert; nur bestätigte Marke (BIMI) ohne anderen Befund dämpft es
       ('C17', lureWord != null && !(_authOk && brand != null), TrustVerdict.warn),
@@ -583,6 +618,12 @@ class TrustInfo {
       ('C21', throwaway != null && !(throwaway == 'host' && dkim == 'pass'), TrustVerdict.warn),
       // Gewinn-/Casino-Köder im Betreff: gelb, außer bekannter Absender oder bestätigte Marke
       ('C24', prize != null && brand == null && !((history?.count ?? 0) > 0), TrustVerdict.warn),
+      ('C26', replyFree, TrustVerdict.warn),
+      ('C27', mailboxLure != null, TrustVerdict.warn),
+      ('C28', rcptBait, TrustVerdict.warn),
+      ('C29', subjectBrand != null && (pressure || hit != null || prize != null || mailboxLure != null), TrustVerdict.warn),
+      // Druck im Betreff + alle Links führen zu fremden Seiten (keine Mailingliste)
+      ('C30', (lure || hit?.where == 'subject') && foreignLinks && listId == null, TrustVerdict.warn),
       ('K2', aiV == 'suspicious', TrustVerdict.warn),
       ('X:${customWarn?.id ?? ''}', customWarn != null, TrustVerdict.warn),
     ];
@@ -1190,6 +1231,11 @@ class TrustInfo {
     final delivered = angle(header('delivered-to') ?? header('x-original-to'))?.toLowerCase();
     final plain = (text != null && text.isNotEmpty) ? text : (html != null ? htmlText(html) : null);
     final claim = brandClaimOf(from, subject, html, plain);
+    final rcpt = delivered ?? RegExp(r'[^\s<>"]+@[^\s<>",]+').firstMatch(header('to') ?? '')?.group(0)?.toLowerCase();
+    final rdom = rcpt != null && rcpt.contains('@') ? rcpt.split('@')[1] : '';
+    final officialFrom = _official.values.any((l) => _isOfficial(fromDomain, l));
+    final rForeign = rdom.isNotEmpty && fromDomain.isNotEmpty && baseDomain(rdom) != baseDomain(fromDomain);
+    final mLure = officialFrom || (rdom.isNotEmpty && !rForeign) ? null : mailboxLureOf(subject);
     return TrustInfo(
       spf: spf,
       dkim: dkim,
@@ -1198,7 +1244,7 @@ class TrustInfo {
       replyToOther: other,
       links: _dedupe([...suspiciousLinks(html), ...lookalikeLinks(html), ...redirectLinks(html, from), ...fileLinks(html)]).take(12).toList(),
       nameMismatch: nameMismatchOf(fromName, from),
-      lure: lureSubject(subject),
+      lure: lureSubject(subject) || subjectAccentOf(subject) != null,
       lureHit: lureHitIn(subject, plain),
       freemailOrg: freemailOrgOf(from, subject, plain, delivered),
       brandClaim: claim?.brand,
@@ -1216,7 +1262,13 @@ class TrustInfo {
       })(),
       throwaway: throwawayOf(from, dkim == 'pass'),
       prize: prizeOf(subject),
+      mailboxLure: mLure,
+      mailboxForeign: mLure != null && rForeign,
+      rcptBait: !officialFrom && rcptBaitOf(subject, rcpt, fromDomain),
+      rcptLabel: !officialFrom && rcptLabelOf(subject, rcpt, fromDomain),
+      subjectBrand: subjectBrandOf(subject, fromName, from),
       subjectIl: subjectIlOf(subject),
+      subjectAccent: subjectAccentOf(subject),
       foreignLinks: foreignLinksOf(html, from),
       custom: _custom.isEmpty ? const [] : customHitsOf(_custom, subject: subject, fromName: fromName, from: from, hosts: [for (final t in linkTargets(html)) t.host], text: plain),
       callback: callbackOf(from, plain),
@@ -1366,6 +1418,8 @@ class TrustInfo {
     r'безкоштовн\S*\s*оберт', r'ви\s*виграли', r'лотере',
     r'roto[čc]en[ií]\s*zdarma', r'vyhr[aá]l', r'v[yý]herce',
     r'gratissnurr', r'du\s*har\s*vunnit', r'du\s*har\s*vundet', r'lotteri',
+    // Krypto-Wallets, ablaufende Punkte und Geschenkkarten (Köder echt signierter Massen-Phishing-Mails)
+    r'(?:crypto|digital|your|protect\s*your)\s*wallet', r'wallet\s*(?:account|verification|update|suspen)', r'(?:digital\s*)?tokens?\s*(?:update|activation|migration|upgrade)', r'claim\s*(?:your\s*)?\$[a-z0-9]{2,8}', r'(?:seed|recovery)\s*phrase', r'(?:points?|rewards?|punkte|pr[aä]mien|e-?vouchers?|miles|meilen)\b[^.!?\n]{0,40}(?:expir|verfall|verlop|verloop|laufen\s*ab|l[aä]uft\s*ab|scadon|scadenz)', r'(?:cadeaukaart|cadeaubon|gift\s*card|geschenkkarte|gutscheinkarte)\b[^.!?\n]{0,30}(?:t\.?\s*w\.?\s*v|worth|im\s*wert|von\s*\d|€|\$|£)', r'claim\s*(?:je|your|ihre?n?)\s*\S+\s*(?:cadeaukaart|gift\s*card|voucher|gutschein)',
   ].join('|'), caseSensitive: false, unicode: true);
 
   static String? prizeOf(String? subject) {
@@ -1408,6 +1462,98 @@ class TrustInfo {
   }
 
   /// „lmportant“, „lnformation“: kleines l am Wortanfang statt großem I – korrigierter Betreff oder null
+  static final _mailboxA = RegExp([
+    r'pass\s*words?', r'pa[\W_]{1,4}w(?:o)?rd', r'passwort', r'kennwort', r'credentials?', r'zugangsdaten', r'mail\s*box', r'postfach', r'webmail',
+    r'e-?mail\s*(?:account|konto|server|sever)', r'quota', r'incoming\s*(?:e-?mails?|messages?)', r'pending\s*(?:incoming|e-?mails?|messages?)',
+    r'(?:e-?mails?|messages?)\s*(?:on\s*hold|held|failed|awaiting|waiting|pending|quarantined)', r'quarant[aä]i?ne?', r'mot\s*de\s*passe', r'bo[iî]te\s*(?:mail|aux\s*lettres|de\s*r[eé]ception)',
+    r'contrase[nñ]a', r'buz[oó]n', r'casella\s*(?:di\s*posta|email)', r'senha', r'caixa\s*de\s*correio', r'wachtwoord', r'postvak', r'mailbox',
+    r'has[lł]o', r'skrzynk', r'[şs]ifre', r'posta\s*kutu', r'парол', r'поштов\S*\s*скриньк', r'schr[aá]nk', r'l[oö]senord', r'brevl[aå]d', r'adgangskode', r'postkasse',
+  ].join('|'), caseSensitive: false, unicode: true);
+  static final _mailboxB = RegExp([
+    r'expir', r'ablauf', r'abgelaufen', r'l[aä]uft\s*(?:heute\s*)?ab', r'exceed', r'[uü]berschritten', r'\bfull\b', r'\bvoll\b', r'fail', r'fehlgeschlagen',
+    r'pending', r'ausstehend', r'on\s*hold', r'suspen', r'deactivat', r'deaktivier', r'gesperrt', r'renew', r'erneuer', r'warning', r'warnung',
+    r'retain', r'keep\s*(?:the\s*)?same', r'synchroni', r'awaiting', r'blocked', r'rejected', r'required', r'erforderlich', r'verif', r'upgrade',
+    r'expire', r'exp[iy]r', r'caduc', r'scad', r'vence', r'verloop', r'verlopen', r'wygas', r's[uü]resi\s*dol', r'закінч', r'vypr[sš]', r'g[aå]r\s*ut', r'udl[oø]b',
+  ].join('|'), caseSensitive: false, unicode: true);
+  static final _mailboxTech = RegExp([
+    r'e-?mail\s*(?:quota|expiry|server|client|access|account)', r'mail\s*(?:box|client|server)', r'mailbox', r'postfach', r'webmail', r'imap', r'pop3',
+    r'incoming\s*(?:e-?mail\s*)?(?:messages?|e-?mails?)', r'undelivered\s*(?:e-?)?(?:mails?|messages?)', r'pending\s*(?:incoming|undelivered|e-?mails?|messages?)', r'quota',
+  ].join('|'), caseSensitive: false, unicode: true);
+  static final _mailboxSoft = RegExp(r'reach|error|issue|problem|restor|invalid|restrict|detect|attention|alert|refresh|configur|wiederherstell|fehler|problem', caseSensitive: false);
+
+  /// Postfach-/Passwort-Köder im Betreff (wie mailboxLureOf in trust.ts); „~…“ = nur mit weicheren Wörtern
+  static String? mailboxLureOf(String? subject) {
+    final s = subject ?? '';
+    String cut(String w) => w.trim().length > 40 ? w.trim().substring(0, 40) : w.trim();
+    final t = _mailboxTech.firstMatch(s);
+    if (t != null && _mailboxB.hasMatch(s)) return cut(t.group(0)!);
+    if (t != null && _mailboxSoft.hasMatch(s)) return '~${cut(t.group(0)!)}';
+    final a = _mailboxA.firstMatch(s);
+    if (a == null || !_mailboxB.hasMatch(s)) return null;
+    return cut(a.group(0)!);
+  }
+
+  /// Nennt der Betreff die Adresse oder Domain des Empfängers (bei fremdem Absender)?
+  static bool rcptBaitOf(String? subject, String? rcpt, String fromDomain) {
+    final s = (subject ?? '').toLowerCase();
+    final r = (rcpt ?? '').toLowerCase().trim();
+    final dom = r.contains('@') ? r.split('@')[1] : '';
+    if (s.isEmpty || dom.isEmpty || fromDomain.isEmpty || baseDomain(dom) == baseDomain(fromDomain)) return false;
+    if (s.contains(r)) return true;
+    if (_freemail.contains(dom)) return false;
+    return RegExp('(?:^|[^a-z0-9.@-])${RegExp.escape(dom)}(?![a-z0-9-])').hasMatch(s);
+  }
+
+  static const _labelSkip = {'mail', 'email', 'info', 'post', 'office', 'home', 'online', 'service', 'support', 'team', 'shop', 'web', 'news', 'kunde', 'example'};
+
+  /// Firmenname aus der Domain des Empfängers als eigenes Wort im Betreff
+  static bool rcptLabelOf(String? subject, String? rcpt, String fromDomain) {
+    final r = (rcpt ?? '').toLowerCase();
+    final dom = r.contains('@') ? r.split('@')[1] : '';
+    if (dom.isEmpty || fromDomain.isEmpty || _freemail.contains(dom) || baseDomain(dom) == baseDomain(fromDomain)) return false;
+    final label = baseDomain(dom).split('.').first;
+    if (label.length < 4 || _labelSkip.contains(label) || fromDomain.contains(label)) return false;
+    return RegExp('(?:^|[^a-z0-9])${RegExp.escape(label)}(?![a-z0-9])').hasMatch((subject ?? '').toLowerCase().replaceAll('_', ' '));
+  }
+
+  static const _subjectBrands = <(String, List<String>)>[
+    ('wells fargo', ['wellsfargo.com']), ('fifth third', ['53.com']), ('metamask', ['metamask.io', 'consensys.io', 'consensys.net']), ('sharepoint', ['microsoft.com', 'sharepoint.com', 'office.com']),
+    ('onedrive', ['microsoft.com', 'live.com', 'office.com']), ('office 365', ['microsoft.com', 'office.com']), ('microsoft 365', ['microsoft.com', 'office.com']), ('fedex', ['fedex.com']), ('usps', ['usps.com', 'usps.gov']),
+    ('icann', ['icann.org']), ('siriusxm', ['siriusxm.com']), ('bank of america', ['bankofamerica.com', 'bofa.com']), ('american express', ['americanexpress.com', 'aexp.com']), ('geek squad', ['bestbuy.com', 'geeksquad.com']),
+    ('norton', ['norton.com', 'nortonlifelock.com', 'gen.digital']), ('mcafee', ['mcafee.com']), ('swisspass', ['swisspass.ch', 'sbb.ch']), ('trust wallet', ['trustwallet.com']), ('ledger', ['ledger.com']),
+  ];
+
+  /// Marke im Anzeigenamen oder im Betreff als Absender/Konto, die nicht zum Absender passt (wie subjectBrandOf in trust.ts)
+  static String? subjectBrandOf(String? subject, String? fromName, String? from) {
+    final host = from != null && from.contains('@') ? from.split('@')[1].toLowerCase() : '';
+    if (host.isEmpty) return null;
+    final subj = _fold(subject ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final name0 = _fold(fromName ?? '').replaceAll(RegExp(r'\s+'), ' ');
+    bool claims(String n) {
+      final b = '${RegExp.escape(n)}(?![a-z0-9])';
+      return RegExp('(?:^|[^a-z0-9])$b').hasMatch(name0) ||
+          RegExp('^(?:[^a-z0-9]{0,3}(?:important|notice|alert|reminder|action required|urgent|final)?[^a-z0-9]{0,4})?$b').hasMatch(subj) ||
+          RegExp('(?:from|von|de|da|van|your|ihr|ihre|dein|deine|votre|tu|su)\\s+$b').hasMatch(subj) ||
+          RegExp('(?:^|[^a-z0-9])$b\\s*(?:bank\\s*)?(?:support|account|konto|security|team|help|alert|notice|service|customer|wallet|membership|subscription|id)\\b').hasMatch(subj);
+    }
+    for (final (name, keys) in _claimNames) {
+      if (_isOfficial(host, [for (final k in keys) ...?_official[k]])) continue;
+      if (claims(name)) return name;
+    }
+    for (final (name, own) in _subjectBrands) {
+      if (own.any((d) => host == d || host.endsWith('.$d'))) continue;
+      if (claims(name)) return name;
+    }
+    return null;
+  }
+
+  /// „Açtion Required“: ein Buchstabe mit Akzent tarnt ein Warnwort – erst ohne Akzente wird es zum Köder
+  static String? subjectAccentOf(String? subject) {
+    if (subject == null || !RegExp(r'[\u00c0-\u024f]').hasMatch(subject)) return null;
+    final plain = _fold(subject);
+    return _lureSubject.hasMatch(plain) && !_lureSubject.hasMatch(subject.toLowerCase()) ? plain : null;
+  }
+
   static String? subjectIlOf(String? subject) {
     if (subject == null || subject.isEmpty) return null;
     final out = subject.replaceAllMapped(RegExp('(^|[\\s("\'„“:!\\-])l(?=[bcdfghjkmnpqrstvwxz][a-z])'), (m) => '${m[1]}I');

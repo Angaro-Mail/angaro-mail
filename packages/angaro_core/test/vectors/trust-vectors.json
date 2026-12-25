@@ -2133,5 +2133,166 @@
     "dkim": null,
     "dmarc": null,
     "verdict": "danger"
+  },
+  {
+    "name": "Hosting-Absender + Wallet-Köder → rot (B19)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=app-12345.firebaseapp.com; dkim=pass header.d=app-12345.firebaseapp.com; dmarc=pass header.from=app-12345.firebaseapp.com",
+    "html": "",
+    "from": "noreply@app-12345.firebaseapp.com",
+    "replyTo": [],
+    "subject": "URGENT: Protect Your Wallet by 31/12",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger",
+    "throwaway": "host"
+  },
+  {
+    "name": "Antwort an Gratis-Adresse, Absender keine → gelb (C26)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=uni-beispiel.edu; dkim=pass header.d=uni-beispiel.edu; dmarc=pass header.from=uni-beispiel.edu",
+    "html": "",
+    "from": "prof@uni-beispiel.edu",
+    "replyTo": [
+      "contact.office@gmail.com"
+    ],
+    "subject": "Greetings",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn",
+    "replyToOther": "gmail.com"
+  },
+  {
+    "name": "Antwort an Gratis-Adresse + Köder → rot (B20)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=uni-beispiel.edu; dkim=pass header.d=uni-beispiel.edu; dmarc=pass header.from=uni-beispiel.edu",
+    "html": "",
+    "from": "prof@uni-beispiel.edu",
+    "replyTo": [
+      "contact.office@gmail.com"
+    ],
+    "subject": "Final notice: claim your reward",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Passwort-Ablauf von fremder Domain mit Empfängeradresse → rot (B21)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=fremd-beispiel.com; dkim=pass header.d=fremd-beispiel.com; dmarc=pass header.from=fremd-beispiel.com",
+    "html": "",
+    "from": "it@fremd-beispiel.com",
+    "replyTo": [],
+    "subject": "Password Expiry Notice for jose@monkey-beispiel.org",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger",
+    "headers": {
+      "to": "jose@monkey-beispiel.org"
+    }
+  },
+  {
+    "name": "Postfach-Hinweis weich, fremde Domain → gelb (C27)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=fremd-beispiel.com; dkim=pass header.d=fremd-beispiel.com; dmarc=pass header.from=fremd-beispiel.com",
+    "html": "",
+    "from": "service@fremd-beispiel.com",
+    "replyTo": [],
+    "subject": "Mailbox Access Issue Detected",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn",
+    "headers": {
+      "to": "jose@monkey-beispiel.org"
+    }
+  },
+  {
+    "name": "Passwort-Ablauf von der eigenen Domain → grün",
+    "ar": "mx.example; spf=pass smtp.mailfrom=monkey-beispiel.org; dkim=pass header.d=monkey-beispiel.org; dmarc=pass header.from=monkey-beispiel.org",
+    "html": "",
+    "from": "it@monkey-beispiel.org",
+    "replyTo": [],
+    "subject": "Your password expires today",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok",
+    "headers": {
+      "to": "jose@monkey-beispiel.org"
+    }
+  },
+  {
+    "name": "Fremde Marke im Betreff + Druck + fremde Links → rot (B23)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=club-beispiel.com; dkim=pass header.d=club-beispiel.com; dmarc=pass header.from=club-beispiel.com",
+    "html": "<p>Please update</p><a href=\"https://update-portal-beispiel.net/x\">Update now</a>",
+    "from": "help@club-beispiel.com",
+    "replyTo": [],
+    "subject": "Netflix: Action required on your account",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger"
+  },
+  {
+    "name": "Marke in einer Schlagzeile → grün",
+    "ar": "mx.example; spf=pass smtp.mailfrom=zeitung-beispiel.com; dkim=pass header.d=zeitung-beispiel.com; dmarc=pass header.from=zeitung-beispiel.com",
+    "html": "",
+    "from": "news@zeitung-beispiel.com",
+    "replyTo": [],
+    "subject": "How Microsoft plans to take over your living room",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok"
+  },
+  {
+    "name": "Getarntes Warnwort „Açtion Required“ → gelb (C15)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=praxis-beispiel.com; dkim=pass header.d=praxis-beispiel.com; dmarc=pass header.from=praxis-beispiel.com",
+    "html": "",
+    "from": "info@praxis-beispiel.com",
+    "replyTo": [],
+    "subject": "Açtion Required 06/20/2024",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn"
+  },
+  {
+    "name": "Bestätigungsmail eines Dienstes bleibt grün",
+    "ar": "mx.example; spf=pass smtp.mailfrom=app.projektwerk-beispiel.io; dkim=pass header.d=app.projektwerk-beispiel.io; dmarc=pass header.from=app.projektwerk-beispiel.io",
+    "html": "",
+    "from": "team@app.projektwerk-beispiel.io",
+    "replyTo": [],
+    "subject": "Action required: verify your email address",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok",
+    "headers": {
+      "to": "kunde@example.at"
+    }
+  },
+  {
+    "name": "Ablaufende Punkte + fremde Links → rot (B18)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=shop-beispiel.at; dkim=pass header.d=shop-beispiel.at; dmarc=pass header.from=shop-beispiel.at",
+    "html": "<a href=\"https://rewards-claim-beispiel.top/r\">Claim</a>",
+    "from": "info@shop-beispiel.at",
+    "replyTo": [],
+    "subject": "Your Deliveroo rewards will expire in 48h",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger"
   }
 ]

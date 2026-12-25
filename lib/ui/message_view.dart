@@ -2348,6 +2348,9 @@ class TrustPanel extends StatelessWidget {
       if (t.subjectIl != null) (false, tr('Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“', {'text': t.subjectIl})),
       if (t.throwaway != null && !(t.throwaway == 'host' && t.dkim == 'pass'))
         (false, tr('Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.', {'host': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
+      if (t.subjectAccent != null) (false, tr('Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“', {'text': t.subjectAccent})),
+      if (t.mailboxLure != null) (false, tr('Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.', {'word': t.mailboxLure!.replaceFirst('~', '')})),
+      if (t.rcptBait) (false, tr('Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.')),
       if (t.prize != null) (false, tr('Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.', {'word': t.prize})),
       if (t.callback != null)
         (false, t.callback!.brand != null
@@ -2356,6 +2359,7 @@ class TrustPanel extends StatelessWidget {
       if (t.domainAge != null && t.domainAge!.days < 90)
         (false, tr('Die Domain {domain} wurde erst vor {days} Tagen registriert.', {'domain': t.domainAge!.domain, 'days': '${t.domainAge!.days}'})),
       if (t.brandClaim != null) (false, tr('Die Mail gibt sich als {brand} aus – kommt aber von {domain}.', {'brand': t.brandClaim, 'domain': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
+      if (t.brandClaim == null && t.subjectBrand != null) (false, tr('Die Mail gibt sich als {brand} aus – kommt aber von {domain}.', {'brand': t.subjectBrand!.split(' ').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' '), 'domain': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
       if (t.brandClaim != null && t.brandLink != null) (false, tr('Der Link führt zu {host} – nicht zu {brand}.', {'host': t.brandLink, 'brand': t.brandClaim})),
       if (t.spam) (false, tr('Dein Mailanbieter hat diese Mail als Spam eingestuft.')),
       if (t.fakeReply) (false, tr('Der Betreff tut so, als wäre es eine Antwort („Re:“) – es gibt aber keine frühere Mail dazu.')),
