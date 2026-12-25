@@ -1678,6 +1678,7 @@ const ukTexts = <String, String>{
   'Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“': 'Тема маскує попереджувальне слово літерою з наголосом – насправді: «{text}»',
   'Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.': 'Тема погрожує вашою скринькою або паролем («{word}») – такі повідомлення надходять лише від вашого поштового сервісу, ніколи від сторонніх відправників.',
   'Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.': 'Тема містить вашу адресу або домен – хитрість, щоб лист здавався особистим і терміновим.',
+  'Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.': 'Текст одразу на початку називає ваш домен або адресу – типово для фішингу зі зламаних корпоративних акаунтів.',
   'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Тема заманює виграшем («{word}») – листи про виграші, казино та криптовалюту майже завжди шахрайство.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Відправник схожий на одноразову адресу ({host}) – типово для масових шахрайських розсилок.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Тема маскує літери (мала l замість великої I) – насправді: «{text}»',

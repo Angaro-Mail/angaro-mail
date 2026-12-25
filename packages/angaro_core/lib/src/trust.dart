@@ -77,6 +77,9 @@ class TrustInfo {
     this.rcptLabel = false,
     this.subjectBrand,
     this.subjectAccent,
+    this.rcptBody = false,
+    this.rcptAddrBody = false,
+    this.bodyMailbox = false,
     this.subjectIl,
     this.foreignLinks = false,
     this.doubleExt,
@@ -153,6 +156,12 @@ class TrustInfo {
   final String? subjectBrand;
   /// Warnwort im Betreff mit Akzent-Buchstaben getarnt – Betreff ohne Akzente
   final String? subjectAccent;
+  /// Domain des Empfängers gleich am Textanfang („Dear monkey.org user“) – fremder Absender, keine Liste
+  final bool rcptBody;
+  /// Volle Empfänger-Adresse am Textanfang – nur mit starken Ködern
+  final bool rcptAddrBody;
+  /// …und der Textanfang droht mit Postfach/Passwort
+  final bool bodyMailbox;
 
   /// Betreff tarnt Buchstaben (kleines l statt großem I: „lmportant“) – korrigierter Betreff
   final String? subjectIl;
@@ -424,6 +433,9 @@ class TrustInfo {
         rcptLabel: rcptLabel,
         subjectBrand: subjectBrand,
         subjectAccent: subjectAccent,
+        rcptBody: rcptBody,
+        rcptAddrBody: rcptAddrBody,
+        bodyMailbox: bodyMailbox,
         subjectIl: subjectIl,
         foreignLinks: foreignLinks,
         doubleExt: doubleExt,
@@ -584,6 +596,9 @@ class TrustInfo {
       // Betreff nennt die Adresse des Empfängers + Druck oder Köder
       ('B22', (rcptBait || rcptLabel) && (pressure || hit != null || prize != null || mailboxLure != null), TrustVerdict.danger),
       // Fremde Marke im Betreff + Köder + weiterer Hinweis
+      // Empfänger-Domain gleich am Textanfang + Köder (gehackte Firmenkonten)
+      ('B24', rcptBody && (pressure || hit != null || bodyMailbox || mailboxLure != null || subjectBrand != null || prize != null), TrustVerdict.danger),
+      ('B25', rcptAddrBody && (bodyMailbox || mailboxLure != null || subjectBrand != null || prize != null || rcptBait || rcptLabel), TrustVerdict.danger),
       ('B23', subjectBrand != null && (pressure || hit != null || prize != null || mailboxLure != null) && (!_authOk || foreignLinks || replyToOther != null || throwaway != null || freemail != null || young || mismatchLinks), TrustVerdict.danger),
       // Eigene Regeln des Admins
       ('X:${customDanger?.id ?? ''}', customDanger != null, TrustVerdict.danger),
@@ -623,6 +638,9 @@ class TrustInfo {
       ('C28', rcptBait, TrustVerdict.warn),
       ('C29', subjectBrand != null && (pressure || hit != null || prize != null || mailboxLure != null), TrustVerdict.warn),
       // Druck im Betreff + alle Links führen zu fremden Seiten (keine Mailingliste)
+      ('C31', rcptBody && hasLinks, TrustVerdict.warn),
+      // Erstkontakt + Köder im Text + nur fremde Links (gehackte, echt signierte Firmenkonten)
+      ('C32', history?.count == 0 && hit != null && foreignLinks && listId == null, TrustVerdict.warn),
       ('C30', (lure || hit?.where == 'subject') && foreignLinks && listId == null, TrustVerdict.warn),
       ('K2', aiV == 'suspicious', TrustVerdict.warn),
       ('X:${customWarn?.id ?? ''}', customWarn != null, TrustVerdict.warn),
@@ -1051,6 +1069,8 @@ class TrustInfo {
     if (head.any(zw.hasMatch)) return 'zw';
     final body = _unquoted(text ?? '');
     if (RegExp('[a-zà-ÿ][\u200B\u200C\u200D\u2060\uFEFF]+[a-zà-ÿ]', caseSensitive: false).allMatches(body).length >= 3) return 'zw';
+    // doppelte weiche Trennzeichen mitten im Wort – normale Silbentrennung setzt nur eines
+    if (RegExp('[a-zà-ÿ]\u00AD{2,}[a-zà-ÿ]', caseSensitive: false).allMatches(body).length >= 3) return 'zw';
     if ((fromName ?? '').split(RegExp(r'\s+')).any((w) => RegExp('[a-z]', caseSensitive: false).hasMatch(w) && RegExp('[\u0370-\u03FF\u0400-\u04FF]').hasMatch(w))) return 'mixed';
     if (ilFix(fromName) != null) return 'il';
     return null;
@@ -1236,6 +1256,13 @@ class TrustInfo {
     final officialFrom = _official.values.any((l) => _isOfficial(fromDomain, l));
     final rForeign = rdom.isNotEmpty && fromDomain.isNotEmpty && baseDomain(rdom) != baseDomain(fromDomain);
     final mLure = officialFrom || (rdom.isNotEmpty && !rForeign) ? null : mailboxLureOf(subject);
+    final head0 = (plain ?? '').replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    final head = head0.length > 500 ? head0.substring(0, 500) : head0;
+    final head300 = head.length > 300 ? head.substring(0, 300) : head;
+    final rBody = !officialFrom && rForeign && list == null && rcpt != null && !_freemail.contains(rdom) &&
+        RegExp('(?:^|[^a-z0-9.@-])${RegExp.escape(rdom)}(?![a-z0-9-])').hasMatch(head);
+    final rAddrBody = !officialFrom && rForeign && list == null && rcpt != null && head300.contains(rcpt);
+    final bMailbox = (rBody || rAddrBody) && mailboxLureOf(head300) != null;
     return TrustInfo(
       spf: spf,
       dkim: dkim,
@@ -1263,6 +1290,9 @@ class TrustInfo {
       throwaway: throwawayOf(from, dkim == 'pass'),
       prize: prizeOf(subject),
       mailboxLure: mLure,
+      rcptBody: rBody,
+      rcptAddrBody: rAddrBody,
+      bodyMailbox: bMailbox,
       mailboxForeign: mLure != null && rForeign,
       rcptBait: !officialFrom && rcptBaitOf(subject, rcpt, fromDomain),
       rcptLabel: !officialFrom && rcptLabelOf(subject, rcpt, fromDomain),

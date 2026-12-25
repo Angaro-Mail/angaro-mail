@@ -1678,6 +1678,7 @@ const itTexts = <String, String>{
   'Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“': 'L\'oggetto camuffa una parola di avviso con una lettera accentata – in realtà: «{text}»',
   'Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.': 'L\'oggetto minaccia la tua casella di posta o la password («{word}») – questi avvisi arrivano solo dal tuo provider, mai da mittenti esterni.',
   'Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.': 'L\'oggetto riporta il tuo indirizzo o dominio – un trucco per far sembrare la mail personale e urgente.',
+  'Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.': 'Il testo cita subito il tuo dominio o indirizzo – tipico del phishing inviato da account aziendali violati.',
   'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'L\'oggetto attira con un premio («{word}») – le email di concorsi, casinò e criptovalute sono quasi sempre truffe.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Il mittente sembra un indirizzo usa e getta ({host}) – tipico degli invii di massa truffaldini.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'L\'oggetto camuffa delle lettere (l minuscola al posto di I maiuscola) – in realtà: “{text}”',

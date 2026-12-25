@@ -2294,5 +2294,53 @@
     "dmarc": "pass",
     "links": [],
     "verdict": "danger"
+  },
+  {
+    "name": "Gehacktes Firmenkonto: Empfänger-Domain am Textanfang + Postfach-Drohung → rot (B24)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=zahnarzt-beispiel.com; dkim=pass header.d=zahnarzt-beispiel.com; dmarc=pass header.from=zahnarzt-beispiel.com",
+    "html": "",
+    "from": "office@zahnarzt-beispiel.com",
+    "replyTo": [],
+    "subject": "Notice",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "danger",
+    "headers": {
+      "to": "jose@monkey-beispiel.org"
+    },
+    "text": "Dear monkey-beispiel.org user, your mailbox is full. Click below to keep receiving messages."
+  },
+  {
+    "name": "Echte Passwort-Mail mit Adresse im Text bleibt grün",
+    "ar": "mx.example; spf=pass smtp.mailfrom=app-beispiel.io; dkim=pass header.d=app-beispiel.io; dmarc=pass header.from=app-beispiel.io",
+    "html": "<a href=\"https://app-beispiel.io/reset\">Reset</a>",
+    "from": "noreply@app-beispiel.io",
+    "replyTo": [],
+    "subject": "Reset your password for App",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok",
+    "headers": {
+      "to": "kunde@example.at"
+    },
+    "text": "Hello, follow this link to reset your password for your kunde@example.at account."
+  },
+  {
+    "name": "Doppelte weiche Trennzeichen im Text → gelb (C15)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=praxis-beispiel.com; dkim=pass header.d=praxis-beispiel.com; dmarc=pass header.from=praxis-beispiel.com",
+    "html": "",
+    "from": "info@praxis-beispiel.com",
+    "replyTo": [],
+    "subject": "Info",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "warn",
+    "text": "Your pa­­ssw­­ord ex­­pi­­ry no­­tice is ready."
   }
 ]

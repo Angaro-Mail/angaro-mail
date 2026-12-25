@@ -1678,6 +1678,7 @@ const svTexts = <String, String>{
   'Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“': 'Ämnesraden döljer ett varningsord med en accentbokstav – egentligen: ”{text}”',
   'Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.': 'Ämnesraden hotar med din brevlåda eller ditt lösenord (”{word}”) – sådana meddelanden kommer bara från din egen e-postleverantör, aldrig från andra avsändare.',
   'Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.': 'Ämnesraden nämner din egen adress eller domän – ett knep för att mejlet ska kännas personligt och brådskande.',
+  'Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.': 'Texten nämner din egen domän eller adress direkt i början – typiskt för nätfiske från kapade företagskonton.',
   'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Ämnesraden lockar med en vinst (”{word}”) – mejl om vinster, kasinon och krypto är nästan alltid bedrägerier.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Avsändaren ser ut som en engångsadress ({host}) – typiskt för massutskick från bedragare.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Ämnet döljer bokstäver (litet l i stället för stort I) – egentligen: ”{text}”',

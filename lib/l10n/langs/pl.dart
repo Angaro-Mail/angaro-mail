@@ -1678,6 +1678,7 @@ const plTexts = <String, String>{
   'Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“': 'Temat ukrywa słowo ostrzegawcze za pomocą litery z akcentem – właściwie: „{text}”',
   'Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.': 'Temat grozi blokadą skrzynki lub hasła („{word}”) – takie komunikaty wysyła tylko Twój dostawca poczty, nigdy obcy nadawcy.',
   'Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.': 'Temat zawiera Twój adres lub domenę – sztuczka, by wiadomość wydawała się osobista i pilna.',
+  'Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.': 'Tekst już na początku wymienia Twoją domenę lub adres – typowe dla phishingu z przejętych kont firmowych.',
   'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Temat kusi wygraną („{word}”) – wiadomości o wygranych, kasynach i kryptowalutach to prawie zawsze oszustwo.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Nadawca wygląda na jednorazowy adres ({host}) – typowe dla masowych oszustw mailowych.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Temat maskuje litery (małe l zamiast wielkiego I) – w rzeczywistości: „{text}”',

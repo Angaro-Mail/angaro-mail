@@ -1678,6 +1678,7 @@ const trTexts = <String, String>{
   'Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“': 'Konu, bir uyarı kelimesini aksanlı bir harfle gizliyor – aslında: “{text}”',
   'Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.': 'Konu, posta kutunuz veya şifrenizle tehdit ediyor (“{word}”) – bu tür bildirimler yalnızca kendi e-posta sağlayıcınızdan gelir, başka göndericilerden asla.',
   'Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.': 'Konu kendi adresinizi veya alan adınızı içeriyor – e-postayı kişisel ve acil göstermek için bir hile.',
+  'Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.': 'Metin en başta kendi alan adınızı veya adresinizi anıyor – ele geçirilmiş şirket hesaplarından gönderilen oltalamaya özgü.',
   'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Konu bir ödülle cezbediyor (“{word}”) – ödül, casino ve kripto e-postaları neredeyse her zaman dolandırıcılıktır.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Gönderen tek kullanımlık bir adrese benziyor ({host}) – toplu dolandırıcılık e-postalarına özgü.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Konu harfleri gizliyor (büyük I yerine küçük l) – aslında: “{text}”',

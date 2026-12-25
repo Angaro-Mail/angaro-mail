@@ -1678,6 +1678,7 @@ const en = <String, String>{
   'Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“': 'The subject disguises a warning word with an accented letter – actually: “{text}”',
   'Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.': 'The subject threatens your mailbox or password (“{word}”) – such notices only come from your own mail provider, never from other senders.',
   'Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.': 'The subject names your own address or domain – a trick to make the email feel personal and urgent.',
+  'Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.': 'The text names your own domain or address right at the start – typical of phishing sent from hacked company accounts.',
   'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'The subject lures you with a prize (“{word}”) – prize, casino and crypto mails are almost always scams.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'The sender looks like a throwaway address ({host}) – a typical setup for mass scam mails.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'The subject disguises letters (lowercase l instead of capital I) – it really says “{text}”',

@@ -2350,6 +2350,7 @@ class TrustPanel extends StatelessWidget {
         (false, tr('Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.', {'host': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
       if (t.subjectAccent != null) (false, tr('Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“', {'text': t.subjectAccent})),
       if (t.mailboxLure != null) (false, tr('Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.', {'word': t.mailboxLure!.replaceFirst('~', '')})),
+      if ((t.rcptBody || t.rcptAddrBody) && !t.rcptBait) (false, tr('Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.')),
       if (t.rcptBait) (false, tr('Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.')),
       if (t.prize != null) (false, tr('Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.', {'word': t.prize})),
       if (t.callback != null)

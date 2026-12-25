@@ -1678,6 +1678,7 @@ const csTexts = <String, String>{
   'Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“': 'Předmět maskuje varovné slovo písmenem s diakritikou – ve skutečnosti: „{text}“',
   'Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.': 'Předmět vyhrožuje schránkou nebo heslem („{word}“) – taková upozornění posílá jen váš vlastní poskytovatel, nikdy cizí odesílatelé.',
   'Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.': 'Předmět uvádí vaši adresu nebo doménu – trik, aby e-mail působil osobně a naléhavě.',
+  'Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.': 'Text hned na začátku uvádí vaši doménu nebo adresu – typické pro phishing z napadených firemních účtů.',
   'Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.': 'Předmět láká na výhru („{word}“) – e-maily o výhrách, kasinech a kryptoměnách jsou téměř vždy podvod.',
   'Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.': 'Odesílatel vypadá jako jednorázová adresa ({host}) – typické pro hromadné podvodné e-maily.',
   'Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“': 'Předmět maskuje písmena (malé l místo velkého I) – ve skutečnosti: „{text}“',
