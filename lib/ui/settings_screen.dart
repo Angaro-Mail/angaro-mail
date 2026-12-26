@@ -2142,7 +2142,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(
         title: Text(a.email),
         automaticallyImplyLeading: widget.onBack == null,
-        leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
+        leading: widget.onBack == null ? null : Center(child: RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: tr('Zurück'), onPressed: widget.onBack)),
       ),
       body: Center(
         child: ConstrainedBox(

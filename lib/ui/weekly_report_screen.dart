@@ -73,7 +73,7 @@ class WeeklyReportScreen extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(tr('Dein Schutz-Bericht'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
+                        Text(tr('Dein Schutz-Bericht'), style: serif(19, color: Colors.white, weight: FontWeight.w700)),
                         const SizedBox(height: 3),
                         Text('${dayMonth(from)} – ${dayMonth(to)}', style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 13.5)),
                       ]),

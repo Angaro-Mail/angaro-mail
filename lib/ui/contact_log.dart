@@ -377,7 +377,7 @@ class _LogMailSheetState extends State<_LogMailSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('Zum Kontakt ablegen'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: k.text)),
+        Text(tr('Zum Kontakt ablegen'), style: serif(19, color: k.text, weight: FontWeight.w800)),
         const SizedBox(height: 4),
         Text(tr('Die Mail erscheint im Verlauf des Kontakts – mit Datum, Uhrzeit und Betreff.'), style: TextStyle(color: k.sub, height: 1.35)),
         const SizedBox(height: 10),

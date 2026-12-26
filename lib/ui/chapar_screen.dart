@@ -164,7 +164,9 @@ class _NewChaparState extends State<_NewChapar> {
             onPressed: _busy || free == 0 ? null : _create,
             child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(tr('Erstellen und kopieren')),
           ),
+          const SizedBox(height: 10),
           TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Abbrechen'))),
+          const SizedBox(height: 6),
         ]),
       ),
     );

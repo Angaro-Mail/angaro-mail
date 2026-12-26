@@ -1447,7 +1447,7 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
         primary: false,
         automaticallyImplyLeading: false,
-        leading: leading ?? (onBack != null ? BackButton(onPressed: onBack) : null),
+        leading: leading ?? (onBack != null ? Center(child: RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: tr('Zurück'), onPressed: onBack)) : null),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [...actions, const SizedBox(width: 6)],
       );

@@ -120,7 +120,7 @@ class AngaroApp extends StatelessWidget {
         headlineLarge: serif(30, color: k.text),
         headlineMedium: serif(26, color: k.text),
         headlineSmall: serif(23, color: k.text),
-        titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        titleLarge: serif(t.titleLarge?.fontSize ?? 22, color: k.text, weight: FontWeight.w700),
         titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         titleSmall: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w600),
@@ -226,13 +226,14 @@ class AngaroApp extends StatelessWidget {
       // Fenster und Blätter im Kartenstil (wie im Webmailer): Farbstreifen oben, kräftige Überschrift
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: k.pane,
+        dragHandleColor: sheetHandle ? null : Colors.transparent,
         shape: calm
             ? const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14)))
             : StripeBorder(borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), from: const Color(0xFFFF4FD8), to: accentC),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: k.pane,
-        titleTextStyle: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: k.text, fontFamily: sansFont, letterSpacing: -0.2),
+        titleTextStyle: serif(21, color: k.text, weight: FontWeight.w800),
         shape: calm
             ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: k.border))
             : StripeBorder(borderRadius: BorderRadius.circular(24), from: const Color(0xFFFF4FD8), to: accentC),

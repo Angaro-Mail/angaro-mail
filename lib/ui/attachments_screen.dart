@@ -422,20 +422,28 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
           child: ChoiceChip(label: Text(label), selected: on, onSelected: (_) => tap(), showCheckmark: false),
         );
     final split = MediaQuery.sizeOf(context).width >= _splitAt;
-    final files = _filesView(c, k, shown, counts, wide, chip, split);
     final total = _started ? tr('{n} Dateien · {size}', {'n': '${_files.length}', 'size': fileSize(_files.fold<int>(0, (n, f) => n + f.size))}) : null;
-    final sort = PopupMenuButton<String>(
-      tooltip: tr('Neueste zuerst'),
-      onSelected: (v) => setState(() => _sort = v),
-      itemBuilder: (_) => [
-        CheckedPopupMenuItem(value: 'newest', checked: _sort == 'newest', child: Text(tr('Neueste zuerst'))),
-        CheckedPopupMenuItem(value: 'oldest', checked: _sort == 'oldest', child: Text(tr('Älteste zuerst'))),
-        CheckedPopupMenuItem(value: 'largest', checked: _sort == 'largest', child: Text(tr('Größte zuerst'))),
-      ],
-      child: IgnorePointer(child: RoundIconButton(icon: Icons.sort_rounded, onPressed: () {})),
-    );
+    // Runde Schaltfläche wie überall (gleicher Hover-Kreis), Menü darunter
+    final sortLabel = {'newest': tr('Neueste zuerst'), 'oldest': tr('Älteste zuerst'), 'largest': tr('Größte zuerst')};
+    final sort = Builder(builder: (bctx) => RoundIconButton(
+          icon: Icons.sort_rounded,
+          tooltip: sortLabel[_sort],
+          onPressed: () async {
+            final box = bctx.findRenderObject() as RenderBox;
+            final overlay = Overlay.of(bctx).context.findRenderObject() as RenderBox;
+            final o = box.localToGlobal(Offset(0, box.size.height + 4), ancestor: overlay);
+            final v = await showMenu<String>(
+              context: bctx,
+              position: RelativeRect.fromLTRB(o.dx, o.dy, overlay.size.width - o.dx - box.size.width, 0),
+              items: [for (final e in sortLabel.entries) CheckedPopupMenuItem(value: e.key, checked: _sort == e.key, child: Text(e.value))],
+            );
+            if (v != null && mounted) setState(() => _sort = v);
+          },
+        ));
+    // Breit: Sortieren gehört zu den Dateien (rechte Spalte), am Handy in den Kopf
+    final files = _filesView(c, k, shown, counts, wide, chip, split, sort);
     // Kopf wie die Mail-Liste: Titel links, Anzahl darunter, runde Schaltflächen rechts
-    Widget head({Widget? leading}) => ColumnHead(title: tr('Anhänge'), subtitle: total, leading: leading, actions: [sort]);
+    Widget head({Widget? leading}) => ColumnHead(title: tr('Anhänge'), subtitle: total, leading: leading, actions: [if (!split) sort]);
     Widget column(Widget child, {Widget? leading}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SafeArea(bottom: false, child: head(leading: leading)),
           const SizedBox(height: 6),
@@ -528,19 +536,21 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
     ]);
   }
 
-  Widget _filesView(AppController c, AngaroColors k, List<_File> shown, Map<_Kind, int> counts, bool wide, Widget Function(String, bool, VoidCallback) chip, bool split) {
+  Widget _filesView(AppController c, AngaroColors k, List<_File> shown, Map<_Kind, int> counts, bool wide, Widget Function(String, bool, VoidCallback) chip, bool split, Widget sort) {
+    final boxName = _box == null ? tr('Alle Dateien') : (_folders(c).where((x) => x.id == _box).firstOrNull?.name ?? '');
     return NotificationListener<ScrollNotification>(
           onNotification: (n) {
             if (n.metrics.extentAfter < 600) _more();
             return false;
           },
           child: CustomScrollView(slivers: [
+            // breit: gleicher Kopf wie die linke Spalte (gleiche Größe und Höhe), Sortieren rechts
+            if (split) SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.only(bottom: 12), child: ColumnHead(title: boxName, actions: [sort]))),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                padding: EdgeInsets.fromLTRB(split ? 14 : 16, split ? 0 : 4, split ? 14 : 16, 0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_box == null ? tr('Alle Dateien') : (_folders(c).where((x) => x.id == _box).firstOrNull?.name ?? ''), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
-                  const SizedBox(height: 10),
+                  if (!split) ...[Text(boxName, style: serif(20, color: k.text, weight: FontWeight.w700)), const SizedBox(height: 10)],
                   TextField(
                     decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: tr('Dateiname oder Absender suchen'), isDense: true),
                     onChanged: (v) => setState(() => _q = v),

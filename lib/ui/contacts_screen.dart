@@ -1416,7 +1416,7 @@ class MyCardScreen extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 420),
               child: ListCard(
                 child: Column(children: [
-                  Text(displayNameOf(me), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: a.text)),
+                  Text(displayNameOf(me), style: serif(19, color: a.text, weight: FontWeight.w800)),
                   if (me.position.isNotEmpty || me.company.isNotEmpty)
                     Text([me.position, me.company].where((s) => s.isNotEmpty).join(' · '), style: TextStyle(color: a.sub)),
                   if (me.emails.isNotEmpty) Text(me.emails.first, style: TextStyle(color: a.sub)),

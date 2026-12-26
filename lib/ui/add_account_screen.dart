@@ -64,7 +64,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
           ? null
           : AppBar(
               title: Text(choice?.title ?? tr('Konto hinzufügen')),
-              leading: choice == null ? null : BackButton(onPressed: () => setState(() => _choice = null)),
+              leading: choice == null ? null : Center(child: RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: tr('Zurück'), onPressed: () => setState(() => _choice = null))),
             ),
       body: SafeArea(
         child: Center(

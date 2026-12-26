@@ -2425,7 +2425,7 @@ class _EventEditorState extends State<_EventEditor> {
                 widget.draft.prev != null ? tr('Bearbeiten') : (_summary.text.trim().isEmpty ? tr('Neuer Termin') : _summary.text.trim()),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: a.text),
+                style: serif(21, color: a.text, weight: FontWeight.w800),
               ),
             ));
     // Fenster: Abbrechen und Speichern gleich breit, unten fest (Inhalt scrollt darüber)
@@ -2729,6 +2729,8 @@ class _CalendarSettingsPaneState extends State<CalendarSettingsPane> {
   bool _shareBusy = false;
   bool _shareBusyOnly = false;
   String? _shareErr;
+  /// Konto bearbeiten im Einstellungsfenster (breit) statt als Vollbild-Seite
+  String? _editing;
 
   Future<void> _share(Future<void> Function() fn) async {
     setState(() {
@@ -2842,6 +2844,10 @@ class _CalendarSettingsPaneState extends State<CalendarSettingsPane> {
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
     final a = AngaroColors.of(context);
+    final editing = _editing;
+    if (MediaQuery.sizeOf(context).width >= 760 && editing != null && c.anyAccount(editing) != null) {
+      return AccountSettingsScreen(accountId: editing, onBack: () => setState(() => _editing = null));
+    }
     final repo = CalendarRepo(c);
     final cfg = repo.settings();
     final country = cfg.holidayCountry ?? guessCountry(Tr.lang, PlatformDispatcher.instance.locale.countryCode) ?? '';
@@ -2937,7 +2943,9 @@ class _CalendarSettingsPaneState extends State<CalendarSettingsPane> {
           leading: Icon(cfg.accounts[acc.email]?.enabled == true ? Icons.event_available_rounded : Icons.event_busy_outlined),
           title: Text(acc.email),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AccountSettingsScreen(accountId: acc.id))),
+          onTap: () => MediaQuery.sizeOf(context).width >= 760
+              ? setState(() => _editing = acc.id)
+              : Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AccountSettingsScreen(accountId: acc.id))),
         ),
       h(tr('Abonnierte Kalender (Webcal)')),
       hint(tr(
@@ -3155,7 +3163,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(8, 0, 8, 16), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text(tr('Kalender'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: a.text)),
+            child: Text(tr('Kalender'), style: serif(20, color: a.text, weight: FontWeight.w800)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),

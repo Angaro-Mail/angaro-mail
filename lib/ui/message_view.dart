@@ -2059,7 +2059,7 @@ class SenderMenu extends StatelessWidget {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(tr('Mails von {sender} automatisch aufräumen', {'sender': a.label}),
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.3, color: k.text)),
+                          style: serif(18, color: k.text, weight: FontWeight.w700).copyWith(height: 1.3)),
                       const SizedBox(height: 6),
                       Text(tr('Ältere Mails verlassen den Posteingang automatisch – ideal für Benachrichtigungen und Angebote.'),
                           style: TextStyle(fontSize: 14, height: 1.5, color: k.sub)),

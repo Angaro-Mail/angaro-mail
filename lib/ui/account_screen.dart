@@ -570,7 +570,7 @@ class _SignedInState extends State<_SignedIn> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Eyebrow(tr('Angemeldet als')),
                     const SizedBox(height: 4),
-                    Text(email, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: a.text)),
+                    Text(email, overflow: TextOverflow.ellipsis, style: serif(20, color: a.text, weight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       TagChip(pro ? tr('Angaro Pro') : tr('Angaro Free'), tone: pro ? TagTone.gold : TagTone.neutral),

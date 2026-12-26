@@ -107,7 +107,7 @@ class ContactDetailView extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(c.displayName, textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.3)),
+                    style: serif(23, color: Colors.white, weight: FontWeight.w800)),
                 if (sub.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),

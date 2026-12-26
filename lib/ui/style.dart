@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -269,3 +270,7 @@ TextStyle serif(double size, {Color? color, FontWeight weight = FontWeight.w600}
 /// Symbol einer Schaltfläche mit Text (TextButton.icon …): bei „Ruhig“ ohne Symbol.
 /// Sicher auch in Fenstern ohne Angaro-Theme (z. B. Wiederherstellungscode bei der Anmeldung) – dort mit Symbol.
 Widget? btnIcon(BuildContext context, Widget icon) => (Theme.of(context).extension<AngaroColors>()?.calm ?? false) ? null : icon;
+
+
+/// Griff oben an Bottom Sheets nur am Handy/Tablet sichtbar (am Desktop wirkt der graue Strich fremd; Platz bleibt)
+bool get sheetHandle => Platform.isIOS || Platform.isAndroid;

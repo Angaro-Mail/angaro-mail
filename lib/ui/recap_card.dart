@@ -92,7 +92,7 @@ class RecapCard extends StatelessWidget {
                       style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.1)),
                   const SizedBox(height: 6),
                   Text(pro ? tr('Das hat Pro für dich getan') : tr('Das hat Angaro für dich getan'),
-                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, height: 1.25)),
+                      style: serif(20, color: Colors.white, weight: FontWeight.w700).copyWith(height: 1.25)),
                 ]),
               ),
               IconButton(

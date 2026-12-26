@@ -342,7 +342,7 @@ class ContactGroupBody extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+              Text(name, style: serif(22, color: Colors.white, weight: FontWeight.w800)),
               Text(members.length == 1 ? tr('1 Person') : tr('{n} Personen', {'n': members.length}),
                   style: TextStyle(color: Colors.white.withValues(alpha: .85))),
             ]),
@@ -559,7 +559,7 @@ class _PickerState extends State<_Picker> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
           child: Row(children: [
-            Expanded(child: Text(widget.title, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: k.text))),
+            Expanded(child: Text(widget.title, style: serif(19, color: k.text, weight: FontWeight.w800))),
             FilledButton(onPressed: () => Navigator.pop(context, _sel), child: Text(tr('Fertig ({n})', {'n': _sel.length}))),
           ]),
         ),
