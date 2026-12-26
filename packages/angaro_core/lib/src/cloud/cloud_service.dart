@@ -1271,7 +1271,7 @@ class CloudService {
     return r['claimed'] == true;
   }
 
-  static const _docCollections = {'pins', 'contacts', 'templates', 'signatures', 'scheduled', 'settings', 'events', 'receipts', 'commitments', 'meeting_notes', 'contact_log', 'shared_files', 'vault', 'pgp_keys', 'pgp_public', 'safety_ibans'};
+  static const _docCollections = {'pins', 'contacts', 'templates', 'signatures', 'scheduled', 'settings', 'events', 'receipts', 'commitments', 'meeting_notes', 'contact_log', 'shared_files', 'vault', 'pgp_keys', 'pgp_public', 'safety_ibans', 'cal_trash'};
 
   /// Schlüssel auf dem Server: Dokument-IDs direkt, sonst ein Hash (≤ 80 Zeichen,
   /// und verrät keine Adressen).
