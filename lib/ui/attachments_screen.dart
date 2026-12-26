@@ -610,7 +610,9 @@ class _AttachmentsScreenState extends State<AttachmentsScreen> {
       child: Text((_ext(f.name).isEmpty ? _kindLabel(f.kind) : _ext(f.name)).toUpperCase().characters.take(5).toString(),
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: size == null ? 12 : 9)),
     );
-    final bg = Container(color: color.withValues(alpha: .14), alignment: Alignment.center, child: badge);
+    // Karte: Endung mittig unter den kleinen Schaltflächen oben rechts (sonst verdecken sie sie, v. a. am iPad)
+    final bg = Container(color: color.withValues(alpha: .14), alignment: Alignment.center,
+        padding: size == null ? const EdgeInsets.only(top: 38) : null, child: badge);
     if (f.kind != _Kind.images || f.size > 3000000 || !AttachmentPreview.isImage(f.attachment)) return bg;
     return FutureBuilder<Uint8List?>(
       future: _thumb(f),
