@@ -1827,4 +1827,9 @@ const itTexts = <String, String>{
   'Alle Dateien': 'Tutti i file',
   'Senden & Antworten': 'Invio e risposte',
   'Ordnung & Schutz': 'Ordine e protezione',
+  "Verschieben nach …": "Sposta in …",
+  "Ordner suchen": "Cerca cartelle",
+  "Standardordner": "Cartelle standard",
+  "aus {folder}": "da {folder}",
+  "Zuletzt verwendet": "Usate di recente",
 };

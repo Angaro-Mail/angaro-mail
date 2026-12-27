@@ -27,6 +27,7 @@ import 'mail_images.dart';
 import 'mail_webview.dart';
 import 'pro_screen.dart';
 import 'style.dart';
+import 'move_dialog.dart';
 import 'vault_screen.dart';
 import '../l10n/tr.dart';
 import 'dialog_actions.dart';
@@ -561,26 +562,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     await ComposerScreen.open(context, mode: mode, original: content, prefillBody: body);
   }
 
-  /// Ordner wählen (Handy: aus dem Menü „…“)
-  Future<String?> _pickFolder(List<Folder> folders, String current) => showDialog<String>(
-        context: context,
-        builder: (ctx) => SimpleDialog(
-          title: Text(tr('Verschieben')),
-          children: [
-            for (final f in folders)
-              if (f.selectable && !f.isSenderGuard && f.path != current)
-                SimpleDialogOption(
-                  onPressed: () => Navigator.pop(ctx, f.path),
-                  child: Row(children: [
-                    SizedBox(width: 18.0 * folderDepth(f.path)),
-                    Icon(folderIcon(f.role), size: 18),
-                    const SizedBox(width: 12),
-                    Flexible(child: Text(f.label, overflow: TextOverflow.ellipsis)),
-                  ]),
-                ),
-          ],
-        ),
-      );
+  /// Ordner wählen: Fenster „Verschieben nach“ (wie im Webmailer)
+  Future<String?> _pickFolder(MessageSummary m, List<Folder> folders) =>
+      showMoveDialog(context, accountId: m.accountId, folders: folders, current: m.folderPath, subtitle: moveSubtitle([m], folders));
 
   @override
   Widget build(BuildContext context) {
@@ -606,23 +590,10 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
       if (MailActions.canDone(context, summary))
         _RoundIcon(Icons.archive_outlined, tr('Erledigt'), () => MailActions.done(context, summary), big: narrow),
       if (!narrow)
-        PopupMenuButton<String>(
-          tooltip: tr('Verschieben'),
-          onSelected: (path) => c.move(summary.ref, path),
-          itemBuilder: (_) => [
-            for (final f in folders)
-              if (f.selectable && !f.isSenderGuard && f.path != summary.folderPath)
-                PopupMenuItem(
-                  value: f.path,
-                  child: Row(children: [
-                    Icon(folderIcon(f.role), size: 18),
-                    const SizedBox(width: 12),
-                    Flexible(child: Text(f.label, overflow: TextOverflow.ellipsis)),
-                  ]),
-                ),
-          ],
-          child: _RoundIcon(Icons.folder_outlined, tr('Verschieben'), null),
-        ),
+        _RoundIcon(Icons.folder_outlined, tr('Verschieben'), () async {
+          final path = await _pickFolder(summary, folders);
+          if (path != null) await c.move(summary.ref, path);
+        }),
       _RoundIcon(summary.isFlagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
           summary.isFlagged ? tr('Markierung entfernen') : tr('Markieren'), () => c.toggleFlag(summary),
           on: summary.isFlagged, big: narrow),
@@ -674,7 +645,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
             if (v == 'box' && context.mounted) await MailActions.toBox(context, summary);
             if (v == 'slack' && context.mounted) await MailActions.toSlack(context, summary);
             if (v == 'move') {
-              final path = await _pickFolder(folders, summary.folderPath);
+              final path = await _pickFolder(summary, folders);
               if (path != null) c.move(summary.ref, path);
             }
           },

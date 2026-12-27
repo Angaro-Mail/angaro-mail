@@ -1827,4 +1827,9 @@ const svTexts = <String, String>{
   'Alle Dateien': 'Alla filer',
   'Senden & Antworten': 'Skicka och svara',
   'Ordnung & Schutz': 'Ordning och skydd',
+  "Verschieben nach …": "Flytta till …",
+  "Ordner suchen": "Sök mappar",
+  "Standardordner": "Standardmappar",
+  "aus {folder}": "från {folder}",
+  "Zuletzt verwendet": "Senast använda",
 };

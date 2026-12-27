@@ -1827,4 +1827,9 @@ const daTexts = <String, String>{
   'Alle Dateien': 'Alle filer',
   'Senden & Antworten': 'Afsendelse og svar',
   'Ordnung & Schutz': 'Orden og beskyttelse',
+  "Verschieben nach …": "Flyt til …",
+  "Ordner suchen": "Søg i mapper",
+  "Standardordner": "Standardmapper",
+  "aus {folder}": "fra {folder}",
+  "Zuletzt verwendet": "Senest brugt",
 };

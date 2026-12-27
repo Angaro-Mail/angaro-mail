@@ -1827,4 +1827,9 @@ const ptTexts = <String, String>{
   'Alle Dateien': 'Todos os ficheiros',
   'Senden & Antworten': 'Envio e respostas',
   'Ordnung & Schutz': 'Organização e proteção',
+  "Verschieben nach …": "Mover para …",
+  "Ordner suchen": "Pesquisar pastas",
+  "Standardordner": "Pastas padrão",
+  "aus {folder}": "de {folder}",
+  "Zuletzt verwendet": "Usadas recentemente",
 };

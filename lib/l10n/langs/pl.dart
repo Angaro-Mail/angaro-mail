@@ -1827,4 +1827,9 @@ const plTexts = <String, String>{
   'Alle Dateien': 'Wszystkie pliki',
   'Senden & Antworten': 'Wysyłanie i odpowiedzi',
   'Ordnung & Schutz': 'Porządek i ochrona',
+  "Verschieben nach …": "Przenieś do …",
+  "Ordner suchen": "Szukaj folderów",
+  "Standardordner": "Foldery standardowe",
+  "aus {folder}": "z {folder}",
+  "Zuletzt verwendet": "Ostatnio używane",
 };

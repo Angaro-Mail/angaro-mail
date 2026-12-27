@@ -1827,4 +1827,9 @@ const trTexts = <String, String>{
   'Alle Dateien': 'Tüm dosyalar',
   'Senden & Antworten': 'Gönderme ve yanıtlar',
   'Ordnung & Schutz': 'Düzen ve koruma',
+  "Verschieben nach …": "Şuraya taşı …",
+  "Ordner suchen": "Klasörlerde ara",
+  "Standardordner": "Standart klasörler",
+  "aus {folder}": "{folder} klasöründen",
+  "Zuletzt verwendet": "Son kullanılanlar",
 };

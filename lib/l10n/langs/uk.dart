@@ -1827,4 +1827,9 @@ const ukTexts = <String, String>{
   'Alle Dateien': 'Усі файли',
   'Senden & Antworten': 'Надсилання і відповіді',
   'Ordnung & Schutz': 'Порядок і захист',
+  "Verschieben nach …": "Перемістити в …",
+  "Ordner suchen": "Пошук папок",
+  "Standardordner": "Стандартні папки",
+  "aus {folder}": "з {folder}",
+  "Zuletzt verwendet": "Нещодавно використані",
 };

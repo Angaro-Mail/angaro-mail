@@ -1827,4 +1827,9 @@ const en = <String, String>{
   'Alle Dateien': 'All files',
   'Senden & Antworten': 'Sending & replies',
   'Ordnung & Schutz': 'Organize & protect',
+  "Verschieben nach …": "Move to …",
+  "Ordner suchen": "Search folders",
+  "Standardordner": "Standard folders",
+  "aus {folder}": "from {folder}",
+  "Zuletzt verwendet": "Recently used",
 };

@@ -1827,4 +1827,9 @@ const esTexts = <String, String>{
   'Alle Dateien': 'Todos los archivos',
   'Senden & Antworten': 'Envío y respuestas',
   'Ordnung & Schutz': 'Orden y protección',
+  "Verschieben nach …": "Mover a …",
+  "Ordner suchen": "Buscar carpeta",
+  "Standardordner": "Carpetas estándar",
+  "aus {folder}": "de {folder}",
+  "Zuletzt verwendet": "Usadas recientemente",
 };

@@ -1827,4 +1827,9 @@ const csTexts = <String, String>{
   'Alle Dateien': 'Všechny soubory',
   'Senden & Antworten': 'Odesílání a odpovědi',
   'Ordnung & Schutz': 'Pořádek a ochrana',
+  "Verschieben nach …": "Přesunout do …",
+  "Ordner suchen": "Hledat složky",
+  "Standardordner": "Standardní složky",
+  "aus {folder}": "z {folder}",
+  "Zuletzt verwendet": "Naposledy použité",
 };

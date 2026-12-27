@@ -1827,4 +1827,9 @@ const nlTexts = <String, String>{
   'Alle Dateien': 'Alle bestanden',
   'Senden & Antworten': 'Verzenden en beantwoorden',
   'Ordnung & Schutz': 'Ordenen en beschermen',
+  "Verschieben nach …": "Verplaatsen naar …",
+  "Ordner suchen": "Mappen zoeken",
+  "Standardordner": "Standaardmappen",
+  "aus {folder}": "uit {folder}",
+  "Zuletzt verwendet": "Recent gebruikt",
 };

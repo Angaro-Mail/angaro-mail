@@ -1827,4 +1827,9 @@ const frTexts = <String, String>{
   'Alle Dateien': 'Tous les fichiers',
   'Senden & Antworten': 'Envoi et réponses',
   'Ordnung & Schutz': 'Tri et protection',
+  "Verschieben nach …": "Déplacer vers …",
+  "Ordner suchen": "Chercher un dossier",
+  "Standardordner": "Dossiers standard",
+  "aus {folder}": "depuis {folder}",
+  "Zuletzt verwendet": "Utilisés récemment",
 };

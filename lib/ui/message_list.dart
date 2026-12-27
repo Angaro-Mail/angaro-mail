@@ -23,6 +23,7 @@ import 'home_shell.dart';
 import 'recap_card.dart';
 import 'kit.dart';
 import 'style.dart';
+import 'move_dialog.dart';
 import '../l10n/tr.dart';
 import 'dialog_actions.dart';
 
@@ -583,24 +584,7 @@ class _SelectionBar extends StatelessWidget {
       return;
     }
     final folders = c.store.folders(accs.first).where((f) => f.selectable && !f.isSenderGuard).toList();
-    final path = await showDialog<String>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Text(tr('Verschieben')),
-        children: [
-          for (final f in folders)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(ctx, f.path),
-              child: Row(children: [
-                SizedBox(width: 18.0 * folderDepth(f.path)),
-                Icon(folderIcon(f.role), size: 18),
-                const SizedBox(width: 10),
-                Flexible(child: Text(f.label, overflow: TextOverflow.ellipsis)),
-              ]),
-            ),
-        ],
-      ),
-    );
+    final path = await showMoveDialog(context, accountId: accs.first, folders: folders, current: list.every((m) => m.folderPath == list.first.folderPath) ? list.first.folderPath : '', subtitle: moveSubtitle(list, folders));
     if (path == null || !context.mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final n = await c.bulk('move', path: path);
@@ -2061,19 +2045,7 @@ Future<void> _moveMenu(BuildContext context, MessageSummary m, Offset at) async 
   final c = AppScope.read(context);
   final folders = (c.folders[m.accountId] ?? const <Folder>[]).where((f) => f.selectable && !f.isSenderGuard && f.path != m.folderPath).toList();
   if (folders.isEmpty) return;
-  final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
-  final path = await showMenu<String>(
-    context: context,
-    position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
-    items: [
-      for (final f in folders)
-        PopupMenuItem(
-          value: f.path,
-          height: 36,
-          child: Row(children: [SizedBox(width: 16.0 * folderDepth(f.path)), Icon(folderIcon(f.role), size: 17), const SizedBox(width: 10), Flexible(child: Text(f.label, overflow: TextOverflow.ellipsis))]),
-        ),
-    ],
-  );
+  final path = await showMoveDialog(context, accountId: m.accountId, folders: folders, current: m.folderPath, subtitle: moveSubtitle([m], c.folders[m.accountId] ?? const []));
   if (path != null && context.mounted) await c.move(m.ref, path);
 }
 
@@ -2091,16 +2063,7 @@ Future<void> _contextMenu(BuildContext context, MessageSummary m, Offset at) asy
       PopupMenuItem(value: 'seen', child: Text(m.isSeen ? tr('Als ungelesen markieren') : tr('Als gelesen markieren'))),
       PopupMenuItem(value: 'flag', child: Text(m.isFlagged ? tr('Markierung entfernen') : tr('Markieren'))),
       if (c.canPin(m)) PopupMenuItem(value: 'pin', child: Text(c.isPinned(m) ? tr('Loslösen') : tr('Anpinnen'))),
-      if (folders.isNotEmpty) ...[
-        const PopupMenuDivider(),
-        PopupMenuItem(enabled: false, height: 30, child: Text(tr('Verschieben'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-        for (final f in folders)
-          PopupMenuItem(
-            value: 'move:${f.path}',
-            height: 36,
-            child: Row(children: [SizedBox(width: 16.0 * folderDepth(f.path)), Icon(folderIcon(f.role), size: 17), const SizedBox(width: 10), Flexible(child: Text(f.label, overflow: TextOverflow.ellipsis))]),
-          ),
-      ],
+      if (folders.isNotEmpty) PopupMenuItem(value: 'move', child: Text(tr('Verschieben nach …'))),
       const PopupMenuDivider(),
       PopupMenuItem(value: 'delete', child: Text(tr('Löschen'), style: const TextStyle(color: Color(0xFFB4412B)))),
     ],
@@ -2119,8 +2082,9 @@ Future<void> _contextMenu(BuildContext context, MessageSummary m, Offset at) asy
       c.togglePin(m);
     case 'delete':
       await MailActions.delete(context, m);
-    default:
-      if (choice.startsWith('move:')) await c.move(m.ref, choice.substring(5));
+    case 'move':
+      final path = await showMoveDialog(context, accountId: m.accountId, folders: folders, current: m.folderPath, subtitle: moveSubtitle([m], c.folders[m.accountId] ?? const []));
+      if (path != null && context.mounted) await c.move(m.ref, path);
   }
 }
 
