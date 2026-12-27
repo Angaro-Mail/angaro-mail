@@ -738,7 +738,7 @@ class _RulesPaneState extends State<RulesPane> {
     try {
       final r = await c.cloud.ruleFromText(_wish.text.trim(), [
         for (final f in folders)
-          if (f.selectable && f.role != FolderRole.inbox) f.path,
+          if (f.selectable && !f.isSenderGuard && f.role != FolderRole.inbox) f.path,
       ]);
       if (!mounted) return;
       setState(() {
@@ -963,7 +963,7 @@ class _RulesPaneState extends State<RulesPane> {
             child: dropdown<String>(acts['fileinto'] as String? ?? '', [
               ('', tr('– nicht verschieben –')),
               for (final f in folders)
-                if (f.selectable && f.role != FolderRole.inbox) (f.path, f.label),
+                if (f.selectable && !f.isSenderGuard && f.role != FolderRole.inbox) (f.path, f.label),
             ], (v) => _upd(i, {'actions': {...acts, 'fileinto': v.isEmpty ? null : v}})),
           ),
           if (_flags || _local) check(tr('Als gelesen markieren'), acts['seen'] == true, (v) => _upd(i, {'actions': {...acts, 'seen': v}})),

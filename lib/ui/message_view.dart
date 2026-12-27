@@ -568,7 +568,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           title: Text(tr('Verschieben')),
           children: [
             for (final f in folders)
-              if (f.selectable && f.path != current)
+              if (f.selectable && !f.isSenderGuard && f.path != current)
                 SimpleDialogOption(
                   onPressed: () => Navigator.pop(ctx, f.path),
                   child: Row(children: [
@@ -611,7 +611,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           onSelected: (path) => c.move(summary.ref, path),
           itemBuilder: (_) => [
             for (final f in folders)
-              if (f.selectable && f.path != summary.folderPath)
+              if (f.selectable && !f.isSenderGuard && f.path != summary.folderPath)
                 PopupMenuItem(
                   value: f.path,
                   child: Row(children: [

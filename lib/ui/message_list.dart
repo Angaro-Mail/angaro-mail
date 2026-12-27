@@ -582,7 +582,7 @@ class _SelectionBar extends StatelessWidget {
       _toast(context, tr('Verschieben geht nur innerhalb eines Kontos'));
       return;
     }
-    final folders = c.store.folders(accs.first).where((f) => f.selectable).toList();
+    final folders = c.store.folders(accs.first).where((f) => f.selectable && !f.isSenderGuard).toList();
     final path = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
@@ -2059,7 +2059,7 @@ class _HoverToolsState extends State<_HoverTools> {
 /// „Verschieben“ aus den Hover-Schaltflächen: Ordnerliste an der Schaltfläche
 Future<void> _moveMenu(BuildContext context, MessageSummary m, Offset at) async {
   final c = AppScope.read(context);
-  final folders = (c.folders[m.accountId] ?? const <Folder>[]).where((f) => f.selectable && f.path != m.folderPath).toList();
+  final folders = (c.folders[m.accountId] ?? const <Folder>[]).where((f) => f.selectable && !f.isSenderGuard && f.path != m.folderPath).toList();
   if (folders.isEmpty) return;
   final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
   final path = await showMenu<String>(
@@ -2080,7 +2080,7 @@ Future<void> _moveMenu(BuildContext context, MessageSummary m, Offset at) async 
 /// Rechtsklick-Menü am Desktop: Erledigt, Später, Gelesen, Markieren, Verschieben nach …, Löschen
 Future<void> _contextMenu(BuildContext context, MessageSummary m, Offset at) async {
   final c = AppScope.read(context);
-  final folders = (c.folders[m.accountId] ?? const <Folder>[]).where((f) => f.selectable && f.path != m.folderPath).toList();
+  final folders = (c.folders[m.accountId] ?? const <Folder>[]).where((f) => f.selectable && !f.isSenderGuard && f.path != m.folderPath).toList();
   final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
   final choice = await showMenu<String>(
     context: context,
