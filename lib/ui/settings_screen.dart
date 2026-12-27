@@ -55,25 +55,25 @@ class SettingsScreen extends StatelessWidget {
         initial: initial,
         // Gleiche Bereiche und Reihenfolge wie im Webmailer
         items: [
-          // Gruppiert wie die iOS-Einstellungen
-          NavItem('design', tr('Design'), Icons.image_outlined, group: tr('Allgemein')),
-          NavItem('notify', tr('Benachrichtigungen'), Icons.notifications_none_rounded, group: tr('Allgemein')),
-          NavItem('compose', tr('Schreiben'), Icons.send_outlined, group: tr('Mail')),
-          NavItem('signatures', tr('Signaturen'), Icons.draw_outlined, group: tr('Mail')),
-          NavItem('templates', tr('Vorlagen'), Icons.drafts_outlined, group: tr('Mail')),
-          NavItem('replies', tr('Automatische Antworten'), Icons.reply_rounded, group: tr('Mail')),
-          NavItem('rules', tr('Regeln'), Icons.sort_rounded, group: tr('Mail')),
-          NavItem('security', tr('Sicherheit'), Icons.verified_user_outlined, group: tr('Schutz')),
-          NavItem('senders', tr('Blockieren & Stumm'), Icons.block_rounded, group: tr('Schutz')),
-          NavItem('receipts', tr('Lesebestätigung'), Icons.check_rounded, group: tr('Schutz')),
-          NavItem('calendar', tr('Kalender'), Icons.calendar_today_outlined, group: tr('Mehr')),
-          NavItem('chapar', 'Chapar', Icons.account_balance_outlined, group: tr('Mehr')),
-          NavItem('integrations', tr('Erweiterungen'), Icons.extension_outlined, group: tr('Mehr')),
-          NavItem('accounts', tr('Konten'), Icons.person_outline_rounded, group: tr('Mehr')),
-          NavItem('help', tr('Hilfe'), Icons.help_outline_rounded, group: tr('Mehr')),
+          // Gleiche Gruppen, Reihenfolge und Kachelfarben wie im Webmailer (TAB_GROUPS/TAB_COLORS in Settings.tsx);
+          // „Umzug“ gibt es nur im Web, „Hilfe“ nur in den Apps
+          NavItem('design', tr('Design'), Icons.image_outlined, group: tr('Allgemein'), color: const Color(0xFFB517E0)),
+          NavItem('notify', tr('Benachrichtigungen'), Icons.notifications_none_rounded, group: tr('Allgemein'), color: const Color(0xFFE8693C)),
+          NavItem('calendar', tr('Kalender'), Icons.calendar_today_outlined, group: tr('Allgemein'), color: const Color(0xFF3A7BD5)),
+          NavItem('compose', tr('Schreiben'), Icons.send_outlined, group: tr('Senden & Antworten'), color: const Color(0xFF0099CA)),
+          NavItem('signatures', tr('Signaturen'), Icons.draw_outlined, group: tr('Senden & Antworten'), color: const Color(0xFF7E57C2)),
+          NavItem('templates', tr('Vorlagen'), Icons.drafts_outlined, group: tr('Senden & Antworten'), color: const Color(0xFF5F6B7A)),
+          NavItem('replies', tr('Automatische Antworten'), Icons.reply_rounded, group: tr('Senden & Antworten'), color: const Color(0xFF1D9E75)),
+          NavItem('receipts', tr('Lesebestätigung'), Icons.check_rounded, group: tr('Senden & Antworten'), color: const Color(0xFF1A8A66)),
+          NavItem('rules', tr('Regeln'), Icons.sort_rounded, group: tr('Ordnung & Schutz'), color: const Color(0xFFB98535)),
+          NavItem('senders', tr('Blockieren & Stumm'), Icons.block_rounded, group: tr('Ordnung & Schutz'), color: const Color(0xFFD4537E)),
+          NavItem('chapar', 'Chapar', Icons.account_balance_outlined, group: tr('Ordnung & Schutz'), color: const Color(0xFF6247FF)),
+          NavItem('security', tr('Sicherheit'), Icons.verified_user_outlined, group: tr('Ordnung & Schutz'), color: const Color(0xFF1D9E75)),
+          NavItem('integrations', tr('Erweiterungen'), Icons.cloud_upload_outlined, group: tr('Konto'), color: const Color(0xFF0099CA)),
+          NavItem('accounts', tr('Konten'), Icons.person_outline_rounded, group: tr('Konto'), color: const Color(0xFF5F6B7A)),
+          NavItem('help', tr('Hilfe'), Icons.help_outline_rounded, group: tr('Konto'), color: const Color(0xFFA8742A)),
         ],
-        footer: Text('Angaro Mail ${AngaroVersion.label}',
-            style: TextStyle(fontSize: 12.5, color: AngaroColors.of(context).sub)),
+        footer: Text('Angaro Mail ${AngaroVersion.label}'),
         builder: (ctx, id) => switch (id) {
           'design' => const _DesignPane(),
           'notify' => const _NotifyPane(),
@@ -2139,8 +2139,14 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     Widget label(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 6, top: 14),
         child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: k.text)));
-    return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(
+    // Eingebettet im Einstellungsfenster: ohne farbigen Hintergrund (wie die übrigen Bereiche dort)
+    final embedded = widget.onBack != null;
+    Widget frame(Widget child) => embedded ? child : AngaroBackdrop(child: child);
+    return frame(Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(
         title: Text(a.email),
+        backgroundColor: embedded ? Colors.transparent : null,
+        surfaceTintColor: embedded ? Colors.transparent : null,
+        scrolledUnderElevation: embedded ? 0 : null,
         automaticallyImplyLeading: widget.onBack == null,
         leading: widget.onBack == null ? null : Center(child: RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: tr('Zurück'), onPressed: widget.onBack)),
       ),

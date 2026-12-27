@@ -560,6 +560,7 @@ const nlTexts = <String, String>{
   'von {who}': 'van {who}',
   'Überfällig': 'Te laat',
   'Support': 'Support',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Het grote bestand wordt nog geüpload – wacht tot de link in de tekst staat.',
   'Große Datei': 'Groot bestand',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – versleutelde download tot {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Versleuteld uploaden … {p} %',
@@ -1824,4 +1825,6 @@ const nlTexts = <String, String>{
   '{n} Dateien': '{n} bestanden',
   '1 Datei': '1 bestand',
   'Alle Dateien': 'Alle bestanden',
+  'Senden & Antworten': 'Verzenden en beantwoorden',
+  'Ordnung & Schutz': 'Ordenen en beschermen',
 };

@@ -560,6 +560,7 @@ const esTexts = <String, String>{
   'von {who}': 'de {who}',
   'Überfällig': 'Vencidos',
   'Support': 'Soporte',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'El archivo grande aún se está subiendo; espera a que el enlace aparezca en el texto.',
   'Große Datei': 'Archivo grande',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – descarga cifrada hasta el {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Subiendo cifrado … {p} %',
@@ -1824,4 +1825,6 @@ const esTexts = <String, String>{
   '{n} Dateien': '{n} archivos',
   '1 Datei': '1 archivo',
   'Alle Dateien': 'Todos los archivos',
+  'Senden & Antworten': 'Envío y respuestas',
+  'Ordnung & Schutz': 'Orden y protección',
 };

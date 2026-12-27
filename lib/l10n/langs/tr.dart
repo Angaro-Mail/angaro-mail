@@ -560,6 +560,7 @@ const trTexts = <String, String>{
   'von {who}': 'kimden: {who}',
   'Überfällig': 'Gecikmiş',
   'Support': 'Destek',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Büyük dosya hâlâ yükleniyor – bağlantı metne eklenene kadar bekle.',
   'Große Datei': 'Büyük dosya',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – şifreli indirme, son tarih {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Şifreli yükleniyor … %{p}',
@@ -1824,4 +1825,6 @@ const trTexts = <String, String>{
   '{n} Dateien': '{n} dosya',
   '1 Datei': '1 dosya',
   'Alle Dateien': 'Tüm dosyalar',
+  'Senden & Antworten': 'Gönderme ve yanıtlar',
+  'Ordnung & Schutz': 'Düzen ve koruma',
 };

@@ -560,6 +560,7 @@ const plTexts = <String, String>{
   'von {who}': 'od {who}',
   'Überfällig': 'Po terminie',
   'Support': 'Pomoc',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Duży plik wciąż się przesyła – poczekaj, aż link pojawi się w treści.',
   'Große Datei': 'Duży plik',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – zaszyfrowane pobieranie do {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Przesyłanie zaszyfrowane … {p} %',
@@ -1824,4 +1825,6 @@ const plTexts = <String, String>{
   '{n} Dateien': 'Pliki: {n}',
   '1 Datei': '1 plik',
   'Alle Dateien': 'Wszystkie pliki',
+  'Senden & Antworten': 'Wysyłanie i odpowiedzi',
+  'Ordnung & Schutz': 'Porządek i ochrona',
 };

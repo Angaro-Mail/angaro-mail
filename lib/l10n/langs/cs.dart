@@ -560,6 +560,7 @@ const csTexts = <String, String>{
   'von {who}': 'od {who}',
   'Überfällig': 'Po termínu',
   'Support': 'Podpora',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Velký soubor se ještě nahrává – počkej, až bude odkaz v textu.',
   'Große Datei': 'Velký soubor',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – šifrované stažení do {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Šifrované nahrávání … {p} %',
@@ -1824,4 +1825,6 @@ const csTexts = <String, String>{
   '{n} Dateien': 'Souborů: {n}',
   '1 Datei': '1 soubor',
   'Alle Dateien': 'Všechny soubory',
+  'Senden & Antworten': 'Odesílání a odpovědi',
+  'Ordnung & Schutz': 'Pořádek a ochrana',
 };

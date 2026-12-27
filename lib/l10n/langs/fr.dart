@@ -560,6 +560,7 @@ const frTexts = <String, String>{
   'von {who}': 'de {who}',
   'Überfällig': 'En retard',
   'Support': 'Assistance',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Le gros fichier est encore en cours d’envoi – attends que le lien apparaisse dans le texte.',
   'Große Datei': 'Gros fichier',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – téléchargement chiffré jusqu’au {date} :',
   'Wird verschlüsselt hochgeladen … {p} %': 'Envoi chiffré … {p} %',
@@ -1824,4 +1825,6 @@ const frTexts = <String, String>{
   '{n} Dateien': '{n} fichiers',
   '1 Datei': '1 fichier',
   'Alle Dateien': 'Tous les fichiers',
+  'Senden & Antworten': 'Envoi et réponses',
+  'Ordnung & Schutz': 'Tri et protection',
 };

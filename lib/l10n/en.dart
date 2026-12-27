@@ -560,6 +560,7 @@ const en = <String, String>{
   'von {who}': 'from {who}',
   'Überfällig': 'Overdue',
   'Support': 'Support',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'The large file is still uploading – please wait until the link is in the text.',
   'Große Datei': 'Large file',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – encrypted download until {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Uploading encrypted … {p} %',
@@ -1824,4 +1825,6 @@ const en = <String, String>{
   '{n} Dateien': '{n} files',
   '1 Datei': '1 file',
   'Alle Dateien': 'All files',
+  'Senden & Antworten': 'Sending & replies',
+  'Ordnung & Schutz': 'Organize & protect',
 };

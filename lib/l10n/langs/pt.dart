@@ -560,6 +560,7 @@ const ptTexts = <String, String>{
   'von {who}': 'de {who}',
   'Überfällig': 'Atrasados',
   'Support': 'Suporte',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'O ficheiro grande ainda está a ser carregado – aguarda até o link aparecer no texto.',
   'Große Datei': 'Arquivo grande',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – download criptografado até {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Enviando com criptografia … {p} %',
@@ -1824,4 +1825,6 @@ const ptTexts = <String, String>{
   '{n} Dateien': '{n} ficheiros',
   '1 Datei': '1 ficheiro',
   'Alle Dateien': 'Todos os ficheiros',
+  'Senden & Antworten': 'Envio e respostas',
+  'Ordnung & Schutz': 'Organização e proteção',
 };

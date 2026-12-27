@@ -560,6 +560,7 @@ const itTexts = <String, String>{
   'von {who}': 'da {who}',
   'Überfällig': 'Scaduti',
   'Support': 'Assistenza',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Il file grande è ancora in caricamento – attendi che il link sia nel testo.',
   'Große Datei': 'File grande',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – download cifrato fino al {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Caricamento cifrato … {p} %',
@@ -1824,4 +1825,6 @@ const itTexts = <String, String>{
   '{n} Dateien': '{n} file',
   '1 Datei': '1 file',
   'Alle Dateien': 'Tutti i file',
+  'Senden & Antworten': 'Invio e risposte',
+  'Ordnung & Schutz': 'Ordine e protezione',
 };

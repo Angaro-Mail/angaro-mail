@@ -664,11 +664,14 @@ class KitRow extends StatelessWidget {
 
 /// Eintrag in der Navigationsspalte eines Fensters (Einstellungen).
 class NavItem {
-  const NavItem(this.id, this.label, this.icon, {this.group});
+  const NavItem(this.id, this.label, this.icon, {this.group, this.color});
 
   final String id;
   final String label;
   final IconData icon;
+
+  /// Farbe der Symbol-Kachel (wie TAB_COLORS im Webmailer); null = Akzentfarbe
+  final Color? color;
 
   /// Überschrift der Gruppe (Einstellungen: Allgemein, Mail, Schutz, Mehr); aufeinanderfolgende Einträge
   /// mit gleicher Gruppe stehen zusammen in einem Block
@@ -686,6 +689,26 @@ List<(String?, List<NavItem>)> _navGroups(List<NavItem> items) {
     }
   }
   return out;
+}
+
+/// Farbige Symbol-Kachel eines Bereichs (weißes Symbol auf Farbe, wie `.wm-settings .it`)
+class _NavTile extends StatelessWidget {
+  const _NavTile(this.item, {this.size = 30});
+  final NavItem item;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    if (a.calm) return const SizedBox.shrink();
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: item.color ?? a.accent, borderRadius: BorderRadius.circular(size * .31)),
+      alignment: Alignment.center,
+      child: Icon(item.icon, size: size * .58, color: Colors.white),
+    );
+  }
 }
 
 /// Fenster mit Navigationsspalte links und Inhalt rechts – wie „Einstellungen“ im Webmailer.
@@ -768,7 +791,7 @@ class _NavWindowState extends State<NavWindow> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         child: Row(children: [
-                          IconTile(item.icon),
+                          _NavTile(item),
                           if (!a.calm) const SizedBox(width: 12),
                           Expanded(child: Text(item.label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5, color: a.text))),
                           Icon(Icons.chevron_right_rounded, color: a.sub),
@@ -780,58 +803,75 @@ class _NavWindowState extends State<NavWindow> {
               ),
             ),
           ],
-          if (widget.footer != null) Padding(padding: const EdgeInsets.all(12), child: widget.footer!),
+          if (widget.footer != null)
+            Padding(padding: const EdgeInsets.all(12), child: DefaultTextStyle.merge(style: TextStyle(fontSize: 12.5, color: a.sub), child: widget.footer!)),
         ]),
       ).backdrop();
     }
 
-    // Wie `.wm-settings nav`: 230 px, Hintergrund wie die Seite, feine Linie rechts, Schrift 14
+    // Wie `.wm-settings nav` im Webmailer: 250 px in der Spaltenfarbe, Gruppen, farbige Symbol-Kacheln,
+    // gewählter Bereich in der Akzentfarbe mit feinem Rand, Version unten abgesetzt
+    final tint = a.sideTint;
+    final hi = a.sideLight ? const Color(0xFF1A1426) : Colors.white;
     final nav = Container(
-      width: 230,
-      decoration: BoxDecoration(color: a.bg, border: Border(right: BorderSide(color: a.border))),
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
+      width: 250,
+      color: a.side,
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(left: 10, bottom: 14), child: Text(widget.title, style: serif(24, color: a.text))),
+        Padding(padding: const EdgeInsets.only(left: 10, bottom: 6), child: Text(widget.title, style: serif(24, color: hi))),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            for (final item in widget.items) ...[
-              if (item.group != null && (widget.items.indexOf(item) == 0 || widget.items[widget.items.indexOf(item) - 1].group != item.group))
+            for (final (group, items) in _navGroups(widget.items)) ...[
+              if (group != null)
                 Padding(
-                  padding: EdgeInsets.fromLTRB(12, widget.items.indexOf(item) == 0 ? 0 : 14, 12, 5),
-                  child: Text(item.group!.toUpperCase(),
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .7, color: a.sub)),
+                  padding: const EdgeInsets.fromLTRB(10, 14, 10, 5),
+                  child: Text(group.toUpperCase(),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .9, color: a.sideMuted)),
                 ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Material(
-                  color: item.id == _current ? Color.alphaBlend(a.accent.withValues(alpha: .18), a.bg) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    hoverColor: a.hover,
-                    onTap: () => setState(() => _current = item.id),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      child: Row(children: [
-                        // Ruhig: Einstellungen ohne Symbole
-                        if (!a.calm) ...[Icon(item.icon, size: 18, color: a.text), const SizedBox(width: 10)],
-                        Expanded(
-                          child: Text(item.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              softWrap: false,
-                              style: TextStyle(
-                                  color: a.text, fontSize: 14, fontWeight: item.id == _current ? FontWeight.w700 : FontWeight.w500)),
-                        ),
-                      ]),
+              for (final item in items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 1),
+                  child: Material(
+                    color: item.id == _current ? a.accent.withValues(alpha: .30) : Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(a.calm ? 8 : 10),
+                      side: item.id == _current ? BorderSide(color: a.accent.withValues(alpha: .55)) : BorderSide.none,
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(a.calm ? 8 : 10),
+                      hoverColor: tint.withValues(alpha: .08),
+                      onTap: () => setState(() => _current = item.id),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: a.calm ? 9 : 6),
+                        child: Row(children: [
+                          // Ruhig: ohne Symbol-Kacheln (wie im Webmailer)
+                          if (!a.calm) ...[_NavTile(item, size: 26), const SizedBox(width: 11)],
+                          Expanded(
+                            child: Text(item.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                                style: TextStyle(
+                                    color: item.id == _current ? hi : a.sideInk,
+                                    fontSize: 14,
+                                    fontWeight: item.id == _current ? FontWeight.w700 : FontWeight.w500)),
+                          ),
+                        ]),
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ]),
         ),
-        if (widget.footer != null) Padding(padding: const EdgeInsets.only(left: 12), child: widget.footer!),
+        if (widget.footer != null)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: tint.withValues(alpha: .12)))),
+            child: DefaultTextStyle.merge(style: TextStyle(color: a.sideMuted, fontSize: 12), child: widget.footer!),
+          ),
       ]),
     );
 
@@ -853,11 +893,30 @@ class _NavWindowState extends State<NavWindow> {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 920, maxHeight: (size.height - 32).clamp(400, 680)),
+        constraints: BoxConstraints(maxWidth: 1040, maxHeight: (size.height - 48).clamp(400, 860)),
         child: SizedBox(
-            width: 920,
-            height: 680,
-            child: Row(children: [nav, Expanded(child: ColoredBox(color: Color.lerp(a.bg, a.pane, .45)!, child: content))])),
+            // wie das Einstellungsfenster im Webmailer: bis 1040 breit, hoch genug für alle Bereiche
+            width: 1040,
+            height: 860,
+            child: Row(children: [
+              nav,
+              Expanded(
+                child: DecoratedBox(
+                  // wie `.wm-settings .body`: Seitenfarbe mit leichtem Schein in der Akzentfarbe oben rechts (Ruhig: ohne)
+                  decoration: BoxDecoration(
+                    color: a.bg,
+                    gradient: a.calm
+                        ? null
+                        : RadialGradient(
+                            center: const Alignment(1, -1),
+                            radius: 1.1,
+                            colors: [Color.alphaBlend(a.accent.withValues(alpha: .09), a.bg), a.bg],
+                            stops: const [0, .7]),
+                  ),
+                  child: content,
+                ),
+              ),
+            ])),
       ),
     );
   }

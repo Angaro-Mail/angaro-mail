@@ -560,6 +560,7 @@ const svTexts = <String, String>{
   'von {who}': 'från {who}',
   'Überfällig': 'Försenat',
   'Support': 'Support',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Den stora filen laddas fortfarande upp – vänta tills länken står i texten.',
   'Große Datei': 'Stor fil',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – krypterad nedladdning till {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Laddar upp krypterat … {p} %',
@@ -1824,4 +1825,6 @@ const svTexts = <String, String>{
   '{n} Dateien': '{n} filer',
   '1 Datei': '1 fil',
   'Alle Dateien': 'Alla filer',
+  'Senden & Antworten': 'Skicka och svara',
+  'Ordnung & Schutz': 'Ordning och skydd',
 };

@@ -560,6 +560,7 @@ const daTexts = <String, String>{
   'von {who}': 'fra {who}',
   'Überfällig': 'Forfalden',
   'Support': 'Support',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Den store fil uploades stadig – vent, til linket står i teksten.',
   'Große Datei': 'Stor fil',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – krypteret download indtil {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Uploader krypteret … {p} %',
@@ -1824,4 +1825,6 @@ const daTexts = <String, String>{
   '{n} Dateien': '{n} filer',
   '1 Datei': '1 fil',
   'Alle Dateien': 'Alle filer',
+  'Senden & Antworten': 'Afsendelse og svar',
+  'Ordnung & Schutz': 'Orden og beskyttelse',
 };

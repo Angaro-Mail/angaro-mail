@@ -560,6 +560,7 @@ const ukTexts = <String, String>{
   'von {who}': 'від {who}',
   'Überfällig': 'Прострочено',
   'Support': 'Підтримка',
+  'Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.': 'Великий файл ще завантажується – зачекай, доки посилання з’явиться в тексті.',
   'Große Datei': 'Великий файл',
   '📎 {name} ({size}) – sicher verschlüsselter Download bis {date}:': '📎 {name} ({size}) – зашифроване завантаження до {date}:',
   'Wird verschlüsselt hochgeladen … {p} %': 'Зашифроване завантаження … {p} %',
@@ -1824,4 +1825,6 @@ const ukTexts = <String, String>{
   '{n} Dateien': 'Файлів: {n}',
   '1 Datei': '1 файл',
   'Alle Dateien': 'Усі файли',
+  'Senden & Antworten': 'Надсилання і відповіді',
+  'Ordnung & Schutz': 'Порядок і захист',
 };

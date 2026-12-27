@@ -1022,6 +1022,11 @@ class _ComposerScreenState extends State<ComposerScreen> {
 
   Future<void> _send() async {
     if (_countdown > 0 || _loadingDraft) return;
+    // Große Datei lädt noch: sonst käme die Mail ohne Download-Link an
+    if (_bigProgress != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.'))));
+      return;
+    }
     final msg = await _build();
     if (msg == null || !mounted) return;
     final pre = AppScope.read(context);
@@ -1074,6 +1079,11 @@ class _ComposerScreenState extends State<ComposerScreen> {
   }
 
   Future<void> _sendLater() async {
+    // Große Datei lädt noch: sonst käme die Mail ohne Download-Link an
+    if (_bigProgress != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.'))));
+      return;
+    }
     if (!await requirePro(context, Extension.templates) || !mounted) return;
     if (_encrypt) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Verschlüsselte Mails können nicht geplant werden.'))));
@@ -1196,10 +1206,19 @@ class _ComposerScreenState extends State<ComposerScreen> {
     return Rect.fromLTWH(x, y, w, h);
   }
 
+  /// Breite der Optionen in einer Zeile (gemessen) – Fenster mindestens so breit, wenn der Platz reicht (wie im Webmailer)
+  final _toolsKey = GlobalKey();
+  double _toolsNeed = 0;
+  double get _fitW => _toolsNeed > 0 ? _toolsNeed + 32 + 2 : 0;
+
   Rect get _floatRect {
     final g = _geo;
-    if (g != null) return _clamp(g);
-    final w = math.min(680.0, _area.width - 32), h = math.min(680.0, _area.height - 40);
+    if (g != null) {
+      final c = _clamp(g);
+      final w = math.min(math.max(c.width, _fitW), _area.width - 2 * _margin);
+      return Rect.fromLTWH(math.max(_margin, math.min(c.left, _area.width - w - _margin)), c.top, w, c.height);
+    }
+    final w = math.min(math.max(680.0, _fitW), _area.width - 32), h = math.min(680.0, _area.height - 40);
     return Rect.fromLTWH(_area.width - w - 24, _area.height - h - 16, w, h);
   }
 
@@ -1502,15 +1521,9 @@ class _ComposerScreenState extends State<ComposerScreen> {
             ]),
           );
 
-    // Helle Leiste mit Pillen (Lesebestätigung, Vorlage, Signatur, KI)
+    // Helle Leiste mit Pillen – gleiche Reihenfolge wie im Webmailer:
+    // Verschlüsseln · Mit Passwort · Lesebestätigung · PEYK · Vorlagen · Signatur
     final toolChips = <Widget>[
-        _ToolChip(
-          icon: Icons.done_rounded,
-          label: tr('Lesebestätigung'),
-          locked: false,
-          selected: _readReceipt,
-          onTap: _toggleReadReceipt,
-        ),
         _ToolChip(
           icon: Icons.lock_outline_rounded,
           label: _pgpBusy ? tr('Wird verschlüsselt …') : tr('Verschlüsseln'),
@@ -1525,8 +1538,13 @@ class _ComposerScreenState extends State<ComposerScreen> {
           selected: _secure != null,
           onTap: _secureBusy ? null : _toggleSecure,
         ),
-        _ToolChip(icon: Icons.text_snippet_outlined, label: tr('Vorlagen'), locked: !c.has(Extension.templates), onTap: _insertTemplate),
-        _ToolChip(icon: Icons.draw_outlined, label: tr('Signatur'), locked: !c.has(Extension.accountsPlus), onTap: _pickSignature),
+        _ToolChip(
+          icon: Icons.done_rounded,
+          label: tr('Lesebestätigung'),
+          locked: false,
+          selected: _readReceipt,
+          onTap: _toggleReadReceipt,
+        ),
         _ToolChip(icon: Icons.edit_note_rounded, label: tr('PEYK schreibt mit'), locked: !c.has(Extension.ai), onTap: _peyk),
         if (_isReply)
           _ToolChip(
@@ -1535,8 +1553,9 @@ class _ComposerScreenState extends State<ComposerScreen> {
             locked: !c.has(Extension.ai),
             onTap: _aiBusy ? null : _aiReply,
           ),
+        _ToolChip(icon: Icons.text_snippet_outlined, label: tr('Vorlagen'), locked: !c.has(Extension.templates), onTap: _insertTemplate),
+        _ToolChip(icon: Icons.draw_outlined, label: tr('Signatur'), locked: !c.has(Extension.accountsPlus), onTap: _pickSignature),
     ];
-    // Gleiche Reihenfolge wie im Webmailer: Lesebestätigung · Vorlage · Signatur (· KI).
     // Handy: eine wischbare Zeile – so bleibt mit offener Tastatur genug Platz für das Nachrichtenfeld
     final tools = widget.window
         ? Container(
@@ -1604,8 +1623,25 @@ class _ComposerScreenState extends State<ComposerScreen> {
         ),
       RichToolbar(body: _body),
       tools,
+      // unsichtbar: wie breit die Optionen in einer Zeile wären – das Fenster wird so breit, wenn der Platz reicht
+      if (widget.window)
+        Offstage(
+          child: OverflowBox(
+            maxWidth: double.infinity,
+            alignment: Alignment.centerLeft,
+            child: Row(key: _toolsKey, mainAxisSize: MainAxisSize.min, children: [
+              for (var i = 0; i < toolChips.length; i++) ...[if (i > 0) const SizedBox(width: 8), toolChips[i]],
+            ]),
+          ),
+        ),
       footer,
     ]);
+    if (widget.window) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final w = _toolsKey.currentContext?.size?.width;
+        if (w != null && mounted && (w - _toolsNeed).abs() > 1) setState(() => _toolsNeed = w);
+      });
+    }
 
     Widget page;
     if (widget.window) {
