@@ -1334,12 +1334,15 @@ extension BackdropX on Widget {
   Widget backdrop() => AngaroBackdrop(child: this);
 }
 
-/// Ungelesene Mail: der Rand in der Farbwelt atmet sanft (Farbe und Stärke), bis die Mail gelesen ist
+/// Ungelesene Mail: farbiger Rand. Nur gerade angekommene Mails ([fresh]) pulsieren dreimal (9 s), danach ruhig –
+/// wie im Webmailer. Vorher atmete jede ungelesene Zeile endlos (Rechenlast auch im Leerlauf).
 class UnreadGlow extends StatefulWidget {
-  const UnreadGlow({super.key, required this.active, required this.color, required this.child});
+  const UnreadGlow({super.key, required this.active, required this.color, required this.child, this.fresh = false});
   final bool active;
   final Color color;
   final Widget child;
+  final bool fresh;
+
 
   @override
   State<UnreadGlow> createState() => _UnreadGlowState();
@@ -1347,10 +1350,27 @@ class UnreadGlow extends StatefulWidget {
 
 class _UnreadGlowState extends State<UnreadGlow> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+  // Pulsieren: 3 Runden (je hin und zurück), danach ruhiger Rand
+  int _rounds = 0;
+  bool _pulsing = false;
 
   @override
   void initState() {
     super.initState();
+    _pulsing = widget.fresh;
+    _c.addStatusListener((st) {
+      if (!_pulsing) return;
+      if (st == AnimationStatus.completed) {
+        _c.reverse();
+      } else if (st == AnimationStatus.dismissed) {
+        if (++_rounds >= 3) {
+          _pulsing = false;
+          _c.animateTo(.6, duration: const Duration(milliseconds: 600));
+        } else {
+          _c.forward();
+        }
+      }
+    });
     listScrolling.addListener(_sync);
     _sync();
   }
@@ -1368,10 +1388,14 @@ class _UnreadGlowState extends State<UnreadGlow> with SingleTickerProviderStateM
       _c.value = .6; // ohne Bewegung: nur der farbige Rand
       return;
     }
+    if (!_pulsing) {
+      if (!_c.isAnimating) _c.value = .6; // ruhiger Rand
+      return;
+    }
     if (listScrolling.value) {
       _c.stop(); // beim Scrollen anhalten, danach weiter
     } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
+      _c.status == AnimationStatus.reverse ? _c.reverse() : _c.forward();
     }
   }
 

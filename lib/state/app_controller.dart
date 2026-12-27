@@ -1,3 +1,4 @@
+import 'fresh_mail.dart';
 import '../services/frame_stats.dart';
 import 'dart:convert';
 import '../services/review_prompt.dart';
@@ -184,6 +185,7 @@ class AppController extends ChangeNotifier {
       _syncing = state.keys.toSet();
       notifyListeners();
     });
+    FreshMail.start();
     _mailSub = service.newMail.listen(_onNewMail);
     _reload();
   }
@@ -2486,6 +2488,8 @@ class AppController extends ChangeNotifier {
   /// Benachrichtigt nur über Mails von Personen und über Erinnerungen.
   void _onNewMail(SyncReport report) {
     if (report.newInboxMessages.isEmpty) return;
+    // gerade angekommen: Rand in der Liste pulsiert dreimal (wie im Webmailer)
+    FreshMail.note([for (final m in report.newInboxMessages) FreshMail.keyOf(m.accountId, m.folderPath, m.uid)]);
     MailNotifications.instance.note('detected');
     // Regeln, die Angaro selbst anwendet (Mailserver ohne Sieve) – verschobene Mails melden sich nicht
     _applyLocalRules(report);

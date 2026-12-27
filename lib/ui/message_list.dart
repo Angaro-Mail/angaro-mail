@@ -24,6 +24,7 @@ import 'recap_card.dart';
 import 'kit.dart';
 import 'style.dart';
 import 'move_dialog.dart';
+import '../state/fresh_mail.dart';
 import '../l10n/tr.dart';
 import 'dialog_actions.dart';
 
@@ -1234,6 +1235,7 @@ class MessageCard extends StatelessWidget {
     final radius = calm ? 0.0 : 16.0;
     final cardBody = UnreadGlow(
       active: unread && !selected && !picked && !calm,
+      fresh: unread && FreshMail.take(FreshMail.keyOf(m.accountId, m.folderPath, m.uid)),
       color: k.accent,
       child: DecoratedBox(
       decoration: calm
