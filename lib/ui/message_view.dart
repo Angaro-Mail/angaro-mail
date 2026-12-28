@@ -1450,7 +1450,7 @@ class _AiBoxState extends State<_AiBox> {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .2), fontSize: k.calm ? 15 : 18, fontFamily: 'Michroma', fontWeight: FontWeight.w400, letterSpacing: 1)),
+                  Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .38), fontSize: k.calm ? 15 : 17, fontFamily: 'Michroma', fontWeight: FontWeight.w400, letterSpacing: 1)),
                   const SizedBox(height: 2),
                   Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 14, color: k.sub)),
                 ]),
