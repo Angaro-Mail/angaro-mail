@@ -103,7 +103,7 @@ class _AskInboxSheetState extends State<AskInboxSheet> {
       child: SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
-            Expanded(child: Text(tr('Frag PEYK'), style: TextStyle(color: k.accent, fontSize: 18, fontFamily: 'Georama', fontWeight: FontWeight.w600, letterSpacing: .5))),
+            Expanded(child: Text.rich(TextSpan(children: [for (final (i, x) in tr('Frag PEYK').split('PEYK').indexed) ...[if (i > 0) const TextSpan(text: 'PEYK', style: TextStyle(fontFamily: 'Michroma', fontWeight: FontWeight.w400, fontSize: 16, letterSpacing: 1)), TextSpan(text: x)]]), style: TextStyle(color: k.accent, fontSize: 18, fontWeight: FontWeight.w600))),
           ]),
           const SizedBox(height: 12),
           Row(children: [

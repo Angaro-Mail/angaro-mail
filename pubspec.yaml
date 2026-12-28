@@ -1,7 +1,7 @@
 name: angaro
 description: "Angaro – E-Mail für iOS, macOS, Windows und Android."
 publish_to: none
-version: 1.0.62+377
+version: 1.0.62+378
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -150,11 +150,11 @@ flutter:
       fonts:
         - asset: assets/fonts/Comfortaa-600.ttf
           weight: 600
-    # Name des KI-Assistenten „Peyk“
-    - family: Georama
+    # Name des KI-Assistenten „PEYK“ (Michroma, nur Latein)
+    - family: Michroma
       fonts:
-        - asset: assets/fonts/Georama-600.ttf
-          weight: 600
+        - asset: assets/fonts/Michroma-400.ttf
+          weight: 400
 
 flutter_launcher_icons:
   image_path: assets/brand/app-icon-1024.png

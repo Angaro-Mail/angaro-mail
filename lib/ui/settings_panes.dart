@@ -1016,7 +1016,7 @@ class _RulesPaneState extends State<RulesPane> {
                 Row(children: [
                   Icon(Icons.auto_awesome_rounded, color: a.accent, size: 18),
                   const SizedBox(width: 6),
-                  Text('PEYK', style: TextStyle(color: a.accent, fontSize: 18, fontFamily: 'Georama', fontWeight: FontWeight.w600, letterSpacing: 1)),
+                  Text('PEYK', style: TextStyle(color: a.accent, fontSize: 16, fontFamily: 'Michroma', fontWeight: FontWeight.w400, letterSpacing: 1)),
                 ]),
                 const SizedBox(height: 10),
                 TextField(

@@ -1409,7 +1409,7 @@ class _AiBoxState extends State<_AiBox> {
     final gold = k.accent;
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
+      clipBehavior: k.calm ? Clip.none : Clip.antiAlias,
       // Ruhig: weiß mit schmalem Farbstrich links
       decoration: k.calm
           ? BoxDecoration(
@@ -1418,243 +1418,255 @@ class _AiBoxState extends State<_AiBox> {
               border: Border(left: BorderSide(color: gold, width: 4), top: BorderSide(color: k.border), right: BorderSide(color: k.border), bottom: BorderSide(color: k.border)),
             )
           : BoxDecoration(
-        gradient: LinearGradient(colors: [Color.alphaBlend(gold.withValues(alpha: .09), k.pane), Color.alphaBlend(gold.withValues(alpha: .03), k.pane), k.pane], stops: const [0, .55, 1]),
+        color: k.pane,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .26), k.border)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // Stern-Kachel, Name und Hinweis (wie Webmailer .wm-ai)
-        Row(children: [
-          if (k.calm)
-            CustomPaint(size: const Size(18, 18), painter: _StarPainter(gold))
-          else
-            Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(gold, Colors.white, .2)!, Color.lerp(gold, const Color(0xFF4A1A9E), .25)!]),
-                borderRadius: BorderRadius.circular(13),
-                boxShadow: [BoxShadow(color: gold.withValues(alpha: .45), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
+        // Kopf wie beim Safety Check: Stern-Kachel, Titel, Hinweis, Trennlinie
+        Container(
+          padding: k.calm ? const EdgeInsets.fromLTRB(18, 14, 18, 14) : const EdgeInsets.fromLTRB(22, 18, 22, 18),
+          decoration: BoxDecoration(
+            gradient: k.calm ? null : LinearGradient(colors: [Color.alphaBlend(gold.withValues(alpha: .16), k.pane), Color.alphaBlend(gold.withValues(alpha: .06), k.pane), k.pane], stops: const [0, .6, 1]),
+            border: Border(bottom: BorderSide(color: Color.alphaBlend(gold.withValues(alpha: .18), k.border))),
+          ),
+          child: Row(children: [
+              if (k.calm)
+                CustomPaint(size: const Size(18, 18), painter: _StarPainter(gold))
+              else
+                Container(
+                  width: 46, height: 46,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(gold, Colors.white, .2)!, Color.lerp(gold, const Color(0xFF4A1A9E), .25)!]),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [BoxShadow(color: gold.withValues(alpha: .45), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
+                  ),
+                  child: Center(child: CustomPaint(size: const Size(20, 20), painter: _StarPainter(Colors.white))),
+                ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .2), fontSize: k.calm ? 15 : 18, fontFamily: 'Michroma', fontWeight: FontWeight.w400, letterSpacing: 1)),
+                  const SizedBox(height: 2),
+                  Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 14, color: k.sub)),
+                ]),
               ),
-              child: Center(child: CustomPaint(size: const Size(18, 18), painter: _StarPainter(Colors.white))),
-            ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('PEYK', style: TextStyle(color: k.calm ? gold : k.text, fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: .4)),
-              Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 12, color: k.sub)),
             ]),
-          ),
-        ]),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          PillButton(label: tr('Zusammenfassen'), small: true, icon: Icons.notes_rounded, kind: PillKind.primary, busy: _busy == 'sum', onPressed: _busy != null ? null : () => _run('sum')),
-          PillButton(
-            label: tr('Das Wichtigste'),
-            icon: Icons.star_outline_rounded,
-            small: true,
-            busy: _busy == 'key',
-            onPressed: _busy != null ? null : () => _points != null ? setState(() => _points = null) : _run('key'),
-          ),
-          if (_inThread)
-            PillButton(
-              label: tr('Verlauf zusammenfassen'),
-              icon: Icons.layers_outlined,
-              small: true,
-              busy: _busy == 'thread',
-              onPressed: _busy != null ? null : () => _thread != null ? setState(() => _thread = null) : _run('thread'),
-            ),
-          PillButton(label: tr('Antwort vorschlagen'), small: true, icon: Icons.reply_rounded, onPressed: _busy != null ? null : () => setState(() => _open = !_open)),
-          PillButton(
-            label: tr('Übersetzen'),
-            icon: Icons.translate_rounded,
-            small: true,
-            busy: _busy == 'tr',
-            onPressed: _busy != null ? null : () => _translation != null ? setState(() => _translation = null) : _run('tr'),
-          ),
-          if (_readable.isNotEmpty)
-            PillButton(
-              label: tr('Anhang zusammenfassen'),
-              icon: Icons.attach_file_rounded,
-              small: true,
-              busy: _busy == 'att',
-              onPressed: _busy != null
-                  ? null
-                  : () => _attSum != null
-                      ? setState(() => _attSum = null)
-                      : _readable.length == 1
-                          ? _runExtra('att', att: _readable.first)
-                          : setState(() => _attPick = !_attPick),
-            ),
-          PillButton(
-            label: tr('Rechnung erkennen'),
-            icon: Icons.receipt_long_outlined,
-            small: true,
-            busy: _busy == 'inv',
-            onPressed: _busy != null ? null : () => _inv != null ? setState(() => _inv = null) : _runExtra('inv'),
-          ),
-          PillButton(
-            label: tr('Termin übernehmen'),
-            icon: Icons.event_outlined,
-            small: true,
-            busy: _busy == 'ev',
-            onPressed: _busy != null ? null : () => _ev != null ? setState(() => _ev = null) : _runExtra('ev'),
-          ),
-        ]),
-        if (_attPick) ...[
-          const SizedBox(height: 8),
-          Text(tr('Welchen Anhang?'), style: TextStyle(fontSize: 12, color: k.sub)),
-          const SizedBox(height: 4),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final a in _readable) PillButton(label: a.fileName, small: true, icon: Icons.attach_file, onPressed: () => _runExtra('att', att: a)),
-          ]),
-        ],
-        if (_summary.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          SelectableText(_summary, style: TextStyle(height: 1.5, color: k.text)),
-        ],
-        if (_thread != null) ...[
-          const SizedBox(height: 8),
-          Text(tr('Verlauf aus {n} Mails', {'n': _thread!.count}).toUpperCase(),
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: k.sub)),
-          const SizedBox(height: 4),
-          SelectableText(_thread!.summary, style: TextStyle(height: 1.5, color: k.text)),
-        ],
-        if (_points != null) ...[
-          const SizedBox(height: 8),
-          for (final p in _points!)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _KeyTag(kind: p.kind),
-                const SizedBox(width: 10),
-                Expanded(child: SelectableText(p.text, style: TextStyle(height: 1.45, color: k.text))),
+        ),
+        Padding(
+          padding: k.calm ? const EdgeInsets.fromLTRB(18, 16, 18, 18) : const EdgeInsets.fromLTRB(22, 18, 22, 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              PillButton(label: tr('Zusammenfassen'), small: true, icon: Icons.notes_rounded, kind: PillKind.primary, busy: _busy == 'sum', onPressed: _busy != null ? null : () => _run('sum')),
+              PillButton(
+                label: tr('Das Wichtigste'),
+                icon: Icons.star_outline_rounded,
+                small: true,
+                busy: _busy == 'key',
+                onPressed: _busy != null ? null : () => _points != null ? setState(() => _points = null) : _run('key'),
+              ),
+              if (_inThread)
+                PillButton(
+                  label: tr('Verlauf zusammenfassen'),
+                  icon: Icons.layers_outlined,
+                  small: true,
+                  busy: _busy == 'thread',
+                  onPressed: _busy != null ? null : () => _thread != null ? setState(() => _thread = null) : _run('thread'),
+                ),
+              PillButton(label: tr('Antwort vorschlagen'), small: true, icon: Icons.reply_rounded, onPressed: _busy != null ? null : () => setState(() => _open = !_open)),
+              PillButton(
+                label: tr('Übersetzen'),
+                icon: Icons.translate_rounded,
+                small: true,
+                busy: _busy == 'tr',
+                onPressed: _busy != null ? null : () => _translation != null ? setState(() => _translation = null) : _run('tr'),
+              ),
+              if (_readable.isNotEmpty)
+                PillButton(
+                  label: tr('Anhang zusammenfassen'),
+                  icon: Icons.attach_file_rounded,
+                  small: true,
+                  busy: _busy == 'att',
+                  onPressed: _busy != null
+                      ? null
+                      : () => _attSum != null
+                          ? setState(() => _attSum = null)
+                          : _readable.length == 1
+                              ? _runExtra('att', att: _readable.first)
+                              : setState(() => _attPick = !_attPick),
+                ),
+              PillButton(
+                label: tr('Rechnung erkennen'),
+                icon: Icons.receipt_long_outlined,
+                small: true,
+                busy: _busy == 'inv',
+                onPressed: _busy != null ? null : () => _inv != null ? setState(() => _inv = null) : _runExtra('inv'),
+              ),
+              PillButton(
+                label: tr('Termin übernehmen'),
+                icon: Icons.event_outlined,
+                small: true,
+                busy: _busy == 'ev',
+                onPressed: _busy != null ? null : () => _ev != null ? setState(() => _ev = null) : _runExtra('ev'),
+              ),
+            ]),
+            if (_attPick) ...[
+              const SizedBox(height: 8),
+              Text(tr('Welchen Anhang?'), style: TextStyle(fontSize: 12, color: k.sub)),
+              const SizedBox(height: 4),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final a in _readable) PillButton(label: a.fileName, small: true, icon: Icons.attach_file, onPressed: () => _runExtra('att', att: a)),
               ]),
-            ),
-        ],
-        if (_translation != null) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(10), border: Border.all(color: k.border)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_translation!.subject == null ? tr('Übersetzung') : '${tr('Übersetzung')}: ${_translation!.subject}', style: TextStyle(fontWeight: FontWeight.w600, color: k.text)),
-              const SizedBox(height: 6),
-              SelectableText(_translation!.translation, style: TextStyle(height: 1.5, color: k.text)),
-            ]),
-          ),
-        ],
-        if (_attSum != null) ...[
-          const SizedBox(height: 8),
-          Text('📎 ${_attSum!.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: k.sub)),
-          const SizedBox(height: 4),
-          SelectableText(_attSum!.text, style: TextStyle(height: 1.5, color: k.text)),
-          const SizedBox(height: 4),
-          Text(tr('Nur dieser eine Anhang wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 12, color: k.sub)),
-        ],
-        if (_inv != null) ...[
-          const SizedBox(height: 8),
-          if (!_inv!.found)
-            Text(tr('In dieser Mail ist keine Rechnung zu erkennen.'), style: TextStyle(fontSize: 13, color: k.sub))
-          else
-            _AiCard(children: [
-              Text(_inv!.inv!.payee.isEmpty ? tr('Rechnung') : '${tr('Rechnung')} · ${_inv!.inv!.payee}', style: TextStyle(fontWeight: FontWeight.w700, color: k.text)),
-              const SizedBox(height: 6),
-              if (_inv!.inv!.amount != null) _AiRow(label: tr('Betrag'), value: _money(_inv!.inv!)),
-              if (_inv!.inv!.due != null) _AiRow(label: tr('Fällig am'), value: _day(_inv!.inv!.due!)),
-              if (_inv!.inv!.iban != null) _AiRow(label: 'IBAN', value: _inv!.inv!.iban!.replaceAllMapped(RegExp(r'.{4}'), (m) => '${m[0]} ').trim(), onCopy: () => _copy(_inv!.inv!.iban!)),
-              if (_inv!.inv!.reference != null) _AiRow(label: tr('Verwendungszweck'), value: _inv!.inv!.reference!, onCopy: () => _copy(_inv!.inv!.reference!)),
-              if (_inv!.inv!.invoiceNo != null) _AiRow(label: tr('Rechnungsnummer'), value: _inv!.inv!.invoiceNo!),
-              if (_inv!.inv!.paid) Text('✓ ${tr('Bereits bezahlt bzw. wird abgebucht')}', style: TextStyle(fontSize: 12.5, color: k.sub))
-              else ...[
-                if (_inv!.inv!.note.isNotEmpty) Text(_inv!.inv!.note, style: TextStyle(fontSize: 12.5, color: k.sub)),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: PillButton(
-                    label: tr('Erinnerung im Kalender'),
-                    small: true,
-                    kind: PillKind.gold,
-                    onPressed: () {
-                      final i = _inv!.inv!;
-                      final who = [i.payee, _money(i)].where((v) => v.isNotEmpty).join(' · ');
-                      _openDraft(reminderFromInvoice(
-                        title: tr('Rechnung bezahlen: {v}', {'v': who.isEmpty ? widget.content.summary.subject : who}),
-                        due: i.due,
-                        lines: [
-                          if (i.iban != null) 'IBAN: ${i.iban}',
-                          if (i.reference != null) '${tr('Verwendungszweck')}: ${i.reference}',
-                          if (i.invoiceNo != null) '${tr('Rechnungsnummer')}: ${i.invoiceNo}',
-                          tr('Aus der Mail „{v}“', {'v': widget.content.summary.subject}),
-                        ],
-                      ));
-                    },
+            ],
+            if (_summary.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SelectableText(_summary, style: TextStyle(height: 1.5, color: k.text)),
+            ],
+            if (_thread != null) ...[
+              const SizedBox(height: 8),
+              Text(tr('Verlauf aus {n} Mails', {'n': _thread!.count}).toUpperCase(),
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: k.sub)),
+              const SizedBox(height: 4),
+              SelectableText(_thread!.summary, style: TextStyle(height: 1.5, color: k.text)),
+            ],
+            if (_points != null) ...[
+              const SizedBox(height: 8),
+              for (final p in _points!)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    _KeyTag(kind: p.kind),
+                    const SizedBox(width: 10),
+                    Expanded(child: SelectableText(p.text, style: TextStyle(height: 1.45, color: k.text))),
+                  ]),
+                ),
+            ],
+            if (_translation != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(10), border: Border.all(color: k.border)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_translation!.subject == null ? tr('Übersetzung') : '${tr('Übersetzung')}: ${_translation!.subject}', style: TextStyle(fontWeight: FontWeight.w600, color: k.text)),
+                  const SizedBox(height: 6),
+                  SelectableText(_translation!.translation, style: TextStyle(height: 1.5, color: k.text)),
+                ]),
+              ),
+            ],
+            if (_attSum != null) ...[
+              const SizedBox(height: 8),
+              Text('📎 ${_attSum!.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: k.sub)),
+              const SizedBox(height: 4),
+              SelectableText(_attSum!.text, style: TextStyle(height: 1.5, color: k.text)),
+              const SizedBox(height: 4),
+              Text(tr('Nur dieser eine Anhang wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 12, color: k.sub)),
+            ],
+            if (_inv != null) ...[
+              const SizedBox(height: 8),
+              if (!_inv!.found)
+                Text(tr('In dieser Mail ist keine Rechnung zu erkennen.'), style: TextStyle(fontSize: 13, color: k.sub))
+              else
+                _AiCard(children: [
+                  Text(_inv!.inv!.payee.isEmpty ? tr('Rechnung') : '${tr('Rechnung')} · ${_inv!.inv!.payee}', style: TextStyle(fontWeight: FontWeight.w700, color: k.text)),
+                  const SizedBox(height: 6),
+                  if (_inv!.inv!.amount != null) _AiRow(label: tr('Betrag'), value: _money(_inv!.inv!)),
+                  if (_inv!.inv!.due != null) _AiRow(label: tr('Fällig am'), value: _day(_inv!.inv!.due!)),
+                  if (_inv!.inv!.iban != null) _AiRow(label: 'IBAN', value: _inv!.inv!.iban!.replaceAllMapped(RegExp(r'.{4}'), (m) => '${m[0]} ').trim(), onCopy: () => _copy(_inv!.inv!.iban!)),
+                  if (_inv!.inv!.reference != null) _AiRow(label: tr('Verwendungszweck'), value: _inv!.inv!.reference!, onCopy: () => _copy(_inv!.inv!.reference!)),
+                  if (_inv!.inv!.invoiceNo != null) _AiRow(label: tr('Rechnungsnummer'), value: _inv!.inv!.invoiceNo!),
+                  if (_inv!.inv!.paid) Text('✓ ${tr('Bereits bezahlt bzw. wird abgebucht')}', style: TextStyle(fontSize: 12.5, color: k.sub))
+                  else ...[
+                    if (_inv!.inv!.note.isNotEmpty) Text(_inv!.inv!.note, style: TextStyle(fontSize: 12.5, color: k.sub)),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: PillButton(
+                        label: tr('Erinnerung im Kalender'),
+                        small: true,
+                        kind: PillKind.gold,
+                        onPressed: () {
+                          final i = _inv!.inv!;
+                          final who = [i.payee, _money(i)].where((v) => v.isNotEmpty).join(' · ');
+                          _openDraft(reminderFromInvoice(
+                            title: tr('Rechnung bezahlen: {v}', {'v': who.isEmpty ? widget.content.summary.subject : who}),
+                            due: i.due,
+                            lines: [
+                              if (i.iban != null) 'IBAN: ${i.iban}',
+                              if (i.reference != null) '${tr('Verwendungszweck')}: ${i.reference}',
+                              if (i.invoiceNo != null) '${tr('Rechnungsnummer')}: ${i.invoiceNo}',
+                              tr('Aus der Mail „{v}“', {'v': widget.content.summary.subject}),
+                            ],
+                          ));
+                        },
+                      ),
+                    ),
+                  ],
+                ]),
+            ],
+            if (_ev != null) ...[
+              const SizedBox(height: 8),
+              if (!_ev!.found)
+                Text(tr('In dieser Mail ist kein Termin zu erkennen.'), style: TextStyle(fontSize: 13, color: k.sub))
+              else
+                Builder(builder: (context) {
+                  final a = _ev!.ev!;
+                  final draft = eventFromAi(title: a.title, date: a.date, start: a.start, end: a.end, endDate: a.endDate, location: a.location, description: tr('Aus der Mail „{v}“', {'v': widget.content.summary.subject}));
+                  return _AiCard(children: [
+                    Text('${tr('Termin')} · ${a.title}', style: TextStyle(fontWeight: FontWeight.w700, color: k.text)),
+                    const SizedBox(height: 4),
+                    if (draft != null) Text([whenText(draft), if ((a.location ?? '').isNotEmpty) a.location!].join(' · '), style: TextStyle(fontSize: 13.5, color: k.text)),
+                    const SizedBox(height: 4),
+                    Text(tr('Bitte im Kalender kurz prüfen – PEYK kann sich irren.'), style: TextStyle(fontSize: 12, color: k.sub)),
+                    if (draft != null) ...[
+                      const SizedBox(height: 8),
+                      Align(alignment: Alignment.centerLeft, child: PillButton(label: tr('Im Kalender eintragen'), small: true, kind: PillKind.gold, onPressed: () => _openDraft(draft))),
+                    ],
+                  ]);
+                }),
+            ],
+            if (_open) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _instr,
+                    onSubmitted: (_) => _run('reply'),
+                    decoration: InputDecoration(isDense: true, hintText: tr('Worauf soll die Antwort hinauslaufen? (optional)')),
                   ),
                 ),
-              ],
-            ]),
-        ],
-        if (_ev != null) ...[
-          const SizedBox(height: 8),
-          if (!_ev!.found)
-            Text(tr('In dieser Mail ist kein Termin zu erkennen.'), style: TextStyle(fontSize: 13, color: k.sub))
-          else
-            Builder(builder: (context) {
-              final a = _ev!.ev!;
-              final draft = eventFromAi(title: a.title, date: a.date, start: a.start, end: a.end, endDate: a.endDate, location: a.location, description: tr('Aus der Mail „{v}“', {'v': widget.content.summary.subject}));
-              return _AiCard(children: [
-                Text('${tr('Termin')} · ${a.title}', style: TextStyle(fontWeight: FontWeight.w700, color: k.text)),
-                const SizedBox(height: 4),
-                if (draft != null) Text([whenText(draft), if ((a.location ?? '').isNotEmpty) a.location!].join(' · '), style: TextStyle(fontSize: 13.5, color: k.text)),
-                const SizedBox(height: 4),
-                Text(tr('Bitte im Kalender kurz prüfen – PEYK kann sich irren.'), style: TextStyle(fontSize: 12, color: k.sub)),
-                if (draft != null) ...[
-                  const SizedBox(height: 8),
-                  Align(alignment: Alignment.centerLeft, child: PillButton(label: tr('Im Kalender eintragen'), small: true, kind: PillKind.gold, onPressed: () => _openDraft(draft))),
-                ],
-              ]);
-            }),
-        ],
-        if (_open) ...[
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _instr,
-                onSubmitted: (_) => _run('reply'),
-                decoration: InputDecoration(isDense: true, hintText: tr('Worauf soll die Antwort hinauslaufen? (optional)')),
+                const SizedBox(width: 8),
+                PillButton(
+                  label: tr('Antwort vorschlagen'),
+                  small: true,
+                  kind: PillKind.primary,
+                  busy: _busy == 'reply',
+                  onPressed: _busy != null ? null : () => _run('reply'),
+                ),
+              ]),
+            ],
+            if (_draft.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(10), border: Border.all(color: k.border)),
+                child: SelectableText(_draft, style: TextStyle(height: 1.45, color: k.text)),
               ),
-            ),
-            const SizedBox(width: 8),
-            PillButton(
-              label: tr('Antwort vorschlagen'),
-              small: true,
-              kind: PillKind.primary,
-              busy: _busy == 'reply',
-              onPressed: _busy != null ? null : () => _run('reply'),
-            ),
-          ]),
-        ],
-        if (_draft.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(10), border: Border.all(color: k.border)),
-            child: SelectableText(_draft, style: TextStyle(height: 1.45, color: k.text)),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: PillButton(label: tr('Als Antwort verwenden'), small: true, kind: PillKind.gold, onPressed: () => widget.onUse(_draft)),
-          ),
-        ],
-        if (_busy != null) ...[
-          const SizedBox(height: 6),
-          Text(tr('PEYK denkt nach …'), style: TextStyle(fontSize: 12, color: k.sub)),
-        ],
-        if (_error.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          _Banner(text: _error, error: true),
-        ],
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: PillButton(label: tr('Als Antwort verwenden'), small: true, kind: PillKind.gold, onPressed: () => widget.onUse(_draft)),
+              ),
+            ],
+            if (_busy != null) ...[
+              const SizedBox(height: 6),
+              Text(tr('PEYK denkt nach …'), style: TextStyle(fontSize: 12, color: k.sub)),
+            ],
+            if (_error.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              _Banner(text: _error, error: true),
+            ],
+                ]),
+        ),
       ]),
     );
   }
@@ -2557,7 +2569,7 @@ class TrustPanel extends StatelessWidget {
               ]),
             ),
         ]),
-        const SizedBox(height: 10),
+        SizedBox(height: hints.isEmpty ? 10 : 18),
       ],
       for (final (_, text, _) in hints) hint(text),
       head2(tr('Warum bekomme ich diese E-Mail?'), first: pills.isEmpty && hints.isEmpty),
@@ -2609,10 +2621,6 @@ class TrustPanel extends StatelessWidget {
       TrustVerdict.danger => tr('Gefahr'),
       TrustVerdict.unknown => tr('Nicht geprüft'),
     };
-    final kicker = Row(mainAxisSize: MainAxisSize.min, children: [
-      Text((c.safetyAi ? tr('Safety Check mit Peyk') : 'Safety Check').toUpperCase(),
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8, color: k.accent)),
-    ]);
     return LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= 860;
       final top = Container(
@@ -2623,7 +2631,6 @@ class TrustPanel extends StatelessWidget {
           border: Border(bottom: BorderSide(color: Color.alphaBlend(vc.withValues(alpha: .18), k.border))),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (!wide) Padding(padding: const EdgeInsets.only(bottom: 10), child: kicker),
           Row(children: [
             if (!k.calm) ...[
               Container(
@@ -2633,18 +2640,40 @@ class TrustPanel extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [BoxShadow(color: vc.withValues(alpha: .5), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
                 ),
-                child: Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: 22),
+                child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+                  Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: 22),
+                  // Hat PEYK mitgeprüft: kleiner Stern unten rechts (wie Webmailer .sc-peyk)
+                  if (c.safetyAi)
+                    Positioned(
+                      right: -6, bottom: -6,
+                      child: Tooltip(
+                        message: tr('Safety Check mit Peyk'),
+                        child: Container(
+                          width: 21, height: 21,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(k.accent, Colors.white, .2)!, k.accent]),
+                            border: Border.all(color: k.pane, width: 2),
+                          ),
+                          child: Center(child: CustomPaint(size: const Size(10, 10), painter: _StarPainter(Colors.white))),
+                        ),
+                      ),
+                    ),
+                ]),
               ),
               const SizedBox(width: 16),
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(verdictLabel, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color.lerp(vc, k.text, .2))),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(child: Text(verdictLabel, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color.lerp(vc, k.text, .2)))),
+                  // Ruhig hat keine Kachel – dort steht der PEYK-Stern neben der Überschrift
+                  if (k.calm && c.safetyAi) ...[const SizedBox(width: 8), Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent)))],
+                ]),
                 const SizedBox(height: 2),
                 Text(lead, style: TextStyle(fontSize: 14, height: 1.35, color: Color.lerp(vc, k.sub, .65))),
               ]),
             ),
-            if (wide) Padding(padding: const EdgeInsets.only(left: 12), child: kicker),
             if (onClose != null)
               IconButton(
                 onPressed: onClose,
