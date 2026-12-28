@@ -772,6 +772,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           if (_folderHint != null && !(c.isPro && c.inSenderGuard(summary.ref)))
             Padding(padding: const EdgeInsets.only(top: 14), child: _Banner(
               icon: Icons.folder_outlined,
+              color: const Color(0xFF1D9E75),
               text: tr('Weitere Mails von {name} liegen im Ordner {folder}.',
                   {'name': summary.from.label, 'folder': c.folderTrail(summary.ref.accountId, _folderHint!)}),
               actions: [
@@ -806,6 +807,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           if (quarantined)
             Padding(padding: const EdgeInsets.only(top: 14), child: _Banner(
               icon: Icons.gpp_maybe_outlined,
+              error: true,
               text: tr('In Quarantäne: Links und Bilder sind gesperrt.'),
               actions: [
                 PillButton(
@@ -822,6 +824,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           if (c.isPro && c.isBlocked(summary.from.email))
             _Banner(
               icon: Icons.block_rounded,
+              error: true,
               text: tr('Absender blockiert – neue Mails von {sender} landen im Spam-Ordner.', {'sender': summary.from.label}),
               actions: [
                 PillButton(label: tr('Blockierung aufheben'), small: true, onPressed: () => SenderMenu.block(context, summary.from, false)),
@@ -1680,15 +1683,22 @@ class _AiBoxState extends State<_AiBox> {
 
 /// Hinweisleiste wie `.alert.info.wm-banner` (goldhell) bzw. `.alert.err`
 class _Banner extends StatelessWidget {
-  const _Banner({required this.text, this.icon, this.actions = const [], this.error = false});
+  const _Banner({required this.text, this.icon, this.actions = const [], this.error = false, this.color});
 
   final String text;
   final IconData? icon;
   final List<Widget> actions;
   final bool error;
 
+  /// Kachelfarbe der Hinweis-Karte (ohne Angabe: Akzent, bei Fehler Rot)
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
+    // mit Symbol = Hinweis-Karte wie Safety Check/PEYK (Kachel 46 px, Web NoteCard); ohne Symbol = schlichte Leiste (Fehler in PEYK)
+    if (icon != null) {
+      return _NoteCard(icon: icon!, color: color ?? (error ? const Color(0xFFD6334A) : AngaroColors.of(context).accent), text: text, actions: actions);
+    }
     final dark = Theme.of(context).brightness == Brightness.dark;
     final (bg, fg) = error
         ? (dark ? const Color(0xFF3A1A15) : const Color(0xFFFBEAE6), dark ? const Color(0xFFF2B8AC) : const Color(0xFF8A2F1F))
@@ -2999,6 +3009,8 @@ class _ReadReceiptRequest extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppScope.read(context);
     return _Banner(
+      icon: Icons.done_all_rounded,
+      color: const Color(0xFF3D7BE0),
       text: tr('{label} bittet um eine Lesebestätigung.', {'label': summary.from.label}),
       actions: [
         PillButton(label: tr('Nein'), small: true, onPressed: () => c.service.declineReadReceipt(summary.ref)),
@@ -3021,11 +3033,11 @@ class _ReadReceiptRequest extends StatelessWidget {
 
 /// Hinweis-Karte im Leser (Newsletter, externe Bilder) – wie Webmailer .wm-note-card
 class _NoteCard extends StatelessWidget {
-  const _NoteCard({required this.icon, required this.color, required this.title, this.text, this.actions = const []});
+  const _NoteCard({required this.icon, required this.color, this.title, this.text, this.actions = const []});
 
   final IconData icon;
   final Color color;
-  final String title;
+  final String? title;
   final String? text;
   final List<Widget> actions;
 
@@ -3035,26 +3047,26 @@ class _NoteCard extends StatelessWidget {
     final head = Row(children: [
       if (!k.calm) ...[
         Container(
-          width: 36, height: 36,
+          width: 46, height: 46,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(14),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.white, .2)!, color]),
             boxShadow: [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 14, offset: const Offset(0, 6), spreadRadius: -7)],
           ),
-          child: Icon(icon, size: 18, color: Colors.white),
+          child: Icon(icon, size: 21, color: Colors.white),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 16),
       ],
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
-          if (text != null) Text(text!, style: TextStyle(fontSize: 13, color: k.sub)),
+          if (title != null) Text(title!, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
+          if (text != null) Text(text!, style: title == null ? TextStyle(fontSize: 14, height: 1.4, color: k.text) : TextStyle(fontSize: 13, color: k.sub)),
         ]),
       ),
     ]);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(22, 14, 18, 14),
       decoration: BoxDecoration(
         color: k.pane,
         borderRadius: BorderRadius.circular(k.calm ? 10 : 16),
@@ -3104,6 +3116,7 @@ class _MeetingBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Banner(
         icon: Icons.videocam_outlined,
+        color: const Color(0xFF0E9AA7),
         text: tr('Online-Besprechung mit {v}', {'v': link.name}),
         actions: [
           PillButton(
@@ -3264,44 +3277,26 @@ class ParcelCard extends StatelessWidget {
   final Parcel parcel;
 
   @override
-  Widget build(BuildContext context) {
-    final k = AngaroColors.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(14), border: Border.all(color: k.border)),
-      child: Row(children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(color: k.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)),
-          child: Icon(Icons.local_shipping_outlined, size: 21, color: k.accent),
+  Widget build(BuildContext context) => GestureDetector(
+        onLongPress: parcel.number.isEmpty ? null : () {
+          Clipboard.setData(ClipboardData(text: parcel.number));
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(tr('Sendungsnummer kopiert'))));
+        },
+        child: _NoteCard(
+          icon: Icons.local_shipping_outlined,
+          color: const Color(0xFFC9781A),
+          title: parcel.carrier.isEmpty ? tr('Paket') : tr('Paket · {carrier}', {'carrier': parcel.carrier}),
+          text: parcel.number.isEmpty ? null : parcel.number,
+          actions: [
+            PillButton(
+              label: tr('Verfolgen'),
+              small: true,
+              kind: PillKind.primary,
+              onPressed: () => launchUrl(Uri.parse(parcel.url), mode: LaunchMode.externalApplication),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: GestureDetector(
-            onLongPress: parcel.number.isEmpty ? null : () {
-              Clipboard.setData(ClipboardData(text: parcel.number));
-              ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(tr('Sendungsnummer kopiert'))));
-            },
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(parcel.carrier.isEmpty ? tr('Paket') : tr('Paket · {carrier}', {'carrier': parcel.carrier}),
-                  style: TextStyle(color: k.text, fontWeight: FontWeight.w600, fontSize: 14)),
-              if (parcel.number.isNotEmpty) const SizedBox(height: 2),
-              if (parcel.number.isNotEmpty) Text(parcel.number, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.sub, fontSize: 12.5, letterSpacing: .4, fontFeatures: const [FontFeature.tabularFigures()])),
-            ]),
-          ),
-        ),
-        const SizedBox(width: 8),
-        PillButton(
-          label: tr('Verfolgen'),
-          small: true,
-          kind: PillKind.primary,
-          onPressed: () => launchUrl(Uri.parse(parcel.url), mode: LaunchMode.externalApplication),
-        ),
-      ]),
-    );
-  }
+      );
 }
 
 class RemoteBanner extends StatelessWidget {
