@@ -638,7 +638,8 @@ class TrustInfo {
       ('C28', rcptBait, TrustVerdict.warn),
       ('C29', subjectBrand != null && (pressure || hit != null || prize != null || mailboxLure != null), TrustVerdict.warn),
       // Druck im Betreff + alle Links führen zu fremden Seiten (keine Mailingliste)
-      ('C31', rcptBody && hasLinks, TrustVerdict.warn),
+      // nur, wenn die Links woandershin führen oder die Mail nicht echt signiert ist („details from angaro.io“ in einer echten Mail ist harmlos)
+      ('C31', rcptBody && hasLinks && (foreignLinks || !_authOk), TrustVerdict.warn),
       // Erstkontakt + Köder im Text + nur fremde Links (gehackte, echt signierte Firmenkonten)
       ('C32', history?.count == 0 && hit != null && foreignLinks && listId == null, TrustVerdict.warn),
       ('C30', (lure || hit?.where == 'subject') && foreignLinks && listId == null, TrustVerdict.warn),

@@ -2376,5 +2376,22 @@
       "to": "daniel@kunde-beispiel.io"
     },
     "subject": "Report Domain: kunde-beispiel.io Submitter: bahn-beispiel.at Report-ID: <2026.12.27T00.00.00Z+kunde-beispiel.io@bahn-beispiel.at>"
+  },
+  {
+    "name": "Verzeichnis nennt die eigene Website, Links zum Absender → grün (C31 nur mit fremden Links)",
+    "ar": "mx.example; spf=pass smtp.mailfrom=verzeichnis-beispiel.app; dkim=pass header.d=verzeichnis-beispiel.app; dmarc=pass header.from=verzeichnis-beispiel.app",
+    "from": "claims@verzeichnis-beispiel.app",
+    "replyTo": [],
+    "subject": "We made a page for Kunde Mail on Verzeichnis",
+    "html": "<p>We prepared a page for Kunde Mail using details from kunde-beispiel.io.</p><a href=\"https://verzeichnis-beispiel.app/claim/x\">Claim this page</a>",
+    "text": "We prepared a page for Kunde Mail using details from kunde-beispiel.io.",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok",
+    "headers": {
+      "to": "daniel@kunde-beispiel.io"
+    }
   }
 ]
