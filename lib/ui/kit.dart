@@ -97,6 +97,10 @@ class PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = AngaroColors.of(context);
+    // in einer gestapelten PillGroup (Handy): volle Breite, linksbündig
+    final stacked = context.dependOnInheritedWidgetOfExactType<_PillStack>() != null;
+    final expand = this.expand || stacked;
+    final start = this.start || stacked;
     final (bg, fg, border) = switch (kind) {
       PillKind.primary => (a.accent, a.onAccent, Colors.transparent),
       PillKind.gold => (a.accent, a.onAccent, Colors.transparent),
@@ -137,6 +141,35 @@ class PillButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Gruppe von Schaltflächen: breit nebeneinander (Wrap), am Handy (< 520 px) gleich breit
+/// untereinander mit linksbündigem Text – wie Webmailer `.row.acts`/`.btns` in schmalen Ansichten.
+class PillGroup extends StatelessWidget {
+  const PillGroup({super.key, required this.children, this.spacing = 10, this.runSpacing = 10, this.stackBelow = 520});
+
+  final List<Widget> children;
+  final double spacing;
+  final double runSpacing;
+  final double stackBelow;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        if (children.length < 2 || box.maxWidth >= stackBelow) {
+          return Wrap(spacing: spacing, runSpacing: runSpacing, crossAxisAlignment: WrapCrossAlignment.center, children: children);
+        }
+        return _PillStack(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            for (final (i, w) in children.indexed) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 8), child: w),
+          ]),
+        );
+      });
+}
+
+class _PillStack extends InheritedWidget {
+  const _PillStack({required super.child});
+  @override
+  bool updateShouldNotify(_PillStack old) => false;
 }
 
 /// Kleine Plakette („Angaro Free“, „E-Mail bestätigt“, „dieses Gerät“).
