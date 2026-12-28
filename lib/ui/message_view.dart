@@ -1223,6 +1223,8 @@ class _AiBox extends StatefulWidget {
 }
 
 class _AiBoxState extends State<_AiBox> {
+  // zugeklappt wie der Safety Check; bleibt für diese Sitzung so, wie man es zuletzt gewählt hat
+  static bool _expanded = false;
   final _instr = TextEditingController();
   String? _busy;
   String _summary = '';
@@ -1413,13 +1415,9 @@ class _AiBoxState extends State<_AiBox> {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: k.calm ? Clip.none : Clip.antiAlias,
-      // Ruhig: weiß mit schmalem Farbstrich links
+      // Ruhig: weiß mit grauem Rand wie die anderen Karten (kein Farbstrich mehr)
       decoration: k.calm
-          ? BoxDecoration(
-              color: k.pane,
-              // ohne Rundung: Flutter erlaubt verschiedenfarbige Ränder nur ohne borderRadius
-              border: Border(left: BorderSide(color: gold, width: 4), top: BorderSide(color: k.border), right: BorderSide(color: k.border), bottom: BorderSide(color: k.border)),
-            )
+          ? BoxDecoration(color: k.pane, borderRadius: BorderRadius.circular(10), border: Border.all(color: k.border))
           : BoxDecoration(
         color: k.pane,
         borderRadius: BorderRadius.circular(20),
@@ -1427,12 +1425,12 @@ class _AiBoxState extends State<_AiBox> {
       ),
       foregroundDecoration: k.calm ? null : BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .26), k.border))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // Kopf wie beim Safety Check: Stern-Kachel, Titel, Hinweis, Trennlinie
-        Container(
+        // Kopf wie beim Safety Check: Stern-Kachel, Titel, Hinweis, Trennlinie – Antippen klappt auf/zu
+        InkWell(onTap: () => setState(() => _expanded = !_expanded), child: Container(
           padding: k.calm ? const EdgeInsets.fromLTRB(18, 14, 18, 14) : const EdgeInsets.fromLTRB(22, 18, 22, 18),
           decoration: BoxDecoration(
             gradient: k.calm ? null : LinearGradient(colors: [Color.alphaBlend(gold.withValues(alpha: .16), k.pane), Color.alphaBlend(gold.withValues(alpha: .06), k.pane), k.pane], stops: const [0, .6, 1]),
-            border: Border(bottom: BorderSide(color: Color.alphaBlend(gold.withValues(alpha: .18), k.border))),
+            border: _expanded ? Border(bottom: BorderSide(color: Color.alphaBlend(gold.withValues(alpha: .18), k.border))) : null,
           ),
           child: Row(children: [
               if (k.calm)
@@ -1455,9 +1453,10 @@ class _AiBoxState extends State<_AiBox> {
                   Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 14, color: k.sub)),
                 ]),
               ),
+              Icon(_expanded ? Icons.remove_rounded : Icons.add_rounded, size: 20, color: k.sub),
             ]),
-        ),
-        Padding(
+        )),
+        if (_expanded) Padding(
           padding: k.calm ? const EdgeInsets.fromLTRB(18, 16, 18, 18) : const EdgeInsets.fromLTRB(22, 18, 22, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // Handy: alle Schaltflächen gleich breit untereinander, linksbündig (PillGroup, wie Webmailer .wm-ai .acts)
