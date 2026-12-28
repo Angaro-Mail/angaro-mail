@@ -326,7 +326,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
     final pdfs = m.attachments.where((a) => QrScan.isPdf(a.mimeType, a.fileName, a.size)).take(4).toList();
     // Externe Bilder (Bild-Links in der Mail) über angaro.io laden – der Absender erfährt davon nichts
     final remote = QrScan.remoteImages(m.html);
-    if (imgs.isEmpty && pdfs.isEmpty && remote.isEmpty) return;
+    if (imgs.isEmpty && pdfs.isEmpty && remote.isEmpty && !QrScan.mayHaveTable(m.html ?? '')) return;
     Future<List<Uint8List>> load(List<MailAttachment> list) async => [
           for (final a in list)
             if (await (a.bytes != null ? Future.value(a.bytes) : c.service.attachment(widget.messageRef, a.fetchId).catchError((Object _) => null)) case final b?) b,
@@ -337,9 +337,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
         for (final u in remote)
           if (await c.cloud.api.safetyImage(u) case final b?) b,
       ];
-      final r = await QrScan.scan(images: [...await load(imgs), ...remoteBytes], pdfs: pdfBytes);
-      // Gezeichnete QR-Codes in PDFs: erste Seiten rendern
-      final drawn = pdfBytes.isEmpty ? const <String>[] : await PdfRender.qrCodes(pdfBytes);
+      final r = await QrScan.scan(images: [...await load(imgs), ...remoteBytes], pdfs: pdfBytes, html: m.html);
+      // Gezeichnete QR-Codes in PDFs: erste Seiten rendern – nur, wenn noch kein QR-Code als Bild gefunden wurde
+      final drawn = pdfBytes.isEmpty || r.qr.isNotEmpty ? const <String>[] : await PdfRender.qrCodes(pdfBytes);
       final qrAll = [...r.qr, ...drawn.where((t) => !r.qr.contains(t))];
       if (qrAll.isEmpty && r.pdfLinks.isEmpty) return;
       final from = m.summary.from.email;

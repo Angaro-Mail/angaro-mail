@@ -24,6 +24,14 @@ void main() {
   test('QR-Code im Bild wird gelesen', () {
     expect(QrScan.decodeAll([_qrPng('https://bank-login.example.com/verify')]), ['https://bank-login.example.com/verify']);
   });
+  test('QR-Code als HTML-Tabelle (gleicher Fall wie im Webmailer)', () async {
+    final r = await QrScan.scan(html: File('test/fixtures/qr/table.html').readAsStringSync());
+    expect(r.qr, ['https://quish-table.example.net/login']);
+    final rows = List.generate(30, (i) => '<tr>${List.filled(25, '<td>$i</td>').join()}</tr>').join();
+    expect(QrScan.tableImages('<table>$rows</table>'), isEmpty);
+    expect(QrScan.darkColor('rgb(20, 20, 20)'), isTrue);
+    expect(QrScan.darkColor('#fff'), isFalse);
+  });
   test('Bild ohne QR-Code und kaputte Daten', () {
     final blank = img.encodePng(img.fill(img.Image(width: 200, height: 200), color: img.ColorRgb8(255, 255, 255)));
     expect(QrScan.decodeAll([blank, Uint8List.fromList([1, 2, 3])]), isEmpty);

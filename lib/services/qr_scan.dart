@@ -97,11 +97,23 @@ class QrScan {
       (size ?? 0) <= 15000000 && (mime.toLowerCase() == 'application/pdf' || name.toLowerCase().endsWith('.pdf'));
 
   /// QR-Codes in Bildern und PDFs, Links in PDFs – alles in einem Isolate
-  static Future<({List<String> qr, List<String> pdfLinks})> scan({List<Uint8List> images = const [], List<Uint8List> pdfs = const []}) =>
-      images.isEmpty && pdfs.isEmpty ? Future.value((qr: const <String>[], pdfLinks: const <String>[])) : compute(_scanAll, (images.take(8).toList(), pdfs.take(4).toList()));
+  /// [html]: HTML der Mail – QR-Codes, die als Tabelle gezeichnet sind ([tableImages])
+  static Future<({List<String> qr, List<String> pdfLinks})> scan({List<Uint8List> images = const [], List<Uint8List> pdfs = const [], String? html}) {
+    final table = html != null && mayHaveTable(html) ? html : null;
+    return images.isEmpty && pdfs.isEmpty && table == null
+        ? Future.value((qr: const <String>[], pdfLinks: const <String>[]))
+        : compute(_scanAll, (images.take(8).toList(), pdfs.take(4).toList(), table));
+  }
 
-  static ({List<String> qr, List<String> pdfLinks}) _scanAll((List<Uint8List>, List<Uint8List>) input) {
+  static ({List<String> qr, List<String> pdfLinks}) _scanAll((List<Uint8List>, List<Uint8List>, String?) input) {
     final qr = decodeAll(input.$1);
+    if (input.$3 != null) {
+      for (final g in tableImages(input.$3!)) {
+        for (final t in decodeGray(g)) {
+          if (!qr.contains(t)) qr.add(t);
+        }
+      }
+    }
     final links = <String>[];
     for (final p in input.$2) {
       final r = scanPdf(p);
@@ -115,6 +127,87 @@ class QrScan {
       }
     }
     return (qr: qr, pdfLinks: links);
+  }
+
+  // ---------------------------------------------------------------- QR als HTML-Tabelle
+  // Gleich wie web/lib/qr-table.ts (gemeinsamer Fall web/test/fixtures/qr/table.html)
+
+  /// Schnelltest: ohne viele Zeilen und Zellen gar nicht erst suchen
+  static bool mayHaveTable(String html) =>
+      html.length <= 3000000 && RegExp(r'<tr\b', caseSensitive: false).allMatches(html).length >= 21 && RegExp(r'<td\b', caseSensitive: false).allMatches(html).length >= 120;
+
+  /// true = dunkel, false = hell, null = keine Farbe erkannt
+  static bool? darkColor(String v) {
+    final s = v.trim().toLowerCase();
+    const named = {'black': true, 'white': false, 'transparent': false, 'none': false};
+    if (named.containsKey(s)) return named[s];
+    bool lum(int r, int g, int b) => 0.299 * r + 0.587 * g + 0.114 * b < 128;
+    var m = RegExp(r'^#([0-9a-f]{3})$').firstMatch(s);
+    if (m != null) {
+      final c = m.group(1)!.split('').map((x) => int.parse('$x$x', radix: 16)).toList();
+      return lum(c[0], c[1], c[2]);
+    }
+    m = RegExp(r'^#([0-9a-f]{6})(?:[0-9a-f]{2})?$').firstMatch(s);
+    if (m != null) {
+      final h = m.group(1)!;
+      return lum(int.parse(h.substring(0, 2), radix: 16), int.parse(h.substring(2, 4), radix: 16), int.parse(h.substring(4, 6), radix: 16));
+    }
+    m = RegExp(r'^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)').firstMatch(s);
+    if (m != null) return lum(int.parse(m.group(1)!), int.parse(m.group(2)!), int.parse(m.group(3)!));
+    return null;
+  }
+
+  static bool _cellDark(String attrs) {
+    final bg = RegExp(r'''\bbgcolor\s*=\s*["']?([^"'\s>]+)''', caseSensitive: false).firstMatch(attrs)?.group(1);
+    final style = RegExp(r'''\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')''', caseSensitive: false).firstMatch(attrs);
+    final css = style == null ? '' : (style.group(1) ?? style.group(2) ?? '');
+    final fromCss = RegExp(r'background(?:-color)?\s*:\s*([^;]+)', caseSensitive: false).firstMatch(css)?.group(1)?.trim().split(RegExp(r'\s+')).first;
+    for (final c in [fromCss, bg]) {
+      if (c == null) continue;
+      final d = darkColor(c);
+      if (d != null) return d;
+    }
+    return false;
+  }
+
+  /// Innerste Tabellen mit mindestens 21×21 Zellen als Bild (4 px je Modul, Ruhezone 4 Module), höchstens [max]
+  static List<GrayImage> tableImages(String html, {int max = 3}) {
+    final out = <GrayImage>[];
+    if (!mayHaveTable(html)) return out;
+    for (final t in RegExp(r'<table\b[^>]*>((?:(?!<table\b)[\s\S])*?)</table>', caseSensitive: false).allMatches(html)) {
+      final rows = <List<bool>>[];
+      for (final tr in t.group(1)!.split(RegExp(r'<tr\b[^>]*>', caseSensitive: false)).skip(1)) {
+        final row = <bool>[];
+        for (final c in RegExp(r'<t[dh]\b([^>]*)>', caseSensitive: false).allMatches(tr)) {
+          final span = (int.tryParse(RegExp(r'''\bcolspan\s*=\s*["']?(\d+)''', caseSensitive: false).firstMatch(c.group(1)!)?.group(1) ?? '1') ?? 1).clamp(1, 200);
+          final d = _cellDark(c.group(1)!);
+          for (var i = 0; i < span; i++) {
+            row.add(d);
+          }
+        }
+        if (row.isNotEmpty) rows.add(row);
+      }
+      final cols = rows.fold<int>(0, (a, r) => math.max(a, r.length));
+      if (rows.length < 21 || cols < 21 || rows.length > 200 || cols > 200) continue;
+      final dark = rows.fold<int>(0, (n, r) => n + r.where((d) => d).length);
+      final share = dark / (rows.length * cols);
+      if (share < 0.2 || share > 0.8) continue;
+      const k = 4, pad = 4 * k;
+      final width = cols * k + pad * 2, height = rows.length * k + pad * 2;
+      final data = Uint8List(width * height)..fillRange(0, width * height, 255);
+      for (var y = 0; y < rows.length; y++) {
+        for (var x = 0; x < rows[y].length; x++) {
+          if (!rows[y][x]) continue;
+          for (var yy = 0; yy < k; yy++) {
+            final o = (pad + y * k + yy) * width + pad + x * k;
+            data.fillRange(o, o + k, 0);
+          }
+        }
+      }
+      out.add(GrayImage(width, height, data));
+      if (out.length >= max) break;
+    }
+    return out;
   }
 
   /// Inhalte aller QR-Codes in Bilddateien (PNG, JPG …)
