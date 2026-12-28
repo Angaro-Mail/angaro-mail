@@ -292,7 +292,6 @@ class _VaultMailViewState extends State<VaultMail> {
 
   @override
   Widget build(BuildContext context) {
-    final k = AngaroColors.of(context);
     final d = widget.item;
     final from = (d['from'] as Map?)?.cast<String, Object?>() ?? const {};
     return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(automaticallyImplyLeading: widget.onDone == null, actions: [
@@ -321,9 +320,7 @@ class _VaultMailViewState extends State<VaultMail> {
           );
           final narrow = MediaQuery.sizeOf(context).width < 600;
           return ListView(padding: EdgeInsets.fromLTRB(narrow ? 14 : 28, 8, narrow ? 14 : 28, 32), children: [
-            SelectableText(summary.subject, style: serif(narrow ? 24 : 28, color: k.text)),
-            const SizedBox(height: 14),
-            MailHeader(summary: summary, narrow: narrow, accountEmail: d['acc'] as String?),
+            MailHeader(summary: summary, narrow: narrow, accountEmail: d['acc'] as String?, subject: summary.subject),
             const SizedBox(height: 18),
             if (snap.hasError) Text('${snap.error}', style: const TextStyle(color: Color(0xFFB4412B)))
             else if (r == null) const Center(child: CircularProgressIndicator())

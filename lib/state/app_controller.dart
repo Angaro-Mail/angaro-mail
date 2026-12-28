@@ -2402,12 +2402,16 @@ class AppController extends ChangeNotifier {
   String? _guardSig;
   void _scheduleGuardSync() {
     _guardTimer?.cancel();
-    _guardTimer = Timer(const Duration(seconds: 2), () => unawaited(syncGuard()));
+    _guardTimer = Timer(const Duration(seconds: 2), () {
+      // Profilwechsel/Abmelden: Datenbank ist dann schon zu („Bad state: database has already been closed“)
+      if (_disposed || store.isClosed) return;
+      unawaited(syncGuard());
+    });
   }
 
   /// Push-Dienst: Konten (bei „an“ alle Postfächer) + Hashes der zugelassenen Adressen
   Future<void> syncGuard() async {
-    if (!cloud.isSignedIn) return;
+    if (_disposed || store.isClosed || !cloud.isSignedIn) return;
     final g = guardPrefs;
     final active = g.on && g.seeded && isPro;
     final ids = active
@@ -2568,6 +2572,8 @@ class AppController extends ChangeNotifier {
     _weeklyTimer?.cancel();
     _safetyTimer?.cancel();
     _hitsTimer?.cancel();
+    _guardTimer?.cancel();
+    _eventTimer?.cancel();
     _commitTimer?.cancel();
     _reloadTimer?.cancel();
     listScrolling.removeListener(_afterScroll); // sonst lädt ein alter Controller (Profilwechsel) nach dem Scrollen neu

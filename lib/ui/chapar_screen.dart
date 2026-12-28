@@ -534,9 +534,7 @@ class _ChaparMailScreenState extends State<ChaparMailScreen> {
       body: FutureBuilder<MessageContent>(
         future: _content,
         builder: (context, snap) => ListView(padding: EdgeInsets.fromLTRB(narrow ? 14 : 28, 8, narrow ? 14 : 28, 32), children: [
-          SelectableText(subjectOf(summary.subject), style: serif(narrow ? 24 : 28, color: k.text)),
-          const SizedBox(height: 14),
-          MailHeader(summary: summary, narrow: narrow),
+          MailHeader(summary: summary, narrow: narrow, subject: subjectOf(summary.subject)),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(10),

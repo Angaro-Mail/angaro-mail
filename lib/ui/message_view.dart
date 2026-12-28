@@ -702,7 +702,6 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
         final trustShown = c.isPro && trust != null && (_trustOpen ?? (trust.verdict == TrustVerdict.warn || trust.verdict == TrustVerdict.danger));
         final subject = summary.subject.trim().isEmpty ? tr('(kein Betreff)') : summary.subject;
         final list = ListView(padding: EdgeInsets.fromLTRB(narrow ? 16 : 28, narrow ? 18 : 24, narrow ? 16 : 28, narrow ? 150 + MediaQuery.paddingOf(context).bottom : 40), children: [
-          SelectableText(subject, style: serif(narrow ? 22 : 28, color: k.text).copyWith(height: 1.2)),
           if (content != null && c.store.folderByRole(summary.accountId, FolderRole.drafts)?.path == summary.folderPath)
             Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -713,9 +712,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                 PillButton(label: tr('Weiter bearbeiten'), small: true, kind: PillKind.gold, onPressed: () => ComposerScreen.open(context, draft: content)),
               ]),
             ),
-          const SizedBox(height: 16),
           MailHeader(
             summary: summary,
+            subject: subject,
             accountEmail: account?.email,
             narrow: narrow,
             trust: trust,
@@ -1096,7 +1095,10 @@ class _ReplyBar extends StatelessWidget {
 
 /// Kopf wie `.wm-head`: Bild | Name (+ Zu Kontakten), Adresse | Datum rechts; darunter An/Cc.
 class MailHeader extends StatelessWidget {
-  const MailHeader({required this.summary, required this.narrow, this.accountEmail, this.trust, this.onTrust});
+  const MailHeader({required this.summary, required this.narrow, this.accountEmail, this.trust, this.onTrust, this.subject});
+
+  /// Betreff oben in der Karte (wie Webmailer .wm-head .hd-subj)
+  final String? subject;
 
   final MessageSummary summary;
   final bool narrow;
@@ -1137,13 +1139,31 @@ class MailHeader extends StatelessWidget {
             ),
           ]),
         );
+    final hp = narrow ? 16.0 : 22.0;
     return Container(
-      padding: EdgeInsets.all(narrow ? 14 : 16).copyWith(left: narrow ? 14 : 18, right: narrow ? 14 : 18),
-      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(18), border: Border.all(color: k.border)),
+      constraints: const BoxConstraints(maxWidth: 1180),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: k.pane,
+        borderRadius: BorderRadius.circular(k.calm ? 10 : 20),
+        border: Border.all(color: Color.alphaBlend(k.accent.withValues(alpha: .16), k.border)),
+        boxShadow: k.calm ? null : [BoxShadow(color: const Color(0xFF5A1478).withValues(alpha: .18), blurRadius: 40, offset: const Offset(0, 14), spreadRadius: -26)],
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (subject != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(hp, narrow ? 14 : 18, hp, narrow ? 10 : 14),
+            child: SelectableText(subject!, style: serif(narrow ? 20 : 24, color: k.text).copyWith(height: 1.22)),
+          ),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: hp, vertical: narrow ? 12 : 14),
+          decoration: BoxDecoration(
+            gradient: k.calm ? null : LinearGradient(colors: [Color.alphaBlend(k.accent.withValues(alpha: .06), k.pane), k.pane], stops: const [0, .6]),
+            border: subject == null ? null : Border(top: BorderSide(color: Color.alphaBlend(k.accent.withValues(alpha: .12), k.border))),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           // Safety Check gelb/rot: kein Firmenlogo – gefälschte Mails tragen oft das echte Logo
-          SenderAvatar(summary.from, radius: narrow ? 21 : 23, noLogo: AppScope.read(context).listVerdict(summary) != null),
+          SenderAvatar(summary.from, radius: narrow ? 20 : 24, noLogo: AppScope.read(context).listVerdict(summary) != null),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1156,7 +1176,7 @@ class MailHeader extends StatelessWidget {
               ]),
               if (hasName) ...[
                 const SizedBox(height: 2),
-                SelectableText(summary.from.email, maxLines: 1, style: TextStyle(fontSize: 13.5, color: k.sub)),
+                SelectableText(summary.from.email, maxLines: 1, style: TextStyle(fontSize: 12.5, color: k.sub, fontFamily: 'monospace', fontFamilyFallback: const ['Menlo', 'Consolas', 'Courier'])),
               ],
               if (narrow) ...[
                 const SizedBox(height: 2),
@@ -1176,11 +1196,14 @@ class MailHeader extends StatelessWidget {
             ),
           ],
         ]),
-        const SizedBox(height: 12),
-        Divider(height: 1, color: k.border),
-        const SizedBox(height: 6),
-        rcpt(tr('An'), summary.to),
-        if (summary.cc.isNotEmpty) rcpt(tr('Cc'), summary.cc),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(hp, 4, hp, narrow ? 12 : 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            rcpt(tr('An'), summary.to),
+            if (summary.cc.isNotEmpty) rcpt(tr('Cc'), summary.cc),
+          ]),
+        ),
       ]),
     );
   }
@@ -1396,23 +1419,40 @@ class _AiBoxState extends State<_AiBox> {
               border: Border(left: BorderSide(color: gold, width: 4), top: BorderSide(color: k.border), right: BorderSide(color: k.border), bottom: BorderSide(color: k.border)),
             )
           : BoxDecoration(
-        color: Color.alphaBlend(gold.withValues(alpha: .05), k.pane),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .30), k.border)),
+        gradient: LinearGradient(colors: [Color.alphaBlend(gold.withValues(alpha: .09), k.pane), Color.alphaBlend(gold.withValues(alpha: .03), k.pane), k.pane], stops: const [0, .55, 1]),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .26), k.border)),
       ),
+      constraints: const BoxConstraints(maxWidth: 1180),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // Überschrift oben, Schaltflächen darunter (wie beim Safety Check)
+        // Stern-Kachel, Name und Hinweis (wie Webmailer .wm-ai)
         Row(children: [
-          CustomPaint(size: const Size(20, 20), painter: _StarPainter(gold)),
-          const SizedBox(width: 6),
-          // Name in der Schrift Georama (wie auf der Website)
-          Text('PEYK', style: TextStyle(color: gold, fontSize: 18, fontFamily: 'Georama', fontWeight: FontWeight.w600, letterSpacing: 1)),
+          if (k.calm)
+            CustomPaint(size: const Size(18, 18), painter: _StarPainter(gold))
+          else
+            Container(
+              width: 40, height: 40,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(gold, Colors.white, .2)!, Color.lerp(gold, const Color(0xFF4A1A9E), .25)!]),
+                borderRadius: BorderRadius.circular(13),
+                boxShadow: [BoxShadow(color: gold.withValues(alpha: .45), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
+              ),
+              child: Center(child: CustomPaint(size: const Size(18, 18), painter: _StarPainter(Colors.white))),
+            ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('PEYK', style: TextStyle(color: k.calm ? gold : k.text, fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: .4)),
+              Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 12, color: k.sub)),
+            ]),
+          ),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          PillButton(label: tr('Zusammenfassen'), small: true, busy: _busy == 'sum', onPressed: _busy != null ? null : () => _run('sum')),
+          PillButton(label: tr('Zusammenfassen'), small: true, icon: Icons.notes_rounded, kind: PillKind.primary, busy: _busy == 'sum', onPressed: _busy != null ? null : () => _run('sum')),
           PillButton(
             label: tr('Das Wichtigste'),
+            icon: Icons.star_outline_rounded,
             small: true,
             busy: _busy == 'key',
             onPressed: _busy != null ? null : () => _points != null ? setState(() => _points = null) : _run('key'),
@@ -1420,13 +1460,15 @@ class _AiBoxState extends State<_AiBox> {
           if (_inThread)
             PillButton(
               label: tr('Verlauf zusammenfassen'),
+              icon: Icons.layers_outlined,
               small: true,
               busy: _busy == 'thread',
               onPressed: _busy != null ? null : () => _thread != null ? setState(() => _thread = null) : _run('thread'),
             ),
-          PillButton(label: tr('Antwort vorschlagen'), small: true, onPressed: _busy != null ? null : () => setState(() => _open = !_open)),
+          PillButton(label: tr('Antwort vorschlagen'), small: true, icon: Icons.reply_rounded, onPressed: _busy != null ? null : () => setState(() => _open = !_open)),
           PillButton(
             label: tr('Übersetzen'),
+            icon: Icons.translate_rounded,
             small: true,
             busy: _busy == 'tr',
             onPressed: _busy != null ? null : () => _translation != null ? setState(() => _translation = null) : _run('tr'),
@@ -1434,6 +1476,7 @@ class _AiBoxState extends State<_AiBox> {
           if (_readable.isNotEmpty)
             PillButton(
               label: tr('Anhang zusammenfassen'),
+              icon: Icons.attach_file_rounded,
               small: true,
               busy: _busy == 'att',
               onPressed: _busy != null
@@ -1446,12 +1489,14 @@ class _AiBoxState extends State<_AiBox> {
             ),
           PillButton(
             label: tr('Rechnung erkennen'),
+            icon: Icons.receipt_long_outlined,
             small: true,
             busy: _busy == 'inv',
             onPressed: _busy != null ? null : () => _inv != null ? setState(() => _inv = null) : _runExtra('inv'),
           ),
           PillButton(
             label: tr('Termin übernehmen'),
+            icon: Icons.event_outlined,
             small: true,
             busy: _busy == 'ev',
             onPressed: _busy != null ? null : () => _ev != null ? setState(() => _ev = null) : _runExtra('ev'),
@@ -1465,8 +1510,6 @@ class _AiBoxState extends State<_AiBox> {
             for (final a in _readable) PillButton(label: a.fileName, small: true, icon: Icons.attach_file, onPressed: () => _runExtra('att', att: a)),
           ]),
         ],
-        const SizedBox(height: 6),
-        Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 12, color: k.sub)),
         if (_summary.isNotEmpty) ...[
           const SizedBox(height: 8),
           SelectableText(_summary, style: TextStyle(height: 1.5, color: k.text)),
@@ -2283,22 +2326,22 @@ class TrustPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
     final k = AngaroColors.of(context);
-    const good = Color(0xFF1D9E75), bad = Color(0xFFB4412B);
+    const good = Color(0xFF1D9E75);
     final t = trust;
     final known = c.data.contactForEmail(summary.from.email) != null;
     final aiRunning = c.safetyAi && c.aiCheckRunning('${summary.ref.accountId}|${summary.ref.folderPath}|${summary.ref.uid}');
-    final checks = <(bool?, String)>[
-      if (aiRunning) (null, tr('Peyk prüft die Mail …')),
+    final checks = <(bool?, String, String)>[
+      if (aiRunning) (null, tr('Peyk prüft die Mail …'), 'ai_pending'),
       if (t.ai case final a?)
         a.verdict == 'phishing'
-            ? (false, tr('Peyk: wahrscheinlich Phishing – {reason}', {'reason': a.reason}))
+            ? (false, tr('Peyk: wahrscheinlich Phishing – {reason}', {'reason': a.reason}), 'ai_phishing')
             : a.verdict == 'suspicious'
-                ? (false, tr('Peyk: verdächtig – {reason}', {'reason': a.reason}))
+                ? (false, tr('Peyk: verdächtig – {reason}', {'reason': a.reason}), 'ai_suspicious')
                 : t.verdict == TrustVerdict.ok
-                    ? (true, tr('Peyk hat nichts Auffälliges gefunden.'))
-                    : (null, tr('PEYK hat im Text keine weiteren Warnzeichen gefunden.')),
-      if (t.lookalike != null) (false, tr('Absenderadresse ahmt {domain} nach', {'domain': t.lookalike})),
-      if (t.impostor != null) (false, tr('Name wie dein Kontakt „{name}“ – aber eine andere Adresse', {'name': t.impostor})),
+                    ? (true, tr('Peyk hat nichts Auffälliges gefunden.'), 'ai_ok')
+                    : (null, tr('PEYK hat im Text keine weiteren Warnzeichen gefunden.'), 'ai_ok'),
+      if (t.lookalike != null) (false, tr('Absenderadresse ahmt {domain} nach', {'domain': t.lookalike}), 'lookalike_domain'),
+      if (t.impostor != null) (false, tr('Name wie dein Kontakt „{name}“ – aber eine andere Adresse', {'name': t.impostor}), 'impostor'),
       if (t.page != null)
         (false, t.page!.asks == 'card'
             ? (t.page!.brand != null
@@ -2306,10 +2349,10 @@ class TrustPanel extends StatelessWidget {
                 : tr('Achtung! Die Seite {host} hinter dem Link fragt nach Kartendaten.', {'host': t.page!.host}))
             : (t.page!.brand != null
                 ? tr('Achtung! Die Seite {host} fragt nach deinem Passwort und gibt sich als {brand} aus.', {'host': t.page!.host, 'brand': t.page!.brand})
-                : tr('Achtung! Die Seite {host} hinter dem Link fragt nach einem Passwort.', {'host': t.page!.host}))),
-      if (t.htmlForm != null) (false, tr('Der Anhang {file} ist eine Webseite mit Anmeldeformular oder Weiterleitung – nicht öffnen.', {'file': t.htmlForm})),
-      if (t.lockedZip != null) (false, tr('Verschlüsseltes Archiv ({file}), das Passwort steht in der Mail – so umgehen Schadprogramme Virenprüfungen.', {'file': t.lockedZip})),
-      if (t.doubleExt != null) (false, tr('Doppelte Endung: {file} ist in Wahrheit ein Programm.', {'file': t.doubleExt})),
+                : tr('Achtung! Die Seite {host} hinter dem Link fragt nach einem Passwort.', {'host': t.page!.host})), 'page'),
+      if (t.htmlForm != null) (false, tr('Der Anhang {file} ist eine Webseite mit Anmeldeformular oder Weiterleitung – nicht öffnen.', {'file': t.htmlForm}), 'html_form'),
+      if (t.lockedZip != null) (false, tr('Verschlüsseltes Archiv ({file}), das Passwort steht in der Mail – so umgehen Schadprogramme Virenprüfungen.', {'file': t.lockedZip}), 'locked_zip'),
+      if (t.doubleExt != null) (false, tr('Doppelte Endung: {file} ist in Wahrheit ein Programm.', {'file': t.doubleExt}), 'double_extension'),
       if (t.hidden != null)
         (false, t.hidden == 'bidi'
             ? tr('Versteckte Zeichen drehen die Schrift um – ein Dateiname oder Betreff zeigt etwas anderes, als er ist.')
@@ -2317,63 +2360,63 @@ class TrustPanel extends StatelessWidget {
                 ? tr('Unsichtbare Zeichen mitten in Wörtern – ein Trick, um Spamfilter zu umgehen.')
                 : t.hidden == 'il'
                     ? tr('Der Name tarnt Buchstaben (großes I statt kleinem l oder umgekehrt) – er soll wie „{name}“ aussehen, ist es aber nicht.', {'name': TrustInfo.ilFix(summary.from.name) ?? ''})
-                    : tr('Der Name mischt lateinische mit kyrillischen oder griechischen Buchstaben – sieht echt aus, ist es aber nicht.')),
-      if (t.subjectIl != null) (false, tr('Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“', {'text': t.subjectIl})),
+                    : tr('Der Name mischt lateinische mit kyrillischen oder griechischen Buchstaben – sieht echt aus, ist es aber nicht.'), t.hidden == 'il' ? 'hidden_il' : 'hidden'),
+      if (t.subjectIl != null) (false, tr('Der Betreff tarnt Buchstaben (kleines l statt großem I) – eigentlich: „{text}“', {'text': t.subjectIl}), 'hidden_il_subject'),
       if (t.throwaway != null && !(t.throwaway == 'host' && t.dkim == 'pass'))
-        (false, tr('Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.', {'host': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
-      if (t.subjectAccent != null) (false, tr('Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“', {'text': t.subjectAccent})),
-      if (t.mailboxLure != null) (false, tr('Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.', {'word': t.mailboxLure!.replaceFirst('~', '')})),
-      if ((t.rcptBody || t.rcptAddrBody) && !t.rcptBait) (false, tr('Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.')),
-      if (t.rcptBait) (false, tr('Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.')),
-      if (t.prize != null) (false, tr('Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.', {'word': t.prize})),
+        (false, tr('Der Absender wirkt wie eine Wegwerf-Adresse ({host}) – so verschicken Betrüger Massenmails.', {'host': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''}), 'throwaway'),
+      if (t.subjectAccent != null) (false, tr('Der Betreff tarnt ein Warnwort mit einem Akzent-Buchstaben – eigentlich: „{text}“', {'text': t.subjectAccent}), 'hidden_accent_subject'),
+      if (t.mailboxLure != null) (false, tr('Der Betreff droht mit Postfach oder Passwort („{word}“) – solche Hinweise kommen nur vom eigenen Mailanbieter, nie von fremden Absendern.', {'word': t.mailboxLure!.replaceFirst('~', '')}), 'mailbox_lure'),
+      if ((t.rcptBody || t.rcptAddrBody) && !t.rcptBait) (false, tr('Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.'), 'rcpt_body'),
+      if (t.rcptBait) (false, tr('Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.'), 'rcpt_bait'),
+      if (t.prize != null) (false, tr('Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.', {'word': t.prize}), 'prize'),
       if (t.callback != null)
         (false, t.callback!.brand != null
             ? tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung von {brand}. Nicht anrufen.', {'phone': t.callback!.phone, 'brand': t.callback!.brand})
-            : tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung. Nicht anrufen.', {'phone': t.callback!.phone})),
+            : tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung. Nicht anrufen.', {'phone': t.callback!.phone}), 'callback_phone'),
       if (t.domainAge != null && t.domainAge!.days < 90)
-        (false, tr('Die Domain {domain} wurde erst vor {days} Tagen registriert.', {'domain': t.domainAge!.domain, 'days': '${t.domainAge!.days}'})),
-      if (t.brandClaim != null) (false, tr('Die Mail gibt sich als {brand} aus – kommt aber von {domain}.', {'brand': t.brandClaim, 'domain': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
-      if (t.brandClaim == null && t.subjectBrand != null) (false, tr('Die Mail gibt sich als {brand} aus – kommt aber von {domain}.', {'brand': t.subjectBrand!.split(' ').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' '), 'domain': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''})),
-      if (t.brandClaim != null && t.brandLink != null) (false, tr('Der Link führt zu {host} – nicht zu {brand}.', {'host': t.brandLink, 'brand': t.brandClaim})),
-      if (t.spam) (false, tr('Dein Mailanbieter hat diese Mail als Spam eingestuft.')),
-      if (t.fakeReply) (false, tr('Der Betreff tut so, als wäre es eine Antwort („Re:“) – es gibt aber keine frühere Mail dazu.')),
+        (false, tr('Die Domain {domain} wurde erst vor {days} Tagen registriert.', {'domain': t.domainAge!.domain, 'days': '${t.domainAge!.days}'}), 'domain_age'),
+      if (t.brandClaim != null) (false, tr('Die Mail gibt sich als {brand} aus – kommt aber von {domain}.', {'brand': t.brandClaim, 'domain': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''}), 'brand_claim'),
+      if (t.brandClaim == null && t.subjectBrand != null) (false, tr('Die Mail gibt sich als {brand} aus – kommt aber von {domain}.', {'brand': t.subjectBrand!.split(' ').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' '), 'domain': summary.from.email.contains('@') ? summary.from.email.split('@')[1] : ''}), 'brand_claim'),
+      if (t.brandClaim != null && t.brandLink != null) (false, tr('Der Link führt zu {host} – nicht zu {brand}.', {'host': t.brandLink, 'brand': t.brandClaim}), 'brand_link'),
+      if (t.spam) (false, tr('Dein Mailanbieter hat diese Mail als Spam eingestuft.'), 'spam_marked'),
+      if (t.fakeReply) (false, tr('Der Betreff tut so, als wäre es eine Antwort („Re:“) – es gibt aber keine frühere Mail dazu.'), 'fake_reply'),
       if (t.freemailOrg != null)
-        (false, tr('Gesendet von einer Gratis-Adresse ({free}), der Text nennt aber eine Firmenadresse ({org})', {'free': t.freemailOrg!.free, 'org': t.freemailOrg!.org})),
+        (false, tr('Gesendet von einer Gratis-Adresse ({free}), der Text nennt aber eine Firmenadresse ({org})', {'free': t.freemailOrg!.free, 'org': t.freemailOrg!.org}), 'freemail_org'),
       if (t.freemailOrg == null && t.freemail != null)
-        (null, tr('Gratis-Adresse ({domain}): „echt“ heißt nur, dass die Mail aus diesem Postfach kommt – nicht, wer dahinter steckt.', {'domain': t.freemail})),
+        (null, tr('Gratis-Adresse ({domain}): „echt“ heißt nur, dass die Mail aus diesem Postfach kommt – nicht, wer dahinter steckt.', {'domain': t.freemail}), 'freemail'),
       if (t.ibanChanged != null)
         (false, tr('Bankverbindung geändert: {now} statt bisher {before}', {
           'now': TrustInfo.formatIban(t.ibanChanged!.now),
           'before': TrustInfo.formatIban(t.ibanChanged!.before),
-        })),
-      if (t.dmarc == 'pass') (true, tr('Absender bestätigt (DMARC)')) else if (t.dmarc == 'fail') (false, tr('Absender nicht bestätigt – Prüfung fehlgeschlagen (DMARC)')),
-      if (t.spf == 'pass') (true, tr('Von einem erlaubten Server versendet (SPF)')) else if (t.spf == 'fail' || t.spf == 'softfail') (false, tr('Von einem nicht erlaubten Server versendet (SPF)')),
-      if (t.dkim == 'pass') (true, tr('Digital signiert und unverändert (DKIM)')) else if (t.dkim == 'fail') (false, tr('Digitale Signatur ungültig (DKIM)')),
-      if (t.spf == null && t.dkim == null && t.dmarc == null) (null, tr('Dein Mailserver hat keine Absenderprüfung mitgeliefert.')),
-      if (t.selfAuth && (t.dkim != null || t.dmarc != null)) (null, tr('Von Angaro selbst geprüft – dein Mailserver hat kein Ergebnis mitgeliefert.')),
-      (known ? true : null, known ? tr('In deinen Kontakten') : tr('Nicht in deinen Kontakten')),
+        }), 'iban_changed'),
+      if (t.dmarc == 'pass') (true, tr('Absender bestätigt (DMARC)'), 'dmarc_pass') else if (t.dmarc == 'fail') (false, tr('Absender nicht bestätigt – Prüfung fehlgeschlagen (DMARC)'), 'dmarc_fail'),
+      if (t.spf == 'pass') (true, tr('Von einem erlaubten Server versendet (SPF)'), 'spf_pass') else if (t.spf == 'fail' || t.spf == 'softfail') (false, tr('Von einem nicht erlaubten Server versendet (SPF)'), 'spf_fail'),
+      if (t.dkim == 'pass') (true, tr('Digital signiert und unverändert (DKIM)'), 'dkim_pass') else if (t.dkim == 'fail') (false, tr('Digitale Signatur ungültig (DKIM)'), 'dkim_fail'),
+      if (t.spf == null && t.dkim == null && t.dmarc == null) (null, tr('Dein Mailserver hat keine Absenderprüfung mitgeliefert.'), 'auth_none'),
+      if (t.selfAuth && (t.dkim != null || t.dmarc != null)) (null, tr('Von Angaro selbst geprüft – dein Mailserver hat kein Ergebnis mitgeliefert.'), 'self_auth'),
+      (known ? true : null, known ? tr('In deinen Kontakten') : tr('Nicht in deinen Kontakten'), 'contact'),
       if (t.history != null)
         t.history!.count == 0
-            ? (null, tr('Erste Mail von dieser Adresse.'))
+            ? (null, tr('Erste Mail von dieser Adresse.'), 'history')
             : (true, tr('Ihr habt schon {count} Mails ausgetauscht, seit {date}.', {
                 'count': '${t.history!.count}',
                 'date': t.history!.first == null ? '' : monthYear(DateTime.fromMillisecondsSinceEpoch(t.history!.first!)),
-              })),
-      if (t.replyToOther != null) (false, tr('Antworten gehen an eine andere Domain: {domain}', {'domain': t.replyToOther})),
+              }), 'history'),
+      if (t.replyToOther != null) (false, tr('Antworten gehen an eine andere Domain: {domain}', {'domain': t.replyToOther}), 'reply_to_other'),
       if (t.brand != null && (t.dmarc == 'pass' || (t.dkim == 'pass' && t.spf == 'pass'))) ...[
-        (true, tr('Marke bestätigt: {org} (Mail-Logo mit Zertifikat)', {'org': t.brand})),
-        if (t.nameMismatch != null) (false, tr('Das zertifizierte Logo gehört zu {org} – der Absendername nennt {name}', {'org': t.brand, 'name': t.nameMismatch})),
+        (true, tr('Marke bestätigt: {org} (Mail-Logo mit Zertifikat)', {'org': t.brand}), 'brand_verified'),
+        if (t.nameMismatch != null) (false, tr('Das zertifizierte Logo gehört zu {org} – der Absendername nennt {name}', {'org': t.brand, 'name': t.nameMismatch}), 'brand_other_name'),
       ],
-      if (t.lureWord != null) (false, tr('Betreff enthält eine verdächtige Formulierung: „{word}“', {'word': t.lureWord}))
+      if (t.lureWord != null) (false, tr('Betreff enthält eine verdächtige Formulierung: „{word}“', {'word': t.lureWord}), 'lure_word')
       else if (t.lureHit != null)
         (false, t.lureHit!.where == 'subject'
             ? tr('Betreff enthält eine verdächtige Formulierung: „{word}“', {'word': t.lureHit!.word})
-            : tr('Text enthält eine verdächtige Formulierung: „{word}“', {'word': t.lureHit!.word})),
+            : tr('Text enthält eine verdächtige Formulierung: „{word}“', {'word': t.lureHit!.word}), 'lure_word'),
       if (t.reported != null)
-        (false, t.reported == 'many' ? tr('Von mehreren Nutzern gemeldet – wird vom Angaro-Team geprüft') : tr('Von dir gemeldet – wird vom Angaro-Team geprüft')),
+        (false, t.reported == 'many' ? tr('Von mehreren Nutzern gemeldet – wird vom Angaro-Team geprüft') : tr('Von dir gemeldet – wird vom Angaro-Team geprüft'), 'reported'),
       if (t.nameMismatch != null)
-        (false, tr('Name „{name}“ passt nicht zur Absenderadresse ({domain})', {'name': t.nameMismatch, 'domain': summary.from.email.split('@').last})),
-      for (final f in t.riskyFiles) (false, tr('Anhang ist ein Programm oder eine Webseite: {file}', {'file': f})),
+        (false, tr('Name „{name}“ passt nicht zur Absenderadresse ({domain})', {'name': t.nameMismatch, 'domain': summary.from.email.split('@').last}), 'name_mismatch'),
+      for (final f in t.riskyFiles) (false, tr('Anhang ist ein Programm oder eine Webseite: {file}', {'file': f}), 'risky_attachment'),
     ];
     final flag = switch (t.flag) {
       'red' => (false, tr('Vom Angaro-Team als gefährlich eingestuft')),
@@ -2416,79 +2459,218 @@ class TrustPanel extends StatelessWidget {
         : l.text == 'PDF'
             ? '${tr('Link in PDF:')} ${linkOf(l)}'
             : linkOf(l);
-    Widget head(String text) => Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 6),
-          child: Text(text.toUpperCase(), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: k.sub)),
-        );
-    Widget row(bool? ok, String text, {IconData? icon}) => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+    final relaxed = t.verdict == TrustVerdict.ok;
+    // Farbe der Stufe (wie Webmailer .wm-trust-panel.sc)
+    final vc = switch (t.verdict) {
+      TrustVerdict.ok => const Color(0xFF1D9E75),
+      TrustVerdict.warn => const Color(0xFFD18F06),
+      TrustVerdict.danger => const Color(0xFFC62F3A),
+      TrustVerdict.unknown => const Color(0xFF8A8F98),
+    };
+    Color mix(Color a, double f) => Color.alphaBlend(a.withValues(alpha: f), k.pane);
+    final bars = switch (t.verdict) { TrustVerdict.danger => 3, TrustVerdict.warn => 2, TrustVerdict.ok => 1, _ => 0 };
+    final bads = [for (final c in checks) if (c.$1 == false) c];
+    // kurze geprüfte Punkte als Pillen, längere neutrale Hinweise als Zeilen
+    final pills = [for (final c in checks) if (c.$1 == true || (c.$1 == null && (c.$3 == 'contact' || c.$3 == 'history'))) c];
+    final hints = [for (final c in checks) if (c.$1 == null && c.$3 != 'contact' && c.$3 != 'history') c];
+    final linkCards = [for (final l in t.links) if (!(l.why == LinkWhy.mismatch && relaxed)) l];
+    final maybeFile = t.links.any((l) => l.why == LinkWhy.redirect) && !t.links.any((l) => l.why == LinkWhy.file);
+    final warnCount = bads.length + linkCards.length + (maybeFile ? 1 : 0);
+    IconData iconOf(String code) => code.startsWith('link_')
+        ? Icons.link_rounded
+        : code.startsWith('ai_')
+            ? Icons.auto_awesome_rounded
+            : RegExp(r'attachment|double|html_form|locked_zip').hasMatch(code)
+                ? Icons.attach_file_rounded
+                : RegExp(r'freemail|name|impostor|lookalike|throwaway|brand|dmarc|spf|dkim|reply').hasMatch(code)
+                    ? Icons.person_outline_rounded
+                    : Icons.gpp_maybe_outlined;
+    Widget card(String? title, String text, IconData icon) => Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          decoration: BoxDecoration(
+            color: k.calm ? k.pane : mix(vc, .05),
+            borderRadius: BorderRadius.circular(k.calm ? 8 : 14),
+            border: k.calm ? Border(left: BorderSide(color: vc, width: 3)) : Border.all(color: Color.alphaBlend(vc.withValues(alpha: .22), k.border)),
+          ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Icon(icon ?? (ok == true ? Icons.check_rounded : ok == false ? Icons.gpp_maybe_outlined : Icons.remove_rounded),
-                  size: 16, color: ok == true ? good : ok == false ? bad : k.sub),
+            if (!k.calm) ...[
+              Container(
+                width: 28, height: 28,
+                decoration: BoxDecoration(color: mix(vc, .14), borderRadius: BorderRadius.circular(9)),
+                child: Icon(icon, size: 16, color: vc),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (title != null) Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color.lerp(vc, k.text, .45))),
+                Text(text, style: TextStyle(fontSize: 13, height: 1.35, color: k.sub)),
+              ]),
             ),
-            const SizedBox(width: 8),
-            Expanded(child: Text(text, style: TextStyle(fontSize: 14, height: 1.35, color: ok == false ? bad : k.text))),
           ]),
         );
-    final relaxed = t.verdict == TrustVerdict.ok;
-    // Auffällig/Gefahr: getönter Kasten, kräftiger Rand und Hinweis oben – gut sichtbar
-    final alertColor = switch (t.verdict) {
-      TrustVerdict.warn => const Color(0xFFD49B0B),
-      TrustVerdict.danger => const Color(0xFFB4412B),
-      _ => null,
-    };
-    return Container(
-      padding: const EdgeInsets.all(16),
-      // Ruhig: weiß, Status nur als schmaler Farbstrich links (grün / gelb / rot)
-      decoration: k.calm
-          ? BoxDecoration(
-              color: k.pane,
-              // ohne Rundung: Flutter erlaubt verschiedenfarbige Ränder nur ohne borderRadius
-              border: Border(
-                left: BorderSide(color: alertColor ?? (t.verdict == TrustVerdict.ok ? const Color(0xFF1D9E75) : const Color(0xFF8E8E96)), width: 4),
-                top: BorderSide(color: k.border), right: BorderSide(color: k.border), bottom: BorderSide(color: k.border)),
-            )
-          : BoxDecoration(
-        color: alertColor == null ? k.chip : Color.alphaBlend(alertColor.withValues(alpha: .07), k.pane),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: alertColor == null ? k.border : alertColor.withValues(alpha: .6), width: alertColor == null ? 1 : 1.5),
-        boxShadow: alertColor == null ? null : [BoxShadow(color: alertColor.withValues(alpha: .14), spreadRadius: 3)],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          // Überschrift wie PEYK: Schrift Georama, Gold, gleiche Größe, Blockschrift
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(c.safetyAi ? tr('Safety Check mit Peyk').toUpperCase() : 'SAFETY CHECK', style: k.calm
-                  ? TextStyle(color: k.text, fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: .6)
-                  : TextStyle(color: k.accent, fontSize: 18, fontFamily: 'Georama', fontWeight: FontWeight.w600, letterSpacing: 1)),
-            ),
-          ),
-          if (onClose != null)
-            IconButton(
-              onPressed: onClose,
-              tooltip: tr('Ausblenden'),
-              icon: Icon(Icons.remove_rounded, size: 20, color: k.sub),
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 20),
+    Widget head2(String text, {bool first = false}) => Padding(
+          padding: EdgeInsets.only(top: first ? 0 : 16, bottom: 9),
+          child: Text(text.toUpperCase(), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .8, color: k.sub)),
+        );
+    Widget hint(String text) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.help_outline_rounded, size: 14, color: k.sub)),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: TextStyle(fontSize: 13, height: 1.35, color: k.sub))),
+          ]),
+        );
+    final left = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      head2(warnCount == 1 ? tr('1 Warnzeichen') : tr('{n} Warnzeichen', {'n': '$warnCount'}), first: true),
+      for (final (_, text, code) in bads) card(_trustTitle(code, t.hidden), text, iconOf(code)),
+      for (final l in linkCards) card(_trustTitle('link_${l.why.name}', null), link(l), Icons.link_rounded),
+      if (maybeFile)
+        card(tr('Mögliche Datei hinter dem Link'),
+            tr('Mindestens ein Link ist verschleiert und könnte schädliche Dateien laden (z. B. .exe, .zip) – nicht öffnen, wenn du unsicher bist.'), Icons.attach_file_rounded),
+      if (t.ibanChanged != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('Betrüger tauschen gern die Bankverbindung aus. Frag im Zweifel telefonisch nach – nicht per Antwort auf diese Mail.'),
+                style: TextStyle(fontSize: 12.5, color: k.sub)),
+            if (onIbanOk != null) ...[
+              const SizedBox(height: 6),
+              PillButton(label: tr('Neue Bankverbindung ist korrekt'), small: true, onPressed: onIbanOk),
+            ],
+          ]),
+        ),
+    ]);
+    final showNext = (onQuarantine != null && !relaxed && t.verdict != TrustVerdict.unknown) || t.verdict == TrustVerdict.warn || t.verdict == TrustVerdict.danger;
+    final right = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (pills.isNotEmpty) ...[
+        head2(tr('Geprüft'), first: true),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (ok, text, _) in pills)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+              decoration: BoxDecoration(
+                color: ok == true ? mix(good, .12) : mix(k.sub, .12),
+                borderRadius: BorderRadius.circular(k.calm ? 6 : 999),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (ok == true) ...[const Icon(Icons.check_rounded, size: 13, color: Color(0xFF17805A)), const SizedBox(width: 4)],
+                Flexible(child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: ok == true ? const Color(0xFF17805A) : k.sub))),
+              ]),
             ),
         ]),
-        // Bewertung des Angaro-Teams gut sichtbar ganz oben – nicht als eine Zeile unter vielen
-        if (t.flag case final f? when const ['green', 'yellow', 'red'].contains(f))
-          Builder(builder: (context) {
+        const SizedBox(height: 10),
+      ],
+      for (final (_, text, _) in hints) hint(text),
+      head2(tr('Warum bekomme ich diese E-Mail?'), first: pills.isEmpty && hints.isEmpty),
+      for (final w in why) hint(w),
+      if (showNext) head2(tr('Was jetzt?')),
+      if (onQuarantine != null && (t.verdict == TrustVerdict.warn || t.verdict == TrustVerdict.danger))
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onQuarantine,
+            borderRadius: BorderRadius.circular(k.calm ? 8 : 12),
+            child: Ink(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                color: k.calm ? k.accent : null,
+                gradient: k.calm ? null : LinearGradient(colors: [Color.lerp(k.accent, Colors.white, .18)!, k.accent]),
+                borderRadius: BorderRadius.circular(k.calm ? 8 : 12),
+                boxShadow: k.calm ? null : [BoxShadow(color: k.accent.withValues(alpha: .35), blurRadius: 22, offset: const Offset(0, 10), spreadRadius: -12)],
+              ),
+              child: Row(children: [
+                if (!k.calm) ...[const Icon(Icons.gpp_maybe_outlined, size: 18, color: Colors.white), const SizedBox(width: 10)],
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('In Quarantäne verschieben'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                    Text(tr('Die Mail kommt in den Ordner „Quarantäne“ – dort sind Links und Bilder gesperrt.'),
+                        style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 12)),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      if (t.verdict == TrustVerdict.warn || t.verdict == TrustVerdict.danger) _SenderActions(summary: summary),
+      _ReportSafety(summary: summary, trust: t, reasons: [
+        for (final (ok, text, _) in checks) if (ok == false) text,
+        for (final l in t.links) link(l),
+      ]),
+    ]);
+    final lead = switch (t.verdict) {
+      TrustVerdict.danger => tr('Diese Mail ist wahrscheinlich ein Betrugsversuch. Tippe keine Links an und gib keine Daten ein.'),
+      TrustVerdict.warn => tr('Einige Punkte sind ungewöhnlich – sieh sie dir an, bevor du Links antippst oder antwortest.'),
+      _ => checks.any((c) => c.$1 == false)
+          ? tr('Absender ist echt – sieh dir trotzdem die markierten Punkte an, bevor du Links antippst.')
+          : tr('Nichts Auffälliges gefunden. Das ist aber keine Garantie – auch echte Konten können gehackt werden.'),
+    };
+    final verdictLabel = switch (t.verdict) {
+      TrustVerdict.ok => tr('Geprüft'),
+      TrustVerdict.warn => tr('Auffällig'),
+      TrustVerdict.danger => tr('Gefahr'),
+      TrustVerdict.unknown => tr('Nicht geprüft'),
+    };
+    final kicker = Row(mainAxisSize: MainAxisSize.min, children: [
+      Text((c.safetyAi ? tr('Safety Check mit Peyk') : 'Safety Check').toUpperCase(),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8, color: k.accent)),
+      const SizedBox(width: 14),
+      for (var i = 1; i <= 3; i++)
+        Container(
+          width: 22, height: 6, margin: const EdgeInsets.only(left: 4),
+          decoration: BoxDecoration(color: i <= bars ? vc : mix(vc, .18), borderRadius: BorderRadius.circular(9)),
+        ),
+    ]);
+    return LayoutBuilder(builder: (context, box) {
+      final wide = box.maxWidth >= 860;
+      final top = Container(
+        padding: const EdgeInsets.fromLTRB(22, 18, 12, 18),
+        decoration: BoxDecoration(
+          gradient: k.calm ? null : LinearGradient(colors: [mix(vc, .16), mix(vc, .06), k.pane], stops: const [0, .6, 1]),
+          color: k.calm ? k.pane : null,
+          border: Border(bottom: BorderSide(color: Color.alphaBlend(vc.withValues(alpha: .18), k.border))),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (!wide) Padding(padding: const EdgeInsets.only(bottom: 10), child: kicker),
+          Row(children: [
+            if (!k.calm) ...[
+              Container(
+                width: 46, height: 46,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(vc, Colors.white, .2)!, vc]),
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [BoxShadow(color: vc.withValues(alpha: .5), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
+                ),
+                child: Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 16),
+            ],
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(verdictLabel, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color.lerp(vc, k.text, .2))),
+                const SizedBox(height: 2),
+                Text(lead, style: TextStyle(fontSize: 14, height: 1.35, color: Color.lerp(vc, k.sub, .65))),
+              ]),
+            ),
+            if (wide) Padding(padding: const EdgeInsets.only(left: 12), child: kicker),
+            if (onClose != null)
+              IconButton(
+                onPressed: onClose,
+                tooltip: tr('Ausblenden'),
+                icon: Icon(Icons.remove_rounded, size: 20, color: k.sub),
+                visualDensity: VisualDensity.compact,
+              ),
+          ]),
+        ]),
+      );
+      final team = switch (t.flag) {
+        final f? when const ['green', 'yellow', 'red'].contains(f) => Builder(builder: (context) {
             final col = switch (f) { 'green' => const Color(0xFF1D7A58), 'yellow' => const Color(0xFF9A6A00), _ => const Color(0xFFB4412B) };
             return Container(
-              margin: const EdgeInsets.only(bottom: 10),
+              margin: const EdgeInsets.fromLTRB(22, 14, 22, 0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                color: col.withValues(alpha: .12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: col.withValues(alpha: .45)),
-              ),
+              decoration: BoxDecoration(color: col.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: col.withValues(alpha: .45))),
               child: Row(children: [
                 Icon(f == 'green' ? Icons.verified_user_rounded : Icons.gpp_maybe_rounded, size: 20, color: col),
                 const SizedBox(width: 9),
@@ -2496,81 +2678,95 @@ class TrustPanel extends StatelessWidget {
               ]),
             );
           }),
-        if (alertColor != null)
-          Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: alertColor.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
-            child: Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: alertColor, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.gpp_maybe_outlined, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.verdict == TrustVerdict.danger ? tr('Gefahr') : tr('Auffällig'),
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color.lerp(alertColor, Colors.black, .25))),
-                  const SizedBox(height: 2),
-                  Text(
-                    t.verdict == TrustVerdict.danger
-                        ? tr('Diese Mail ist wahrscheinlich ein Betrugsversuch. Tippe keine Links an und gib keine Daten ein.')
-                        : tr('Einige Punkte sind ungewöhnlich – sieh sie dir an, bevor du Links antippst oder antwortest.'),
-                    style: TextStyle(fontSize: 13.5, height: 1.35, color: k.text),
+        _ => null,
+      };
+      final sideBg = k.calm ? k.pane : Color.alphaBlend(k.accent.withValues(alpha: .025), k.pane);
+      final body = warnCount == 0
+          ? Padding(padding: const EdgeInsets.fromLTRB(22, 18, 22, 18), child: right)
+          : wide
+              ? IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Expanded(flex: 5, child: Padding(padding: const EdgeInsets.fromLTRB(22, 18, 22, 18), child: left)),
+                    Expanded(
+                      flex: 4,
+                      child: Container(
+                        decoration: BoxDecoration(color: sideBg, border: Border(left: BorderSide(color: k.border))),
+                        padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+                        child: right,
+                      ),
+                    ),
+                  ]),
+                )
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: left),
+                  Container(
+                    decoration: BoxDecoration(color: sideBg, border: Border(top: BorderSide(color: k.border))),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    child: right,
                   ),
-                ]),
-              ),
-            ]),
-          ),
-        if (relaxed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-                checks.any((c) => c.$1 == false)
-                    ? tr('Absender ist echt – sieh dir trotzdem die markierten Punkte an, bevor du Links antippst.')
-                    : tr('Nichts Auffälliges gefunden. Das ist aber keine Garantie – auch echte Konten können gehackt werden.'),
-                style: TextStyle(fontSize: 12.5, color: k.sub)),
-          ),
-        for (final (ok, text) in checks) row(ok, text),
-        if (t.ibanChanged != null)
-          Padding(
-            padding: const EdgeInsets.only(left: 24, bottom: 8),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Betrüger tauschen gern die Bankverbindung aus. Frag im Zweifel telefonisch nach – nicht per Antwort auf diese Mail.'),
-                  style: TextStyle(fontSize: 12.5, color: k.sub)),
-              if (onIbanOk != null) ...[
-                const SizedBox(height: 6),
-                PillButton(label: tr('Neue Bankverbindung ist korrekt'), small: true, onPressed: onIbanOk),
-              ],
-            ]),
-          ),
-        if (t.links.isNotEmpty) ...[
-          head(tr('Auffällige Links')),
-          for (final l in t.links) row(l.why == LinkWhy.mismatch && relaxed ? null : false, link(l), icon: Icons.link_rounded),
-          if (t.links.any((l) => l.why == LinkWhy.redirect) && !t.links.any((l) => l.why == LinkWhy.file))
-            row(false, tr('Mindestens ein Link ist verschleiert und könnte schädliche Dateien laden (z. B. .exe, .zip) – nicht öffnen, wenn du unsicher bist.')),
-        ],
-        head(tr('Warum bekomme ich diese E-Mail?')),
-        for (final w in why) row(null, w, icon: Icons.help_outline_rounded),
-        if (onQuarantine != null && (t.verdict == TrustVerdict.warn || t.verdict == TrustVerdict.danger))
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              PillButton(label: tr('In Quarantäne verschieben'), icon: Icons.gpp_maybe_outlined, small: true, onPressed: onQuarantine),
-              Text(tr('Die Mail kommt in den Ordner „Quarantäne“ – dort sind Links und Bilder gesperrt.'), style: TextStyle(color: k.sub, fontSize: 12.5)),
-            ]),
-          ),
-        if (t.verdict == TrustVerdict.warn || t.verdict == TrustVerdict.danger) _SenderActions(summary: summary),
-        _ReportSafety(summary: summary, trust: t, reasons: [
-          for (final (ok, text) in checks) if (ok == false) text,
-          for (final l in t.links) link(l),
-        ]),
-      ]),
-    );
+                ]);
+      return Container(
+        constraints: const BoxConstraints(maxWidth: 1180),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: k.pane,
+          borderRadius: BorderRadius.circular(k.calm ? 10 : 20),
+          border: Border.all(color: Color.alphaBlend(vc.withValues(alpha: .35), k.border)),
+          boxShadow: k.calm ? null : [BoxShadow(color: const Color(0xFF5A1478).withValues(alpha: .18), blurRadius: 40, offset: const Offset(0, 14), spreadRadius: -26)],
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [top, if (team != null) team, body]),
+      );
+    });
   }
 }
+
+/// Kurzer Titel einer Warnzeichen-Karte (gleich wie web/lib/trust-titles-i18n.ts)
+String? _trustTitle(String code, String? hidden) => switch (code) {
+      'ai_phishing' => tr('PEYK erkennt Betrug'),
+      'ai_suspicious' => tr('PEYK findet es verdächtig'),
+      'brand_other_name' => tr('Anderer Name als die Marke'),
+      'lookalike_domain' => tr('Nachgeahmte Adresse'),
+      'name_mismatch' => tr('Name passt nicht zur Adresse'),
+      'impostor' => tr('Gibt sich als dein Kontakt aus'),
+      'page' => tr('Seite fragt nach deinen Daten'),
+      'html_form' => tr('Gefährlicher Webseiten-Anhang'),
+      'locked_zip' => tr('Verschlüsseltes Archiv'),
+      'double_extension' => tr('Getarntes Programm'),
+      'hidden' => tr('Versteckte Zeichen'),
+      'hidden_il' => tr('Getarnte Buchstaben'),
+      'hidden_il_subject' => tr('Getarnter Betreff'),
+      'throwaway' => tr('Wegwerf-Adresse'),
+      'hidden_accent_subject' => tr('Getarntes Warnwort'),
+      'mailbox_lure' => tr('Drohung mit Postfach oder Passwort'),
+      'rcpt_body' => tr('Nennt deine Domain'),
+      'rcpt_bait' => tr('Deine Adresse im Betreff'),
+      'prize' => tr('Gewinn-Köder'),
+      'callback_phone' => tr('Rückruf-Masche'),
+      'domain_age' => tr('Sehr neue Domain'),
+      'brand_claim' => tr('Gibt sich als Marke aus'),
+      'brand_link' => tr('Link passt nicht zur Marke'),
+      'spam_marked' => tr('Als Spam markiert'),
+      'fake_reply' => tr('Falsche Antwort'),
+      'freemail_org' => tr('Gratis-Adresse statt Firmenadresse'),
+      'iban_changed' => tr('Bankverbindung geändert'),
+      'risky_attachment' => tr('Riskanter Anhang'),
+      'dmarc_fail' => tr('Absender nicht bestätigt'),
+      'spf_fail' => tr('Nicht erlaubter Server'),
+      'dkim_fail' => tr('Signatur ungültig'),
+      'reply_to_other' => tr('Antwort geht woanders hin'),
+      'lure_word' => tr('Verdächtige Formulierung'),
+      'reported' => tr('Von anderen gemeldet'),
+      'link_mismatch' => tr('Link führt woanders hin'),
+      'link_ip' => tr('Link auf eine IP-Adresse'),
+      'link_punycode' => tr('Getarnte Link-Adresse'),
+      'link_redirect' => tr('Link über eine Umleitung'),
+      'link_file' => tr('Link lädt eine Datei'),
+      'link_lookalike' => tr('Link auf eine nachgeahmte Seite'),
+      'link_blocked' => tr('Bekannte Phishing-Seite'),
+      'link_userinfo' => tr('Trick mit dem @'),
+      'link_qr' => tr('QR-Code führt woanders hin'),
+      _ => null,
+    };
 
 /// Gelb/Rot: Absender blockieren (Pro) und Missbrauch beim Anbieter melden (Entwurf an abuse@… mit der Mail als .eml)
 class _SenderActions extends StatelessWidget {
