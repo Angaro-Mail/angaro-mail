@@ -1432,7 +1432,8 @@ class _AiBoxState extends State<_AiBox> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Kopf wie beim Safety Check: Stern-Kachel, Titel, Hinweis, Trennlinie – Antippen klappt auf/zu
         InkWell(onTap: () => setState(() => _expanded = !_expanded), child: Container(
-          padding: k.calm ? const EdgeInsets.fromLTRB(18, 14, 18, 14) : const EdgeInsets.fromLTRB(22, 18, 22, 18),
+          // Schlanke Zeile (Wichtigkeit 28.12.): PEYK ist ein Werkzeug, keine Warnung – kleiner als Betreff und Safety Check
+          padding: k.calm ? const EdgeInsets.fromLTRB(18, 12, 18, 12) : const EdgeInsets.fromLTRB(16, 10, 18, 10),
           decoration: BoxDecoration(
             gradient: k.calm ? null : LinearGradient(colors: [Color.alphaBlend(gold.withValues(alpha: .16), k.pane), Color.alphaBlend(gold.withValues(alpha: .06), k.pane), k.pane], stops: const [0, .6, 1]),
             border: _expanded ? Border(bottom: BorderSide(color: Color.alphaBlend(gold.withValues(alpha: .18), k.border))) : null,
@@ -1442,28 +1443,27 @@ class _AiBoxState extends State<_AiBox> {
                 CustomPaint(size: const Size(18, 18), painter: _StarPainter(gold))
               else
                 Container(
-                  width: 46, height: 46,
+                  width: 30, height: 30,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(gold, Colors.white, .2)!, Color.lerp(gold, const Color(0xFF4A1A9E), .25)!]),
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [BoxShadow(color: gold.withValues(alpha: .45), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
+                    borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Center(child: CustomPaint(size: const Size(20, 20), painter: _StarPainter(Colors.white))),
+                  child: Center(child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(Colors.white))),
                 ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .38), fontSize: k.calm ? 15 : 17, fontFamily: 'Michroma', fontWeight: FontWeight.w400, letterSpacing: 1)),
-                  const SizedBox(height: 2),
-                  Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 14, color: k.sub)),
-                ]),
-              ),
-              PlusMinus(open: _expanded, color: k.sub),
+              const SizedBox(width: 12),
+              Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .3), fontSize: 13, fontFamily: 'Oxanium', fontWeight: FontWeight.w600, letterSpacing: 1.6)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(tr('Zusammenfassen, antworten …'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: k.sub))),
+              PlusMinus(open: _expanded, color: k.sub, size: 16),
             ]),
         )),
         Fold(open: _expanded, child: Padding(
           padding: k.calm ? const EdgeInsets.fromLTRB(18, 16, 18, 18) : const EdgeInsets.fromLTRB(22, 18, 22, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 13, color: k.sub)),
+            ),
             // Handy: alle Schaltflächen gleich breit untereinander, linksbündig (PillGroup, wie Webmailer .wm-ai .acts)
             PillGroup(children: [
               PillButton(label: tr('Zusammenfassen'), small: true, icon: Icons.notes_rounded, kind: PillKind.primary, busy: _busy == 'sum', onPressed: _busy != null ? null : () => _run('sum')),
@@ -2645,10 +2645,14 @@ class TrustPanel extends StatelessWidget {
       TrustVerdict.danger => tr('Gefahr'),
       TrustVerdict.unknown => tr('Nicht geprüft'),
     };
+    // Nach Wichtigkeit (28.12.): Grün zugeklappt = schlanke Zeile, Gelb/Rot groß mit Satz; „SAFETY CHECK“ nur als kleine Zeile
+    final slim = t.verdict == TrustVerdict.ok && !expanded;
+    final tile = slim ? 30.0 : 38.0;
+    final label = Text('SAFETY CHECK', style: TextStyle(fontFamily: 'Oxanium', fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: 1.6, color: Color.lerp(vc, k.text, .25)));
     return LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= 860;
       final top = Container(
-        padding: const EdgeInsets.fromLTRB(22, 18, 12, 18),
+        padding: slim ? const EdgeInsets.fromLTRB(16, 10, 12, 10) : const EdgeInsets.fromLTRB(18, 14, 12, 14),
         decoration: BoxDecoration(
           gradient: k.calm ? null : LinearGradient(colors: [mix(vc, .16), mix(vc, .06), k.pane], stops: const [0, .6, 1]),
           color: k.calm ? k.pane : null,
@@ -2658,39 +2662,40 @@ class TrustPanel extends StatelessWidget {
           Row(children: [
             if (!k.calm) ...[
               Container(
-                width: 46, height: 46,
+                width: tile, height: tile,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(vc, Colors.white, .2)!, vc]),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [BoxShadow(color: vc.withValues(alpha: .5), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
+                  borderRadius: BorderRadius.circular(slim ? 9 : 12),
+                  boxShadow: slim ? null : [BoxShadow(color: vc.withValues(alpha: .45), blurRadius: 14, offset: const Offset(0, 6), spreadRadius: -6)],
                 ),
                 child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-                  Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: 22),
+                  Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: slim ? 16 : 19),
                   // Hat PEYK mitgeprüft: kleiner Stern unten rechts (wie Webmailer .sc-peyk)
                   if (c.safetyAi)
                     Positioned(
-                      right: -6, bottom: -6,
+                      right: slim ? -5 : -6, bottom: slim ? -5 : -6,
                       child: Tooltip(
                         message: tr('Safety Check mit Peyk'),
                         child: Container(
-                          width: 21, height: 21,
+                          width: slim ? 15 : 18, height: slim ? 15 : 18,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(k.accent, Colors.white, .2)!, k.accent]),
                             border: Border.all(color: k.pane, width: 2),
                           ),
-                          child: Center(child: CustomPaint(size: const Size(10, 10), painter: _StarPainter(Colors.white))),
+                          child: Center(child: CustomPaint(size: Size.square(slim ? 7 : 9), painter: _StarPainter(Colors.white))),
                         ),
                       ),
                     ),
                 ]),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: slim ? 12 : 14),
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
-                  Text('Safety Check', style: TextStyle(fontFamily: 'Michroma', fontSize: k.calm ? 15 : 17, fontWeight: FontWeight.w400, letterSpacing: 1, color: Color.lerp(vc, k.text, .2))),
+                  label,
+                  if (slim) Text(verdictLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: vc)),
                   // Ruhig hat keine Kachel – dort steht der PEYK-Stern neben der Überschrift
                   if (k.calm && c.safetyAi) Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent))),
                   // Bewertung des Angaro-Teams als Pille neben der Überschrift (wie Webmailer .sc-team)
@@ -2708,14 +2713,16 @@ class TrustPanel extends StatelessWidget {
                       );
                     }),
                 ]),
-                const SizedBox(height: 4),
-                Text.rich(TextSpan(children: [
-                  TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
-                  TextSpan(text: ' – $lead'),
-                ]), style: TextStyle(fontSize: 14, height: 1.35, color: Color.lerp(vc, k.sub, .65))),
+                if (!slim) ...[
+                  const SizedBox(height: 3),
+                  Text.rich(TextSpan(children: [
+                    TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
+                    TextSpan(text: ' – $lead'),
+                  ]), style: TextStyle(fontSize: 15, height: 1.35, color: Color.lerp(vc, k.text, .55))),
+                ],
               ]),
             ),
-            if (onToggle != null) Padding(padding: const EdgeInsets.only(left: 8, right: 6), child: PlusMinus(open: expanded, color: k.sub)),
+            if (onToggle != null) Padding(padding: const EdgeInsets.only(left: 8, right: 6), child: PlusMinus(open: expanded, color: k.sub, size: slim ? 16 : 18)),
           ]),
         ]),
       );

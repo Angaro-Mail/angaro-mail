@@ -1885,5 +1885,6 @@ const svTexts = <String, String>{
   "Was jetzt?": "Vad nu?",
   "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Avsluta prenumerationen med ett klick – Angaro sköter resten.",
   "Externe Bilder blockiert": "Externa bilder blockerade",
+  "Zusammenfassen, antworten …": "Sammanfatta, svara …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "För att skydda din integritet – så får avsändaren inte veta när du läser mejlet.",
 };

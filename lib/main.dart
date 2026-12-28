@@ -33,7 +33,7 @@ Future<void> main(List<String> args) async {
   LicenseRegistry.addLicense(() async* {
     for (final (pkg, file) in const [
       ('Roboto', 'Roboto-OFL.txt'), ('Open Sans', 'OpenSans-OFL.txt'), ('Noto Sans', 'NotoSans-OFL.txt'), ('Ubuntu', 'Ubuntu-UFL.txt'),
-      ('Quicksand', 'Quicksand-OFL.txt'), ('Titillium Web', 'TitilliumWeb-OFL.txt'), ('Comfortaa', 'Comfortaa-OFL.txt'), ('Michroma', 'Michroma-OFL.txt'),
+      ('Quicksand', 'Quicksand-OFL.txt'), ('Titillium Web', 'TitilliumWeb-OFL.txt'), ('Comfortaa', 'Comfortaa-OFL.txt'), ('Oxanium', 'Oxanium-OFL.txt'),
     ]) {
       try {
         yield LicenseEntryWithLineBreaks([pkg], await rootBundle.loadString('assets/fonts/licenses/$file'));

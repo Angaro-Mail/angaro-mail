@@ -1885,5 +1885,6 @@ const ukTexts = <String, String>{
   "Was jetzt?": "Що тепер?",
   "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Відпишіться одним кліком – решту зробить Angaro.",
   "Externe Bilder blockiert": "Зовнішні зображення заблоковано",
+  "Zusammenfassen, antworten …": "Підсумувати, відповісти …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Для захисту приватності – відправник не дізнається, коли ви читаєте лист.",
 };

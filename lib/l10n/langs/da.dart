@@ -1885,5 +1885,6 @@ const daTexts = <String, String>{
   "Was jetzt?": "Hvad nu?",
   "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Afmeld med ét klik – Angaro klarer resten.",
   "Externe Bilder blockiert": "Eksterne billeder blokeret",
+  "Zusammenfassen, antworten …": "Opsummer, svar …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "For at beskytte dit privatliv – så får afsenderen ikke at vide, hvornår du læser mailen.",
 };

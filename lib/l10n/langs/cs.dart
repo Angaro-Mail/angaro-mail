@@ -1885,5 +1885,6 @@ const csTexts = <String, String>{
   "Was jetzt?": "Co teď?",
   "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Odhlaste se jedním kliknutím – o zbytek se postará Angaro.",
   "Externe Bilder blockiert": "Externí obrázky zablokovány",
+  "Zusammenfassen, antworten …": "Shrnout, odpovědět …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Na ochranu vašeho soukromí – odesílatel se nedozví, kdy e-mail čtete.",
 };

@@ -1885,5 +1885,6 @@ const nlTexts = <String, String>{
   "Was jetzt?": "Wat nu?",
   "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Met één klik afmelden – Angaro regelt de rest.",
   "Externe Bilder blockiert": "Externe afbeeldingen geblokkeerd",
+  "Zusammenfassen, antworten …": "Samenvatten, antwoorden …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Ter bescherming van je privacy – zo weet de afzender niet wanneer je de mail leest.",
 };

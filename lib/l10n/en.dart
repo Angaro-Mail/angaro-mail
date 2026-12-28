@@ -1885,5 +1885,6 @@ const en = <String, String>{
   "Was jetzt?": "What now?",
   "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Unsubscribe with one click – Angaro takes care of the rest.",
   "Externe Bilder blockiert": "External images blocked",
+  "Zusammenfassen, antworten …": "Summarize, reply …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "To protect your privacy – so the sender doesn’t learn when you read the mail.",
 };

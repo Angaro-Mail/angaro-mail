@@ -1885,5 +1885,6 @@ const esTexts = <String, String>{
   "Was jetzt?": "¿Y ahora?",
   "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Date de baja con un clic: Angaro se encarga del resto.",
   "Externe Bilder blockiert": "Imágenes externas bloqueadas",
+  "Zusammenfassen, antworten …": "Resumir, responder …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Para proteger tu privacidad: así el remitente no sabe cuándo lees el correo.",
 };
