@@ -1459,12 +1459,15 @@ class _AiBoxState extends State<_AiBox> {
         Padding(
           padding: k.calm ? const EdgeInsets.fromLTRB(18, 16, 18, 18) : const EdgeInsets.fromLTRB(22, 18, 22, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              PillButton(label: tr('Zusammenfassen'), small: true, icon: Icons.notes_rounded, kind: PillKind.primary, busy: _busy == 'sum', onPressed: _busy != null ? null : () => _run('sum')),
+            // Handy: alle Schaltflächen gleich breit untereinander, linksbündig (wie Webmailer .wm-ai .acts)
+            LayoutBuilder(builder: (context, box) {
+              final full = box.maxWidth < 520;
+              final pills = <Widget>[
+              PillButton(label: tr('Zusammenfassen'), small: true, expand: full, start: full, icon: Icons.notes_rounded, kind: PillKind.primary, busy: _busy == 'sum', onPressed: _busy != null ? null : () => _run('sum')),
               PillButton(
                 label: tr('Das Wichtigste'),
                 icon: Icons.star_outline_rounded,
-                small: true,
+                small: true, expand: full, start: full,
                 busy: _busy == 'key',
                 onPressed: _busy != null ? null : () => _points != null ? setState(() => _points = null) : _run('key'),
               ),
@@ -1472,15 +1475,15 @@ class _AiBoxState extends State<_AiBox> {
                 PillButton(
                   label: tr('Verlauf zusammenfassen'),
                   icon: Icons.layers_outlined,
-                  small: true,
+                  small: true, expand: full, start: full,
                   busy: _busy == 'thread',
                   onPressed: _busy != null ? null : () => _thread != null ? setState(() => _thread = null) : _run('thread'),
                 ),
-              PillButton(label: tr('Antwort vorschlagen'), small: true, icon: Icons.reply_rounded, onPressed: _busy != null ? null : () => setState(() => _open = !_open)),
+              PillButton(label: tr('Antwort vorschlagen'), small: true, expand: full, start: full, icon: Icons.reply_rounded, onPressed: _busy != null ? null : () => setState(() => _open = !_open)),
               PillButton(
                 label: tr('Übersetzen'),
                 icon: Icons.translate_rounded,
-                small: true,
+                small: true, expand: full, start: full,
                 busy: _busy == 'tr',
                 onPressed: _busy != null ? null : () => _translation != null ? setState(() => _translation = null) : _run('tr'),
               ),
@@ -1488,7 +1491,7 @@ class _AiBoxState extends State<_AiBox> {
                 PillButton(
                   label: tr('Anhang zusammenfassen'),
                   icon: Icons.attach_file_rounded,
-                  small: true,
+                  small: true, expand: full, start: full,
                   busy: _busy == 'att',
                   onPressed: _busy != null
                       ? null
@@ -1501,18 +1504,22 @@ class _AiBoxState extends State<_AiBox> {
               PillButton(
                 label: tr('Rechnung erkennen'),
                 icon: Icons.receipt_long_outlined,
-                small: true,
+                small: true, expand: full, start: full,
                 busy: _busy == 'inv',
                 onPressed: _busy != null ? null : () => _inv != null ? setState(() => _inv = null) : _runExtra('inv'),
               ),
               PillButton(
                 label: tr('Termin übernehmen'),
                 icon: Icons.event_outlined,
-                small: true,
+                small: true, expand: full, start: full,
                 busy: _busy == 'ev',
                 onPressed: _busy != null ? null : () => _ev != null ? setState(() => _ev = null) : _runExtra('ev'),
               ),
-            ]),
+              ];
+              return full
+                  ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final (i, p) in pills.indexed) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 8), child: p)])
+                  : Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: pills);
+            }),
             if (_attPick) ...[
               const SizedBox(height: 8),
               Text(tr('Welchen Anhang?'), style: TextStyle(fontSize: 12, color: k.sub)),

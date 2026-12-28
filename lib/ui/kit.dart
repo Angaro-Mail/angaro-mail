@@ -80,10 +80,13 @@ class PillButton extends StatelessWidget {
     this.busy = false,
     this.small = false,
     this.expand = false,
+    this.start = false,
   });
 
   /// volle Breite, Inhalt mittig (untereinander gestapelte Schaltflächen)
   final bool expand;
+  /// bei volle Breite: Symbol und Text linksbündig (PEYK-Schaltflächen am Handy)
+  final bool start;
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
@@ -121,7 +124,7 @@ class PillButton extends StatelessWidget {
           child: Container(
             height: h,
             padding: EdgeInsets.symmetric(horizontal: small ? 14 : 20),
-            child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: start ? MainAxisAlignment.start : MainAxisAlignment.center, children: [
               if (busy)
                 SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
               else if (showIcon)
