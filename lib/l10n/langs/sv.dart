@@ -1442,6 +1442,7 @@ const svTexts = <String, String>{
   'Unsichere Mails prüft zusätzlich die KI Peyk. Sie bekommt nur Absender, Betreff, Linkziele und einen gekürzten Text ohne Adressen – und kann eine Mail nur strenger einstufen, nie entwarnen.': 'Osäkra mejl kontrolleras dessutom av AI:n Peyk. Den får bara avsändare, ämne, länkmål och en förkortad text utan adresser – och kan bara skärpa bedömningen, aldrig avblåsa.',
   'Peyk: wahrscheinlich Phishing – {reason}': 'Peyk: troligen nätfiske – {reason}',
   'Peyk: verdächtig – {reason}': 'Peyk: misstänkt – {reason}',
+  'PEYK hat im Text keine weiteren Warnzeichen gefunden.': 'PEYK hittade inga fler varningstecken i texten.',
   'Peyk hat nichts Auffälliges gefunden.': 'Peyk hittade inget misstänkt.',
   'Peyk prüft die Mail …': 'Peyk kontrollerar mejlet …',
   'Wird an Box gesendet …': 'Skickas till Box …',

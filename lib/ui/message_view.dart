@@ -2294,7 +2294,9 @@ class TrustPanel extends StatelessWidget {
             ? (false, tr('Peyk: wahrscheinlich Phishing – {reason}', {'reason': a.reason}))
             : a.verdict == 'suspicious'
                 ? (false, tr('Peyk: verdächtig – {reason}', {'reason': a.reason}))
-                : (true, tr('Peyk hat nichts Auffälliges gefunden.')),
+                : t.verdict == TrustVerdict.ok
+                    ? (true, tr('Peyk hat nichts Auffälliges gefunden.'))
+                    : (null, tr('PEYK hat im Text keine weiteren Warnzeichen gefunden.')),
       if (t.lookalike != null) (false, tr('Absenderadresse ahmt {domain} nach', {'domain': t.lookalike})),
       if (t.impostor != null) (false, tr('Name wie dein Kontakt „{name}“ – aber eine andere Adresse', {'name': t.impostor})),
       if (t.page != null)

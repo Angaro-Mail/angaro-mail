@@ -1442,6 +1442,7 @@ const ukTexts = <String, String>{
   'Unsichere Mails prüft zusätzlich die KI Peyk. Sie bekommt nur Absender, Betreff, Linkziele und einen gekürzten Text ohne Adressen – und kann eine Mail nur strenger einstufen, nie entwarnen.': 'Сумнівні листи додатково перевіряє ШІ Peyk. Він отримує лише відправника, тему, цілі посилань і скорочений текст без адрес – і може лише посилити оцінку, ніколи не послабити.',
   'Peyk: wahrscheinlich Phishing – {reason}': 'Peyk: імовірно фішинг – {reason}',
   'Peyk: verdächtig – {reason}': 'Peyk: підозріло – {reason}',
+  'PEYK hat im Text keine weiteren Warnzeichen gefunden.': 'PEYK не знайшов у тексті інших тривожних ознак.',
   'Peyk hat nichts Auffälliges gefunden.': 'Peyk не знайшов нічого підозрілого.',
   'Peyk prüft die Mail …': 'Peyk перевіряє лист …',
   'Wird an Box gesendet …': 'Надсилання в Box …',

@@ -1442,6 +1442,7 @@ const daTexts = <String, String>{
   'Unsichere Mails prüft zusätzlich die KI Peyk. Sie bekommt nur Absender, Betreff, Linkziele und einen gekürzten Text ohne Adressen – und kann eine Mail nur strenger einstufen, nie entwarnen.': 'Usikre mails tjekkes desuden af AI\'en Peyk. Den får kun afsender, emne, linkmål og en forkortet tekst uden adresser – og kan kun skærpe vurderingen, aldrig afblæse.',
   'Peyk: wahrscheinlich Phishing – {reason}': 'Peyk: sandsynligvis phishing – {reason}',
   'Peyk: verdächtig – {reason}': 'Peyk: mistænkelig – {reason}',
+  'PEYK hat im Text keine weiteren Warnzeichen gefunden.': 'PEYK fandt ingen yderligere advarselstegn i teksten.',
   'Peyk hat nichts Auffälliges gefunden.': 'Peyk fandt intet mistænkeligt.',
   'Peyk prüft die Mail …': 'Peyk tjekker mailen …',
   'Wird an Box gesendet …': 'Sendes til Box …',

@@ -1442,6 +1442,7 @@ const trTexts = <String, String>{
   'Unsichere Mails prüft zusätzlich die KI Peyk. Sie bekommt nur Absender, Betreff, Linkziele und einen gekürzten Text ohne Adressen – und kann eine Mail nur strenger einstufen, nie entwarnen.': 'Şüpheli e-postaları ayrıca yapay zekâ Peyk kontrol eder. Yalnızca gönderen, konu, bağlantı hedefleri ve adreslerden arındırılmış kısaltılmış metni alır – değerlendirmeyi yalnızca sıkılaştırabilir, asla gevşetemez.',
   'Peyk: wahrscheinlich Phishing – {reason}': 'Peyk: büyük olasılıkla kimlik avı – {reason}',
   'Peyk: verdächtig – {reason}': 'Peyk: şüpheli – {reason}',
+  'PEYK hat im Text keine weiteren Warnzeichen gefunden.': 'PEYK metinde başka uyarı işareti bulmadı.',
   'Peyk hat nichts Auffälliges gefunden.': 'Peyk şüpheli bir şey bulmadı.',
   'Peyk prüft die Mail …': 'Peyk e-postayı kontrol ediyor …',
   'Wird an Box gesendet …': 'Box’a gönderiliyor …',

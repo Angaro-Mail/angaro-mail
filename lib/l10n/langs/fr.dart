@@ -1442,6 +1442,7 @@ const frTexts = <String, String>{
   'Unsichere Mails prüft zusätzlich die KI Peyk. Sie bekommt nur Absender, Betreff, Linkziele und einen gekürzten Text ohne Adressen – und kann eine Mail nur strenger einstufen, nie entwarnen.': 'Les e-mails incertains sont aussi vérifiés par l\'IA Peyk. Elle ne reçoit que l\'expéditeur, l\'objet, les destinations des liens et un texte raccourci sans adresses – et ne peut que durcir l\'évaluation, jamais rassurer.',
   'Peyk: wahrscheinlich Phishing – {reason}': 'Peyk : probablement du phishing – {reason}',
   'Peyk: verdächtig – {reason}': 'Peyk : suspect – {reason}',
+  'PEYK hat im Text keine weiteren Warnzeichen gefunden.': 'PEYK n’a trouvé aucun autre signal d’alerte dans le texte.',
   'Peyk hat nichts Auffälliges gefunden.': 'Peyk n\'a rien trouvé de suspect.',
   'Peyk prüft die Mail …': 'Peyk vérifie l\'e-mail …',
   'Wird an Box gesendet …': 'Envoi vers Box …',

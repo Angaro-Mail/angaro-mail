@@ -1524,7 +1524,13 @@ class TrustInfo {
   }
 
   /// Nennt der Betreff die Adresse oder Domain des Empfängers (bei fremdem Absender)?
+  /// DMARC-/TLS-Berichte nennen die eigene Domain immer im Betreff („Report Domain: … Submitter: …“) – kein Köder (= reportSubject in trust.ts)
+  static bool reportSubject(String? subject) =>
+      RegExp(r'\breport[ -]domain:\s*\S+.*\bsubmitter:', caseSensitive: false).hasMatch(subject ?? '') ||
+      RegExp(r'\b(?:dmarc|tls-?rpt)\b.*\breport\b', caseSensitive: false).hasMatch(subject ?? '');
+
   static bool rcptBaitOf(String? subject, String? rcpt, String fromDomain) {
+    if (reportSubject(subject)) return false;
     final s = (subject ?? '').toLowerCase();
     final r = (rcpt ?? '').toLowerCase().trim();
     final dom = r.contains('@') ? r.split('@')[1] : '';
@@ -1538,6 +1544,7 @@ class TrustInfo {
 
   /// Firmenname aus der Domain des Empfängers als eigenes Wort im Betreff
   static bool rcptLabelOf(String? subject, String? rcpt, String fromDomain) {
+    if (reportSubject(subject)) return false;
     final r = (rcpt ?? '').toLowerCase();
     final dom = r.contains('@') ? r.split('@')[1] : '';
     if (dom.isEmpty || fromDomain.isEmpty || _freemail.contains(dom) || baseDomain(dom) == baseDomain(fromDomain)) return false;

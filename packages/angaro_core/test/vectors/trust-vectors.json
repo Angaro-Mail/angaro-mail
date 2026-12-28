@@ -2342,5 +2342,39 @@
     "links": [],
     "verdict": "warn",
     "text": "Your pa­­ssw­­ord ex­­pi­­ry no­­tice is ready."
+  },
+  {
+    "name": "DMARC-Bericht nennt die eigene Domain im Betreff → grün",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bahn-beispiel.at; dkim=pass header.d=bahn-beispiel.at; dmarc=pass header.from=bahn-beispiel.at",
+    "html": "",
+    "text": "Find attached the DMARC Aggregate Report.",
+    "from": "postmaster@bahn-beispiel.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok",
+    "headers": {
+      "to": "daniel@kunde-beispiel.io"
+    },
+    "subject": "Report Domain: kunde-beispiel.io Submitter: bahn-beispiel.at Report-ID: <34d17f$02789dc=3df2750d077905c3@bahn-beispiel.at>"
+  },
+  {
+    "name": "TLS-Bericht → grün",
+    "ar": "mx.example; spf=pass smtp.mailfrom=bahn-beispiel.at; dkim=pass header.d=bahn-beispiel.at; dmarc=pass header.from=bahn-beispiel.at",
+    "html": "",
+    "text": "Find attached the DMARC Aggregate Report.",
+    "from": "postmaster@bahn-beispiel.at",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "verdict": "ok",
+    "headers": {
+      "to": "daniel@kunde-beispiel.io"
+    },
+    "subject": "Report Domain: kunde-beispiel.io Submitter: bahn-beispiel.at Report-ID: <2026.12.27T00.00.00Z+kunde-beispiel.io@bahn-beispiel.at>"
   }
 ]

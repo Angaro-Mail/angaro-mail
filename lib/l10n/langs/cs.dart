@@ -1442,6 +1442,7 @@ const csTexts = <String, String>{
   'Unsichere Mails prüft zusätzlich die KI Peyk. Sie bekommt nur Absender, Betreff, Linkziele und einen gekürzten Text ohne Adressen – und kann eine Mail nur strenger einstufen, nie entwarnen.': 'Nejisté e-maily navíc zkontroluje AI Peyk. Dostane jen odesílatele, předmět, cíle odkazů a zkrácený text bez adres – a hodnocení může jen zpřísnit, nikdy zmírnit.',
   'Peyk: wahrscheinlich Phishing – {reason}': 'Peyk: pravděpodobně phishing – {reason}',
   'Peyk: verdächtig – {reason}': 'Peyk: podezřelé – {reason}',
+  'PEYK hat im Text keine weiteren Warnzeichen gefunden.': 'PEYK v textu nenašel žádné další varovné signály.',
   'Peyk hat nichts Auffälliges gefunden.': 'Peyk nenašel nic podezřelého.',
   'Peyk prüft die Mail …': 'Peyk kontroluje e-mail …',
   'Wird an Box gesendet …': 'Odesílá se do Boxu …',
