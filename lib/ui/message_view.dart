@@ -2468,7 +2468,6 @@ class TrustPanel extends StatelessWidget {
       TrustVerdict.unknown => const Color(0xFF8A8F98),
     };
     Color mix(Color a, double f) => Color.alphaBlend(a.withValues(alpha: f), k.pane);
-    final bars = switch (t.verdict) { TrustVerdict.danger => 3, TrustVerdict.warn => 2, TrustVerdict.ok => 1, _ => 0 };
     final bads = [for (final c in checks) if (c.$1 == false) c];
     // kurze geprüfte Punkte als Pillen, längere neutrale Hinweise als Zeilen
     final pills = [for (final c in checks) if (c.$1 == true || (c.$1 == null && (c.$3 == 'contact' || c.$3 == 'history'))) c];
@@ -2615,12 +2614,6 @@ class TrustPanel extends StatelessWidget {
     final kicker = Row(mainAxisSize: MainAxisSize.min, children: [
       Text((c.safetyAi ? tr('Safety Check mit Peyk') : 'Safety Check').toUpperCase(),
           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8, color: k.accent)),
-      const SizedBox(width: 14),
-      for (var i = 1; i <= 3; i++)
-        Container(
-          width: 22, height: 6, margin: const EdgeInsets.only(left: 4),
-          decoration: BoxDecoration(color: i <= bars ? vc : mix(vc, .18), borderRadius: BorderRadius.circular(9)),
-        ),
     ]);
     return LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= 860;
