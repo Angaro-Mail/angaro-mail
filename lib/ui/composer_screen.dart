@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/haptics.dart';
 import '../services/scan_text.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_quill/flutter_quill.dart' show QuillEditor, QuillEditorConfig;
+import 'package:flutter_quill/flutter_quill.dart' show QuillEditor, QuillEditorConfig, EmbedBuilder, EmbedContext;
 import 'package:angaro_core/angaro_core.dart';
 
 import '../app.dart';
@@ -235,6 +235,9 @@ class _ComposerScreenState extends State<ComposerScreen> {
       _applySignature(account.signature, html: _htmlSig(c, 'accounts', account.email));
     }
     _styleQuote();
+    // Gestaltete Signatur bei Antworten als Block zwischen eigenem Text und Zitat (wie beim Versand)
+    _body.onSigRemoved = () { if (mounted) setState(() => _sigHtml = null); };
+    _placeSig();
     _body.selection = TextSelection.collapsed(offset: widget.prefillBody?.length ?? 0);
     if (widget.window) _loadGeo();
     // Einstellung „Lesebestätigung bei jeder Mail anfordern“ (wie im Webmailer)
@@ -294,6 +297,23 @@ class _ComposerScreenState extends State<ComposerScreen> {
     super.dispose();
   }
 
+  /// Anfang der Kopfzeile des Zitats („Am … schrieb …“) im Klartext, sonst -1
+  static int _quoteLineAt(String text) {
+    var at = -1;
+    for (final m in MessageComposer.quoteMarkers) {
+      final i = text.indexOf(m);
+      if (i >= 0 && (at < 0 || i < at)) at = i;
+    }
+    return at < 0 ? -1 : at + 2;
+  }
+
+  void _placeSig() => _body.setSig(_sigHtml, _quoteLineAt);
+
+  void _removeSig() {
+    setState(() => _sigHtml = null);
+    _placeSig();
+  }
+
   /// Formatierter Text vor dem Zitat als HTML (das Zitat geht wie bisher als Text mit)
   String? _bodyHtml() {
     final text = _body.text;
@@ -320,6 +340,7 @@ class _ComposerScreenState extends State<ComposerScreen> {
     if (html != null) {
       _signatureText = null;
       _body.text = body;
+      _placeSig();
       return;
     }
     _signatureText = (text == null || text.trim().isEmpty) ? null : text.trim();
@@ -330,6 +351,7 @@ class _ComposerScreenState extends State<ComposerScreen> {
       body = i >= 0 ? '${body.substring(0, i)}$block${body.substring(i)}' : '$body$block';
     }
     _body.text = body;
+    _placeSig();
   }
 
   Future<void> _pickSignature() async {
@@ -1489,13 +1511,14 @@ class _ComposerScreenState extends State<ComposerScreen> {
           padding: const EdgeInsets.symmetric(vertical: 8),
           textCapitalization: TextCapitalization.sentences,
           customStyles: RichBody.styles(context, a.text, a.sub, a.accent),
+          embedBuilders: [_SigEmbed(html: _sigHtml, onRemove: _removeSig)],
         ),
       );
-    // Gestaltete Signatur (wie im Webmailer) steht im Nachrichtenfeld unter dem Text – kein eigenes Feld
+    // Gestaltete Signatur (wie im Webmailer): bei Antworten als Block im Text vor dem Zitat, sonst unter dem Text
     final sigHtml = _sigHtml;
-    final sigInline = sigHtml == null
+    final sigInline = sigHtml == null || _body.sigInline
         ? null
-        : SignaturePreview(html: sigHtml, maxHeight: 180, inline: true, onRemove: () => setState(() => _sigHtml = null));
+        : SignaturePreview(html: sigHtml, maxHeight: 180, inline: true, onRemove: _removeSig);
     final body = widget.window
         ? Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
@@ -2186,4 +2209,70 @@ class _UndoPill extends StatelessWidget {
       ]),
     );
   }
+}
+
+
+/// Gestaltete Signatur als Block im Nachrichtentext (zwischen eigenem Text und Zitat) – wie Webmailer `.rte-sig`
+class _SigEmbed extends EmbedBuilder {
+  const _SigEmbed({required this.html, required this.onRemove});
+
+  final String? html;
+  final VoidCallback onRemove;
+
+  @override
+  String get key => RichBody.sigKey;
+
+  @override
+  Widget build(BuildContext context, EmbedContext embedContext) {
+    final h = html;
+    if (h == null) return const SizedBox.shrink();
+    final k = AngaroColors.of(context);
+    final line = Color.alphaBlend(k.accent.withValues(alpha: .35), k.border);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Stack(clipBehavior: Clip.none, children: [
+        CustomPaint(
+          painter: _DashedRRect(color: line, radius: k.calm ? 8 : 12),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+            child: SignaturePreview(html: h, maxHeight: 180, inline: true, onRemove: onRemove),
+          ),
+        ),
+        Positioned(
+          left: 12,
+          top: -8,
+          child: Container(
+            color: k.pane,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(tr('Signatur').toUpperCase(),
+                style: TextStyle(fontSize: 11, letterSpacing: .6, color: Color.lerp(k.accent, k.sub, .4))),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _DashedRRect extends CustomPainter {
+  _DashedRRect({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)));
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 4, m.length)), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedRRect o) => o.color != color || o.radius != radius;
 }

@@ -822,8 +822,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                     }),
               ],
             )),
-          // Hinweis-Leisten haben selbst 14 px Abstand nach unten – sonst 20 px bis zur nächsten Karte
-          SizedBox(height: (c.isPro && c.inSenderGuard(summary.ref)) || _folderHint != null || quarantined ? 6 : 20),
+          // Überall 14 px zwischen den Karten (Safety Check, PEYK, Hinweise); Hinweis-Karten bringen ihre 14 px unten selbst mit
+          SizedBox(height: (c.isPro && c.inSenderGuard(summary.ref)) || _folderHint != null || quarantined ? 0 : 14),
           if (c.isPro && c.isBlocked(summary.from.email))
             _Banner(
               icon: Icons.block_rounded,
@@ -1418,7 +1418,7 @@ class _AiBoxState extends State<_AiBox> {
     final k = AngaroColors.of(context);
     final gold = k.accent;
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+
       clipBehavior: k.calm ? Clip.none : Clip.antiAlias,
       // Ruhig: weiß mit grauem Rand wie die anderen Karten (kein Farbstrich mehr)
       decoration: k.calm
@@ -2497,7 +2497,11 @@ class TrustPanel extends StatelessWidget {
     Color mix(Color a, double f) => Color.alphaBlend(a.withValues(alpha: f), k.pane);
     final bads = [for (final c in checks) if (c.$1 == false) c];
     // kurze geprüfte Punkte als Pillen, längere neutrale Hinweise als Zeilen
-    final pills = [for (final c in checks) if (c.$1 == true || (c.$1 == null && (c.$3 == 'contact' || c.$3 == 'history'))) c];
+    final pills = [
+      // Reihenfolge (Wunsch des Inhabers 28.12.): erst Haken, dann neutrale („–“)
+      for (final c in checks) if (c.$1 == true) c,
+      for (final c in checks) if (c.$1 == null && (c.$3 == 'contact' || c.$3 == 'history')) c,
+    ];
     final hints = [for (final c in checks) if (c.$1 == null && c.$3 != 'contact' && c.$3 != 'history') c];
     final linkCards = [for (final l in t.links) if (!(l.why == LinkWhy.mismatch && relaxed)) l];
     final maybeFile = t.links.any((l) => l.why == LinkWhy.redirect) && !t.links.any((l) => l.why == LinkWhy.file);
@@ -2913,9 +2917,11 @@ class _ReportSafetyState extends State<_ReportSafety> {
           Text(_wrong ? tr('Danke! Das Angaro-Team prüft die Einstufung.') : tr('Danke! Das Angaro-Team prüft den Absender.'),
               style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: k.text))
         else if (!_wrong)
-          PillButton(label: tr('Verdächtig melden'), small: true, onPressed: _busy ? null : _send)
+          // schmal so breit wie „Absender blockieren“/„An Anbieter melden“
+          PillGroup(stackSingle: true, children: [PillButton(label: tr('Verdächtig melden'), small: true, onPressed: _busy ? null : _send)])
         else if (!_open)
-          PillButton(label: tr('Einstufung falsch? Melden'), small: true, onPressed: () => setState(() => _open = true))
+          // schmal so breit wie „Absender blockieren“/„An Anbieter melden“
+          PillGroup(stackSingle: true, children: [PillButton(label: tr('Einstufung falsch? Melden'), small: true, onPressed: () => setState(() => _open = true))])
         else ...[
           Text(tr('Warum ist die Einstufung falsch?'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: k.text)),
           const SizedBox(height: 6),

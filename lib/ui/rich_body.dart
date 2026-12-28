@@ -12,14 +12,98 @@ import 'style.dart';
 /// solange der Text nicht von außen komplett ersetzt wird.
 class RichBody extends ChangeNotifier {
   RichBody() {
-    controller.addListener(notifyListeners);
+    controller.addListener(_onChange);
   }
 
   final controller = QuillController.basic();
 
-  /// Klartext (ohne den Zeilenumbruch, den Quill immer ans Ende hängt)
+  // ---------------------------------------------------------- Gestaltete Signatur im Text
+  // Bei Antworten steht die gestaltete Signatur als fester Block (Quill-Embed) zwischen eigenem Text und
+  // Zitat – wie beim Versand (Web: RichEditor `sig`). Der Block gehört nicht zum [text]: alle Positionen
+  // nach außen sind Klartext-Positionen ohne ihn; intern wird mit [_d]/[_t] umgerechnet.
+  static const sigKey = 'angaro-sig';
+  String? _sigHtml;
+  int Function(String text)? _sigAt;
+  bool _sigBusy = false;
+  bool _hadSig = false;
+
+  /// Wird aufgerufen, wenn die Person den Signatur-Block selbst löscht (Rücktaste)
+  VoidCallback? onSigRemoved;
+
+  /// Gestaltete Signatur, die gerade im Text steht (sonst null)
+  bool get sigInline => _sig() != null;
+
+  /// Signatur setzen bzw. entfernen; [at] liefert die Klartext-Position, vor der sie stehen soll (-1 = keine)
+  void setSig(String? html, int Function(String text) at) {
+    _sigHtml = html;
+    _sigAt = at;
+    _ensureSig();
+  }
+
+  ({int pos, int len})? _sig() {
+    var off = 0;
+    for (final op in controller.document.toDelta().operations) {
+      final d = op.data;
+      if (d is Map && d.containsKey(sigKey)) {
+        final plain = controller.document.toPlainText();
+        final len = off + 1 < plain.length && plain[off + 1] == '\n' ? 2 : 1;
+        return (pos: off, len: len);
+      }
+      off += op.length ?? 0;
+    }
+    return null;
+  }
+
+  int _d(int i) {
+    final s = _sig();
+    return s == null || i < s.pos ? i : i + s.len;
+  }
+
+  int _dEnd(int i) {
+    final s = _sig();
+    return s == null || i <= s.pos ? i : i + s.len;
+  }
+
+  int _t(int d) {
+    final s = _sig();
+    if (s == null || d <= s.pos) return d;
+    return d < s.pos + s.len ? s.pos : d - s.len;
+  }
+
+  void _ensureSig() {
+    if (_sigBusy) return;
+    _sigBusy = true;
+    try {
+      final sel = selection;
+      final cur = _sig();
+      if (cur != null) controller.replaceText(cur.pos, cur.len, '', null);
+      final html = _sigHtml;
+      final at = html == null ? -1 : (_sigAt?.call(text) ?? -1);
+      if (html != null && at >= 0 && at <= text.length) {
+        controller.replaceText(at, 0, BlockEmbed(sigKey, ''), null);
+      }
+      selection = sel;
+      _hadSig = _sig() != null;
+    } finally {
+      _sigBusy = false;
+    }
+  }
+
+  void _onChange() {
+    if (!_sigBusy && _hadSig && _sig() == null && _sigHtml != null) {
+      // Person hat den Block gelöscht → Signatur weg
+      _hadSig = false;
+      _sigHtml = null;
+      onSigRemoved?.call();
+    }
+    notifyListeners();
+  }
+
+  /// Klartext (ohne den Zeilenumbruch, den Quill immer ans Ende hängt, und ohne den Signatur-Block)
   String get text {
-    final t = controller.document.toPlainText();
+    var t = controller.document.toPlainText();
+    final s = _sig();
+    if (s != null && s.pos < t.length) t = t.substring(0, s.pos) + t.substring(s.pos + s.len);
     return t.endsWith('\n') ? t.substring(0, t.length - 1) : t;
   }
 
@@ -40,11 +124,17 @@ class RichBody extends ChangeNotifier {
     replaceRange(p, old.length - e, v.substring(p, v.length - e));
   }
 
-  TextSelection get selection => controller.selection;
+  TextSelection get selection {
+    final s = controller.selection;
+    if (!s.isValid) return s;
+    return TextSelection(baseOffset: _t(s.baseOffset), extentOffset: _t(s.extentOffset));
+  }
+
   set selection(TextSelection s) {
+    if (!s.isValid) return;
     final max = text.length;
     controller.updateSelection(
-      TextSelection(baseOffset: s.baseOffset.clamp(0, max), extentOffset: s.extentOffset.clamp(0, max)),
+      TextSelection(baseOffset: _d(s.baseOffset.clamp(0, max)), extentOffset: _d(s.extentOffset.clamp(0, max))),
       ChangeSource.local,
     );
   }
@@ -57,11 +147,22 @@ class RichBody extends ChangeNotifier {
   /// Bereich ersetzen (Vorlagen, Signatur, KI-Text) – eingefügter Text kommt ohne
   /// die Formatierung des Zeichens davor.
   void replaceRange(int start, int end, String t) {
-    controller.replaceText(start, end - start, t, TextSelection.collapsed(offset: start + t.length));
-    if (t.isEmpty) return;
-    for (final a in _inline) {
-      controller.formatText(start, t.length, Attribute.clone(a, null));
+    final ds = _d(start);
+    final de = end > start ? _dEnd(end) : ds;
+    final hadSig = _sig() != null;
+    _sigBusy = true;
+    try {
+      controller.replaceText(ds, de - ds, t, TextSelection.collapsed(offset: ds + t.length));
+      if (t.isNotEmpty) {
+        for (final a in _inline) {
+          controller.formatText(ds, t.length, Attribute.clone(a, null));
+        }
+      }
+    } finally {
+      _sigBusy = false;
     }
+    // Text von außen ersetzt (Vorlage, KI, Signatur …): Block wieder vor das Zitat setzen
+    if (_sigHtml != null && (hadSig ? _sig() == null : true)) _ensureSig();
   }
 
   /// Zitierte Mail (ab [start]) als ruhige Karte darstellen: alle Zeilen als Zitat-Block, die Kopfzeile
@@ -81,17 +182,18 @@ class RichBody extends ChangeNotifier {
       var end = t.indexOf('\n', pos);
       if (end < 0) end = t.length;
       final line = t.substring(pos, end);
-      controller.formatText(pos, end - pos, Attribute.blockQuote);
+      final dp = _d(pos);
+      controller.formatText(dp, end - pos, Attribute.blockQuote);
       if (first && line.trim().isNotEmpty) {
-        controller.formatText(pos, line.length, Attribute.small);
-        controller.formatText(pos, line.length, const ColorAttribute('#7a7f8c'));
+        controller.formatText(dp, line.length, Attribute.small);
+        controller.formatText(dp, line.length, const ColorAttribute('#7a7f8c'));
         first = false;
       } else {
         final m = prefix.firstMatch(line);
         if (m != null) {
           // unsichtbar und ohne Breite (winzige Schrift), damit die Zeilen bündig stehen
-          controller.formatText(pos, m.end, const ColorAttribute('transparent'));
-          controller.formatText(pos, m.end, const SizeAttribute('1'));
+          controller.formatText(dp, m.end, const ColorAttribute('transparent'));
+          controller.formatText(dp, m.end, const SizeAttribute('1'));
         }
       }
       pos = end + 1;
@@ -103,7 +205,13 @@ class RichBody extends ChangeNotifier {
   /// HTML des Textes bis [end] (Klartext-Position, z. B. Beginn des Zitats) für den Versand;
   /// ohne Formatierung null – dann geht die Mail wie bisher als reiner Text raus.
   String? html({int? end}) {
-    final delta = controller.document.toDelta();
+    // Signatur-Block gehört nicht ins HTML des eigenen Textes
+    final delta = Delta();
+    for (final op in controller.document.toDelta().operations) {
+      final d = op.data;
+      if (d is Map && d.containsKey(sigKey)) continue;
+      delta.push(op);
+    }
     // Achtung: delta.length zählt Abschnitte, nicht Zeichen – deshalb die Textlänge selbst ermitteln
     final chars = delta.operations.fold<int>(0, (n, op) => n + (op.length ?? 0));
     final cut = end == null || end >= chars ? delta : delta.slice(0, end);
