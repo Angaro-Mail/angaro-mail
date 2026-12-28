@@ -1141,7 +1141,6 @@ class MailHeader extends StatelessWidget {
         );
     final hp = narrow ? 16.0 : 22.0;
     return Container(
-      constraints: const BoxConstraints(maxWidth: 1180),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: k.pane,
@@ -1423,7 +1422,6 @@ class _AiBoxState extends State<_AiBox> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .26), k.border)),
       ),
-      constraints: const BoxConstraints(maxWidth: 1180),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Stern-Kachel, Name und Hinweis (wie Webmailer .wm-ai)
         Row(children: [
@@ -2699,7 +2697,6 @@ class TrustPanel extends StatelessWidget {
                   ),
                 ]);
       return Container(
-        constraints: const BoxConstraints(maxWidth: 1180),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: k.pane,
