@@ -2622,7 +2622,8 @@ class TrustPanel extends StatelessWidget {
       TrustVerdict.warn => tr('Einige Punkte sind ungewöhnlich – sieh sie dir an, bevor du Links antippst oder antwortest.'),
       _ => checks.any((c) => c.$1 == false)
           ? tr('Absender ist echt – sieh dir trotzdem die markierten Punkte an, bevor du Links antippst.')
-          : tr('Nichts Auffälliges gefunden. Das ist aber keine Garantie – auch echte Konten können gehackt werden.'),
+          // Grün kurz: nur der erste Satz (wie Webmailer)
+          : tr('Nichts Auffälliges gefunden. Das ist aber keine Garantie – auch echte Konten können gehackt werden.').split(RegExp(r'(?<=\.)\s')).first,
     };
     final verdictLabel = switch (t.verdict) {
       TrustVerdict.ok => tr('Geprüft'),
@@ -2675,12 +2676,15 @@ class TrustPanel extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  Flexible(child: Text(verdictLabel, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color.lerp(vc, k.text, .2)))),
+                  Flexible(child: Text('Safety Check', style: TextStyle(fontFamily: 'Michroma', fontSize: k.calm ? 15 : 17, fontWeight: FontWeight.w400, letterSpacing: 1, color: Color.lerp(vc, k.text, .2)))),
                   // Ruhig hat keine Kachel – dort steht der PEYK-Stern neben der Überschrift
                   if (k.calm && c.safetyAi) ...[const SizedBox(width: 8), Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent)))],
                 ]),
-                const SizedBox(height: 2),
-                Text(lead, style: TextStyle(fontSize: 14, height: 1.35, color: Color.lerp(vc, k.sub, .65))),
+                const SizedBox(height: 4),
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
+                  TextSpan(text: ' – $lead'),
+                ]), style: TextStyle(fontSize: 14, height: 1.35, color: Color.lerp(vc, k.sub, .65))),
               ]),
             ),
             if (onToggle != null) Padding(padding: const EdgeInsets.only(left: 8, right: 6), child: PlusMinus(open: expanded, color: k.sub)),
