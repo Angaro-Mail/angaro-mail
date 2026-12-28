@@ -747,6 +747,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                     : null,
               ),
             ),
+          // Reihenfolge (Wunsch des Inhabers 28.12.): Safety Check, PEYK, danach alle übrigen Hinweise; verschlüsselte Mails gehen nicht an den KI-Dienst
+          if (content != null && content.pgp.encrypted == null)
+            Padding(padding: const EdgeInsets.only(top: 14), child: _AiBox(content: content, onUse: (text) => _reply(ComposeMode.reply, body: '$text\n\n'))),
           if (c.isPro && c.inSenderGuard(summary.ref))
             Padding(padding: const EdgeInsets.only(top: 14), child: _Banner(
               icon: Icons.shield_outlined,
@@ -835,9 +838,6 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
           else if (content == null)
             const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
           else ...[
-            // Verschlüsselte Mails gehen nicht an den KI-Dienst
-            if (content.pgp.encrypted == null)
-              _AiBox(content: content, onUse: (text) => _reply(ComposeMode.reply, body: '$text\n\n')),
             if (content.pgp.encrypted != null) _PgpBanner(content: content, failed: _pgpFailed),
             if (content.pgp.keys.isNotEmpty && c.has(Extension.pgp) && c.pgpPeerFor(summary.from.email) == null)
               _TakeKey(email: summary.from.email, armored: content.pgp.keys.first, who: summary.from.label),
@@ -2685,10 +2685,24 @@ class TrustPanel extends StatelessWidget {
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Flexible(child: Text('Safety Check', style: TextStyle(fontFamily: 'Michroma', fontSize: k.calm ? 15 : 17, fontWeight: FontWeight.w400, letterSpacing: 1, color: Color.lerp(vc, k.text, .2)))),
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
+                  Text('Safety Check', style: TextStyle(fontFamily: 'Michroma', fontSize: k.calm ? 15 : 17, fontWeight: FontWeight.w400, letterSpacing: 1, color: Color.lerp(vc, k.text, .2))),
                   // Ruhig hat keine Kachel – dort steht der PEYK-Stern neben der Überschrift
-                  if (k.calm && c.safetyAi) ...[const SizedBox(width: 8), Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent)))],
+                  if (k.calm && c.safetyAi) Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent))),
+                  // Bewertung des Angaro-Teams als Pille neben der Überschrift (wie Webmailer .sc-team)
+                  if (flag != null && const ['green', 'yellow', 'red'].contains(t.flag))
+                    Builder(builder: (context) {
+                      final col = switch (t.flag) { 'green' => const Color(0xFF1D7A58), 'yellow' => const Color(0xFF9A6A00), _ => const Color(0xFFB4412B) };
+                      return Container(
+                        padding: const EdgeInsets.fromLTRB(8, 3, 10, 3),
+                        decoration: BoxDecoration(color: col.withValues(alpha: .12), borderRadius: BorderRadius.circular(k.calm ? 6 : 999), border: Border.all(color: col.withValues(alpha: .38))),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(t.flag == 'green' ? Icons.check_rounded : Icons.gpp_maybe_rounded, size: 13, color: col),
+                          const SizedBox(width: 5),
+                          Text(flag.$2, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: col)),
+                        ]),
+                      );
+                    }),
                 ]),
                 const SizedBox(height: 4),
                 Text.rich(TextSpan(children: [
@@ -2701,22 +2715,6 @@ class TrustPanel extends StatelessWidget {
           ]),
         ]),
       );
-      final team = switch (t.flag) {
-        final f? when const ['green', 'yellow', 'red'].contains(f) => Builder(builder: (context) {
-            final col = switch (f) { 'green' => const Color(0xFF1D7A58), 'yellow' => const Color(0xFF9A6A00), _ => const Color(0xFFB4412B) };
-            return Container(
-              margin: EdgeInsets.fromLTRB(22, 14, 22, expanded ? 0 : 14),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(color: col.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: col.withValues(alpha: .45))),
-              child: Row(children: [
-                Icon(f == 'green' ? Icons.verified_user_rounded : Icons.gpp_maybe_rounded, size: 20, color: col),
-                const SizedBox(width: 9),
-                Expanded(child: Text(flag!.$2, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: col))),
-              ]),
-            );
-          }),
-        _ => null,
-      };
       final sideBg = k.calm ? k.pane : Color.alphaBlend(k.accent.withValues(alpha: .025), k.pane);
       final body = warnCount == 0
           ? Padding(padding: const EdgeInsets.fromLTRB(22, 18, 22, 18), child: right)
@@ -2753,7 +2751,6 @@ class TrustPanel extends StatelessWidget {
         foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 10 : 20), border: Border.all(color: Color.alphaBlend(vc.withValues(alpha: .35), k.border))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (onToggle != null) Material(type: MaterialType.transparency, child: InkWell(onTap: onToggle, child: top)) else top,
-          if (team != null) team,
           Fold(open: expanded, child: body),
         ]),
       );
