@@ -2568,7 +2568,9 @@ class TrustPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(k.calm ? 6 : 999),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (ok == true) ...[const Icon(Icons.check_rounded, size: 13, color: Color(0xFF17805A)), const SizedBox(width: 4)],
+                // Zeichen auch bei neutralen Pillen („–“), damit die Texte an derselben Stelle beginnen
+                if (ok == true) const Icon(Icons.check_rounded, size: 13, color: Color(0xFF17805A)) else Icon(Icons.remove_rounded, size: 13, color: k.sub),
+                const SizedBox(width: 4),
                 Flexible(child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: ok == true ? const Color(0xFF17805A) : k.sub))),
               ]),
             ),
