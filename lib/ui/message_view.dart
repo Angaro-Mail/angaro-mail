@@ -746,7 +746,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
               ),
             ),
           if (c.isPro && c.inSenderGuard(summary.ref))
-            _Banner(
+            Padding(padding: const EdgeInsets.only(top: 14), child: _Banner(
               icon: Icons.shield_outlined,
               text: tr('Unbekannter Absender – diese Mail wartet im Sender Guard.'),
               actions: [
@@ -766,9 +766,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                       if (context.mounted) Navigator.maybePop(context);
                     }),
               ],
-            ),
+            )),
           if (_folderHint != null && !(c.isPro && c.inSenderGuard(summary.ref)))
-            _Banner(
+            Padding(padding: const EdgeInsets.only(top: 14), child: _Banner(
               icon: Icons.folder_outlined,
               text: tr('Weitere Mails von {name} liegen im Ordner {folder}.',
                   {'name': summary.from.label, 'folder': c.folderTrail(summary.ref.accountId, _folderHint!)}),
@@ -800,9 +800,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                       if (context.mounted) Navigator.maybePop(context);
                     }),
               ],
-            ),
+            )),
           if (quarantined)
-            _Banner(
+            Padding(padding: const EdgeInsets.only(top: 14), child: _Banner(
               icon: Icons.gpp_maybe_outlined,
               text: tr('In Quarantäne: Links und Bilder sind gesperrt.'),
               actions: [
@@ -814,8 +814,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                       if (context.mounted) Navigator.maybePop(context);
                     }),
               ],
-            ),
-          const SizedBox(height: 20),
+            )),
+          // Hinweis-Leisten haben selbst 14 px Abstand nach unten – sonst 20 px bis zur nächsten Karte
+          SizedBox(height: (c.isPro && c.inSenderGuard(summary.ref)) || _folderHint != null || quarantined ? 6 : 20),
           if (c.isPro && c.isBlocked(summary.from.email))
             _Banner(
               icon: Icons.block_rounded,
