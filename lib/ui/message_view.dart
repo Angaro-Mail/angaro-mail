@@ -1148,6 +1148,8 @@ class MailHeader extends StatelessWidget {
         border: Border.all(color: Color.alphaBlend(k.accent.withValues(alpha: .16), k.border)),
         boxShadow: k.calm ? null : [BoxShadow(color: const Color(0xFF5A1478).withValues(alpha: .18), blurRadius: 40, offset: const Offset(0, 14), spreadRadius: -26)],
       ),
+      // Rand über dem Inhalt – sonst übermalt die getönte Fläche ihn in den Rundungen
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 10 : 20), border: Border.all(color: Color.alphaBlend(k.accent.withValues(alpha: .16), k.border))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (subject != null)
           Padding(
@@ -1422,6 +1424,7 @@ class _AiBoxState extends State<_AiBox> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .26), k.border)),
       ),
+      foregroundDecoration: k.calm ? null : BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: Color.alphaBlend(gold.withValues(alpha: .26), k.border))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Kopf wie beim Safety Check: Stern-Kachel, Titel, Hinweis, Trennlinie
         Container(
@@ -2733,6 +2736,7 @@ class TrustPanel extends StatelessWidget {
           border: Border.all(color: Color.alphaBlend(vc.withValues(alpha: .35), k.border)),
           boxShadow: k.calm ? null : [BoxShadow(color: const Color(0xFF5A1478).withValues(alpha: .18), blurRadius: 40, offset: const Offset(0, 14), spreadRadius: -26)],
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 10 : 20), border: Border.all(color: Color.alphaBlend(vc.withValues(alpha: .35), k.border))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [top, if (team != null) team, body]),
       );
     });
