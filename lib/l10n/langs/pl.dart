@@ -1883,4 +1883,7 @@ const plTexts = <String, String>{
   "1 Warnzeichen": "1 sygnał ostrzegawczy",
   "{n} Warnzeichen": "Sygnały ostrzegawcze: {n}",
   "Was jetzt?": "Co teraz?",
+  "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Wypisz się jednym kliknięciem – resztą zajmie się Angaro.",
+  "Externe Bilder blockiert": "Zewnętrzne obrazy zablokowane",
+  "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Dla ochrony prywatności – nadawca nie dowie się, kiedy czytasz wiadomość.",
 };

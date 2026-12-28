@@ -1883,4 +1883,7 @@ const ptTexts = <String, String>{
   "1 Warnzeichen": "1 sinal de alerta",
   "{n} Warnzeichen": "{n} sinais de alerta",
   "Was jetzt?": "E agora?",
+  "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Cancele a subscrição com um clique – o Angaro trata do resto.",
+  "Externe Bilder blockiert": "Imagens externas bloqueadas",
+  "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Para proteger a sua privacidade – assim o remetente não sabe quando lê o e-mail.",
 };

@@ -145,17 +145,103 @@ class PillButton extends StatelessWidget {
 
 /// Gruppe von Schaltflächen: breit nebeneinander (Wrap), am Handy (< 520 px) gleich breit
 /// untereinander mit linksbündigem Text – wie Webmailer `.row.acts`/`.btns` in schmalen Ansichten.
+/// Inhalt animiert auf- und zuklappen (PEYK, Safety Check im Leser; wie Webmailer lib/fold.ts)
+class Fold extends StatefulWidget {
+  const Fold({super.key, required this.open, required this.child});
+  final bool open;
+  final Widget child;
+
+  @override
+  State<Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<Fold> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 320), value: widget.open ? 1 : 0);
+  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+
+  @override
+  void didUpdateWidget(Fold old) {
+    super.didUpdateWidget(old);
+    if (old.open == widget.open) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.value = widget.open ? 1 : 0;
+    } else {
+      widget.open ? _c.forward() : _c.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) => _c.value == 0 && !widget.open
+            ? const SizedBox(width: double.infinity)
+            : ClipRect(child: Align(alignment: Alignment.topCenter, heightFactor: _a.value, child: child)),
+        child: widget.child,
+      );
+}
+
+/// Plus/Minus zum Auf- und Zuklappen (PEYK, Safety Check): dreht sich und der senkrechte Strich schrumpft (wie Webmailer .pm-tog)
+class PlusMinus extends StatelessWidget {
+  const PlusMinus({super.key, required this.open, this.color, this.size = 18});
+  final bool open;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final col = color ?? IconTheme.of(context).color ?? Colors.grey;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: open ? 1 : 0),
+      duration: reduce ? Duration.zero : const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, _) => Transform.rotate(
+        angle: v * 3.14159265 / 2,
+        child: CustomPaint(size: Size.square(size), painter: _PlusMinusPainter(v, col)),
+      ),
+    );
+  }
+}
+
+class _PlusMinusPainter extends CustomPainter {
+  _PlusMinusPainter(this.v, this.color);
+  final double v;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()..color = color..strokeWidth = s.width * .11..strokeCap = StrokeCap.round;
+    final c = s.center(Offset.zero);
+    final h = s.width * .36;
+    // waagrecht (wird durch die Drehung senkrecht) schrumpft, der andere bleibt als „–“
+    canvas.drawLine(c.translate(-h * (1 - v), 0), c.translate(h * (1 - v), 0), p);
+    canvas.drawLine(c.translate(0, -h), c.translate(0, h), p);
+  }
+
+  @override
+  bool shouldRepaint(_PlusMinusPainter o) => o.v != v || o.color != color;
+}
+
 class PillGroup extends StatelessWidget {
-  const PillGroup({super.key, required this.children, this.spacing = 10, this.runSpacing = 10, this.stackBelow = 520});
+  const PillGroup({super.key, required this.children, this.spacing = 10, this.runSpacing = 10, this.stackBelow = 520, this.stackSingle = false});
 
   final List<Widget> children;
   final double spacing;
   final double runSpacing;
   final double stackBelow;
 
+  /// auch eine einzelne Schaltfläche schmal über die ganze Breite (Hinweis-Karten)
+  final bool stackSingle;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        if (children.length < 2 || box.maxWidth >= stackBelow) {
+        if (children.isEmpty || (children.length < 2 && !stackSingle) || box.maxWidth >= stackBelow) {
           return Wrap(spacing: spacing, runSpacing: runSpacing, crossAxisAlignment: WrapCrossAlignment.center, children: children);
         }
         return _PillStack(

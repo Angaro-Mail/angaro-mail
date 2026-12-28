@@ -1883,4 +1883,7 @@ const ukTexts = <String, String>{
   "1 Warnzeichen": "1 тривожна ознака",
   "{n} Warnzeichen": "Тривожні ознаки: {n}",
   "Was jetzt?": "Що тепер?",
+  "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Відпишіться одним кліком – решту зробить Angaro.",
+  "Externe Bilder blockiert": "Зовнішні зображення заблоковано",
+  "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Для захисту приватності – відправник не дізнається, коли ви читаєте лист.",
 };

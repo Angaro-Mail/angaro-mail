@@ -1883,4 +1883,7 @@ const frTexts = <String, String>{
   "1 Warnzeichen": "1 signal d’alerte",
   "{n} Warnzeichen": "{n} signaux d’alerte",
   "Was jetzt?": "Et maintenant ?",
+  "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Désabonnez-vous en un clic – Angaro s’occupe du reste.",
+  "Externe Bilder blockiert": "Images externes bloquées",
+  "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Pour protéger votre vie privée – l’expéditeur ne sait pas quand vous lisez le mail.",
 };

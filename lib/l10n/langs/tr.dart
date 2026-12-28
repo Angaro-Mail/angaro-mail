@@ -1883,4 +1883,7 @@ const trTexts = <String, String>{
   "1 Warnzeichen": "1 uyarı işareti",
   "{n} Warnzeichen": "{n} uyarı işareti",
   "Was jetzt?": "Şimdi ne yapmalı?",
+  "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Tek tıkla abonelikten çık – gerisini Angaro halleder.",
+  "Externe Bilder blockiert": "Harici görseller engellendi",
+  "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Gizliliğini korumak için – böylece gönderen e-postayı ne zaman okuduğunu öğrenmez.",
 };

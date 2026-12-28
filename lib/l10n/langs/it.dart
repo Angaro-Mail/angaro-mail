@@ -1883,4 +1883,7 @@ const itTexts = <String, String>{
   "1 Warnzeichen": "1 segnale d’allarme",
   "{n} Warnzeichen": "{n} segnali d’allarme",
   "Was jetzt?": "E ora?",
+  "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Annulla l’iscrizione con un clic – al resto pensa Angaro.",
+  "Externe Bilder blockiert": "Immagini esterne bloccate",
+  "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Per proteggere la tua privacy – così il mittente non sa quando leggi la mail.",
 };

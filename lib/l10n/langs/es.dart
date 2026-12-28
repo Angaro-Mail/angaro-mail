@@ -1883,4 +1883,7 @@ const esTexts = <String, String>{
   "1 Warnzeichen": "1 señal de alarma",
   "{n} Warnzeichen": "{n} señales de alarma",
   "Was jetzt?": "¿Y ahora?",
+  "Mit einem Klick abbestellen – Angaro erledigt den Rest.": "Date de baja con un clic: Angaro se encarga del resto.",
+  "Externe Bilder blockiert": "Imágenes externas bloqueadas",
+  "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Para proteger tu privacidad: así el remitente no sabe cuándo lees el correo.",
 };

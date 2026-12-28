@@ -699,7 +699,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
         // Gelb/Rot: Details gleich offen (mit „–“ zuklappbar); grün/ungeprüft erst nach Tipp auf das Schild
         // Quarantäne (Pro): Links und Bilder gesperrt, „zurück in den Posteingang“
         final quarantined = c.isPro && c.inQuarantine(summary.ref);
-        final trustShown = c.isPro && trust != null && (_trustOpen ?? (trust.verdict == TrustVerdict.warn || trust.verdict == TrustVerdict.danger));
+        // Safety Check immer als Karte, zugeklappt (nur Kopf); Antippen klappt auf (Wunsch des Inhabers 28.12.)
+        final trustShown = c.isPro && trust != null;
         final subject = summary.subject.trim().isEmpty ? tr('(kein Betreff)') : summary.subject;
         final list = ListView(padding: EdgeInsets.fromLTRB(narrow ? 16 : 28, narrow ? 18 : 24, narrow ? 16 : 28, narrow ? 150 + MediaQuery.paddingOf(context).bottom : 40), children: [
           if (content != null && c.store.folderByRole(summary.accountId, FolderRole.drafts)?.path == summary.folderPath)
@@ -717,7 +718,7 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
             subject: subject,
             accountEmail: account?.email,
             narrow: narrow,
-            trust: trust,
+            trust: c.isPro ? null : trust,
             onTrust: () async {
               if (!c.isPro) {
                 await ProScreen.open(context);
@@ -736,7 +737,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                 trust: trust,
                 me: account?.email ?? '',
                 onIbanOk: () => _acceptIban(c, content!),
-                onClose: () => setState(() => _trustOpen = false),
+                expanded: _trustOpen ?? false,
+                onToggle: () => setState(() => _trustOpen = !(_trustOpen ?? false)),
                 onQuarantine: c.isPro && !quarantined && !(account?.isPop ?? false)
                     ? () async {
                         await c.quarantine(summary.ref);
@@ -1453,10 +1455,10 @@ class _AiBoxState extends State<_AiBox> {
                   Text(tr('Nur diese eine Mail wird an den KI-Dienst übermittelt.'), style: TextStyle(fontSize: 14, color: k.sub)),
                 ]),
               ),
-              Icon(_expanded ? Icons.remove_rounded : Icons.add_rounded, size: 20, color: k.sub),
+              PlusMinus(open: _expanded, color: k.sub),
             ]),
         )),
-        if (_expanded) Padding(
+        Fold(open: _expanded, child: Padding(
           padding: k.calm ? const EdgeInsets.fromLTRB(18, 16, 18, 18) : const EdgeInsets.fromLTRB(22, 18, 22, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // Handy: alle Schaltflächen gleich breit untereinander, linksbündig (PillGroup, wie Webmailer .wm-ai .acts)
@@ -1670,7 +1672,7 @@ class _AiBoxState extends State<_AiBox> {
               _Banner(text: _error, error: true),
             ],
                 ]),
-        ),
+        )),
       ]),
     );
   }
@@ -2321,13 +2323,14 @@ class _TrustPillState extends State<_TrustPill> with SingleTickerProviderStateMi
 
 /// Details: Prüfungen, Kontakt, Antwortadresse, Links – und warum die Mail ankommt
 class TrustPanel extends StatelessWidget {
-  const TrustPanel({super.key, required this.summary, required this.trust, required this.me, this.onIbanOk, this.onClose, this.onQuarantine});
+  const TrustPanel({super.key, required this.summary, required this.trust, required this.me, this.onIbanOk, this.expanded = true, this.onToggle, this.onQuarantine});
 
   /// Quarantäne (Pro): „In Quarantäne verschieben“ bei gelb/rot
   final VoidCallback? onQuarantine;
 
   /// „–“ rechts oben: Karte ausblenden
-  final VoidCallback? onClose;
+  final bool expanded;
+  final VoidCallback? onToggle;
 
   /// „Neue Bankverbindung ist korrekt“
   final VoidCallback? onIbanOk;
@@ -2634,7 +2637,7 @@ class TrustPanel extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: k.calm ? null : LinearGradient(colors: [mix(vc, .16), mix(vc, .06), k.pane], stops: const [0, .6, 1]),
           color: k.calm ? k.pane : null,
-          border: Border(bottom: BorderSide(color: Color.alphaBlend(vc.withValues(alpha: .18), k.border))),
+          border: expanded ? Border(bottom: BorderSide(color: Color.alphaBlend(vc.withValues(alpha: .18), k.border))) : null,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -2680,13 +2683,7 @@ class TrustPanel extends StatelessWidget {
                 Text(lead, style: TextStyle(fontSize: 14, height: 1.35, color: Color.lerp(vc, k.sub, .65))),
               ]),
             ),
-            if (onClose != null)
-              IconButton(
-                onPressed: onClose,
-                tooltip: tr('Ausblenden'),
-                icon: Icon(Icons.remove_rounded, size: 20, color: k.sub),
-                visualDensity: VisualDensity.compact,
-              ),
+            if (onToggle != null) Padding(padding: const EdgeInsets.only(left: 8, right: 6), child: PlusMinus(open: expanded, color: k.sub)),
           ]),
         ]),
       );
@@ -2694,7 +2691,7 @@ class TrustPanel extends StatelessWidget {
         final f? when const ['green', 'yellow', 'red'].contains(f) => Builder(builder: (context) {
             final col = switch (f) { 'green' => const Color(0xFF1D7A58), 'yellow' => const Color(0xFF9A6A00), _ => const Color(0xFFB4412B) };
             return Container(
-              margin: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+              margin: EdgeInsets.fromLTRB(22, 14, 22, expanded ? 0 : 14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(color: col.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: col.withValues(alpha: .45))),
               child: Row(children: [
@@ -2740,7 +2737,11 @@ class TrustPanel extends StatelessWidget {
           boxShadow: k.calm ? null : [BoxShadow(color: const Color(0xFF5A1478).withValues(alpha: .18), blurRadius: 40, offset: const Offset(0, 14), spreadRadius: -26)],
         ),
         foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 10 : 20), border: Border.all(color: Color.alphaBlend(vc.withValues(alpha: .35), k.border))),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [top, if (team != null) team, body]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (onToggle != null) Material(type: MaterialType.transparency, child: InkWell(onTap: onToggle, child: top)) else top,
+          if (team != null) team,
+          Fold(open: expanded, child: body),
+        ]),
       );
     });
   }
@@ -3014,6 +3015,60 @@ class _ReadReceiptRequest extends StatelessWidget {
   }
 }
 
+/// Hinweis-Karte im Leser (Newsletter, externe Bilder) – wie Webmailer .wm-note-card
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({required this.icon, required this.color, required this.title, this.text, this.actions = const []});
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? text;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    final head = Row(children: [
+      if (!k.calm) ...[
+        Container(
+          width: 36, height: 36,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(11),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.white, .2)!, color]),
+            boxShadow: [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 14, offset: const Offset(0, 6), spreadRadius: -7)],
+          ),
+          child: Icon(icon, size: 18, color: Colors.white),
+        ),
+        const SizedBox(width: 14),
+      ],
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
+          if (text != null) Text(text!, style: TextStyle(fontSize: 13, color: k.sub)),
+        ]),
+      ),
+    ]);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: k.pane,
+        borderRadius: BorderRadius.circular(k.calm ? 10 : 16),
+        border: Border.all(color: k.calm ? k.border : Color.alphaBlend(color.withValues(alpha: .26), k.border)),
+        boxShadow: k.calm ? null : [BoxShadow(color: const Color(0xFF5A1478).withValues(alpha: .2), blurRadius: 30, offset: const Offset(0, 10), spreadRadius: -24)],
+      ),
+      child: LayoutBuilder(builder: (context, box) {
+        // schmal: Schaltflächen gleich breit unter dem Text (PillGroup), breit: rechts daneben
+        if (actions.isEmpty) return head;
+        if (box.maxWidth < 560) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [head, const SizedBox(height: 12), PillGroup(spacing: 8, runSpacing: 8, stackBelow: 10000, stackSingle: true, children: actions)]);
+        }
+        return Row(children: [Expanded(child: head), const SizedBox(width: 12), Wrap(spacing: 8, runSpacing: 8, children: actions)]);
+      }),
+    );
+  }
+}
+
 class _NewsletterBanner extends StatelessWidget {
   const _NewsletterBanner({required this.summary});
 
@@ -3023,8 +3078,11 @@ class _NewsletterBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
     final done = c.store.isUnsubscribed(summary.from.email);
-    return _Banner(
-      text: done ? tr('Du hast dich von diesem Newsletter abgemeldet.') : tr('Newsletter von {label}', {'label': summary.from.label}),
+    return _NoteCard(
+      icon: Icons.mail_outline_rounded,
+      color: AngaroColors.of(context).accent,
+      title: done ? tr('Du hast dich von diesem Newsletter abgemeldet.') : tr('Newsletter von {label}', {'label': summary.from.label}),
+      text: done ? null : tr('Mit einem Klick abbestellen – Angaro erledigt den Rest.'),
       actions: [
         if (!done)
           PillButton(label: tr('Abbestellen'), small: true, kind: PillKind.primary, onPressed: () => MailActions.unsubscribe(context, summary)),
@@ -3251,9 +3309,11 @@ class RemoteBanner extends StatelessWidget {
   final VoidCallback? onAlways;
 
   @override
-  Widget build(BuildContext context) => _Banner(
+  Widget build(BuildContext context) => _NoteCard(
         icon: Icons.image_outlined,
-        text: tr('Externe Bilder wurden zum Schutz deiner Privatsphäre blockiert.'),
+        color: const Color(0xFF3D7BE0),
+        title: tr('Externe Bilder blockiert'),
+        text: tr('Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.'),
         actions: [
           PillButton(label: tr('Nur diesmal anzeigen'), small: true, onPressed: onAllow),
           if (onAlways != null) PillButton(label: tr('Von diesem Absender immer anzeigen'), small: true, onPressed: onAlways),
