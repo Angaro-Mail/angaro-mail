@@ -287,6 +287,8 @@ const frTexts = <String, String>{
   'Ungültiger Port': 'Port non valide',
   'Verbindung wird geprüft …': 'Vérification de la connexion …',
   'Verlängert sich am {v}': 'Renouvellement le {v}',
+  'Kostenloser Test bis {v}': 'Essai gratuit jusqu’au {v}',
+  'Läuft bis {v}': 'Valable jusqu’au {v}',
   'Verschieben': 'Déplacer',
   'Verwerfen': 'Abandonner',
   'Von': 'De',

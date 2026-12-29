@@ -287,6 +287,8 @@ const daTexts = <String, String>{
   'Ungültiger Port': 'Ugyldig port',
   'Verbindung wird geprüft …': 'Kontrollerer forbindelsen …',
   'Verlängert sich am {v}': 'Fornyes den {v}',
+  'Kostenloser Test bis {v}': 'Gratis prøveperiode til {v}',
+  'Läuft bis {v}': 'Gælder til {v}',
   'Verschieben': 'Flyt',
   'Verwerfen': 'Kassér',
   'Von': 'Fra',

@@ -287,6 +287,8 @@ const ptTexts = <String, String>{
   'Ungültiger Port': 'Porta inválida',
   'Verbindung wird geprüft …': 'Verificando conexão …',
   'Verlängert sich am {v}': 'Renova em {v}',
+  'Kostenloser Test bis {v}': 'Teste gratuito até {v}',
+  'Läuft bis {v}': 'Válido até {v}',
   'Verschieben': 'Mover',
   'Verwerfen': 'Descartar',
   'Von': 'De',

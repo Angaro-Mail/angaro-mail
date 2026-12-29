@@ -287,6 +287,8 @@ const nlTexts = <String, String>{
   'Ungültiger Port': 'Ongeldige poort',
   'Verbindung wird geprüft …': 'Verbinding controleren …',
   'Verlängert sich am {v}': 'Wordt verlengd op {v}',
+  'Kostenloser Test bis {v}': 'Gratis proefperiode tot {v}',
+  'Läuft bis {v}': 'Loopt tot {v}',
   'Verschieben': 'Verplaatsen',
   'Verwerfen': 'Weggooien',
   'Von': 'Van',

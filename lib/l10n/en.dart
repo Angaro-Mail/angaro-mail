@@ -287,6 +287,8 @@ const en = <String, String>{
   'Ungültiger Port': 'Invalid port',
   'Verbindung wird geprüft …': 'Checking connection …',
   'Verlängert sich am {v}': 'Renews on {v}',
+  'Kostenloser Test bis {v}': 'Free trial until {v}',
+  'Läuft bis {v}': 'Runs until {v}',
   'Verschieben': 'Move',
   'Verwerfen': 'Discard',
   'Von': 'From',

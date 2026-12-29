@@ -287,6 +287,8 @@ const ukTexts = <String, String>{
   'Ungültiger Port': 'Недійсний порт',
   'Verbindung wird geprüft …': 'Перевіряємо з’єднання …',
   'Verlängert sich am {v}': 'Поновлюється {v}',
+  'Kostenloser Test bis {v}': 'Безкоштовний тест до {v}',
+  'Läuft bis {v}': 'Діє до {v}',
   'Verschieben': 'Перемістити',
   'Verwerfen': 'Відхилити',
   'Von': 'Від',

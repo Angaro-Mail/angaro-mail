@@ -287,6 +287,8 @@ const trTexts = <String, String>{
   'Ungültiger Port': 'Geçersiz port',
   'Verbindung wird geprüft …': 'Bağlantı kontrol ediliyor …',
   'Verlängert sich am {v}': 'Yenilenme tarihi: {v}',
+  'Kostenloser Test bis {v}': 'Ücretsiz deneme: {v} tarihine kadar',
+  'Läuft bis {v}': '{v} tarihine kadar geçerli',
   'Verschieben': 'Taşı',
   'Verwerfen': 'Vazgeç',
   'Von': 'Kimden',

@@ -287,6 +287,8 @@ const svTexts = <String, String>{
   'Ungültiger Port': 'Ogiltig port',
   'Verbindung wird geprüft …': 'Kontrollerar anslutningen …',
   'Verlängert sich am {v}': 'Förnyas den {v}',
+  'Kostenloser Test bis {v}': 'Gratis provperiod till {v}',
+  'Läuft bis {v}': 'Gäller till {v}',
   'Verschieben': 'Flytta',
   'Verwerfen': 'Släng',
   'Von': 'Från',

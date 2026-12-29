@@ -184,7 +184,7 @@ class _ProScreenState extends State<ProScreen> with WidgetsBindingObserver {
               )
             else ...[
               if (c.entitlements.proExpiresAt != null)
-                Text(tr('Verlängert sich am {v}', {'v': _date(c.entitlements.proExpiresAt!)}),
+                Text(tr(c.entitlements.proTrial ? 'Kostenloser Test bis {v}' : c.entitlements.proRenews ? 'Verlängert sich am {v}' : 'Läuft bis {v}', {'v': _date(c.entitlements.proExpiresAt!)}),
                     style: TextStyle(color: scheme.onSurfaceVariant))
               else
                 // Unbefristet: auf Lebenszeit gekauft (oder dauerhaft vergeben) – nichts zu verwalten

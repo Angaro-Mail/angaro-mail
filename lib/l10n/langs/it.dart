@@ -287,6 +287,8 @@ const itTexts = <String, String>{
   'Ungültiger Port': 'Porta non valida',
   'Verbindung wird geprüft …': 'Verifica della connessione …',
   'Verlängert sich am {v}': 'Si rinnova il {v}',
+  'Kostenloser Test bis {v}': 'Prova gratuita fino al {v}',
+  'Läuft bis {v}': 'Valido fino al {v}',
   'Verschieben': 'Sposta',
   'Verwerfen': 'Scarta',
   'Von': 'Da',

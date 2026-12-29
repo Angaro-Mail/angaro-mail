@@ -287,6 +287,8 @@ const csTexts = <String, String>{
   'Ungültiger Port': 'Neplatný port',
   'Verbindung wird geprüft …': 'Kontroluji připojení …',
   'Verlängert sich am {v}': 'Obnoví se {v}',
+  'Kostenloser Test bis {v}': 'Zkušební verze zdarma do {v}',
+  'Läuft bis {v}': 'Platí do {v}',
   'Verschieben': 'Přesunout',
   'Verwerfen': 'Zahodit',
   'Von': 'Od',

@@ -287,6 +287,8 @@ const plTexts = <String, String>{
   'Ungültiger Port': 'Nieprawidłowy port',
   'Verbindung wird geprüft …': 'Sprawdzanie połączenia …',
   'Verlängert sich am {v}': 'Odnowi się {v}',
+  'Kostenloser Test bis {v}': 'Darmowy okres próbny do {v}',
+  'Läuft bis {v}': 'Ważne do {v}',
   'Verschieben': 'Przenieś',
   'Verwerfen': 'Odrzuć',
   'Von': 'Od',

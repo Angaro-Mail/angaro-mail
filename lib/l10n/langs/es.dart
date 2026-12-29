@@ -287,6 +287,8 @@ const esTexts = <String, String>{
   'Ungültiger Port': 'Puerto no válido',
   'Verbindung wird geprüft …': 'Comprobando la conexión …',
   'Verlängert sich am {v}': 'Se renueva el {v}',
+  'Kostenloser Test bis {v}': 'Prueba gratuita hasta el {v}',
+  'Läuft bis {v}': 'Válido hasta el {v}',
   'Verschieben': 'Mover',
   'Verwerfen': 'Descartar',
   'Von': 'De',

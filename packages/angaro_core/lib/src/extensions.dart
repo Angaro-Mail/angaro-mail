@@ -74,7 +74,7 @@ enum Extension {
 
 /// Was dieses Konto freigeschaltet hat.
 class Entitlements {
-  const Entitlements({this.unlocked = const {}, this.pro = false, this.proExpiresAt});
+  const Entitlements({this.unlocked = const {}, this.pro = false, this.proExpiresAt, this.proRenews = false, this.proTrial = false});
 
   static const free = Entitlements();
 
@@ -84,6 +84,10 @@ class Entitlements {
   final Set<Extension> unlocked;
   final bool pro;
   final DateTime? proExpiresAt;
+  /// Abo aus Store/Stripe, das sich verlängert (nicht gekündigt) – sonst endet Pro am Ablaufdatum
+  final bool proRenews;
+  /// Kostenloser Test ohne Zahlungsdaten
+  final bool proTrial;
 
   bool has(Extension e) => unlocked.contains(e);
 
@@ -103,6 +107,8 @@ class Entitlements {
       unlocked: ids.map(Extension.byId).whereType<Extension>().toSet(),
       pro: me['pro'] == true,
       proExpiresAt: exp == null ? null : DateTime.fromMillisecondsSinceEpoch(exp),
+      proRenews: proPurchase.any((p) => (p['source'] == 'stripe' || p['source'] == 'revenuecat') && p['expiresAt'] != null && p['canceledAt'] == null),
+      proTrial: proPurchase.isNotEmpty && proPurchase.every((p) => p['source'] == 'trial'),
     );
   }
 
@@ -110,7 +116,7 @@ class Entitlements {
         'extensions': [for (final e in unlocked) e.id],
         'pro': pro,
         'purchases': [
-          if (proExpiresAt != null) {'product': 'pro', 'expiresAt': proExpiresAt!.millisecondsSinceEpoch},
+          if (proExpiresAt != null) {'product': 'pro', 'expiresAt': proExpiresAt!.millisecondsSinceEpoch, 'source': proTrial ? 'trial' : proRenews ? 'stripe' : 'admin'},
         ],
       };
 }
