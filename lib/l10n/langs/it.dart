@@ -840,6 +840,7 @@ const itTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Regola aggiunta sotto – controllala, poi «Salva regole».',
   'Notizen zum Termin': 'Note sull’evento',
   'ausgeblendet': 'nascosto',
+  'Als Standardkalender für neue Termine': 'Usa come calendario predefinito',
   'Stichworte während oder nach dem Termin …': 'Appunti durante o dopo l’appuntamento …',
   'Gespeichert – auf allen Geräten': 'Salvato – su tutti i dispositivi',
   'Nur für dich sichtbar, verschlüsselt': 'Visibili solo a te, cifrate',

@@ -840,6 +840,7 @@ const svTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Regeln har lagts till nedan – kontrollera och tryck sedan ”Spara regler”.',
   'Notizen zum Termin': 'Anteckningar om händelsen',
   'ausgeblendet': 'dold',
+  'Als Standardkalender für neue Termine': 'Använd som standardkalender',
   'Stichworte während oder nach dem Termin …': 'Anteckningar under eller efter mötet …',
   'Gespeichert – auf allen Geräten': 'Sparat – på alla enheter',
   'Nur für dich sichtbar, verschlüsselt': 'Bara synliga för dig, krypterade',

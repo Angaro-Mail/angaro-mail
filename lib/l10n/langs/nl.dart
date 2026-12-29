@@ -840,6 +840,7 @@ const nlTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Regel hieronder toegevoegd – controleer hem en klik op ‘Regels opslaan’.',
   'Notizen zum Termin': 'Notities bij de afspraak',
   'ausgeblendet': 'verborgen',
+  'Als Standardkalender für neue Termine': 'Gebruiken als standaardagenda',
   'Stichworte während oder nach dem Termin …': 'Aantekeningen tijdens of na de afspraak …',
   'Gespeichert – auf allen Geräten': 'Opgeslagen – op alle apparaten',
   'Nur für dich sichtbar, verschlüsselt': 'Alleen zichtbaar voor jou, versleuteld',

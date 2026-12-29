@@ -840,6 +840,7 @@ const frTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Règle ajoutée ci-dessous – vérifie-la puis « Enregistrer les règles ».',
   'Notizen zum Termin': 'Notes sur l’événement',
   'ausgeblendet': 'masqué',
+  'Als Standardkalender für neue Termine': 'Calendrier par défaut pour les nouveaux événements',
   'Stichworte während oder nach dem Termin …': 'Notes pendant ou après le rendez-vous …',
   'Gespeichert – auf allen Geräten': 'Enregistré – sur tous les appareils',
   'Nur für dich sichtbar, verschlüsselt': 'Visibles par toi seul, chiffrées',

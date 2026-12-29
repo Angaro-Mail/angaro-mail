@@ -1218,7 +1218,8 @@ String calendarIcs(List<CalEvent> events, {required bool busyOnly, required Stri
       if (e.url != null && e.url!.isNotEmpty) l.add('URL:${_icsText(e.url!)}');
     }
     if (e.rrule != null && e.rrule!.isNotEmpty) l.add('RRULE:${e.rrule}');
-    if (e.recurrenceId != null) l.add('RECURRENCE-ID:${_utc(e.recurrenceId!)}');
+    // gleicher Werttyp wie DTSTART: ganztägig als Datum
+    if (e.recurrenceId != null) l.add(e.allDay ? 'RECURRENCE-ID;VALUE=DATE:${_utc(e.recurrenceId!).substring(0, 8)}' : 'RECURRENCE-ID:${_utc(e.recurrenceId!)}');
     l.add('END:VEVENT');
   }
   l.add('END:VCALENDAR');

@@ -840,6 +840,7 @@ const plTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Reguła dodana poniżej – sprawdź ją, a potem „Zapisz reguły”.',
   'Notizen zum Termin': 'Notatki do wydarzenia',
   'ausgeblendet': 'ukryty',
+  'Als Standardkalender für neue Termine': 'Ustaw jako domyślny kalendarz',
   'Stichworte während oder nach dem Termin …': 'Notatki w trakcie lub po spotkaniu …',
   'Gespeichert – auf allen Geräten': 'Zapisano – na wszystkich urządzeniach',
   'Nur für dich sichtbar, verschlüsselt': 'Widoczne tylko dla ciebie, zaszyfrowane',

@@ -840,6 +840,7 @@ const ukTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Правило додано нижче – перевір і натисни «Зберегти правила».',
   'Notizen zum Termin': 'Нотатки до події',
   'ausgeblendet': 'приховано',
+  'Als Standardkalender für neue Termine': 'Типовий календар для нових подій',
   'Stichworte während oder nach dem Termin …': 'Нотатки під час або після зустрічі …',
   'Gespeichert – auf allen Geräten': 'Збережено – на всіх пристроях',
   'Nur für dich sichtbar, verschlüsselt': 'Бачиш лише ти, зашифровано',

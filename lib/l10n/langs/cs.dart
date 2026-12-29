@@ -840,6 +840,7 @@ const csTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Pravidlo přidáno níže – zkontroluj ho a pak „Uložit pravidla“.',
   'Notizen zum Termin': 'Poznámky k události',
   'ausgeblendet': 'skrytý',
+  'Als Standardkalender für neue Termine': 'Použít jako výchozí kalendář',
   'Stichworte während oder nach dem Termin …': 'Poznámky během schůzky nebo po ní …',
   'Gespeichert – auf allen Geräten': 'Uloženo – na všech zařízeních',
   'Nur für dich sichtbar, verschlüsselt': 'Vidíš je jen ty, šifrované',

@@ -1443,15 +1443,15 @@ class _AiBoxState extends State<_AiBox> {
                 CustomPaint(size: const Size(18, 18), painter: _StarPainter(gold))
               else
                 Container(
-                  width: 30, height: 30,
+                  width: 36, height: 36,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(gold, Colors.white, .2)!, Color.lerp(gold, const Color(0xFF4A1A9E), .25)!]),
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Center(child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(Colors.white))),
+                  child: Center(child: CustomPaint(size: const Size(16, 16), painter: _StarPainter(Colors.white))),
                 ),
-              const SizedBox(width: 12),
-              Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .3), fontSize: 13, fontFamily: 'Oxanium', fontWeight: FontWeight.w600, letterSpacing: 1.6)),
+              const SizedBox(width: 14),
+              Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .3), fontSize: 11.5, fontFamily: 'Oxanium', fontWeight: FontWeight.w600, letterSpacing: 1.6)),
               const SizedBox(width: 12),
               Expanded(child: Text(tr('Zusammenfassen, antworten …'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: k.sub))),
               PlusMinus(open: _expanded, color: k.sub, size: 16),
@@ -2647,12 +2647,12 @@ class TrustPanel extends StatelessWidget {
     };
     // Nach Wichtigkeit (28.12.): Grün zugeklappt = schlanke Zeile, Gelb/Rot groß mit Satz; „SAFETY CHECK“ nur als kleine Zeile
     final slim = t.verdict == TrustVerdict.ok && !expanded;
-    final tile = slim ? 30.0 : 38.0;
-    final label = Text('SAFETY CHECK', style: TextStyle(fontFamily: 'Oxanium', fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: 1.6, color: Color.lerp(vc, k.text, .25)));
+    final tile = 36.0; // eine Größe für alle Karten im Leser (29.12.)
+    final label = Text('SAFETY CHECK', style: TextStyle(fontFamily: 'Oxanium', fontSize: 11.5, fontWeight: FontWeight.w600, letterSpacing: 1.6, color: Color.lerp(vc, k.text, .25)));
     return LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= 860;
       final top = Container(
-        padding: slim ? const EdgeInsets.fromLTRB(16, 10, 12, 10) : const EdgeInsets.fromLTRB(18, 14, 12, 14),
+        padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
         decoration: BoxDecoration(
           gradient: k.calm ? null : LinearGradient(colors: [mix(vc, .16), mix(vc, .06), k.pane], stops: const [0, .6, 1]),
           color: k.calm ? k.pane : null,
@@ -2665,37 +2665,37 @@ class TrustPanel extends StatelessWidget {
                 width: tile, height: tile,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(vc, Colors.white, .2)!, vc]),
-                  borderRadius: BorderRadius.circular(slim ? 9 : 12),
+                  borderRadius: BorderRadius.circular(11),
                   boxShadow: slim ? null : [BoxShadow(color: vc.withValues(alpha: .45), blurRadius: 14, offset: const Offset(0, 6), spreadRadius: -6)],
                 ),
                 child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-                  Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: slim ? 16 : 19),
+                  Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: 18),
                   // Hat PEYK mitgeprüft: kleiner Stern unten rechts (wie Webmailer .sc-peyk)
                   if (c.safetyAi)
                     Positioned(
-                      right: slim ? -5 : -6, bottom: slim ? -5 : -6,
+                      right: -5, bottom: -5,
                       child: Tooltip(
                         message: tr('Safety Check mit Peyk'),
                         child: Container(
-                          width: slim ? 15 : 18, height: slim ? 15 : 18,
+                          width: 16, height: 16,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(k.accent, Colors.white, .2)!, k.accent]),
                             border: Border.all(color: k.pane, width: 2),
                           ),
-                          child: Center(child: CustomPaint(size: Size.square(slim ? 7 : 9), painter: _StarPainter(Colors.white))),
+                          child: Center(child: CustomPaint(size: const Size.square(8), painter: _StarPainter(Colors.white))),
                         ),
                       ),
                     ),
                 ]),
               ),
-              SizedBox(width: slim ? 12 : 14),
+              const SizedBox(width: 14),
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
                   label,
-                  if (slim) Text(verdictLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: vc)),
+                  if (slim) Text(verdictLabel, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: vc)),
                   // Ruhig hat keine Kachel – dort steht der PEYK-Stern neben der Überschrift
                   if (k.calm && c.safetyAi) Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent))),
                   // Bewertung des Angaro-Teams als Pille neben der Überschrift (wie Webmailer .sc-team)
@@ -2718,7 +2718,7 @@ class TrustPanel extends StatelessWidget {
                   Text.rich(TextSpan(children: [
                     TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
                     TextSpan(text: ' – $lead'),
-                  ]), style: TextStyle(fontSize: 15, height: 1.35, color: Color.lerp(vc, k.text, .55))),
+                  ]), style: TextStyle(fontSize: 14.5, height: 1.35, color: Color.lerp(vc, k.text, .55))),
                 ],
               ]),
             ),
@@ -3057,26 +3057,26 @@ class _NoteCard extends StatelessWidget {
     final head = Row(children: [
       if (!k.calm) ...[
         Container(
-          width: 46, height: 46,
+          // eine Größe für alle Karten im Leser (29.12.): Kachel 36, Titel 14,5, Text 13,5
+          width: 36, height: 36,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(11),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.white, .2)!, color]),
-            boxShadow: [BoxShadow(color: color.withValues(alpha: .5), blurRadius: 14, offset: const Offset(0, 6), spreadRadius: -7)],
           ),
-          child: Icon(icon, size: 21, color: Colors.white),
+          child: Icon(icon, size: 18, color: Colors.white),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 14),
       ],
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (title != null) Text(title!, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
-          if (text != null) Text(text!, style: title == null ? TextStyle(fontSize: 14, height: 1.4, color: k.text) : TextStyle(fontSize: 13, color: k.sub)),
+          if (title != null) Text(title!, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: k.text)),
+          if (text != null) Text(text!, style: title == null ? TextStyle(fontSize: 14.5, height: 1.4, color: k.text) : TextStyle(fontSize: 13.5, color: k.sub)),
         ]),
       ),
     ]);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(22, 14, 18, 14),
+      padding: const EdgeInsets.fromLTRB(16, 12, 18, 12),
       decoration: BoxDecoration(
         color: k.pane,
         borderRadius: BorderRadius.circular(k.calm ? 10 : 16),
@@ -3244,38 +3244,13 @@ class _MailEventCardState extends State<_MailEventCard> {
   Widget build(BuildContext context) {
     final ev = _ev;
     if (ev == null) return const SizedBox.shrink();
-    final k = AngaroColors.of(context);
-    final info = Row(children: [
-      Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(color: k.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)),
-        child: Icon(Icons.event_available_outlined, size: 21, color: k.accent),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(_fromIcs ? tr('Termin in der Mail') : tr('Termin erkannt'), style: TextStyle(fontSize: 12, color: k.sub, fontWeight: FontWeight.w600)),
-          Text(ev.summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: k.text)),
-          Text([whenText(ev), if (ev.location.isNotEmpty) ev.location].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: k.sub)),
-        ]),
-      ),
-    ]);
-    Widget button({bool wide = false}) => PillButton(label: tr('Im Kalender eintragen'), small: !wide, expand: wide, kind: PillKind.primary, onPressed: _add);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-      decoration: BoxDecoration(color: k.chip, borderRadius: BorderRadius.circular(14), border: Border.all(color: k.border)),
-      // Schmal (Handy): Schaltfläche in voller Breite unter dem Termin, damit Titel und Datum Platz haben
-      child: LayoutBuilder(
-        builder: (context, box) => box.maxWidth < 520
-            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                info,
-                const SizedBox(height: 10),
-                button(wide: true),
-              ])
-            : Row(children: [Expanded(child: info), const SizedBox(width: 8), button()]),
-      ),
+    // wie alle Hinweise im Leser als Karte (Kachel 36, gleiche Schriftgrößen – 29.12.)
+    return _NoteCard(
+      icon: Icons.event_available_outlined,
+      color: AngaroColors.of(context).accent,
+      title: ev.summary,
+      text: [_fromIcs ? tr('Termin in der Mail') : tr('Termin erkannt'), whenText(ev), if (ev.location.isNotEmpty) ev.location].join(' · '),
+      actions: [PillButton(label: tr('Im Kalender eintragen'), small: true, kind: PillKind.primary, onPressed: _add)],
     );
   }
 }

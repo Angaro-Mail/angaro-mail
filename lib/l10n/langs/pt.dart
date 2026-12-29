@@ -840,6 +840,7 @@ const ptTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Regra adicionada abaixo – verifique e depois “Guardar regras”.',
   'Notizen zum Termin': 'Notas do evento',
   'ausgeblendet': 'oculto',
+  'Als Standardkalender für neue Termine': 'Usar como calendário padrão',
   'Stichworte während oder nach dem Termin …': 'Notas durante ou depois do compromisso …',
   'Gespeichert – auf allen Geräten': 'Guardado – em todos os dispositivos',
   'Nur für dich sichtbar, verschlüsselt': 'Só visíveis para ti, encriptadas',

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:angaro/calendar/calendar_data.dart';
 import 'package:angaro/calendar/holidays.dart' show dayKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -34,5 +37,19 @@ void main() {
   test('bis zu einem Datum', () {
     expect(days(expand(ev(DateTime(2026, 12, 8, 10), 'FREQ=DAILY;INTERVAL=3;UNTIL=20261215T225959Z'), DateTime(2026, 12, 1), DateTime(2027, 1, 1))),
         ['2026-12-08', '2026-12-11', '2026-12-14']);
+  });
+
+  // Gemeinsame Fälle mit dem Webmailer (web/test/cal-rrule.test.ts liest dieselbe Datei)
+  test('gemeinsame Fälle (web/test/rrule-vectors.json)', () {
+    final cases = jsonDecode(File('web/test/rrule-vectors.json').readAsStringSync()) as List;
+    for (final c in cases.cast<Map<String, dynamic>>()) {
+      final l = expand(ev(DateTime.parse(c['start'] as String), c['rule'] as String), DateTime.parse(c['from'] as String), DateTime.parse(c['to'] as String));
+      expect(days(l), (c['days'] as List).cast<String>(), reason: c['name'] as String);
+      if (c['hour'] != null) {
+        for (final e in l) {
+          expect(e.startLocal.hour, c['hour'], reason: '${c['name']}: Uhrzeit');
+        }
+      }
+    }
   });
 }

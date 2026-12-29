@@ -840,6 +840,7 @@ const en = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Rule added below – please check it, then “Save rules”.',
   'Notizen zum Termin': 'Event notes',
   'ausgeblendet': 'hidden',
+  'Als Standardkalender für neue Termine': 'Use as default calendar for new events',
   'Stichworte während oder nach dem Termin …': 'Notes during or after the meeting …',
   'Gespeichert – auf allen Geräten': 'Saved – on all devices',
   'Nur für dich sichtbar, verschlüsselt': 'Only visible to you, encrypted',

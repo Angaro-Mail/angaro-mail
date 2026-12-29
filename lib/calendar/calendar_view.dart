@@ -2463,7 +2463,7 @@ class _EventEditorState extends State<_EventEditor> {
         if (_recurringRemote)
           Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(tr('Terminserien aus dem Kalender deines Anbieters bitte dort bearbeiten. Löschen geht hier.'), style: TextStyle(color: a.sub))),
+              child: CalWarn(icon: Icons.repeat_rounded, text: tr('Terminserien aus dem Kalender deines Anbieters bitte dort bearbeiten. Löschen geht hier.'))),
         if (_localErr.isNotEmpty || widget.err.isNotEmpty)
           Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -2573,15 +2573,14 @@ class _EventEditorState extends State<_EventEditor> {
           final probe = CalEvent(uid: e0.uid, start: _ms(_start), end: _ms(_end), show: _show.isEmpty ? null : _show);
           final hit = conflictOf(probe, widget.others);
           if (hit == null) return const SizedBox.shrink();
+          // auffällige Karte (Wunsch des Inhabers 29.12., wie Webmailer CalWarn)
+          final hs = DateTime.fromMillisecondsSinceEpoch(hit.ev.start), he = DateTime.fromMillisecondsSinceEpoch(hit.ev.end);
           return Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(children: [
-              const Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFB7791F)),
-              const SizedBox(width: 6),
-              Expanded(
-                  child: Text(tr('Überschneidet sich mit „{v}“', {'v': hit.ev.summary.isEmpty ? tr('(ohne Titel)') : hit.ev.summary}),
-                      style: const TextStyle(color: Color(0xFF8A5A12), fontSize: 13))),
-            ]),
+            padding: const EdgeInsets.only(top: 10),
+            child: CalWarn(
+                icon: Icons.warning_amber_rounded,
+                title: tr('Überschneidet sich mit „{v}“', {'v': hit.ev.summary.isEmpty ? tr('(ohne Titel)') : hit.ev.summary}),
+                text: '${clockTime(hs)} – ${clockTime(he)} · ${tr('Kalender')} ${hit.calName}'),
           );
         }(),
         label(tr('Kalender')),
@@ -3146,7 +3145,29 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
       setState(() {});
     }
 
-    Widget row(String hex, String name, bool on, ValueChanged<bool> set, {ValueChanged<String>? color, Widget? more}) => ListTile(
+    // Standardkalender direkt hier wählbar (Wunsch des Inhabers 29.12.; = Webmailer CAL_DEFAULT)
+    Widget? defBtn(String? id) {
+      if (id == null) return null;
+      final isDef = cfg.defaultCal == id;
+      if (isDef) {
+        return Container(
+          margin: const EdgeInsets.only(right: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: a.accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
+          child: Text(tr('Standard'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.accent)),
+        );
+      }
+      return IconButton(
+        tooltip: tr('Als Standardkalender für neue Termine'),
+        visualDensity: VisualDensity.compact,
+        icon: Icon(Icons.star_border_rounded, size: 18, color: a.sub),
+        onPressed: () {
+          cfg.defaultCal = id;
+          save();
+        },
+      );
+    }
+    Widget row(String hex, String name, bool on, ValueChanged<bool> set, {ValueChanged<String>? color, Widget? more, String? def}) => ListTile(
           dense: true,
           contentPadding: const EdgeInsets.only(left: 8, right: 4),
           leading: IconButton(
@@ -3162,6 +3183,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
           title: Text(name, style: TextStyle(color: a.text, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             if (more != null) more,
+            if (def != null) defBtn(def)!,
             Checkbox(value: on, onChanged: (v) => set(v ?? false)),
           ]),
           onTap: () => set(!on),
@@ -3189,7 +3211,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
           }, color: (h) {
             cfg.angaroHex = h;
             save();
-          }),
+          }, def: angaroCal),
           for (final x in subs)
             row(x.color, x.name, x.visible, (v) {
               cfg.angaroSubs = [for (final y in subs) y.id == x.id ? (y..visible = v) : y];
@@ -3197,7 +3219,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
             }, color: (h) {
               cfg.angaroSubs = [for (final y in subs) y.id == x.id ? (y..color = h) : y];
               save();
-            },
+            }, def: angaroSubCal(x.id),
                 more: PopupMenuButton<String>(
                   tooltip: tr('Mehr'),
                   icon: Icon(Icons.more_horiz_rounded, color: a.sub),
@@ -3250,7 +3272,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
               }, color: (h) {
                 cal.color = h;
                 save();
-              }),
+              }, def: cal.readOnly ? null : calKey(email, cal.href)),
           ],
           if (cfg.subscriptions.isNotEmpty) ...[
             Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 2), child: SectionLabel(tr('Abonnierte Kalender (Webcal)'))),
@@ -3551,5 +3573,50 @@ Future<void> connectAccountCalendar(BuildContext context, CalendarRepo repo, Acc
     await c.service.setCalToken(acc, r.token);
     unawaited(c.syncCloud().catchError((_) {}));
     await repo.connect(acc.email);
+  }
+}
+
+
+/// Auffälliger Hinweis im Termin-Editor (Überschneidung, Serie beim Anbieter) – gelbe Karte mit Kachel (= Webmailer `.cal-warn`)
+class CalWarn extends StatelessWidget {
+  const CalWarn({super.key, required this.icon, this.title, required this.text});
+
+  final IconData icon;
+  final String? title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AngaroColors.of(context);
+    const amber = Color(0xFFF0B429);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? const Color(0xFFF5C46B) : const Color(0xFF7A4A05);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(amber.withValues(alpha: .12), a.pane),
+        borderRadius: BorderRadius.circular(a.calm ? 8 : 14),
+        border: a.calm ? const Border(left: BorderSide(color: amber, width: 3)) : Border.all(color: amber, width: 1.5),
+      ),
+      child: Row(children: [
+        if (!a.calm) ...[
+          Container(
+            width: 36, height: 36,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF5B93A), Color(0xFFE08A12)]),
+            ),
+            child: Icon(icon, color: Colors.white, size: 18),
+          ),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (title != null) Text(title!, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: ink)),
+            Text(text, style: TextStyle(fontSize: 13.5, height: 1.4, color: dark ? ink : const Color(0xFF8A6A35))),
+          ]),
+        ),
+      ]),
+    );
   }
 }

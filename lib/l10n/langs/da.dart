@@ -840,6 +840,7 @@ const daTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Reglen er tilføjet nedenfor – tjek den, og tryk så “Gem regler”.',
   'Notizen zum Termin': 'Noter til begivenheden',
   'ausgeblendet': 'skjult',
+  'Als Standardkalender für neue Termine': 'Brug som standardkalender',
   'Stichworte während oder nach dem Termin …': 'Noter under eller efter mødet …',
   'Gespeichert – auf allen Geräten': 'Gemt – på alle enheder',
   'Nur für dich sichtbar, verschlüsselt': 'Kun synlige for dig, krypterede',

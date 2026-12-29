@@ -840,6 +840,7 @@ const trTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Kural aşağıya eklendi – kontrol et, sonra “Kuralları kaydet”.',
   'Notizen zum Termin': 'Etkinlik notları',
   'ausgeblendet': 'gizli',
+  'Als Standardkalender für neue Termine': 'Varsayılan takvim olarak kullan',
   'Stichworte während oder nach dem Termin …': 'Toplantı sırasında veya sonrasında notlar …',
   'Gespeichert – auf allen Geräten': 'Kaydedildi – tüm cihazlarda',
   'Nur für dich sichtbar, verschlüsselt': 'Yalnızca sen görürsün, şifreli',

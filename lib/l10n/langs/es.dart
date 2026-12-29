@@ -840,6 +840,7 @@ const esTexts = <String, String>{
   'Regel unten ergänzt – bitte prüfen und dann „Regeln speichern“.': 'Regla añadida abajo: revísala y luego «Guardar reglas».',
   'Notizen zum Termin': 'Notas del evento',
   'ausgeblendet': 'oculto',
+  'Als Standardkalender für neue Termine': 'Usar como calendario predeterminado',
   'Stichworte während oder nach dem Termin …': 'Notas durante o después de la cita …',
   'Gespeichert – auf allen Geräten': 'Guardado – en todos los dispositivos',
   'Nur für dich sichtbar, verschlüsselt': 'Solo visibles para ti, cifradas',
