@@ -2643,7 +2643,8 @@ class TrustPanel extends StatelessWidget {
                 // Handy zugeklappt: nur die Stufe, damit die Karte zweizeilig bleibt (wie Webmailer, 29.12.)
                 Text.rich(TextSpan(children: [
                   TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
-                  if (expanded || MediaQuery.sizeOf(context).width >= 600) TextSpan(text: ' – $lead'),
+                  // Handy: Satz nie im Kopf (brach um), steht aufgeklappt als Infozeile oben im Inhalt (29.12.)
+                  if (MediaQuery.sizeOf(context).width >= 600) TextSpan(text: ' – $lead'),
                 ]), style: TextStyle(fontSize: 14.5, height: 1.35, color: Color.lerp(vc, k.text, .55))),
               ]),
             ),
@@ -2676,6 +2677,19 @@ class TrustPanel extends StatelessWidget {
                     child: right,
                   ),
                 ]);
+      final narrow = MediaQuery.sizeOf(context).width < 600;
+      final shown = !narrow || lead.isEmpty
+          ? body
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (!k.calm) Padding(padding: const EdgeInsets.only(top: 1, right: 8), child: Icon(Icons.info_outline_rounded, size: 17, color: vc)),
+                  Expanded(child: Text(lead, style: TextStyle(fontSize: 14, height: 1.4, color: Color.lerp(vc, k.text, .55)))),
+                ]),
+              ),
+              body,
+            ]);
       return Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -2687,7 +2701,7 @@ class TrustPanel extends StatelessWidget {
         foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(k.calm ? 10 : 20), border: Border.all(color: Color.alphaBlend(vc.withValues(alpha: .35), k.border))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (onToggle != null) Material(type: MaterialType.transparency, child: InkWell(onTap: onToggle, child: top)) else top,
-          Fold(open: expanded, child: body),
+          Fold(open: expanded, child: shown),
         ]),
       );
     });
