@@ -1,25 +1,25 @@
 {
   "ios": {
     "version": "1.0.63",
-    "build": 400
+    "build": 401
   },
   "macos": {
     "version": "1.0.63",
-    "build": 400
+    "build": 401
   },
   "android": {
     "version": "1.0.63",
-    "build": 400
+    "build": 401
   },
   "windows": {
     "version": "1.0.63",
-    "build": 400
+    "build": 401
   },
   "linux": {
     "version": "1.0.63",
-    "build": 400
+    "build": 401
   },
-  "web": "1.0.746",
+  "web": "1.0.747",
   "cloud": "1.0.197",
   "push": "1.0.58"
 }

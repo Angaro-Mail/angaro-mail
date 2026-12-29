@@ -1451,9 +1451,12 @@ class _AiBoxState extends State<_AiBox> {
                   child: Center(child: CustomPaint(size: const Size(16, 16), painter: _StarPainter(Colors.white))),
                 ),
               const SizedBox(width: 14),
-              Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .3), fontSize: 11.5, fontFamily: 'Oxanium', fontWeight: FontWeight.w600, letterSpacing: 1.6)),
-              const SizedBox(width: 12),
-              Expanded(child: Text(tr('Zusammenfassen, antworten …'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: k.sub))),
+              // zweizeilig wie der Safety Check (Wunsch des Inhabers 29.12.)
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .3), fontSize: 11.5, fontFamily: 'Oxanium', fontWeight: FontWeight.w600, letterSpacing: 1.6)),
+                const SizedBox(height: 2),
+                Text(tr('Zusammenfassen, antworten …'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: k.sub)),
+              ])),
               PlusMinus(open: _expanded, color: k.sub, size: 16),
             ]),
         )),
@@ -2646,7 +2649,7 @@ class TrustPanel extends StatelessWidget {
       TrustVerdict.unknown => tr('Nicht geprüft'),
     };
     // Nach Wichtigkeit (28.12.): Grün zugeklappt = schlanke Zeile, Gelb/Rot groß mit Satz; „SAFETY CHECK“ nur als kleine Zeile
-    final slim = t.verdict == TrustVerdict.ok && !expanded;
+    // zugeklappt immer zweizeilig (Wunsch des Inhabers 29.12.) – keine schlanke Zeile mehr
     final tile = 36.0; // eine Größe für alle Karten im Leser (29.12.)
     final label = Text('SAFETY CHECK', style: TextStyle(fontFamily: 'Oxanium', fontSize: 11.5, fontWeight: FontWeight.w600, letterSpacing: 1.6, color: Color.lerp(vc, k.text, .25)));
     return LayoutBuilder(builder: (context, box) {
@@ -2666,7 +2669,7 @@ class TrustPanel extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(vc, Colors.white, .2)!, vc]),
                   borderRadius: BorderRadius.circular(11),
-                  boxShadow: slim ? null : [BoxShadow(color: vc.withValues(alpha: .45), blurRadius: 14, offset: const Offset(0, 6), spreadRadius: -6)],
+                  boxShadow: [BoxShadow(color: vc.withValues(alpha: .45), blurRadius: 14, offset: const Offset(0, 6), spreadRadius: -6)],
                 ),
                 child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
                   Icon(relaxed ? Icons.verified_user_outlined : t.verdict == TrustVerdict.unknown ? Icons.shield_outlined : Icons.gpp_maybe_outlined, color: Colors.white, size: 18),
@@ -2695,7 +2698,6 @@ class TrustPanel extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
                   label,
-                  if (slim) Text(verdictLabel, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: vc)),
                   // Ruhig hat keine Kachel – dort steht der PEYK-Stern neben der Überschrift
                   if (k.calm && c.safetyAi) Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent))),
                   // Bewertung des Angaro-Teams als Pille neben der Überschrift (wie Webmailer .sc-team)
@@ -2713,16 +2715,14 @@ class TrustPanel extends StatelessWidget {
                       );
                     }),
                 ]),
-                if (!slim) ...[
-                  const SizedBox(height: 3),
-                  Text.rich(TextSpan(children: [
-                    TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
-                    TextSpan(text: ' – $lead'),
-                  ]), style: TextStyle(fontSize: 14.5, height: 1.35, color: Color.lerp(vc, k.text, .55))),
-                ],
+                const SizedBox(height: 3),
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
+                  TextSpan(text: ' – $lead'),
+                ]), style: TextStyle(fontSize: 14.5, height: 1.35, color: Color.lerp(vc, k.text, .55))),
               ]),
             ),
-            if (onToggle != null) Padding(padding: const EdgeInsets.only(left: 8, right: 6), child: PlusMinus(open: expanded, color: k.sub, size: slim ? 16 : 18)),
+            if (onToggle != null) Padding(padding: const EdgeInsets.only(left: 8, right: 6), child: PlusMinus(open: expanded, color: k.sub, size: 18)),
           ]),
         ]),
       );
