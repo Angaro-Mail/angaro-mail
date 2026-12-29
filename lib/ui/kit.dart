@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/haptics.dart';
 import '../l10n/tr.dart';
 import 'style.dart';
+import '../app.dart' show AppScope;
 import '../services/frame_stats.dart' show listScrolling;
 export '../services/frame_stats.dart' show listScrolling;
 
@@ -298,6 +299,8 @@ class ProPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Mit Pro nirgends ein Pro-Badge
+    if (AppScope.maybeOf(context)?.entitlements.pro == true) return const SizedBox.shrink();
     final a = AngaroColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: small ? 7 : 9, vertical: small ? 2 : 3),
