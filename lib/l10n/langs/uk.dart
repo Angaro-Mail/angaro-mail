@@ -1903,11 +1903,9 @@ const ukTexts = <String, String>{
   "Vorab-Check im {month}": "Попередня перевірка: {month}",
   "{n} verdächtige Mails erkannt – davon {d} wahrscheinlich Betrug. Mit Pro siehst du, welche und warum.": "Виявлено {n} підозрілих листів – {d} з них, імовірно, шахрайські. З Pro ти побачиш, які саме і чому.",
   "PEYK: Zusammenfassen & Antwortentwurf": "PEYK: підсумок і чернетка відповіді",
-  "Mail-Konten": "Поштові скриньки",
   "{n} pro Monat": "{n} на місяць",
   "{n} in Free": "{n} у Free",
   "Mit Pro ohne Grenzen – dazu Safety Check, Sender Guard, Leak Alert, Chapar und mehr": "Без обмежень з Pro – а ще Safety Check, Sender Guard, Leak Alert, Chapar та інше",
-  "Angaro Pro ansehen": "Переглянути Angaro Pro",
   "In Free sind 2 Mail-Konten möglich – mit Angaro Pro unbegrenzt.": "Free містить 2 поштові скриньки – без обмежень з Angaro Pro.",
   "Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.": "Твій ліміт Free на цей місяць вичерпано – без обмежень з Angaro Pro.",
 };

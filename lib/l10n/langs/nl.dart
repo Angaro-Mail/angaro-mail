@@ -1903,11 +1903,9 @@ const nlTexts = <String, String>{
   "Vorab-Check im {month}": "Voorcontrole in {month}",
   "{n} verdächtige Mails erkannt – davon {d} wahrscheinlich Betrug. Mit Pro siehst du, welche und warum.": "{n} verdachte mails herkend – waarvan {d} waarschijnlijk oplichting. Met Pro zie je welke en waarom.",
   "PEYK: Zusammenfassen & Antwortentwurf": "PEYK: samenvatten & antwoordconcept",
-  "Mail-Konten": "Mailaccounts",
   "{n} pro Monat": "{n} per maand",
   "{n} in Free": "{n} in Free",
   "Mit Pro ohne Grenzen – dazu Safety Check, Sender Guard, Leak Alert, Chapar und mehr": "Zonder grenzen met Pro – plus Safety Check, Sender Guard, Leak Alert, Chapar en meer",
-  "Angaro Pro ansehen": "Angaro Pro bekijken",
   "In Free sind 2 Mail-Konten möglich – mit Angaro Pro unbegrenzt.": "Free omvat 2 mailaccounts – onbeperkt met Angaro Pro.",
   "Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.": "Je Free-tegoed voor deze maand is op – onbeperkt met Angaro Pro.",
 };

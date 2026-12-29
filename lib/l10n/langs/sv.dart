@@ -1903,11 +1903,9 @@ const svTexts = <String, String>{
   "Vorab-Check im {month}": "Förhandskontroll i {month}",
   "{n} verdächtige Mails erkannt – davon {d} wahrscheinlich Betrug. Mit Pro siehst du, welche und warum.": "{n} misstänkta mejl upptäckta – varav {d} troligen bedrägerier. Med Pro ser du vilka och varför.",
   "PEYK: Zusammenfassen & Antwortentwurf": "PEYK: sammanfatta & svarsutkast",
-  "Mail-Konten": "E-postkonton",
   "{n} pro Monat": "{n} per månad",
   "{n} in Free": "{n} i Free",
   "Mit Pro ohne Grenzen – dazu Safety Check, Sender Guard, Leak Alert, Chapar und mehr": "Utan gränser med Pro – plus Safety Check, Sender Guard, Leak Alert, Chapar med mera",
-  "Angaro Pro ansehen": "Se Angaro Pro",
   "In Free sind 2 Mail-Konten möglich – mit Angaro Pro unbegrenzt.": "Free omfattar 2 e-postkonton – obegränsat med Angaro Pro.",
   "Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.": "Din Free-kvot för den här månaden är slut – obegränsat med Angaro Pro.",
 };

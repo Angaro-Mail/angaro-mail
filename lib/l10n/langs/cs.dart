@@ -1903,11 +1903,9 @@ const csTexts = <String, String>{
   "Vorab-Check im {month}": "Předběžná kontrola: {month}",
   "{n} verdächtige Mails erkannt – davon {d} wahrscheinlich Betrug. Mit Pro siehst du, welche und warum.": "Rozpoznáno {n} podezřelých e-mailů – z toho {d} nejspíš podvody. S Pro uvidíš které a proč.",
   "PEYK: Zusammenfassen & Antwortentwurf": "PEYK: shrnutí a návrh odpovědi",
-  "Mail-Konten": "E-mailové účty",
   "{n} pro Monat": "{n} měsíčně",
   "{n} in Free": "{n} ve Free",
   "Mit Pro ohne Grenzen – dazu Safety Check, Sender Guard, Leak Alert, Chapar und mehr": "S Pro bez omezení – navíc Safety Check, Sender Guard, Leak Alert, Chapar a další",
-  "Angaro Pro ansehen": "Zobrazit Angaro Pro",
   "In Free sind 2 Mail-Konten möglich – mit Angaro Pro unbegrenzt.": "Free zahrnuje 2 e-mailové účty – s Angaro Pro bez omezení.",
   "Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.": "Tvůj limit Free na tento měsíc je vyčerpán – s Angaro Pro bez omezení.",
 };

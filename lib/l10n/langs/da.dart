@@ -1903,11 +1903,9 @@ const daTexts = <String, String>{
   "Vorab-Check im {month}": "Forhåndstjek i {month}",
   "{n} verdächtige Mails erkannt – davon {d} wahrscheinlich Betrug. Mit Pro siehst du, welche und warum.": "{n} mistænkelige mails fundet – heraf {d} sandsynligvis svindel. Med Pro ser du hvilke og hvorfor.",
   "PEYK: Zusammenfassen & Antwortentwurf": "PEYK: opsummering & svarudkast",
-  "Mail-Konten": "Mailkonti",
   "{n} pro Monat": "{n} om måneden",
   "{n} in Free": "{n} i Free",
   "Mit Pro ohne Grenzen – dazu Safety Check, Sender Guard, Leak Alert, Chapar und mehr": "Uden grænser med Pro – plus Safety Check, Sender Guard, Leak Alert, Chapar og mere",
-  "Angaro Pro ansehen": "Se Angaro Pro",
   "In Free sind 2 Mail-Konten möglich – mit Angaro Pro unbegrenzt.": "Free omfatter 2 mailkonti – ubegrænset med Angaro Pro.",
   "Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.": "Din Free-kvote for denne måned er brugt op – ubegrænset med Angaro Pro.",
 };

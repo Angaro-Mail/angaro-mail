@@ -1903,11 +1903,9 @@ const plTexts = <String, String>{
   "Vorab-Check im {month}": "Wstępna kontrola: {month}",
   "{n} verdächtige Mails erkannt – davon {d} wahrscheinlich Betrug. Mit Pro siehst du, welche und warum.": "Wykryto {n} podejrzanych wiadomości – {d} to prawdopodobnie oszustwa. Z Pro zobaczysz które i dlaczego.",
   "PEYK: Zusammenfassen & Antwortentwurf": "PEYK: podsumowanie i szkic odpowiedzi",
-  "Mail-Konten": "Konta pocztowe",
   "{n} pro Monat": "{n} na miesiąc",
   "{n} in Free": "{n} w Free",
   "Mit Pro ohne Grenzen – dazu Safety Check, Sender Guard, Leak Alert, Chapar und mehr": "Bez limitów z Pro – do tego Safety Check, Sender Guard, Leak Alert, Chapar i więcej",
-  "Angaro Pro ansehen": "Zobacz Angaro Pro",
   "In Free sind 2 Mail-Konten möglich – mit Angaro Pro unbegrenzt.": "Free obejmuje 2 konta pocztowe – bez limitu z Angaro Pro.",
   "Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.": "Twój limit Free na ten miesiąc się wyczerpał – bez limitu z Angaro Pro.",
 };

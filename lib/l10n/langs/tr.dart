@@ -1903,11 +1903,9 @@ const trTexts = <String, String>{
   "Vorab-Check im {month}": "{month} ön kontrolü",
   "{n} verdächtige Mails erkannt – davon {d} wahrscheinlich Betrug. Mit Pro siehst du, welche und warum.": "{n} şüpheli e-posta tespit edildi – {d} tanesi büyük olasılıkla dolandırıcılık. Pro ile hangileri olduğunu ve nedenini görürsün.",
   "PEYK: Zusammenfassen & Antwortentwurf": "PEYK: özet ve yanıt taslağı",
-  "Mail-Konten": "E-posta hesapları",
   "{n} pro Monat": "Ayda {n}",
   "{n} in Free": "Free’de {n}",
   "Mit Pro ohne Grenzen – dazu Safety Check, Sender Guard, Leak Alert, Chapar und mehr": "Pro ile sınırsız – ayrıca Safety Check, Sender Guard, Leak Alert, Chapar ve daha fazlası",
-  "Angaro Pro ansehen": "Angaro Pro’ya bak",
   "In Free sind 2 Mail-Konten möglich – mit Angaro Pro unbegrenzt.": "Free 2 e-posta hesabı içerir – Angaro Pro ile sınırsız.",
   "Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.": "Bu ayki Free hakkın doldu – Angaro Pro ile sınırsız.",
 };
