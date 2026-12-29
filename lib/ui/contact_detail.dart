@@ -11,7 +11,7 @@ import '../l10n/tr.dart';
 import 'composer_screen.dart' show ComposerScreen;
 import '../app.dart' show AppScope;
 import 'contact_log.dart' show ContactLogView;
-import 'contacts_screen.dart' show ContactEditScreen, addressLabelName, birthdayDate, emailLabelName, phoneLabelName, showContactQr;
+import 'contacts_screen.dart' show ContactEditScreen, contactWindows, showContactWindow, addressLabelName, birthdayDate, emailLabelName, phoneLabelName, showContactQr;
 import 'format.dart';
 import 'kit.dart' show AngaroBackdrop, IconTile;
 import 'message_view.dart' show mailRoute;
@@ -384,7 +384,10 @@ class _ContactPageState extends State<ContactPage> {
       child: ContactDetailView(
         key: ValueKey('view-${c.id}'),
         contact: c,
-        onEdit: () => setState(() => _editing = true),
+        // breit: Formular als Fenster über der Ansicht (wie im Webmailer), am Handy an Ort und Stelle
+        onEdit: () => contactWindows(context)
+            ? showContactWindow(context, ContactEditScreen(contact: c, window: true), editor: true)
+            : setState(() => _editing = true),
         onFavorite: () => app.data.saveContact(c.copyWith(favorite: !c.favorite)),
         menu: PopupMenuButton<String>(
           tooltip: tr('Weitere'),

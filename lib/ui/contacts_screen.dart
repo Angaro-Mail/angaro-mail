@@ -127,6 +127,8 @@ class ContactsHost extends InheritedWidget {
   /// Öffnen im Lesebereich, sonst als eigene Seite (Handy)
   static Future<void> openContact(BuildContext context, {Contact? contact}) async {
     final host = maybeOf(context);
+    // breit: neuer Kontakt als Fenster über den Kontakten (wie „Neuer Termin“, Webmailer gleich)
+    if (host != null && contact == null && contactWindows(context)) return showContactWindow(context, const ContactEditScreen(window: true), editor: true);
     if (host != null) return host.onOpen(contact, isNew: contact == null);
     // vorhandene Kontakte erst ansehen (Bearbeiten oben), neue direkt im Formular
     return contact == null ? ContactEditScreen.open(context) : ContactPage.open(context, contact);
@@ -225,7 +227,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
           RoundIconButton(
             tooltip: tr('Meine Visitenkarte'),
             icon: Icons.qr_code_2_rounded,
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyCardScreen())),
+            onPressed: () => openContactsPage(context, const MyCardScreen()),
           ),
           if (c.contacts.isNotEmpty)
             RoundIconButton(
@@ -237,7 +239,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                   return;
                 }
                 if (!context.mounted) return;
-                await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContactsCleanupScreen()));
+                await openContactsPage(context, const ContactsCleanupScreen(), maxWidth: 760);
               },
             ),
           // Papierkorb: gelöschte Kontakte 30 Tage wiederherstellbar
@@ -245,7 +247,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
             RoundIconButton(
               tooltip: tr('Papierkorb'),
               icon: Icons.restore_from_trash_outlined,
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContactsTrashScreen())),
+              onPressed: () => openContactsPage(context, const ContactsTrashScreen()),
             ),
           if (!c.cloud.isSignedIn)
             Tooltip(message: tr('Nur auf diesem Gerät – mit Angaro-Konto überall'), child: Icon(Icons.cloud_off_rounded, color: AngaroColors.of(context).sub)),
@@ -450,7 +452,10 @@ class _ContactTile extends StatelessWidget {
 
 /// Neuer oder bestehender Kontakt.
 class ContactEditScreen extends StatefulWidget {
-  const ContactEditScreen({super.key, this.contact, this.prefill, this.onDone});
+  const ContactEditScreen({super.key, this.contact, this.prefill, this.onDone, this.window = false});
+
+  /// als Fenster (breit): ✕ oben, Abbrechen/Sichern unten fest und gleich breit
+  final bool window;
 
   final Contact? contact;
 
@@ -842,9 +847,10 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
   Widget build(BuildContext context) {
     final existing = widget.contact;
     return AngaroBackdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(
-        automaticallyImplyLeading: widget.onDone == null,
+        automaticallyImplyLeading: widget.onDone == null && !widget.window,
         // im Lesebereich bzw. aus der Ansicht: Schließen ohne Sichern
-        leading: widget.onDone == null ? null : IconButton(tooltip: tr('Abbrechen'), icon: const Icon(Icons.close_rounded), onPressed: widget.onDone),
+        leading: widget.window ? null : widget.onDone == null ? null : IconButton(tooltip: tr('Abbrechen'), icon: const Icon(Icons.close_rounded), onPressed: widget.onDone),
+        centerTitle: widget.window ? true : null,
         title: Text(existing == null ? tr('Neuer Kontakt') : tr('Kontakt')),
         actions: [
           IconButton(
@@ -869,8 +875,8 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                 PopupMenuItem(value: 'del', child: Row(children: [const Icon(Icons.delete_outline, size: 20, color: Color(0xFFB3412E)), const SizedBox(width: 12), Text(tr('Löschen'), style: const TextStyle(color: Color(0xFFB3412E)))])),
               ],
             ),
-          // nur bei Änderungen
-          ListenableBuilder(
+          // nur bei Änderungen (im Fenster steht „Sichern“ unten)
+          if (!widget.window) ListenableBuilder(
             listenable: _fields,
             builder: (ctx, child) => !_dirty
                 ? const SizedBox(width: 8)
@@ -881,6 +887,24 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
           ),
         ],
       ),
+      // im Fenster: Abbrechen und Sichern unten fest, gleich breit (wie „Neuer Termin“ und Webmailer)
+      bottomNavigationBar: !widget.window
+          ? null
+          : ListenableBuilder(
+              listenable: _fields,
+              builder: (ctx, _) => SafeArea(
+                top: false,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: AngaroColors.of(ctx).border))),
+                  child: Row(children: [
+                    Expanded(child: OutlinedButton(onPressed: _close, child: Text(tr('Abbrechen')))),
+                    const SizedBox(width: 10),
+                    Expanded(child: FilledButton(onPressed: _dirty ? _save : null, child: Text(tr('Sichern')))),
+                  ]),
+                ),
+              ),
+            ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
@@ -1432,3 +1456,32 @@ class MyCardScreen extends StatelessWidget {
   }
 }
 
+
+
+/// Breite Fenster (iPad, Mac, Windows, Linux): Kontakt-Formular, Visitenkarte, Aufräumen und Papierkorb als Fenster
+bool contactWindows(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
+
+/// Als Fenster (breit) oder als eigene Seite (Handy)
+Future<void> openContactsPage(BuildContext context, Widget page, {double maxWidth = 600}) =>
+    contactWindows(context) ? showContactWindow(context, page, maxWidth: maxWidth) : Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+/// Fenster wie „Neuer Termin“: Farbstreifen (Theme), ✕ statt Zurück; Klick daneben schließt – nicht beim Formular
+Future<void> showContactWindow(BuildContext context, Widget page, {double maxWidth = 600, bool editor = false}) => showDialog<void>(
+      context: context,
+      barrierDismissible: !editor,
+      builder: (ctx) {
+        final size = MediaQuery.sizeOf(ctx);
+        return Dialog(
+          insetPadding: const EdgeInsets.all(24),
+          clipBehavior: Clip.antiAlias,
+          child: SizedBox(
+            width: maxWidth,
+            height: size.height * .88,
+            child: ActionIconTheme(
+              data: ActionIconThemeData(backButtonIconBuilder: (_) => const Icon(Icons.close_rounded)),
+              child: page,
+            ),
+          ),
+        );
+      },
+    );
