@@ -6,6 +6,7 @@ import 'package:workmanager/workmanager.dart';
 
 import '../l10n/language.dart';
 import 'environment.dart';
+import 'event_reminders.dart';
 import 'notifications.dart';
 import 'push.dart';
 
@@ -34,6 +35,10 @@ void backgroundDispatcher() {
         await env.cloud.sync();
       } catch (_) {}
       await ScheduledSender(env.service, env.data, claim: env.cloud.claimScheduled).sendDue();
+      // Termin-Erinnerungen aus der gemerkten Liste nachplanen (höchstens 24 auf einmal geplant)
+      try {
+        await EventReminders(MailNotifications.instance.plugin).scheduleFrom(EventReminders.decode(env.service.store.kvGet(EventReminders.kvKey)));
+      } catch (_) {}
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await sub.cancel();
       await Future.wait(pending);

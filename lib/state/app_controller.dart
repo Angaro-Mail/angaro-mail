@@ -1588,8 +1588,9 @@ class AppController extends ChangeNotifier {
   }
 
   Timer? _eventTimer;
+  DateTime? _remindersAt;
 
-  /// Termin-Erinnerungen der nächsten 14 Tage neu planen (alle Kalender: Angaro, Konten, Abos)
+  /// Termin-Erinnerungen der nächsten Wochen neu rechnen und planen (alle Kalender: Angaro, Konten, Abos)
   void scheduleEventReminders({Duration delay = const Duration(seconds: 4)}) {
     final r = events;
     if (r == null) return;
@@ -1598,7 +1599,11 @@ class AppController extends ChangeNotifier {
       try {
         final now = DateTime.now();
         final (list, _) = await CalendarRepo(this).loadRange(now, now.add(const Duration(days: EventReminders.days)));
-        await r.reschedule([for (final u in list) u.ev], now: now);
+        if (_disposed || store.isClosed) return;
+        await r.reschedule([for (final u in list) u.ev], now: now, save: (raw) {
+          if (!store.isClosed) store.kvSet(EventReminders.kvKey, raw);
+        });
+        _remindersAt = DateTime.now();
       } catch (_) {/* nächster Versuch bei der nächsten Änderung */}
     });
   }
@@ -2484,6 +2489,9 @@ class AppController extends ChangeNotifier {
       if (gone()) return;
       await syncCloud();
       if (gone()) return;
+      // Termin-Erinnerungen nach längerer Pause neu rechnen (Änderungen auf anderen Geräten, Kalender der Konten)
+      final ra = _remindersAt;
+      if (ra == null || DateTime.now().difference(ra) > const Duration(minutes: 30)) scheduleEventReminders(delay: const Duration(seconds: 2));
       await sweepExpired();
       await _sendDue();
     } catch (_) {}
