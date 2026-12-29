@@ -2715,7 +2715,7 @@ class TrustPanel extends StatelessWidget {
                               width: 22,
                               height: 22,
                               decoration: BoxDecoration(color: col.withValues(alpha: .12), shape: k.calm ? BoxShape.rectangle : BoxShape.circle, borderRadius: k.calm ? BorderRadius.circular(6) : null, border: Border.all(color: col.withValues(alpha: .38))),
-                              child: Icon(t.flag == 'green' ? Icons.check_rounded : Icons.gpp_maybe_rounded, size: 13, color: col),
+                              child: Icon(t.flag == 'green' ? Icons.how_to_reg_outlined : Icons.gpp_maybe_rounded, size: 14, color: col),
                             ),
                           ),
                         );
