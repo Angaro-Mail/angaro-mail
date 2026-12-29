@@ -39,6 +39,8 @@ class CloudException implements Exception {
   /// Zwei-Faktor-Anmeldung: Server verlangt (noch einen gültigen) Code aus der Authenticator-App
   bool get needsTotp => code == 'totp_required' || code == 'totp_invalid';
   bool get needsPro => code == 'extension_required';
+  /// Free-Kontingent des Monats aufgebraucht (PEYK, Später senden)
+  bool get freeQuota => code == 'free_quota';
 
   @override
   String toString() => message;

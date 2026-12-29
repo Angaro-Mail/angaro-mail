@@ -1106,7 +1106,9 @@ class _ComposerScreenState extends State<ComposerScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Die große Datei wird noch hochgeladen – bitte warte, bis der Link im Text steht.'))));
       return;
     }
-    if (!await requirePro(context, Extension.templates) || !mounted) return;
+    // Free: „Später senden“ 2× im Monat (Cloud zählt) – wie Webmailer `canSchedule` (29.12.)
+    final c = AppScope.read(context);
+    final free = !c.has(Extension.templates);
     if (_encrypt) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Verschlüsselte Mails können nicht geplant werden.'))));
       return;
@@ -1115,7 +1117,21 @@ class _ComposerScreenState extends State<ComposerScreen> {
     if (at == null || !mounted) return;
     final msg = await _build();
     if (msg == null || !mounted) return;
-    unawaited(AppScope.read(context).scheduleSend(msg, at));
+    if (free) {
+      try {
+        await c.scheduleSend(msg, at);
+      } on CloudException catch (e) {
+        if (!mounted) return;
+        if (e.freeQuota) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.'))));
+          await ProScreen.open(context, highlight: Extension.templates);
+        }
+        return;
+      }
+      if (!mounted) return;
+    } else {
+      unawaited(c.scheduleSend(msg, at));
+    }
     Haptics.success();
     _dropOldDraft(AppScope.read(context));
     _dismiss(Navigator.of(context));
@@ -1605,7 +1621,7 @@ class _ComposerScreenState extends State<ComposerScreen> {
         if (_countdown > 0)
           _UndoPill(seconds: _countdown, onUndo: () => setState(() => _undo = true))
         else
-          _SendButton(sending: _sending, onSend: _send, onSendLater: _sendLater, locked: !c.has(Extension.templates)),
+          _SendButton(sending: _sending, onSend: _send, onSendLater: _sendLater, locked: false),
         const SizedBox(width: 6),
         IconButton(
           tooltip: tr('Datei anhängen'),

@@ -474,6 +474,12 @@ class CloudService {
     return r;
   }
 
+  /// Free-Kontingente des Monats (wie Webmailer `/v1/quota`): pro, peyk/later {used, limit}, accounts {limit}, safety {warned, danger}
+  Future<Map<String, Object?>> quota() async {
+    _requireSession();
+    return _guarded(() => api.get('/v1/quota'));
+  }
+
   /// Monatsrückblick: `last`/`current` (Zahlen je Monat), `mail` (Rückblick per Mail an)
   Future<Map<String, Object?>> recap() async {
     _requireSession();

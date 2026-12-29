@@ -747,7 +747,8 @@ class AppController extends ChangeNotifier {
       if (k != null) counts[k] = counts[k]! + 1;
     }
     kindUnread = counts;
-    awaiting = service.awaitingReplies(minAge: awaitingAfter);
+    // „Wartet auf Antwort“ gehört seit 29.12. zu Pro (wie Webmailer loadAwaiting)
+    awaiting = entitlements.pro ? service.awaitingReplies(minAge: awaitingAfter) : const <AwaitingReply>[];
     final snoozed = store.snoozed();
     snoozedCount = snoozed.length;
     if (docs) {
@@ -1511,6 +1512,18 @@ class AppController extends ChangeNotifier {
   Future<void> scheduleSend(OutgoingMessage msg, DateTime at) async {
     final account = this.account(msg.accountId)!;
     final mail = ScheduledMail(accountEmail: account.email, sendAt: at, message: msg);
+    // Free: 2× im Monat (zählt die Cloud) – erst beim Push-Dienst anmelden; ist das Kontingent aufgebraucht,
+    // wird nichts geplant (sonst sendete das Gerät trotzdem). Ohne Cloud-Verbindung bleibt es beim Gerät (29.12.)
+    if (!has(Extension.templates)) {
+      String? serverId;
+      try {
+        serverId = await cloud.scheduleOnServer(_updateFooterFor(msg), at);
+      } on CloudException catch (e) {
+        if (e.freeQuota) rethrow;
+      } catch (_) {}
+      data.schedule(serverId == null ? mail : mail.withServerId(serverId));
+      return;
+    }
     data.schedule(mail);
     try {
       final serverId = await cloud.scheduleOnServer(_updateFooterFor(msg), at);

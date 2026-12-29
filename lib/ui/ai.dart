@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:angaro_core/angaro_core.dart';
 
 import '../app.dart';
-import 'pro_screen.dart';
 import '../l10n/tr.dart';
 import 'dialog_actions.dart';
 
@@ -49,7 +48,7 @@ class _AiSummaryState extends State<AiSummary> {
 
   Future<void> _run() async {
     final c = AppScope.read(context);
-    if (!await requirePro(context, Extension.ai) || !mounted) return;
+    // Zusammenfassen gehört zum Free-Kontingent (5 im Monat, zählt die Cloud – 29.12.)
     if (!await AiConsent.ensure(context) || !mounted) return;
     setState(() {
       _busy = true;
@@ -59,7 +58,7 @@ class _AiSummaryState extends State<AiSummary> {
       final s = await c.cloud.summarize(widget.content, lang: Tr.lang);
       if (mounted) setState(() => _summary = s);
     } on CloudException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.freeQuota ? tr('Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.') : e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -67,7 +66,6 @@ class _AiSummaryState extends State<AiSummary> {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppScope.of(context);
     final scheme = Theme.of(context).colorScheme;
     if (_summary == null) {
       return Align(
@@ -77,7 +75,7 @@ class _AiSummaryState extends State<AiSummary> {
           child: ActionChip(
             avatar: _busy
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : Icon(c.has(Extension.ai) ? Icons.auto_awesome_rounded : Icons.lock_outline, size: 18),
+                : const Icon(Icons.auto_awesome_rounded, size: 18),
             label: Text(_error ?? tr('Zusammenfassen')),
             onPressed: _busy ? null : _run,
           ),

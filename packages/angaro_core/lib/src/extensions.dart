@@ -78,8 +78,8 @@ class Entitlements {
 
   static const free = Entitlements();
 
-  /// Mail-Konten sind auch in Angaro Free unbegrenzt.
-  static const int? freeAccountLimit = null;
+  /// Angaro Free: 2 Mail-Konten (wie Webmailer `FREE_ACCOUNTS`, Cloud `FREE_MAIL_ACCOUNTS`) – mit Pro unbegrenzt (29.12.)
+  static const int freeAccountLimit = 2;
 
   final Set<Extension> unlocked;
   final bool pro;
@@ -91,7 +91,7 @@ class Entitlements {
 
   bool has(Extension e) => unlocked.contains(e);
 
-  int? get accountLimit => null;
+  int? get accountLimit => pro ? null : freeAccountLimit;
 
   factory Entitlements.fromMe(Map<String, Object?> me) {
     final ids = (me['extensions'] as List?)?.cast<String>() ?? const [];

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'flag.dart';
+import 'free_quota.dart';
 import 'kit.dart';
 import 'package:material_ui/material_ui.dart';
 import '../services/errors.dart';
@@ -788,6 +789,18 @@ class _BottomState extends State<_Bottom> {
                 SettingsScreen.open(context);
               },
             ),
+            // Nur Free: Zähler des Monats (wie Webmailer, unter „Einstellungen“ – 29.12.)
+            if (c.cloud.isSignedIn && !c.entitlements.pro)
+              _Item(
+                icon: Icons.bar_chart_rounded,
+                label: tr('Free-Kontingente'),
+                selected: false,
+                dim: true,
+                onTap: () {
+                  widget.close();
+                  showFreeQuota(context);
+                },
+              ),
             _Item(
               icon: Icons.person_outline,
               label: tr('Konto & Abo'),

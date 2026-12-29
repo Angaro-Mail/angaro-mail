@@ -1264,7 +1264,7 @@ class _AiBoxState extends State<_AiBox> {
 
   Future<void> _runExtra(String kind, {MailAttachment? att}) async {
     final c = AppScope.read(context);
-    if (!await _allowed() || !mounted) return;
+    if (!await _allowed(kind) || !mounted) return;
     setState(() {
       _busy = kind;
       _error = '';
@@ -1326,14 +1326,19 @@ class _AiBoxState extends State<_AiBox> {
     super.dispose();
   }
 
-  Future<bool> _allowed() async {
-    if (!await requirePro(context, Extension.ai) || !mounted) return false;
+  /// Free darf Zusammenfassen, Das Wichtigste und Antwortentwurf (5 im Monat, zählt die Cloud) – wie Webmailer `peykFor` (29.12.)
+  static const _freeKinds = {'sum', 'key', 'reply'};
+
+  Future<bool> _allowed(String kind) async {
+    final c = AppScope.read(context);
+    final free = !c.has(Extension.ai) && _freeKinds.contains(kind);
+    if (!free && (!await requirePro(context, Extension.ai) || !mounted)) return false;
     return AiConsent.ensure(context);
   }
 
   Future<void> _run(String kind) async {
     final c = AppScope.read(context);
-    if (!await _allowed() || !mounted) return;
+    if (!await _allowed(kind) || !mounted) return;
     setState(() {
       _busy = kind;
       _error = '';
@@ -1357,7 +1362,7 @@ class _AiBoxState extends State<_AiBox> {
         if (mounted) setState(() => _draft = s);
       }
     } on CloudException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.freeQuota ? tr('Dein Free-Kontingent für diesen Monat ist aufgebraucht – mit Angaro Pro unbegrenzt.') : e.message);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
