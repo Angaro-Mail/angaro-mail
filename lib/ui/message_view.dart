@@ -2696,7 +2696,7 @@ class TrustPanel extends StatelessWidget {
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: MediaQuery.sizeOf(context).width < 600 ? 8 : 10, runSpacing: 6, children: [
                   label,
                   // Ruhig hat keine Kachel – dort steht der PEYK-Stern neben der Überschrift
                   if (k.calm && c.safetyAi) Tooltip(message: tr('Safety Check mit Peyk'), child: CustomPaint(size: const Size(14, 14), painter: _StarPainter(k.accent))),
@@ -2704,6 +2704,22 @@ class TrustPanel extends StatelessWidget {
                   if (flag != null && const ['green', 'yellow', 'red'].contains(t.flag))
                     Builder(builder: (context) {
                       final col = switch (t.flag) { 'green' => const Color(0xFF1D7A58), 'yellow' => const Color(0xFF9A6A00), _ => const Color(0xFFB4412B) };
+                      // Handy: nur das Symbol neben der Überschrift, Text als Hinweis (Wunsch des Inhabers 29.12.)
+                      if (MediaQuery.sizeOf(context).width < 600) {
+                        return Tooltip(
+                          message: flag.$2,
+                          triggerMode: TooltipTriggerMode.tap,
+                          child: Semantics(
+                            label: flag.$2,
+                            child: Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(color: col.withValues(alpha: .12), shape: k.calm ? BoxShape.rectangle : BoxShape.circle, borderRadius: k.calm ? BorderRadius.circular(6) : null, border: Border.all(color: col.withValues(alpha: .38))),
+                              child: Icon(t.flag == 'green' ? Icons.check_rounded : Icons.gpp_maybe_rounded, size: 13, color: col),
+                            ),
+                          ),
+                        );
+                      }
                       return Container(
                         padding: const EdgeInsets.fromLTRB(8, 3, 10, 3),
                         decoration: BoxDecoration(color: col.withValues(alpha: .12), borderRadius: BorderRadius.circular(k.calm ? 6 : 999), border: Border.all(color: col.withValues(alpha: .38))),
