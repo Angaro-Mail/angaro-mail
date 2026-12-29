@@ -2716,9 +2716,10 @@ class TrustPanel extends StatelessWidget {
                     }),
                 ]),
                 const SizedBox(height: 3),
+                // Handy zugeklappt: nur die Stufe, damit die Karte zweizeilig bleibt (wie Webmailer, 29.12.)
                 Text.rich(TextSpan(children: [
                   TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
-                  TextSpan(text: ' – $lead'),
+                  if (expanded || MediaQuery.sizeOf(context).width >= 600) TextSpan(text: ' – $lead'),
                 ]), style: TextStyle(fontSize: 14.5, height: 1.35, color: Color.lerp(vc, k.text, .55))),
               ]),
             ),

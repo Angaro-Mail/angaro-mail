@@ -116,6 +116,13 @@ class AngaroApp extends StatelessWidget {
       visualDensity: VisualDensity.adaptivePlatformDensity,
       scaffoldBackgroundColor: k.bg,
       canvasColor: k.pane,
+      // Einheitliches Darüberfahren (wie Webmailer var(--hover), 29.12.): Zeilen, Karten-Köpfe, runde Schaltflächen
+      hoverColor: k.hover,
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          overlayColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.hovered) ? k.hover : s.contains(WidgetState.pressed) ? k.sel : null),
+        ),
+      ),
       textTheme: t.copyWith(
         headlineLarge: serif(30, color: k.text),
         headlineMedium: serif(26, color: k.text),

@@ -1477,8 +1477,9 @@ Future<void> showContactWindow(BuildContext context, Widget page, {double maxWid
           child: SizedBox(
             width: maxWidth,
             height: size.height * .88,
+            // Zurück wird im Fenster zum runden ✕ (gleicher Knopf wie überall)
             child: ActionIconTheme(
-              data: ActionIconThemeData(backButtonIconBuilder: (_) => const Icon(Icons.close_rounded)),
+              data: ActionIconThemeData(backButtonIconBuilder: Theme.of(ctx).actionIconTheme?.closeButtonIconBuilder ?? (_) => const Icon(Icons.close_rounded)),
               child: page,
             ),
           ),
