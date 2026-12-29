@@ -1893,4 +1893,7 @@ const trTexts = <String, String>{
   "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "E-posta sağlayıcın, diğer uygulamalar için takvim erişimi (CalDAV) sunmuyor. Angaro takvimlerin yine de çalışır.",
   "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p}, diğer uygulamalar için kişi erişimi (CardDAV) sunmuyor. Kişilerin Angaro’da kayıtlı kalır.",
   "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "E-posta sağlayıcın, diğer uygulamalar için kişi erişimi (CardDAV) sunmuyor. Kişilerin Angaro’da kayıtlı kalır.",
+  "Bitte sei bei dieser Mail vorsichtig.": "Bu e-postada dikkatli ol.",
+  "Vorab-Check": "Ön kontrol",
+  "Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.": "Ön kontrol olağan dışı bir şey buldu. Angaro Pro e-postayı daha ayrıntılı inceler – dolandırıcılık mı, neden.",
 };

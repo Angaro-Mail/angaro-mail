@@ -1893,4 +1893,7 @@ const csTexts = <String, String>{
   "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Váš poskytovatel e-mailu nenabízí přístup ke kalendáři pro jiné aplikace (CalDAV). Vaše kalendáře Angaro fungují dál.",
   "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} nenabízí přístup ke kontaktům pro jiné aplikace (CardDAV). Vaše kontakty zůstávají uložené v Angaro.",
   "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Váš poskytovatel e-mailu nenabízí přístup ke kontaktům pro jiné aplikace (CardDAV). Vaše kontakty zůstávají uložené v Angaro.",
+  "Bitte sei bei dieser Mail vorsichtig.": "Buď u tohoto e-mailu opatrný.",
+  "Vorab-Check": "Předběžná kontrola",
+  "Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.": "Předběžná kontrola našla něco neobvyklého. Angaro Pro e-mail prověří důkladněji – jestli jde o podvod a proč.",
 };

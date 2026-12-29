@@ -1893,4 +1893,7 @@ const nlTexts = <String, String>{
   "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Je mailprovider biedt geen agendatoegang voor andere apps (CalDAV). Je Angaro-agenda’s werken gewoon.",
   "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} biedt geen toegang tot contacten voor andere apps (CardDAV). Je contacten blijven bewaard in Angaro.",
   "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Je mailprovider biedt geen toegang tot contacten voor andere apps (CardDAV). Je contacten blijven bewaard in Angaro.",
+  "Bitte sei bei dieser Mail vorsichtig.": "Wees voorzichtig met deze mail.",
+  "Vorab-Check": "Voorcontrole",
+  "Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.": "De voorcontrole heeft iets ongewoons gevonden. Angaro Pro bekijkt de mail grondiger – of het oplichting is en waarom.",
 };

@@ -1893,4 +1893,7 @@ const ukTexts = <String, String>{
   "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Твій поштовий провайдер не надає доступу до календаря для інших застосунків (CalDAV). Твої календарі Angaro працюють і далі.",
   "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} не надає доступу до контактів для інших застосунків (CardDAV). Твої контакти залишаються збереженими в Angaro.",
   "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Твій поштовий провайдер не надає доступу до контактів для інших застосунків (CardDAV). Твої контакти залишаються збереженими в Angaro.",
+  "Bitte sei bei dieser Mail vorsichtig.": "Будь обережний із цим листом.",
+  "Vorab-Check": "Попередня перевірка",
+  "Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.": "Попередня перевірка знайшла щось незвичне. Angaro Pro перевіряє лист ретельніше – чи це шахрайство і чому.",
 };

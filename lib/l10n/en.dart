@@ -1893,4 +1893,7 @@ const en = <String, String>{
   "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Your mail provider doesn’t offer calendar access for other apps (CalDAV). Your Angaro calendars still work.",
   "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} doesn’t offer contacts access for other apps (CardDAV). Your contacts stay saved in Angaro.",
   "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Your mail provider doesn’t offer contacts access for other apps (CardDAV). Your contacts stay saved in Angaro.",
+  "Bitte sei bei dieser Mail vorsichtig.": "Please be careful with this email.",
+  "Vorab-Check": "Pre-check",
+  "Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.": "The pre-check found something unusual. Angaro Pro checks the email more closely – whether it’s a scam and why.",
 };

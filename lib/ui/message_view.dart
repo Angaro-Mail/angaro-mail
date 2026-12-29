@@ -718,7 +718,8 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
             subject: subject,
             accountEmail: account?.email,
             narrow: narrow,
-            trust: c.isPro ? null : trust,
+            // Free: im Leser keine Ampel – nur der Vorab-Check in der Liste (gelbes „!“ am Absenderbild)
+            trust: null,
             onTrust: () async {
               if (!c.isPro) {
                 await ProScreen.open(context);
@@ -1177,7 +1178,6 @@ class MailHeader extends StatelessWidget {
               Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text(summary.from.label, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: k.text)),
                 _ContactButton(address: summary.from),
-                if (trust != null) _TrustPill(verdict: trust!.verdict, onTap: onTrust),
                 SenderMenu(address: summary.from),
                 _MutedChip(email: summary.from.email),
               ]),
@@ -2239,98 +2239,6 @@ class _MutedChip extends StatelessWidget {
       Text(until == 0 ? tr('Stumm') : tr('Stumm bis {until}', {'until': SenderMenu.untilLabel(until)}),
           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: k.sub)),
     ]);
-  }
-}
-
-/// Schild neben dem Absender: Geprüft / Auffällig / Gefahr / Nicht geprüft (wie im Webmailer).
-/// Gelb und Rot pulsieren sanft, damit man sie nicht übersieht.
-class _TrustPill extends StatefulWidget {
-  const _TrustPill({required this.verdict, this.onTap});
-
-  final TrustVerdict verdict;
-  final VoidCallback? onTap;
-
-  @override
-  State<_TrustPill> createState() => _TrustPillState();
-}
-
-class _TrustPillState extends State<_TrustPill> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
-
-  bool get _alert => widget.verdict == TrustVerdict.warn || widget.verdict == TrustVerdict.danger;
-
-  @override
-  void initState() {
-    super.initState();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(_TrustPill old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  void _sync() {
-    // „Bewegung reduzieren“ in den Systemeinstellungen respektieren
-    final reduce = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
-    if (_alert && !reduce) {
-      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
-    } else {
-      _pulse.stop();
-      _pulse.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final k = AngaroColors.of(context);
-    final verdict = widget.verdict;
-    final (color, icon, label) = switch (verdict) {
-      TrustVerdict.ok => (const Color(0xFF1D7A58), Icons.verified_user_outlined, tr('Geprüft')),
-      TrustVerdict.warn => (const Color(0xFF9A6A00), Icons.error_outline_rounded, tr('Auffällig')),
-      TrustVerdict.danger => (const Color(0xFFB4412B), Icons.gpp_maybe_outlined, tr('Gefahr')),
-      TrustVerdict.unknown => (k.sub, Icons.shield_outlined, tr('Nicht geprüft')),
-    };
-    final pill = Material(
-      color: verdict == TrustVerdict.unknown ? k.chip : color.withValues(alpha: .1),
-      shape: k.calm
-          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: verdict == TrustVerdict.unknown ? k.border : color.withValues(alpha: .45)))
-          : StadiumBorder(side: BorderSide(color: verdict == TrustVerdict.unknown ? k.border : color.withValues(alpha: .45))),
-      child: InkWell(
-        customBorder: k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)) : const StadiumBorder(),
-        onTap: widget.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (!k.calm) ...[Icon(icon, size: 13, color: color), const SizedBox(width: 4)],
-            Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
-          ]),
-        ),
-      ),
-    );
-    if (!_alert || k.calm) return pill;
-    return AnimatedBuilder(
-      animation: _pulse,
-      child: pill,
-      builder: (context, child) {
-        // wie die ungelesene Mail: nur der Rand atmet (Deckkraft) – kein wachsender Schatten
-        final t = Curves.easeInOutSine.transform(_pulse.value);
-        return DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: ShapeDecoration(
-            shape: StadiumBorder(side: BorderSide(color: color.withValues(alpha: t), width: 1.8, strokeAlign: BorderSide.strokeAlignInside)),
-          ),
-          child: child,
-        );
-      },
-    );
   }
 }
 

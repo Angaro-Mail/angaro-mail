@@ -22,6 +22,7 @@ import 'briefing_card.dart';
 import 'home_shell.dart';
 import 'recap_card.dart';
 import 'kit.dart';
+import 'pro_screen.dart';
 import 'style.dart';
 import 'move_dialog.dart';
 import '../state/fresh_mail.dart';
@@ -1326,6 +1327,7 @@ class MessageCard extends StatelessWidget {
             _PickAvatar(
               person: person,
               verdict: isSent ? null : c.listVerdict(m),
+              freeCheck: !c.isPro,
               picked: picked,
               picking: picking,
               onTap: onPick == null ? null : () => onPick!(HardwareKeyboard.instance.isShiftPressed),
@@ -2092,7 +2094,10 @@ Future<void> _contextMenu(BuildContext context, MessageSummary m, Offset at) asy
 
 /// Absenderbild; bei der Massenauswahl ein Kreis mit Haken (Hover am Desktop zeigt ihn schon vorher)
 class _PickAvatar extends StatefulWidget {
-  const _PickAvatar({required this.person, required this.picked, required this.picking, this.onTap, this.verdict});
+  const _PickAvatar({required this.person, required this.picked, required this.picking, this.onTap, this.verdict, this.freeCheck = false});
+
+  /// Free: Vorab-Check – „!“ bleibt beim Darüberfahren stehen, Hinweis per Darüberfahren/Antippen
+  final bool freeCheck;
 
   final Address person;
 
@@ -2113,7 +2118,8 @@ class _PickAvatarState extends State<_PickAvatar> {
   Widget build(BuildContext context) {
     final k = AngaroColors.of(context);
     final showBox = widget.picked || widget.picking || (_hover && _desktop);
-    final avatar = TrustRing(verdict: widget.verdict, child: SenderAvatar(widget.person, radius: 20, noLogo: widget.verdict != null));
+    final free = widget.freeCheck && widget.verdict != null;
+    final avatar = TrustRing(verdict: widget.verdict, noBadge: free, child: SenderAvatar(widget.person, radius: 20, noLogo: widget.verdict != null));
     // Kleiner Kreis (24 px) mittig an der Stelle des Absenderbilds
     final box = SizedBox(
       width: 40,
@@ -2132,7 +2138,7 @@ class _PickAvatarState extends State<_PickAvatar> {
         ),
       ),
     );
-    return Semantics(
+    final pick = Semantics(
       checked: widget.picked,
       label: tr('Auswählen'),
       child: MouseRegion(
@@ -2143,6 +2149,75 @@ class _PickAvatarState extends State<_PickAvatar> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: showBox ? box : avatar,
+        ),
+      ),
+    );
+    if (!free) return pick;
+    return Stack(clipBehavior: Clip.none, children: [
+      pick,
+      const Positioned(right: -5, bottom: -5, child: FreeCheckBadge()),
+    ]);
+  }
+}
+
+/// Free: Vorab-Check am Absenderbild (29.12., Wunsch des Inhabers) – gelbes „!“ für auffällig und gefährlich,
+/// Darüberfahren zeigt die dunkle Karte, Antippen öffnet sie mit dem Weg zu Pro (wie FreeCheckTip im Webmailer)
+class FreeCheckBadge extends StatelessWidget {
+  const FreeCheckBadge({super.key});
+
+  static const _amber = Color(0xFFF2A100);
+
+  Future<void> _open(BuildContext context) => showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(tr('Vorab-Check').toUpperCase(),
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1, color: Color(0xFFB07A00))),
+            const SizedBox(height: 6),
+            Text(tr('Bitte sei bei dieser Mail vorsichtig.'), textAlign: TextAlign.center),
+          ]),
+          content: Text(tr('Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.'),
+              textAlign: TextAlign.center, style: const TextStyle(height: 1.45)),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Schließen'))),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                ProScreen.open(context);
+              },
+              child: Text(tr('Angaro Pro ansehen')),
+            ),
+          ],
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AngaroColors.of(context);
+    return Tooltip(
+      richMessage: TextSpan(children: [
+        TextSpan(text: '${tr('Vorab-Check').toUpperCase()}\n', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: Color(0xFFF5C84C))),
+        TextSpan(text: '${tr('Bitte sei bei dieser Mail vorsichtig.')}\n', style: const TextStyle(fontWeight: FontWeight.w700)),
+        TextSpan(text: tr('Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.')),
+      ]),
+      triggerMode: TooltipTriggerMode.longPress,
+      waitDuration: const Duration(milliseconds: 200),
+      constraints: const BoxConstraints(maxWidth: 320),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(color: const Color(0xFF1C0D33), borderRadius: BorderRadius.circular(k.calm ? 8 : 14)),
+      textStyle: const TextStyle(color: Colors.white, fontSize: 13, height: 1.45),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.help,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _open(context),
+          child: Container(
+            width: 19,
+            height: 19,
+            decoration: BoxDecoration(color: _amber, shape: BoxShape.circle, border: Border.all(color: k.pane, width: 2)),
+            child: const Icon(Icons.priority_high_rounded, size: 13, color: Colors.white),
+          ),
         ),
       ),
     );
@@ -2177,9 +2252,12 @@ class _HideOnRowHover extends StatelessWidget {
 
 /// Ersteinschätzung des Safety Checks am Absenderbild: gelber Ring, roter Ring mit pulsierendem Warnzeichen
 class TrustRing extends StatefulWidget {
-  const TrustRing({super.key, required this.verdict, required this.child, this.size = 40});
+  const TrustRing({super.key, required this.verdict, required this.child, this.size = 40, this.noBadge = false});
 
   final TrustVerdict? verdict;
+
+  /// Abzeichen zeichnet jemand anderes (Free: [FreeCheckBadge] über dem Auswahl-Kreis)
+  final bool noBadge;
   final Widget child;
   final double size;
 
@@ -2238,7 +2316,7 @@ class _TrustRingState extends State<TrustRing> with SingleTickerProviderStateMix
           widget.child,
           Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 3))))),
           // Auffällig: ruhiges Abzeichen mit „!“ (ohne Puls) – nur der Ring allein war zu unauffällig
-          if (verdict == TrustVerdict.warn)
+          if (verdict == TrustVerdict.warn && !widget.noBadge)
             Positioned(
               right: -5,
               bottom: -5,

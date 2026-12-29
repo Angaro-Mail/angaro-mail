@@ -1893,4 +1893,7 @@ const svTexts = <String, String>{
   "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Din e-postleverantör erbjuder ingen kalenderåtkomst för andra appar (CalDAV). Dina Angaro-kalendrar fungerar ändå.",
   "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} erbjuder ingen åtkomst till kontakter för andra appar (CardDAV). Dina kontakter finns kvar i Angaro.",
   "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Din e-postleverantör erbjuder ingen åtkomst till kontakter för andra appar (CardDAV). Dina kontakter finns kvar i Angaro.",
+  "Bitte sei bei dieser Mail vorsichtig.": "Var försiktig med det här mejlet.",
+  "Vorab-Check": "Förhandskontroll",
+  "Der Vorab-Check hat Auffälligkeiten gefunden. Angaro Pro prüft die Mail genauer – ob es Betrug ist und warum.": "Förhandskontrollen hittade något ovanligt. Angaro Pro granskar mejlet närmare – om det är bedrägeri och varför.",
 };

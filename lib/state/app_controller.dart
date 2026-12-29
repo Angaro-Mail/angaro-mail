@@ -449,10 +449,11 @@ class AppController extends ChangeNotifier {
   }
 
   TrustVerdict? listVerdict(MessageSummary m) {
-    if (!isPro) return null;
     final key = _trustKey(m.ref);
     final v = _openedMap[key]?.$1 ?? _quickVerdict(m, key);
-    return v == TrustVerdict.warn || v == TrustVerdict.danger ? v : null;
+    if (v != TrustVerdict.warn && v != TrustVerdict.danger) return null;
+    // Free: nur der Vorab-Check – gelbes „!“ für auffällig und gefährlich gleich (Pro stuft genauer ein)
+    return isPro ? v : TrustVerdict.warn;
   }
 
   TrustVerdict _quickVerdict(MessageSummary m, String key) {
