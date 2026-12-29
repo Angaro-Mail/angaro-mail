@@ -970,7 +970,6 @@ class MailActions {
   /// Alle Aktionen zu einer Nachricht (lange drücken / Rechtsklick).
   static Future<void> showMenu(BuildContext context, MessageSummary m) async {
     final c = AppScope.read(context);
-    final inInbox = c.store.folder(m.accountId, m.folderPath)?.role == FolderRole.inbox;
     final unsub = m.unsubscribe;
     await showModalBottomSheet<void>(
       context: context,
@@ -1024,28 +1023,6 @@ class MailActions {
                   title: Text(tr('Newsletter abbestellen')),
                   onTap: () => run(() => unsubscribe(context, m)),
                 ),
-              if (inInbox) ...[
-                const Divider(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-                  child: Text(tr('Mails von {email} immer unter …', {'email': m.from.email}),
-                      style: Theme.of(ctx).textTheme.labelMedium),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: SegmentedButton<MailCategory>(
-                    segments: [
-                      for (final cat in MailCategory.values)
-                        ButtonSegment(value: cat, label: Text(cat.label), icon: Icon(categoryIcon(cat))),
-                    ],
-                    selected: {m.category},
-                    onSelectionChanged: (s) => run(() {
-                      c.setSenderCategory(m, s.first);
-                      _toast(context, '${m.from.label} → ${s.first.label}');
-                    }),
-                  ),
-                ),
-              ],
               const Divider(),
               ListTile(
                 leading: Icon(Icons.delete_outline, color: Theme.of(ctx).colorScheme.error),

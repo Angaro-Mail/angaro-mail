@@ -870,7 +870,6 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
               for (final p in _parcelsOf(content, summary)) ParcelCard(parcel: p),
             MailBody(key: _bodyKey, content: content, onLink: quarantined ? _blockedLink : (c.isPro ? (url) => _checkLink(url, trust?.verdict) : null), allowRemote: _allowRemote && !quarantined),
             if (content.attachments.any((a) => !a.isInline)) _Attachments(messageRef: summary.ref, attachments: content.attachments),
-            _RuleLink(summary: summary),
           ],
         ]);
         // Schattenlinie oben beim Scrollen kommt vom Scroll-Verhalten der App (liegt auch über der Mail)
@@ -1733,66 +1732,6 @@ class _Banner extends StatelessWidget {
   }
 }
 
-/// „Mails von … immer unter …“ – Link, darunter Personen · Updates · Newsletter
-class _RuleLink extends StatefulWidget {
-  const _RuleLink({required this.summary});
-
-  final MessageSummary summary;
-
-  @override
-  State<_RuleLink> createState() => _RuleLinkState();
-}
-
-class _RuleLinkState extends State<_RuleLink> {
-  @override
-  Widget build(BuildContext context) {
-    final c = AppScope.of(context);
-    final k = AngaroColors.of(context);
-    final m = widget.summary;
-    // Wie im Webmailer: Frage und die drei Pillen immer sichtbar
-    return Padding(
-      padding: const EdgeInsets.only(top: 28),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('Mails von {email} immer unter …', {'email': m.from.email}), style: TextStyle(fontSize: 13, color: k.sub)),
-        const SizedBox(height: 10),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final cat in MailCategory.values)
-            _RulePill(label: cat.label, on: m.category == cat, onTap: () => c.setSenderCategory(m, cat)),
-        ]),
-      ]),
-    );
-  }
-}
-
-class _RulePill extends StatelessWidget {
-  const _RulePill({required this.label, required this.on, required this.onTap});
-
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final k = AngaroColors.of(context);
-    // Feste Pillenform ohne Material-Schatten/Tintenreste (sonst blieb ein Strich unter einer Pille)
-    final side = BorderSide(color: on ? k.text : k.border);
-    final ShapeBorder shape = k.calm ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: side) : StadiumBorder(side: side);
-    return Material(
-      type: MaterialType.transparency,
-      child: Ink(
-        decoration: ShapeDecoration(color: on ? k.text : k.chip, shape: shape),
-        child: InkWell(
-          customBorder: shape,
-          onTap: on ? null : onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-            child: Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: on ? k.pane : k.sub)),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Hintergrundbilder ohne gültige Adresse (z. B. `about:blank`) entfernen – sonst bricht das Laden ab
 String _safeBackgrounds(String html) => html
