@@ -1436,7 +1436,7 @@ class _AiBoxState extends State<_AiBox> {
           padding: k.calm ? const EdgeInsets.fromLTRB(18, 12, 18, 12) : const EdgeInsets.fromLTRB(16, 10, 18, 10),
           decoration: BoxDecoration(
             gradient: k.calm ? null : LinearGradient(colors: [Color.alphaBlend(gold.withValues(alpha: .16), k.pane), Color.alphaBlend(gold.withValues(alpha: .06), k.pane), k.pane], stops: const [0, .6, 1]),
-            border: _expanded ? Border(bottom: BorderSide(color: Color.alphaBlend(gold.withValues(alpha: .18), k.border))) : null,
+            border: Border(bottom: BorderSide(color: _expanded ? Color.alphaBlend(gold.withValues(alpha: .18), k.border) : Colors.transparent)),
           ),
           child: Row(children: [
               if (k.calm)
@@ -2656,7 +2656,7 @@ class TrustPanel extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: k.calm ? null : LinearGradient(colors: [mix(vc, .16), mix(vc, .06), k.pane], stops: const [0, .6, 1]),
           color: k.calm ? k.pane : null,
-          border: expanded ? Border(bottom: BorderSide(color: Color.alphaBlend(vc.withValues(alpha: .18), k.border))) : null,
+          border: Border(bottom: BorderSide(color: expanded ? Color.alphaBlend(vc.withValues(alpha: .18), k.border) : Colors.transparent)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
