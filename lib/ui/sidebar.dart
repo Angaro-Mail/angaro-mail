@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'flag.dart';
+import 'kit.dart';
 import 'package:material_ui/material_ui.dart';
 import '../services/errors.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -218,6 +219,7 @@ class Sidebar extends StatelessWidget {
                 icon: Icons.lock_outline_rounded,
                 label: tr('Tresor'),
                 selected: c.page == 'vault',
+                trailing: c.entitlements.pro ? null : const ProPill(small: true),
                 onTap: () {
                   close();
                   VaultScreen.open(context);
@@ -228,7 +230,8 @@ class Sidebar extends StatelessWidget {
                 _Item(
                   icon: Icons.account_balance_outlined,
                   label: 'Chapar',
-                  count: c.chapar!.unread,
+                  count: c.chapar!.pro ? c.chapar!.unread : 0,
+                  trailing: c.chapar!.pro ? null : const ProPill(small: true),
                   selected: false,
                   onTap: () {
                     close();
