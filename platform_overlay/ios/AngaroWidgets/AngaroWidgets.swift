@@ -238,7 +238,9 @@ private struct Header: View {
     HStack(spacing: large ? 8 : 6) {
       Image("AngaroLogo").resizable().scaledToFit().frame(width: large ? 24 : 16, height: large ? 24 : 16)
         .clipShape(RoundedRectangle(cornerRadius: large ? 6 : 4))
-      Text(text.uppercased()).font(.system(size: large ? 14 : 11, weight: .heavy)).tracking(0.7).foregroundStyle(color).lineLimit(1)
+      if !text.isEmpty {
+        Text(text.uppercased()).font(.system(size: large ? 14 : 11, weight: .heavy)).tracking(0.7).foregroundStyle(color).lineLimit(1)
+      }
     }
   }
 }
@@ -818,7 +820,7 @@ struct MonthWidgetView: View {
         HStack(alignment: .center) {
           Text(monthTitle).font(p.heading(20)).foregroundStyle(p.text).lineLimit(1)
           Spacer()
-          Header(text: "Angaro", color: p.accent, large: true)
+          Header(text: "", color: p.accent, large: true)  // nur das A
         }
         MonthGrid(h: h, p: p, compact: false)
         Rectangle().fill(p.line).frame(height: 1)
