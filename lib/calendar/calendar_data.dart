@@ -621,7 +621,10 @@ class UiEvent {
 }
 
 class WritableCal {
-  const WritableCal(this.id, this.name, this.color, this.account);
+  const WritableCal(this.id, this.name, this.color, this.account, {this.hidden = false});
+
+  /// In der Kalenderliste ausgeblendet – im Termin-Editor markiert, nicht vorausgewählt
+  final bool hidden;
 
   final String id;
   final String name;
@@ -830,17 +833,28 @@ class CalendarRepo {
     return (list, errors);
   }
 
+  /// Kalender für einen neuen Termin: der gewünschte, solange er eingeblendet ist – sonst der erste sichtbare (= Web pickNewCal)
+  static String pickNewCal(List<WritableCal> cals, String? wanted, String fallback) {
+    for (final c in cals) {
+      if (c.id == wanted && !c.hidden) return c.id;
+    }
+    for (final c in cals) {
+      if (!c.hidden) return c.id;
+    }
+    return cals.any((c) => c.id == wanted) ? wanted! : fallback;
+  }
+
   List<WritableCal> writable() {
     final cfg = settings();
     final out = [
-      WritableCal(angaroCal, 'Angaro', colorOfHex(cfg.angaroHex), null),
-      for (final x in cfg.angaroSubs) WritableCal(angaroSubCal(x.id), x.name, colorOfHex(x.color), null),
+      WritableCal(angaroCal, 'Angaro', colorOfHex(cfg.angaroHex), null, hidden: !cfg.showAngaro),
+      for (final x in cfg.angaroSubs) WritableCal(angaroSubCal(x.id), x.name, colorOfHex(x.color), null, hidden: !x.visible),
     ];
     for (final a in c.allAccounts) {
       final conf = cfg.accounts[a.email];
       if (conf?.enabled != true) continue;
       for (final cal in conf!.calendars) {
-        if (!cal.readOnly) out.add(WritableCal(calKey(a.email, cal.href), '${cal.name} · ${a.email}', hexColor(cal.color), a.email));
+        if (!cal.readOnly) out.add(WritableCal(calKey(a.email, cal.href), '${cal.name} · ${a.email}', hexColor(cal.color), a.email, hidden: !cal.visible));
       }
     }
     return out;

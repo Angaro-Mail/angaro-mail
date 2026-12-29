@@ -533,7 +533,7 @@ class _CalendarViewState extends State<CalendarView> {
     _openSide(() {
       _selected = null;
       _edit =
-          _Edit(CalEvent(uid: newEventUid(), start: start, end: start + 3600000), cals.any((c) => c.id == cfg.defaultCal) ? cfg.defaultCal : angaroCal, null);
+          _Edit(CalEvent(uid: newEventUid(), start: start, end: start + 3600000), CalendarRepo.pickNewCal(cals, cfg.defaultCal, angaroCal), null);
     });
   }
 
@@ -549,7 +549,7 @@ class _CalendarViewState extends State<CalendarView> {
     });
     _openSide(() {
       _selected = null;
-      _edit = _Edit(ev, cals.any((c) => c.id == cfg.defaultCal) ? cfg.defaultCal : angaroCal, null);
+      _edit = _Edit(ev, CalendarRepo.pickNewCal(cals, cfg.defaultCal, angaroCal), null);
     });
   }
 
@@ -1529,7 +1529,7 @@ class _CalendarViewState extends State<CalendarView> {
                 final startH = _day == dayKey(now) ? (now.hour + 1).clamp(0, 22) : 9;
                 final start = DateTime(d.year, d.month, d.day, startH).millisecondsSinceEpoch;
                 refresh(() => _edit = _Edit(CalEvent(uid: newEventUid(), start: start, end: start + 3600000),
-                    cals.any((c) => c.id == cfg.defaultCal) ? cfg.defaultCal : angaroCal, null));
+                    CalendarRepo.pickNewCal(cals, cfg.defaultCal, angaroCal), null));
               })),
     ]);
     return close == null
@@ -1909,7 +1909,7 @@ class _MeetingNotesState extends State<_MeetingNotes> {
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('Besprechungsnotizen').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6, color: a.sub)),
+        Text(tr('Notizen zum Termin').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6, color: a.sub)),
         const SizedBox(height: 8),
         TextField(
           controller: _text,
@@ -2585,11 +2585,17 @@ class _EventEditorState extends State<_EventEditor> {
           );
         }(),
         label(tr('Kalender')),
+        // Farbpunkt je Kalender, nach Konto gruppiert (Konto als Überschrift) – wie Webmailer CalPick
         AngaroSelect<String>(
           value: _calId,
+          checkTrailing: true,
           items: [
             for (final c in widget.cals)
-              SelectItem(c.id, c.name, leading: Container(width: 10, height: 10, decoration: BoxDecoration(color: c.color, shape: BoxShape.circle))),
+              SelectItem(c.id, c.account != null && c.name.endsWith(' · ${c.account}') ? c.name.substring(0, c.name.length - c.account!.length - 3) : c.name,
+                  group: c.account ?? 'Angaro',
+                  sub: c.account == null ? null : '· ${c.account}',
+                  hint: c.hidden ? tr('ausgeblendet') : null,
+                  leading: Container(width: 11, height: 11, decoration: BoxDecoration(color: c.hidden ? c.color.withValues(alpha: .45) : c.color, shape: BoxShape.circle))),
           ],
           onChanged: (v) => setState(() => _calId = v),
         ),

@@ -1269,7 +1269,7 @@ class OptionCard extends StatelessWidget {
 
 /// Eintrag für [AngaroSelect]: `short` steht im geschlossenen Feld (z. B. „MV“ statt „Mecklenburg-Vorpommern“).
 class SelectItem<T> {
-  const SelectItem(this.value, this.label, {this.short, this.leading, this.enabled = true, this.fontFamily});
+  const SelectItem(this.value, this.label, {this.short, this.leading, this.enabled = true, this.fontFamily, this.group, this.sub, this.hint});
 
   final T value;
   final String label;
@@ -1279,6 +1279,15 @@ class SelectItem<T> {
 
   /// Eigene Schrift für den Eintrag (z. B. Vorschau der Schriftarten)
   final String? fontFamily;
+
+  /// Überschrift der Gruppe (z. B. Konto bei Kalendern) – erscheint in der Liste, sobald sie wechselt
+  final String? group;
+
+  /// Grauer Zusatz im geschlossenen Feld (z. B. „· name@icloud.com“)
+  final String? sub;
+
+  /// Kleiner grauer Hinweis rechts in der Liste (z. B. „ausgeblendet“); Eintrag erscheint dann gedämpft
+  final String? hint;
 }
 
 /// Auswahlfeld im Angaro-Stil – geöffnet wie der Mail-Filter: runde Ecken, Schatten, Häkchen beim gewählten
@@ -1292,7 +1301,11 @@ class AngaroSelect<T> extends StatelessWidget {
     this.label,
     this.dense = false,
     this.hintText,
+    this.checkTrailing = false,
   });
+
+  /// Häkchen rechts statt links (Listen mit Farbpunkt, z. B. Kalender)
+  final bool checkTrailing;
 
   final T? value;
   final List<SelectItem<T>> items;
@@ -1324,15 +1337,24 @@ class AngaroSelect<T> extends StatelessWidget {
         menuPadding: const EdgeInsets.all(6),
         onSelected: (v) => onChanged?.call(v),
         itemBuilder: (_) => [
-          for (final it in items)
+          for (final (i, it) in items.indexed) ...[
+            if (it.group != null && (i == 0 || items[i - 1].group != it.group))
+              PopupMenuItem<T>(
+                enabled: false,
+                height: 30,
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+                child: Text(it.group!.toUpperCase(),
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .8, color: a.sub)),
+              ),
             PopupMenuItem<T>(
               value: it.value,
               enabled: it.enabled,
               height: 42,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(children: [
-                SizedBox(width: 24, child: it.value == value ? Icon(Icons.check_rounded, size: 18, color: a.accent) : null),
-                if (it.leading != null) ...[it.leading!, const SizedBox(width: 8)],
+                if (!checkTrailing) SizedBox(width: 24, child: it.value == value ? Icon(Icons.check_rounded, size: 18, color: a.accent) : null),
+                if (it.leading != null) ...[it.leading!, SizedBox(width: checkTrailing ? 10 : 8)],
                 Expanded(
                   child: Text(it.label,
                       overflow: TextOverflow.ellipsis,
@@ -1340,11 +1362,14 @@ class AngaroSelect<T> extends StatelessWidget {
                           fontSize: 14,
                           fontFamily: it.fontFamily,
                           fontFamilyFallback: it.fontFamily == null ? null : const [sansFont],
-                          color: it.enabled ? a.text : a.sub,
+                          color: it.enabled && it.hint == null ? a.text : a.sub,
                           fontWeight: it.value == value ? FontWeight.w700 : FontWeight.w500)),
                 ),
+                if (it.hint != null) Padding(padding: const EdgeInsets.only(left: 8), child: Text(it.hint!, style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: a.sub))),
+                if (checkTrailing && it.value == value) Icon(Icons.check_rounded, size: 18, color: a.accent),
               ]),
             ),
+          ],
         ],
         child: InputDecorator(
           isEmpty: current == null && hintText == null,
@@ -1356,7 +1381,9 @@ class AngaroSelect<T> extends StatelessWidget {
           ),
           child: Row(children: [
             if (current?.leading != null) ...[current!.leading!, const SizedBox(width: 8)],
-            Expanded(
+            Flexible(
+              flex: current?.sub == null ? 1 : 0,
+              fit: current?.sub == null ? FlexFit.tight : FlexFit.loose,
               child: Text(current == null ? (hintText ?? '') : (current.short ?? current.label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1366,6 +1393,10 @@ class AngaroSelect<T> extends StatelessWidget {
                       fontFamilyFallback: current?.fontFamily == null ? null : const [sansFont],
                       color: current == null ? a.sub : (enabled ? a.text : a.sub))),
             ),
+            if (current?.sub != null) ...[
+              const SizedBox(width: 6),
+              Expanded(child: Text(current!.sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: a.sub))),
+            ],
           ]),
         ),
       );
