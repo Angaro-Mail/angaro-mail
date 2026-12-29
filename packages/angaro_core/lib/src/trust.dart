@@ -603,7 +603,8 @@ class TrustInfo {
       // Eigene Regeln des Admins
       ('X:${customDanger?.id ?? ''}', customDanger != null, TrustVerdict.danger),
       // KI-Prüfung (nur wenn eingeschaltet): darf nur verschärfen
-      ('K1', aiV == 'phishing', TrustVerdict.danger),
+      // Ohne Links, QR-Codes und riskante Anhänge (Chef-Betrug, Vorschuss, Gutscheinkarten …): KI höchstens gelb (wie trust.ts)
+      ('K1', aiV == 'phishing' && (links.isNotEmpty || hasLinks || riskyFiles.isNotEmpty || lockedZip != null || htmlForm != null || page != null), TrustVerdict.danger),
       ('F4', flag == 'yellow', TrustVerdict.warn),
       // C – auffällig
       ('C1', brokenAuth, TrustVerdict.warn),
@@ -643,7 +644,7 @@ class TrustInfo {
       // Erstkontakt + Köder im Text + nur fremde Links (gehackte, echt signierte Firmenkonten)
       ('C32', history?.count == 0 && hit != null && foreignLinks && listId == null, TrustVerdict.warn),
       ('C30', (lure || hit?.where == 'subject') && foreignLinks && listId == null, TrustVerdict.warn),
-      ('K2', aiV == 'suspicious', TrustVerdict.warn),
+      ('K2', aiV == 'suspicious' || aiV == 'phishing', TrustVerdict.warn),
       ('X:${customWarn?.id ?? ''}', customWarn != null, TrustVerdict.warn),
     ];
     for (final (id, cond, v) in rules) {

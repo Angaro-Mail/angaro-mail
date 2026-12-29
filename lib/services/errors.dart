@@ -10,6 +10,9 @@ import '../l10n/tr.dart';
 String friendlyError(Object error) {
   var code = ErrorCodes.of(error);
   if (error is CloudException) {
+    // Anbieter ohne Kalender-/Kontaktzugang (z. B. Hostinger) – Satz statt Fehlercode (= web/lib/no-dav-i18n.ts)
+    final d = noDavText(error.code, error.message);
+    if (d != null) return d;
     if (error.isOffline) {
       code = 'E401';
     } else if (error.isUnauthorized) {
@@ -74,4 +77,20 @@ bool isTransientNetworkError(Object e) {
         .hasMatch('$e'.trim());
   }
   return false;
+}
+
+/// „Kein Kalender (CalDAV) / Keine Kontakte (CardDAV) beim Anbieter gefunden [Hostinger]“ → verständlicher Satz
+String? noDavText(String code, String message) {
+  if (code != 'unsupported') return null;
+  final cal = message.contains('(CalDAV)'), card = message.contains('(CardDAV)');
+  if (!cal && !card) return null;
+  final p = RegExp(r'\[([^\]]+)\]\s*$').firstMatch(message)?.group(1);
+  if (cal) {
+    return p != null
+        ? tr('{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.', {'p': p})
+        : tr('Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.');
+  }
+  return p != null
+      ? tr('{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.', {'p': p})
+      : tr('Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.');
 }

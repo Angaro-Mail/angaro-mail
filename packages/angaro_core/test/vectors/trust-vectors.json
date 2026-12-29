@@ -2393,5 +2393,35 @@
     "headers": {
       "to": "daniel@kunde-beispiel.io"
     }
+  },
+  {
+    "name": "KI: Chef-Betrug ohne Links = höchstens gelb",
+    "ar": "mx.example; spf=pass smtp.mailfrom=firma-gmbh.at; dkim=pass header.d=firma-gmbh.at; dmarc=pass header.from=firma-gmbh.at",
+    "from": "chef@firma-gmbh.at",
+    "fromName": "Martin Huber",
+    "replyTo": [],
+    "subject": "Kurze Bitte",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "text": "Hallo, ich brauche heute noch eine dringende Überweisung, bitte diskret behandeln. Melde dich kurz.",
+    "ai": "phishing",
+    "verdict": "warn",
+    "links": []
+  },
+  {
+    "name": "KI: Phishing mit Link bleibt rot",
+    "ar": "mx.example; spf=pass smtp.mailfrom=firma-gmbh.at; dkim=pass header.d=firma-gmbh.at; dmarc=pass header.from=firma-gmbh.at",
+    "from": "chef@firma-gmbh.at",
+    "fromName": "Martin Huber",
+    "replyTo": [],
+    "subject": "Kurze Bitte",
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "html": "<p>Bitte bestätigen</p><a href=\"https://firma-gmbh-login.top/x\">Anmelden</a>",
+    "ai": "phishing",
+    "verdict": "danger",
+    "links": []
   }
 ]

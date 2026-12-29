@@ -1889,4 +1889,8 @@ const nlTexts = <String, String>{
   "Externe Bilder blockiert": "Externe afbeeldingen geblokkeerd",
   "Zusammenfassen, antworten …": "Samenvatten, antwoorden …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Ter bescherming van je privacy – zo weet de afzender niet wanneer je de mail leest.",
+  "{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.": "{p} biedt geen agendatoegang voor andere apps (CalDAV). De afspraken van dit account zie je alleen bij {p} in de browser – je Angaro-agenda’s werken gewoon.",
+  "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Je mailprovider biedt geen agendatoegang voor andere apps (CalDAV). Je Angaro-agenda’s werken gewoon.",
+  "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} biedt geen toegang tot contacten voor andere apps (CardDAV). Je contacten blijven bewaard in Angaro.",
+  "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Je mailprovider biedt geen toegang tot contacten voor andere apps (CardDAV). Je contacten blijven bewaard in Angaro.",
 };

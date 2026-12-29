@@ -1889,4 +1889,8 @@ const trTexts = <String, String>{
   "Externe Bilder blockiert": "Harici görseller engellendi",
   "Zusammenfassen, antworten …": "Özetle, yanıtla …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Gizliliğini korumak için – böylece gönderen e-postayı ne zaman okuduğunu öğrenmez.",
+  "{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.": "{p}, diğer uygulamalar için takvim erişimi (CalDAV) sunmuyor. Bu hesabın etkinliklerini yalnızca tarayıcıda {p} üzerinden görebilirsin – Angaro takvimlerin yine de çalışır.",
+  "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "E-posta sağlayıcın, diğer uygulamalar için takvim erişimi (CalDAV) sunmuyor. Angaro takvimlerin yine de çalışır.",
+  "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p}, diğer uygulamalar için kişi erişimi (CardDAV) sunmuyor. Kişilerin Angaro’da kayıtlı kalır.",
+  "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "E-posta sağlayıcın, diğer uygulamalar için kişi erişimi (CardDAV) sunmuyor. Kişilerin Angaro’da kayıtlı kalır.",
 };

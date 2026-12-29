@@ -1889,4 +1889,8 @@ const plTexts = <String, String>{
   "Externe Bilder blockiert": "Zewnętrzne obrazy zablokowane",
   "Zusammenfassen, antworten …": "Podsumuj, odpowiedz …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Dla ochrony prywatności – nadawca nie dowie się, kiedy czytasz wiadomość.",
+  "{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.": "{p} nie udostępnia kalendarza innym aplikacjom (CalDAV). Wydarzenia tego konta zobaczysz tylko w {p} w przeglądarce – Twoje kalendarze Angaro działają normalnie.",
+  "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Twój dostawca poczty nie udostępnia kalendarza innym aplikacjom (CalDAV). Twoje kalendarze Angaro działają normalnie.",
+  "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} nie udostępnia kontaktów innym aplikacjom (CardDAV). Twoje kontakty pozostają zapisane w Angaro.",
+  "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Twój dostawca poczty nie udostępnia kontaktów innym aplikacjom (CardDAV). Twoje kontakty pozostają zapisane w Angaro.",
 };

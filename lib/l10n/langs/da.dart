@@ -1889,4 +1889,8 @@ const daTexts = <String, String>{
   "Externe Bilder blockiert": "Eksterne billeder blokeret",
   "Zusammenfassen, antworten …": "Opsummer, svar …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "For at beskytte dit privatliv – så får afsenderen ikke at vide, hvornår du læser mailen.",
+  "{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.": "{p} tilbyder ikke kalenderadgang for andre apps (CalDAV). Denne kontos begivenheder kan du kun se hos {p} i browseren – dine Angaro-kalendere virker stadig.",
+  "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Din mailudbyder tilbyder ikke kalenderadgang for andre apps (CalDAV). Dine Angaro-kalendere virker stadig.",
+  "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} tilbyder ikke adgang til kontakter for andre apps (CardDAV). Dine kontakter forbliver gemt i Angaro.",
+  "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Din mailudbyder tilbyder ikke adgang til kontakter for andre apps (CardDAV). Dine kontakter forbliver gemt i Angaro.",
 };

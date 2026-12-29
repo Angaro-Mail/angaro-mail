@@ -1889,4 +1889,8 @@ const csTexts = <String, String>{
   "Externe Bilder blockiert": "Externí obrázky zablokovány",
   "Zusammenfassen, antworten …": "Shrnout, odpovědět …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Na ochranu vašeho soukromí – odesílatel se nedozví, kdy e-mail čtete.",
+  "{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.": "{p} nenabízí přístup ke kalendáři pro jiné aplikace (CalDAV). Události tohoto účtu uvidíte jen u {p} v prohlížeči – vaše kalendáře Angaro fungují dál.",
+  "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Váš poskytovatel e-mailu nenabízí přístup ke kalendáři pro jiné aplikace (CalDAV). Vaše kalendáře Angaro fungují dál.",
+  "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} nenabízí přístup ke kontaktům pro jiné aplikace (CardDAV). Vaše kontakty zůstávají uložené v Angaro.",
+  "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Váš poskytovatel e-mailu nenabízí přístup ke kontaktům pro jiné aplikace (CardDAV). Vaše kontakty zůstávají uložené v Angaro.",
 };

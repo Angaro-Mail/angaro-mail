@@ -1889,4 +1889,8 @@ const svTexts = <String, String>{
   "Externe Bilder blockiert": "Externa bilder blockerade",
   "Zusammenfassen, antworten …": "Sammanfatta, svara …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "För att skydda din integritet – så får avsändaren inte veta när du läser mejlet.",
+  "{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.": "{p} erbjuder ingen kalenderåtkomst för andra appar (CalDAV). Det här kontots händelser ser du bara hos {p} i webbläsaren – dina Angaro-kalendrar fungerar ändå.",
+  "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Din e-postleverantör erbjuder ingen kalenderåtkomst för andra appar (CalDAV). Dina Angaro-kalendrar fungerar ändå.",
+  "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} erbjuder ingen åtkomst till kontakter för andra appar (CardDAV). Dina kontakter finns kvar i Angaro.",
+  "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Din e-postleverantör erbjuder ingen åtkomst till kontakter för andra appar (CardDAV). Dina kontakter finns kvar i Angaro.",
 };

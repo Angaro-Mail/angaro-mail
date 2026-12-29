@@ -35,6 +35,7 @@ void main() {
         history: c['history'] == null ? null : (count: (c['history'] as Map)['count'] as int, first: (c['history'] as Map)['first'] as int?),
         domainAge: c['domainAge'] == null ? null : (domain: (c['domainAge'] as Map)['domain'] as String, days: (c['domainAge'] as Map)['days'] as int),
         lockedZip: c['lockedZip'] as String?,
+        ai: c['ai'] == null ? null : (verdict: c['ai'] as String, reason: ''),
         htmlForm: c['htmlForm'] as String?,
         page: c['page'] == null ? null : (host: (c['page'] as Map)['host'] as String, asks: (c['page'] as Map)['asks'] as String, brand: (c['page'] as Map)['brand'] as String?),
         impostor: contacts == null

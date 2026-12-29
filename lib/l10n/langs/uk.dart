@@ -1889,4 +1889,8 @@ const ukTexts = <String, String>{
   "Externe Bilder blockiert": "Зовнішні зображення заблоковано",
   "Zusammenfassen, antworten …": "Підсумувати, відповісти …",
   "Zum Schutz deiner Privatsphäre – so erfährt der Absender nicht, wann du die Mail liest.": "Для захисту приватності – відправник не дізнається, коли ви читаєте лист.",
+  "{p} bietet keinen Kalenderzugang für andere Apps (CalDAV). Die Termine dieses Kontos siehst du nur bei {p} im Browser – deine Angaro-Kalender funktionieren trotzdem.": "{p} не надає доступу до календаря для інших застосунків (CalDAV). Події цього облікового запису видно лише в {p} у браузері – твої календарі Angaro працюють і далі.",
+  "Dein Mail-Anbieter bietet keinen Kalenderzugang für andere Apps (CalDAV). Deine Angaro-Kalender funktionieren trotzdem.": "Твій поштовий провайдер не надає доступу до календаря для інших застосунків (CalDAV). Твої календарі Angaro працюють і далі.",
+  "{p} bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "{p} не надає доступу до контактів для інших застосунків (CardDAV). Твої контакти залишаються збереженими в Angaro.",
+  "Dein Mail-Anbieter bietet keinen Kontaktzugang für andere Apps (CardDAV). Deine Kontakte bleiben in Angaro gespeichert.": "Твій поштовий провайдер не надає доступу до контактів для інших застосунків (CardDAV). Твої контакти залишаються збереженими в Angaro.",
 };
