@@ -1408,6 +1408,14 @@ class _CalendarViewState extends State<CalendarView> {
 
   /// Termin bearbeiten/anlegen – am Handy als Seite, breit als Fenster ([dialog])
   Widget _editorFor(_Edit edit, VoidCallback back, StateSetter refresh, {bool dialog = false}) {
+    // Nach „Speichern“/„Löschen“ ist das Fenster (und damit sein StatefulBuilder) oft schon zu –
+    // refresh() auf ein entferntes Element ergab „Null check operator used on a null value“ (1.0.62)
+    void refreshSafe() {
+      if (!mounted) return;
+      try {
+        refreshSafe();
+      } catch (_) {}
+    }
     return _EventEditor(
       key: ValueKey(edit),
       dialog: dialog,
@@ -1415,14 +1423,14 @@ class _CalendarViewState extends State<CalendarView> {
       others: _events,
       onDeleteOne: edit.prev != null && isAngaroCal(edit.prev!.calId) && edit.prev!.ev.recurrenceId != null
           ? () async {
-              if (await _act(() => _repo.deleteOccurrence(edit.prev!))) {
+              if (await _act(() => _repo.deleteOccurrence(edit.prev!)) && mounted) {
                 setState(() {
                   _edit = null;
                   _selected = null;
                 });
                 back();
               }
-              refresh(() {});
+              refreshSafe();
             }
           : null,
       cals: _repo.writable(),
@@ -1434,12 +1442,12 @@ class _CalendarViewState extends State<CalendarView> {
           _err = '';
         });
         if (_selected == null) back();
-        refresh(() {});
+        refreshSafe();
       },
       onSave: (ev, calId, from) async {
         ev.sequence = ev.sequence + (edit.prev != null ? 1 : 0);
         final prevEv = edit.prev?.ev;
-        if (await _act(() => _repo.save(calId, ev, edit.prev))) {
+        if (await _act(() => _repo.save(calId, ev, edit.prev)) && mounted) {
           setState(() {
             _edit = null;
             _selected = null;
@@ -1449,13 +1457,13 @@ class _CalendarViewState extends State<CalendarView> {
           // Einladungen nach dem Speichern – ein Fehler lässt den Termin bestehen
           if (from != null) unawaited(_invite(from, ev, prevEv));
         }
-        refresh(() {});
+        refreshSafe();
       },
       onDelete: edit.prev == null
           ? null
           : () async {
               final prevEv = edit.prev!.ev;
-              if (await _act(() => _repo.delete(edit.prev!))) {
+              if (await _act(() => _repo.delete(edit.prev!)) && mounted) {
                 setState(() {
                   _edit = null;
                   _selected = null;
@@ -1463,7 +1471,7 @@ class _CalendarViewState extends State<CalendarView> {
                 back();
                 unawaited(_invite(null, null, prevEv));
               }
-              refresh(() {});
+              refreshSafe();
             },
     );
   }

@@ -55,6 +55,13 @@ String errorText(String code) => switch (code) {
   };
 
 /// Netz kurz weg (Hintergrund, Funkloch, Aufwachen am iPad) – kein Programmfehler, nicht melden.
+/// Anmeldung am Mailserver abgelehnt (falsches/abgelaufenes Passwort) – kein Fehler der App,
+/// die Person sieht den Hinweis am Konto; nicht als Fehlerbericht melden
+bool isMailAuthFailure(Object e) {
+  if (e is MailConnectionException && e.kind == MailErrorKind.authentication) return true;
+  return RegExp(r'Anmeldung bei .* fehlgeschlagen|AUTHENTICATIONFAILED|Invalid credentials|authentication failed|LOGIN failed', caseSensitive: false).hasMatch('$e');
+}
+
 bool isTransientNetworkError(Object e) {
   if (e is SocketException || e is HttpException || e is TimeoutException || e is HandshakeException) return true;
   if (e is OSError) return const {9, 32, 50, 51, 54, 57, 60, 61, 64, 65, 101, 103, 104, 107, 110, 111, 113}.contains(e.errorCode);
@@ -63,7 +70,7 @@ bool isTransientNetworkError(Object e) {
   // Überwachung (IDLE): Verbindung im Hintergrund vom System getrennt – kommt als StateError/Text
   // („Bad state: connection lost: SocketException: Bad file descriptor“), verbindet sich von selbst neu
   if (e is StateError || e is String) {
-    return RegExp(r'connection lost|SocketException|Bad file descriptor|Connection reset|Broken pipe|Connection closed|^Bad state: timeout$|timed? ?out', caseSensitive: false)
+    return RegExp(r'connection lost|SocketException|Bad file descriptor|Connection reset|Broken pipe|Connection closed|no server greeting|^Bad state: timeout$|timed? ?out', caseSensitive: false)
         .hasMatch('$e'.trim());
   }
   return false;

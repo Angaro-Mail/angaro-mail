@@ -68,7 +68,7 @@ class AppRuntime {
     MailNotifications.instance.onError = (m, st) => unawaited(e.cloud.reportError(m, detail: st.toString()));
     // Netz kurz weg (Timeout, Funkloch) ist kein Fehler: die Überwachung verbindet sich von selbst neu
     e.service.onWatchError = (err, st) {
-      if (!isTransientNetworkError(err)) unawaited(e.cloud.reportError('Postfach-Überwachung: $err', detail: st.toString()));
+      if (!isTransientNetworkError(err) && !isMailAuthFailure(err)) unawaited(e.cloud.reportError('Postfach-Überwachung: $err', detail: st.toString()));
     };
     e.service.startWatching();
     unawaited(controller.refresh(silent: true));
