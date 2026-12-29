@@ -53,6 +53,7 @@ void main() {
       _e('7', 'Telefonat', t(3, 9), t(3, 9, 20), blue),
       _e('8', 'Fotobox aufbauen', t(4, 8), t(4, 12), orange),
       _e('9', 'Lieferung', t(4, 9, 30), t(4, 10, 30), violet),
+      UiEvent(key: 'r', ev: CalEvent(uid: 'r', summary: 'Restmüll', allDay: true, start: t(1, 0).millisecondsSinceEpoch, end: t(2, 0).millisecondsSinceEpoch), calId: 'x', calName: 'Privat', color: green, readOnly: false),
     ];
     final byDay = <String, List<UiEvent>>{};
     for (final e in events) {
@@ -98,6 +99,8 @@ void main() {
             onPickDay: (_) {},
             onNew: (_) {},
             current: true,
+            allDayLabel: 'ganztägig',
+            holidays: {dayKey(DateTime(mon.year, mon.month, mon.day + 3)): 'Neujahr'},
           ),
         ),
       ),

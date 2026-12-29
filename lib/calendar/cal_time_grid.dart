@@ -76,7 +76,15 @@ class CalTimeGrid extends StatefulWidget {
     required this.onPickDay,
     required this.onNew,
     this.current = false,
+    this.holidays = const {},
+    this.allDayLabel = '',
   });
+
+  /// Feiertage (Tag → Name) – als Pille in der Zeile „ganztägig“
+  final Map<String, String> holidays;
+
+  /// Beschriftung links in der Zeile „ganztägig“
+  final String allDayLabel;
 
   final List<DateTime> days;
   final String today;
@@ -101,7 +109,7 @@ class CalTimeGrid extends StatefulWidget {
 }
 
 class _CalTimeGridState extends State<CalTimeGrid> {
-  static const double _gutter = 44;
+  static const double _gutter = 64;
   final _scroll = ScrollController();
   Timer? _tick;
   DateTime _now = DateTime.now();
@@ -117,7 +125,7 @@ class _CalTimeGridState extends State<CalTimeGrid> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
       final h = widget.days.any((d) => dayKey(d) == widget.today) ? math.max(0, _now.hour - 2) : 7;
-      _scroll.jumpTo(math.min(h * calHour, _scroll.position.maxScrollExtent));
+      _scroll.jumpTo(math.min(math.max(0, h * calHour - 12), _scroll.position.maxScrollExtent));
     });
   }
 
@@ -134,7 +142,8 @@ class _CalTimeGridState extends State<CalTimeGrid> {
     final days = widget.days;
     final keys = [for (final d in days) dayKey(d)];
     final allDay = [for (final k in keys) (widget.byDay[k] ?? const <UiEvent>[]).where(CalTimeGrid.allDayRow).toList()];
-    final hasAllDay = allDay.any((l) => l.isNotEmpty);
+    final hols = [for (final k in keys) widget.holidays[k]];
+    final hasAllDay = allDay.any((l) => l.isNotEmpty) || hols.any((h) => h != null);
     final showsNow = widget.current || keys.contains(widget.today);
     final nowTop = (_now.hour + _now.minute / 60) * calHour;
     final line = a.border.withValues(alpha: .7);
@@ -155,16 +164,42 @@ class _CalTimeGridState extends State<CalTimeGrid> {
       if (hasAllDay)
         Container(
           decoration: BoxDecoration(border: Border(top: BorderSide(color: line), bottom: BorderSide(color: line))),
-          padding: const EdgeInsets.only(bottom: 3),
+          padding: const EdgeInsets.only(top: 3, bottom: 3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SizedBox(width: _gutter),
+            SizedBox(
+              width: _gutter,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 5, left: 4, right: 10),
+                // lange Wörter (z. B. „hele dagen“) verkleinern statt abschneiden
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(widget.allDayLabel, maxLines: 1, style: TextStyle(fontSize: 10, color: a.sub, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
             for (var i = 0; i < days.length; i++)
               Expanded(
                 child: widget.drop(
                   keys[i],
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final e in allDay[i]) widget.chip(e, keys[i], null)]),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (hols[i] != null)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: a.calm ? Colors.transparent : const Color(0xFFB3412E).withValues(alpha: .10),
+                            borderRadius: BorderRadius.circular(a.calm ? 4 : 6),
+                          ),
+                          child: Text(hols[i]!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.calm ? a.sub : const Color(0xFFB3412E))),
+                        ),
+                      for (final e in allDay[i]) widget.chip(e, keys[i], null),
+                    ]),
                   ),
                 ),
               ),

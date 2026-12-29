@@ -323,12 +323,15 @@ class _CalendarViewState extends State<CalendarView> {
   String _err = '';
   int _gen = 0;
 
+  /// Agenda: blättern in 30-Tage-Schritten (wie Webmailer)
+  int _listOff = 0;
+
   CalendarRepo get _repo => CalendarRepo(AppScope.read(context));
 
   (DateTime, DateTime) get _range {
     if (_view == 'list') {
       final n = DateTime.now();
-      final s = DateTime(n.year, n.month, n.day);
+      final s = _addDays(DateTime(n.year, n.month, n.day), _listOff);
       return (s, _addDays(s, 90));
     }
     if (_view == 'week' || _view == 'workweek') return (_week, _addDays(_week, 7));
@@ -345,7 +348,9 @@ class _CalendarViewState extends State<CalendarView> {
   /// Zurück/Vor: Monat oder Woche
   void _step(int dir) {
     setState(() {
-      if (_view == 'day') {
+      if (_view == 'list') {
+        _listOff += 30 * dir;
+      } else if (_view == 'day') {
         final d = _addDays(parseDay(_day), dir);
         _day = dayKey(d);
         _week = _weekStart(d);
@@ -743,7 +748,7 @@ class _CalendarViewState extends State<CalendarView> {
       'month' => monthYear(_month),
       'week' || 'workweek' => '${_weekTitle(_week)} · ${tr('KW {n}', {'n': isoWeek(_week)})}',
       'day' => longDay(parseDay(_day)),
-      _ => tr('Demnächst'),
+      _ => _listOff == 0 ? tr('Demnächst') : '${dayWithYear(from)} – ${dayWithYear(_addDays(to, -1))}',
     };
 
     final more = PopupMenuButton<String>(
@@ -823,7 +828,7 @@ class _CalendarViewState extends State<CalendarView> {
           ]),
         const SizedBox(height: 8),
         Row(children: [
-          if (_view != 'list') ...[
+          ...[
             IconButton(
               tooltip: _view == 'week' ? tr('Vorherige Woche') : tr('Vorheriger Monat'),
               icon: Icon(Icons.chevron_left_rounded, color: a.sub),
@@ -835,6 +840,7 @@ class _CalendarViewState extends State<CalendarView> {
               onPressed: () {
                 final n = DateTime.now();
                 setState(() {
+                  _listOff = 0;
                   _month = DateTime(n.year, n.month);
                   _week = _weekStart(n);
                   _day = dayKey(n);
@@ -1091,7 +1097,6 @@ class _CalendarViewState extends State<CalendarView> {
 
       body = Column(children: [
         Row(children: [
-          if (!compact) const SizedBox(width: 22),
           for (var i = 0; i < 7; i++)
             Expanded(
               child: Padding(
@@ -1106,16 +1111,6 @@ class _CalendarViewState extends State<CalendarView> {
             for (var w = 0; w < 6; w++)
               Expanded(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  // Kalenderwoche (ISO) links neben jeder Zeile
-                  if (!compact)
-                    SizedBox(
-                      width: 22,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text('${isoWeek(_addDays(start, w * 7))}',
-                            textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, color: a.sub, fontWeight: FontWeight.w600)),
-                      ),
-                    ),
                   for (var i = 0; i < 7; i++)
                     () {
                       final d = _addDays(start, w * 7 + i);
@@ -1140,23 +1135,37 @@ class _CalendarViewState extends State<CalendarView> {
                                 margin: const EdgeInsets.all(1),
                                 padding: EdgeInsets.fromLTRB(compact ? 5 : 0, 4, compact ? 5 : 0, 2),
                                 decoration: BoxDecoration(
-                                  color: sel ? a.sel : (out ? a.bg.withValues(alpha: .5) : Colors.transparent),
+                                  color: sel ? a.accent.withValues(alpha: .05) : (out ? a.bg.withValues(alpha: .5) : Colors.transparent),
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: sel ? a.accent : a.border.withValues(alpha: .6)),
+                                  border: Border.all(color: a.border.withValues(alpha: .6)),
                                 ),
                                 clipBehavior: Clip.hardEdge,
-                                child: LayoutBuilder(builder: (ctx, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                // Kalenderwoche (ISO) unten links in der ersten Zelle jeder Zeile
+                                child: Stack(children: [
+                                  if (!compact && i == 0)
+                                    Positioned(
+                                      left: 7,
+                                      bottom: 3,
+                                      child: Text(tr('KW {n}', {'n': isoWeek(d)}),
+                                          style: TextStyle(fontSize: 10, color: a.sub.withValues(alpha: .7), fontWeight: FontWeight.w600)),
+                                    ),
+                                  Positioned.fill(child: LayoutBuilder(builder: (ctx, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Padding(padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 5), child: Row(children: [
+                                    // heute nur als Kreis; Nachbarmonat blass (wie Webmailer)
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                      width: 22,
+                                      height: 22,
+                                      alignment: Alignment.center,
                                       decoration: k == today
-                                          ? BoxDecoration(color: a.calm ? a.accent : null, gradient: a.calm ? null : LinearGradient(colors: [a.strong, a.accent]), borderRadius: BorderRadius.circular(999))
+                                          ? BoxDecoration(color: a.calm ? a.accent : null, gradient: a.calm ? null : LinearGradient(colors: [a.strong, a.accent]), shape: BoxShape.circle)
                                           : null,
                                       child: Text('${d.day}',
                                           style: TextStyle(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w700,
-                                            color: k == today ? Colors.white : (isHol ? const Color(0xFFB3412E) : (out ? a.sub : a.text)),
+                                            color: k == today
+                                                ? Colors.white
+                                                : (isHol ? holidayRed : a.text).withValues(alpha: out ? .4 : 1),
                                           )),
                                     ),
                                     if (isHol && !compact) ...[
@@ -1219,7 +1228,8 @@ class _CalendarViewState extends State<CalendarView> {
                                           ),
                                       ];
                                     }(),
-                                ])),
+                                ]))),
+                                ]),
                               ),
                             )),
                       );
@@ -1241,7 +1251,7 @@ class _CalendarViewState extends State<CalendarView> {
             _edit = null;
             if (_wide) _dayPopup = true;
           });
-      Widget dayHead(DateTime d, {bool big = false}) {
+      Widget dayHead(DateTime d, {bool big = false, bool grid = false}) {
         final k = dayKey(d);
         final isToday = k == today;
         return Row(children: [
@@ -1250,14 +1260,14 @@ class _CalendarViewState extends State<CalendarView> {
             height: big ? 34 : 28,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: isToday ? a.accent : a.accent.withValues(alpha: .10), shape: BoxShape.circle),
-            child: Text('${d.day}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: big ? 14 : 12.5, color: isToday ? a.onAccent : a.text)),
+            child: Text('${d.day}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: big ? 14 : 12.5, color: isToday ? a.onAccent : (grid && hol.containsKey(k) ? holidayRed : a.text))),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(text: weekdayShort(d.weekday - 1), style: TextStyle(fontWeight: FontWeight.w800, color: isToday ? a.accent : a.text)),
-                if (hol.containsKey(k)) TextSpan(text: ' · ${hol[k]}', style: const TextStyle(color: Color(0xFFB3412E), fontSize: 12)),
+                if (!grid && hol.containsKey(k)) TextSpan(text: ' · ${hol[k]}', style: const TextStyle(color: Color(0xFFB3412E), fontSize: 12)),
               ]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1275,12 +1285,14 @@ class _CalendarViewState extends State<CalendarView> {
             today: today,
             selected: _day,
             byDay: byDay,
-            header: (d, k) => dayHead(d),
+            header: (d, k) => dayHead(d, grid: true),
             chip: gridChip,
             drop: _drop,
             onPickDay: openDay,
             onNew: _newEvent,
             current: dayKey(_week).compareTo(today) <= 0 && today.compareTo(dayKey(_addDays(_week, 7))) < 0,
+            holidays: hol,
+            allDayLabel: tr('ganztägig'),
           ),
         );
       } else {
@@ -1354,15 +1366,16 @@ class _CalendarViewState extends State<CalendarView> {
           drop: _drop,
           onPickDay: (_) {},
           onNew: _newEvent,
+          allDayLabel: tr('ganztägig'),
         ),
       );
     } else {
       final keys = <String>{
         for (final e in _shown)
           for (final k in e.ev.days())
-            if (k.compareTo(today) >= 0) k,
+            if (k.compareTo(dayKey(from)) >= 0 && k.compareTo(dayKey(to)) < 0) k,
         for (final k in hol.keys)
-          if (k.compareTo(today) >= 0 && k.compareTo(dayKey(to)) <= 0) k,
+          if (k.compareTo(dayKey(from)) >= 0 && k.compareTo(dayKey(to)) < 0) k,
       }.toList()
         ..sort();
       body = keys.isEmpty && !_loading
@@ -1413,7 +1426,7 @@ class _CalendarViewState extends State<CalendarView> {
     void refreshSafe() {
       if (!mounted) return;
       try {
-        refreshSafe();
+        refresh(() {});
       } catch (_) {}
     }
     return _EventEditor(
