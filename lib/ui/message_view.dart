@@ -1469,9 +1469,9 @@ class _AiBoxState extends State<_AiBox> {
               const SizedBox(width: 14),
               // zweizeilig wie der Safety Check (Wunsch des Inhabers 29.12.)
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .3), fontSize: 13, fontFamily: 'Oxanium', fontWeight: FontWeight.w600, letterSpacing: 1.6)),
+                Text('PEYK', style: TextStyle(color: k.calm ? k.text : Color.lerp(gold, k.text, .3), fontSize: 14.5, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(tr('Zusammenfassen, antworten …'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, color: k.sub)),
+                Text(tr('Zusammenfassen, antworten …'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: k.sub)),
               ])),
               PlusMinus(open: _expanded, color: k.sub, size: 16),
             ]),
@@ -2515,7 +2515,7 @@ class TrustPanel extends StatelessWidget {
     // Nach Wichtigkeit (28.12.): Grün zugeklappt = schlanke Zeile, Gelb/Rot groß mit Satz; „SAFETY CHECK“ nur als kleine Zeile
     // zugeklappt immer zweizeilig (Wunsch des Inhabers 29.12.) – keine schlanke Zeile mehr
     final tile = 36.0; // eine Größe für alle Karten im Leser (29.12.)
-    final label = Text('SAFETY CHECK', style: TextStyle(fontFamily: 'Oxanium', fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.6, color: Color.lerp(vc, k.text, .25)));
+    final label = Text('Safety Check', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Color.lerp(vc, k.text, .25)));
     return LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= 860;
       final top = Container(
@@ -2601,7 +2601,7 @@ class TrustPanel extends StatelessWidget {
                   TextSpan(text: verdictLabel, style: TextStyle(fontWeight: FontWeight.w700, color: vc)),
                   // Handy: Satz nie im Kopf (brach um), steht aufgeklappt als Infozeile oben im Inhalt (29.12.)
                   if (MediaQuery.sizeOf(context).width >= 600) TextSpan(text: ' – $lead'),
-                ]), style: TextStyle(fontSize: 14.5, height: 1.35, color: Color.lerp(vc, k.text, .55))),
+                ]), style: TextStyle(fontSize: 13.5, height: 1.35, color: Color.lerp(vc, k.text, .55))),
               ]),
             ),
             if (onToggle != null) Padding(padding: const EdgeInsets.only(left: 8, right: 6), child: PlusMinus(open: expanded, color: k.sub, size: 18)),

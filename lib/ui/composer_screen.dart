@@ -529,7 +529,7 @@ class _ComposerScreenState extends State<ComposerScreen> {
             Row(children: [
               Icon(Icons.auto_awesome_rounded, color: k.accent, size: 20),
               const SizedBox(width: 8),
-              Text('PEYK', style: TextStyle(color: k.accent, fontSize: 16, fontFamily: 'Oxanium', fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+              Text('PEYK', style: TextStyle(color: k.accent, fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
             const SizedBox(height: 12),
             TextField(

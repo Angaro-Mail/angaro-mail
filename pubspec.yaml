@@ -1,7 +1,7 @@
 name: angaro
 description: "Angaro – E-Mail für iOS, macOS, Windows und Android."
 publish_to: none
-version: 1.0.64+417
+version: 1.0.64+418
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -149,11 +149,6 @@ flutter:
     - family: HeadingComfortaa
       fonts:
         - asset: assets/fonts/Comfortaa-600.ttf
-          weight: 600
-    # Marken-Schrift für „PEYK“ und „SAFETY CHECK“ (Oxanium, nur Latein)
-    - family: Oxanium
-      fonts:
-        - asset: assets/fonts/Oxanium-600.ttf
           weight: 600
 
 flutter_launcher_icons:
