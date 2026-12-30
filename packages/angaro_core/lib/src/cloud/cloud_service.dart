@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:pointycastle/export.dart' show SHA256Digest;
+import 'package:pointycastle/export.dart' show SHA1Digest, SHA256Digest;
 import 'package:synchronized/synchronized.dart';
 
 import '../chapar.dart';
@@ -478,6 +478,51 @@ class CloudService {
   Future<Map<String, Object?>> quota() async {
     _requireSession();
     return _guarded(() => api.get('/v1/quota'));
+  }
+
+  /// Leak Alert (Pro): Zustand mit Einstellungen, Adressen, Funden und Risikowert (= Website Konto → Leak Alert)
+  Future<Map<String, Object?>> leakState(String lang) async {
+    _requireSession();
+    return _guarded(() => api.get('/v1/leak?lang=${Uri.encodeQueryComponent(lang)}'));
+  }
+
+  /// Einstellungen ändern (`on`, `login`, `angaro`, `chapar`, `push`, `mail`, `accounts`); `started` = Prüfung läuft
+  Future<Map<String, Object?>> leakSave(Map<String, Object?> prefs) async {
+    _requireSession();
+    return _guarded(() => api.put('/v1/leak', prefs));
+  }
+
+  Future<void> leakCheck() async {
+    _requireSession();
+    await _guarded(() => api.post('/v1/leak/check'));
+  }
+
+  Future<void> leakDone(String id, bool done) async {
+    _requireSession();
+    await _guarded(() => api.post('/v1/leak/${Uri.encodeComponent(id)}/done', {'done': done}));
+  }
+
+  Future<void> leakDelete() async {
+    _requireSession();
+    await _guarded(() => api.delete('/v1/leak'));
+  }
+
+  /// Pwned Passwords (k-Anonymität, = web/lib/pwned.ts): nur die ersten 5 Zeichen des SHA-1-Werts verlassen
+  /// das Gerät. Liefert, wie oft das Passwort in Datenlecks vorkommt (0 = nicht gefunden).
+  Future<int> pwnedCount(String password) async {
+    _requireSession();
+    final hash = SHA1Digest()
+        .process(Uint8List.fromList(utf8.encode(password)))
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
+        .join()
+        .toUpperCase();
+    final r = await _guarded(() => api.get('/v1/pwned/${hash.substring(0, 5)}'));
+    final rest = hash.substring(5);
+    for (final line in (r['range'] as String? ?? '').split('\n')) {
+      final i = line.indexOf(':');
+      if (i > 0 && line.substring(0, i).trim().toUpperCase() == rest) return int.tryParse(line.substring(i + 1).trim()) ?? 1;
+    }
+    return 0;
   }
 
   /// Monatsrückblick: `last`/`current` (Zahlen je Monat), `mail` (Rückblick per Mail an)
@@ -1378,7 +1423,7 @@ class CloudService {
       if (oauth != null) 'oauth': oauth.toJson(withAccess: false) else 'password': stored,
       // eigene Anmeldung am Ausgangsserver (z. B. Brevo)
       if (a.smtp.user != null) 'smtpPassword': await mail?.smtpSecretFor(a),
-      // Freigabe nur für Google-Kalender/-Kontakte („Kalender verbinden“) – für den Webmailer
+      // Freigabe nur für Kalender/Kontakte von Google bzw. Microsoft („Kalender verbinden“) – für den Webmailer
       if (await mail?.calTokenFor(a) case final cal?) 'calOauth': cal.toJson(withAccess: false),
     };
   }

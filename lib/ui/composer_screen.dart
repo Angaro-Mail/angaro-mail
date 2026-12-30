@@ -1705,7 +1705,7 @@ class _ComposerScreenState extends State<ComposerScreen> {
           // Klick darauf stellt die normale Größe her – schließt nicht
           if (maxed)
             Positioned.fill(
-              child: GestureDetector(
+              child: MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
                 onTap: () => setState(() => _mode = _WinMode.float),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: 1),
@@ -1718,7 +1718,7 @@ class _ComposerScreenState extends State<ComposerScreen> {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
           Positioned.fromRect(
             rect: g,

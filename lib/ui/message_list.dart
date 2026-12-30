@@ -1797,11 +1797,11 @@ class SwipeActionsState extends State<SwipeActions> with TickerProviderStateMixi
                       // Offen: Tippen auf die Mail schließt die Schaltflächen
                       child: x == 0
                           ? child
-                          : GestureDetector(
+                          : MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
                               onTap: close,
                               // Beim Wischen: die Mail bleibt genau ihre eigene Karte – kein zusätzlicher Rahmen
                               child: AbsorbPointer(child: child),
-                            ),
+                            )),
                       ),
                     ),
                   ]);

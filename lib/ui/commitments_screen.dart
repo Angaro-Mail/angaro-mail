@@ -306,7 +306,7 @@ class _Row extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
           decoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 3), bottom: BorderSide(color: a.border.withValues(alpha: .6)))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            GestureDetector(
+            MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
               onTap: onCheck,
               child: Container(
                 width: 22,
@@ -319,7 +319,7 @@ class _Row extends StatelessWidget {
                 ),
                 child: done ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
               ),
-            ),
+            )),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [

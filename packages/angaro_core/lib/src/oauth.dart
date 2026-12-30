@@ -66,6 +66,24 @@ class OAuthProvider {
     extraParams: {'prompt': 'select_account'},
   );
 
+  /// Nur Microsoft-Kalender und -Kontakte über Microsoft Graph (= Webmailer `MS_CAL_SCOPES`) – unter „Kalender
+  /// verbinden“, eigene Freigabe getrennt vom Mail-Zugang ([MailService.calSecretKey]); Cloud/Webmailer erneuern den
+  /// Token mit Graph-Bereichen (web/lib/cal/graph.ts).
+  static const microsoftCalendar = OAuthProvider(
+    method: AuthMethod.microsoft,
+    authorizationEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+    tokenEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+    scopes: [
+      'https://graph.microsoft.com/Calendars.ReadWrite',
+      'https://graph.microsoft.com/Contacts.ReadWrite',
+      'https://graph.microsoft.com/Mail.Send',
+      'offline_access',
+      'openid',
+      'email',
+    ],
+    extraParams: {'prompt': 'select_account'},
+  );
+
   static OAuthProvider of(AuthMethod m) => switch (m) {
         AuthMethod.google => google,
         AuthMethod.microsoft => microsoft,
@@ -204,7 +222,11 @@ class OAuthFlow {
       'code_verifier': verifier,
       if (client.clientSecret != null) 'client_secret': client.clientSecret!,
       if (provider.method == AuthMethod.microsoft)
-        'scope': provider.scopes.where((s) => !s.startsWith('https://graph.microsoft.com/')).join(' '),
+        // Mail-Anmeldung: nur die Exchange-Bereiche tauschen (ein Dienst je Token); Kalender-Freigabe: nur Graph
+        'scope': (provider.scopes.any((s) => s.startsWith('https://outlook.office.com/'))
+                ? provider.scopes.where((s) => !s.startsWith('https://graph.microsoft.com/'))
+                : provider.scopes)
+            .join(' '),
     }, http: http);
     final refresh = r['refresh_token'] as String?;
     if (refresh == null) throw OAuthException('kein Refresh-Token erhalten');

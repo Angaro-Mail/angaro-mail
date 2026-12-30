@@ -252,7 +252,7 @@ class _CalTimeGridState extends State<CalTimeGrid> {
     final placed = layoutDay(timed, dayStart);
     return widget.drop(
       k,
-      GestureDetector(
+      MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => widget.onPickDay(k),
         onDoubleTap: () => widget.onNew(k),
@@ -286,7 +286,7 @@ class _CalTimeGridState extends State<CalTimeGrid> {
             ]);
           }),
         ),
-      ),
+      )),
     );
   }
 }

@@ -53,11 +53,15 @@ class OAuthSignIn {
   static bool isAvailable(AuthMethod m) => clientFor(m) != null;
 
   /// Öffnet die Anmeldeseite des Anbieters und liefert Token + E-Mail-Adresse.
-  /// [calendar]: bei Google zusätzlich Kalender und Kontakte freigeben lassen.
+  /// [calendar]: nur Kalender und Kontakte freigeben lassen (Google CalDAV/CardDAV, Microsoft Graph).
   static Future<({OAuthToken token, String? email})> signIn(AuthMethod method, {String? loginHint, bool calendar = false}) async {
     final client = clientFor(method);
     if (client == null) throw OAuthException('not configured');
-    final provider = calendar && method == AuthMethod.google ? OAuthProvider.googleCalendar : OAuthProvider.of(method);
+    final provider = !calendar
+        ? OAuthProvider.of(method)
+        : method == AuthMethod.google
+            ? OAuthProvider.googleCalendar
+            : OAuthProvider.microsoftCalendar;
     final flow = OAuthFlow(provider, client, loginHint: loginHint);
     final callback = await FlutterWebAuth2.authenticate(
       url: flow.authorizationUrl.toString(),

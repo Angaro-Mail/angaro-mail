@@ -912,7 +912,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
             // Eigenes Bild: erscheint statt Initialen bzw. Firmenlogo bei allen Mails dieses Kontakts
             Center(
               child: Column(children: [
-                GestureDetector(
+                MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
                   onTap: _pickPhoto,
                   child: Stack(clipBehavior: Clip.none, children: [
                     _photo != null && Contact.photoBytes(_photo) != null
@@ -935,7 +935,7 @@ class _ContactEditScreenState extends State<ContactEditScreen> {
                       ),
                     ),
                   ]),
-                ),
+                )),
                 const SizedBox(height: 6),
                 const SizedBox(height: 6),
                 // Bild wählen über das Kamera-Symbol am Bild; hier nur noch Entfernen

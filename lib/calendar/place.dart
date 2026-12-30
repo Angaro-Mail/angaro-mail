@@ -130,7 +130,7 @@ class PlaceMap extends StatelessWidget {
       return Semantics(
         button: true,
         label: tr('In Karten öffnen'),
-        child: GestureDetector(
+        child: MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
           onTap: () => PlaceService.openMaps(place, label),
           child: Container(
             height: height,
@@ -165,7 +165,7 @@ class PlaceMap extends StatelessWidget {
               ),
             ]),
           ),
-        ),
+        )),
       );
     });
   }

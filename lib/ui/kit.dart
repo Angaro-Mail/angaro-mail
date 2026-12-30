@@ -412,7 +412,7 @@ class Segmented<T> extends StatelessWidget {
     final a = AngaroColors.of(context);
     Widget seg((T, String) item) {
       final on = item.$1 == value;
-      final child = GestureDetector(
+      final child = MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           if (item.$1 != value) Haptics.select();
@@ -433,7 +433,7 @@ class Segmented<T> extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 13.5, fontWeight: on ? FontWeight.w700 : FontWeight.w600, color: on ? a.onAccent : a.text)),
         ),
-      );
+      ));
       return expand ? Expanded(child: child) : child;
     }
 
@@ -660,11 +660,11 @@ class SearchPill extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: onTap != null
-              ? GestureDetector(
+              ? MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onTap,
                   child: Align(alignment: Alignment.centerLeft, child: Text(hint, style: TextStyle(color: a.sub, fontSize: 14.5))),
-                )
+                ))
               : TextField(
                   controller: controller,
                   autofocus: autofocus,

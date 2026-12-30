@@ -40,6 +40,7 @@ import '../services/push.dart';
 import '../services/desktop_tray.dart';
 import 'dialog_actions.dart';
 import 'profile_photo.dart';
+import 'leak_alert_pane.dart';
 import 'report_problem.dart';
 import 'wheel_picker.dart';
 
@@ -68,6 +69,8 @@ class SettingsScreen extends StatelessWidget {
           NavItem('rules', tr('Regeln'), Icons.sort_rounded, group: tr('Ordnung & Schutz'), color: const Color(0xFFB98535)),
           NavItem('senders', tr('Blockieren & Stumm'), Icons.block_rounded, group: tr('Ordnung & Schutz'), color: const Color(0xFFD4537E)),
           NavItem('chapar', 'Chapar', Icons.account_balance_outlined, group: tr('Ordnung & Schutz'), color: const Color(0xFF6247FF)),
+          // Leak Alert: im Web unter Konto → Leak Alert, in den Apps hier (gleiche Daten, /v1/leak)
+          NavItem('leak', 'Leak Alert', Icons.travel_explore_rounded, group: tr('Ordnung & Schutz'), color: const Color(0xFFE0533D)),
           NavItem('security', tr('Sicherheit'), Icons.verified_user_outlined, group: tr('Ordnung & Schutz'), color: const Color(0xFF1D9E75)),
           NavItem('integrations', tr('Erweiterungen'), Icons.cloud_upload_outlined, group: tr('Konto'), color: const Color(0xFF0099CA)),
           NavItem('accounts', tr('Konten'), Icons.person_outline_rounded, group: tr('Konto'), color: const Color(0xFF5F6B7A)),
@@ -87,6 +90,7 @@ class SettingsScreen extends StatelessWidget {
           'templates' => const _TemplatesScreen(),
           'calendar' => const CalendarSettingsPane(),
           'chapar' => const _ChaparPane(),
+          'leak' => const LeakAlertPane(),
           'integrations' => const _IntegrationsPane(),
           'help' => const _HelpPane(),
           _ => const _AccountsPane(),
@@ -2585,7 +2589,7 @@ class _GlowPicker extends StatelessWidget {
             button: true,
             selected: on,
             label: tip,
-            child: GestureDetector(
+            child: MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
               onTap: onTap,
               child: Container(
                 width: 38,
@@ -2599,7 +2603,7 @@ class _GlowPicker extends StatelessWidget {
                 ),
                 child: child ?? (on ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : null),
               ),
-            ),
+            )),
           ),
         );
     final custom = g != null && g != 'none' && !_colors.contains(g.toLowerCase());

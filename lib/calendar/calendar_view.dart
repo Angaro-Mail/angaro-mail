@@ -708,10 +708,10 @@ class _CalendarViewState extends State<CalendarView> {
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): cancel},
       child: Stack(children: [
         Positioned.fill(
-          child: GestureDetector(
+          child: MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
             onTap: _busy ? null : cancel,
             child: const ColoredBox(color: Color(0x8C0B0616)),
-          ),
+          )),
         ),
         Center(
           child: ConstrainedBox(
@@ -916,24 +916,24 @@ class _CalendarViewState extends State<CalendarView> {
           delay: const Duration(milliseconds: 250),
           feedback: Material(color: Colors.transparent, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 180), child: raw)),
           childWhenDragging: Opacity(opacity: .35, child: raw),
-          child: GestureDetector(
+          child: MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
             onTap: () => _openSide(() {
               _selected = e;
               _edit = null;
               _day = e.ev.days().first;
             }),
             child: box,
-          ),
+          )),
         );
       }
-      return GestureDetector(
+      return MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
         onTap: () => _openSide(() {
           _selected = e;
           _edit = null;
           _day = e.ev.days().first;
         }),
         child: box,
-      );
+      ));
     }
 
     // Termin in der Zeitachse: Titel fett + Uhrzeit mit Uhr-Symbol (unter 34 px eine Zeile), Ort nur im Hinweis (Desktop)
@@ -986,7 +986,7 @@ class _CalendarViewState extends State<CalendarView> {
             _edit = null;
             _day = e.ev.days().first;
           });
-      final tap = GestureDetector(onTap: open, child: box);
+      final tap = MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(onTap: open, child: box));
       if (!_canMove(e)) return tap;
       return LongPressDraggable<UiEvent>(
         data: e,
@@ -1071,7 +1071,7 @@ class _CalendarViewState extends State<CalendarView> {
         final label = first || col == 0
             ? (!e.ev.allDay && first ? '${_time(e.ev.start)} ' : '') + (e.ev.summary.isEmpty ? tr('(ohne Titel)') : e.ev.summary)
             : '';
-        return GestureDetector(
+        return MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
           onTap: () => _openSide(() {
             _selected = e;
             _edit = null;
@@ -1092,7 +1092,7 @@ class _CalendarViewState extends State<CalendarView> {
                 softWrap: false,
                 style: TextStyle(fontSize: 11.5, color: a.text, decoration: declined ? TextDecoration.lineThrough : null)),
           )),
-        );
+        ));
       }
 
       body = Column(children: [
@@ -1207,7 +1207,7 @@ class _CalendarViewState extends State<CalendarView> {
                                         ...rows,
                                         for (final e in single.take(room)) Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: chip(e, k)),
                                         if (hidden > 0)
-                                          GestureDetector(
+                                          MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
                                             behavior: HitTestBehavior.opaque,
                                             onTap: () => _wide
                                                 ? setState(() {
@@ -1225,7 +1225,7 @@ class _CalendarViewState extends State<CalendarView> {
                                               padding: const EdgeInsets.only(left: 6, top: 1),
                                               child: Text('+$hidden', style: TextStyle(fontSize: 11, color: a.sub)),
                                             ),
-                                          ),
+                                          )),
                                       ];
                                     }(),
                                 ]))),
@@ -3088,7 +3088,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
               Semantics(
                 button: true,
                 selected: hex == current.toLowerCase(),
-                child: GestureDetector(
+                child: MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
                   onTap: () => Navigator.pop(ctx, hex),
                   child: Container(
                     width: 40,
@@ -3100,7 +3100,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
                     ),
                     child: hex == current.toLowerCase() ? const Icon(Icons.check_rounded, color: Colors.white) : null,
                   ),
-                ),
+                )),
               ),
           ]),
         ),
@@ -3121,7 +3121,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
             const SizedBox(height: 16),
             Wrap(spacing: 10, runSpacing: 10, children: [
               for (final hex in calPalette)
-                GestureDetector(
+                MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
                   onTap: () => set(() => col = hex),
                   child: Container(
                     width: 32,
@@ -3132,7 +3132,7 @@ class _SubCalendarsSheetState extends State<_SubCalendarsSheet> {
                       border: Border.all(color: hex == col ? Theme.of(ctx).colorScheme.onSurface : Colors.transparent, width: 2.5),
                     ),
                   ),
-                ),
+                )),
             ]),
           ]),
           actions: [
@@ -3560,20 +3560,24 @@ class _CalTrashScreenState extends State<_CalTrashScreen> {
   }
 }
 
-/// Kalender eines Kontos verbinden. Mit Google angemeldete Konten brauchen einmal die zusätzliche
-/// Freigabe für Kalender und Kontakte: dann Google-Anmeldung mit diesen Rechten, neuen Token speichern, erneut versuchen.
+/// Kalender eines Kontos verbinden. Mit Google bzw. Microsoft angemeldete Konten brauchen einmal die zusätzliche
+/// Freigabe für Kalender und Kontakte: dann Anmeldung mit diesen Rechten, neuen Token speichern, erneut versuchen
+/// (Microsoft = Graph wie im Webmailer, Fehler `ms_scope`).
 Future<void> connectAccountCalendar(BuildContext context, CalendarRepo repo, Account acc) async {
   try {
     await repo.connect(acc.email);
   } on CloudException catch (e) {
-    // Google (auch Gmail mit App-Passwort): eigene Freigabe nur für Kalender und Kontakte
-    if (e.code != 'google_scope' || !OAuthSignIn.isAvailable(AuthMethod.google) || !context.mounted) rethrow;
+    final method = switch (e.code) { 'google_scope' => AuthMethod.google, 'ms_scope' => AuthMethod.microsoft, _ => null };
+    if (method == null || !OAuthSignIn.isAvailable(method) || !context.mounted) rethrow;
+    final google = method == AuthMethod.google;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         actionsAlignment: MainAxisAlignment.center,
-        title: Text(textAlign: TextAlign.center, tr('Google-Kalender freigeben')),
-        content: Text(tr('Damit Angaro deine Google-Kalender und -Kontakte anzeigen kann, fragt Google einmal nach deiner Erlaubnis.')),
+        title: Text(textAlign: TextAlign.center, google ? tr('Google-Kalender freigeben') : tr('Microsoft-Kalender freigeben')),
+        content: Text(google
+            ? tr('Damit Angaro deine Google-Kalender und -Kontakte anzeigen kann, fragt Google einmal nach deiner Erlaubnis.')
+            : tr('Damit Angaro deine Microsoft-Kalender und -Kontakte anzeigen kann, fragt Microsoft einmal nach deiner Erlaubnis.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Abbrechen'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Weiter'))),
@@ -3582,7 +3586,7 @@ Future<void> connectAccountCalendar(BuildContext context, CalendarRepo repo, Acc
     );
     if (ok != true || !context.mounted) rethrow;
     final c = AppScope.read(context);
-    final r = await OAuthSignIn.signIn(AuthMethod.google, loginHint: acc.email, calendar: true);
+    final r = await OAuthSignIn.signIn(method, loginHint: acc.email, calendar: true);
     await c.service.setCalToken(acc, r.token);
     unawaited(c.syncCloud().catchError((_) {}));
     await repo.connect(acc.email);

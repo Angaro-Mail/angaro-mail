@@ -3180,7 +3180,7 @@ class _OtpCardState extends State<_OtpCard> {
         color: AngaroColors.of(context).accent,
         title: tr('Bestätigungscode erkannt'),
         textWidget: Text(_copied ? tr('Code kopiert') : widget.otp.shown,
-            style: const TextStyle(fontFamily: 'Menlo', fontFamilyFallback: ['Courier New', 'monospace'], fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+            style: const TextStyle(fontFamily: 'Menlo', fontFamilyFallback: ['Courier New', 'monospace'], fontSize: 14.5, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
         actions: [
           PillButton(
             label: tr('Kopieren'),
