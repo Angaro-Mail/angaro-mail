@@ -132,6 +132,15 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
   Set<String>? _blockedSet;
   List<SuspiciousLink> _blockedLinks = const [];
 
+  MessageContent? _otpFor;
+  Otp? _otp;
+
+  Otp? _otpOf(MessageContent content, MessageSummary summary) {
+    if (identical(_otpFor, content)) return _otp;
+    _otpFor = content;
+    return _otp = OtpDetect.detect(subject: summary.subject, text: content.plainText, html: content.html);
+  }
+
   List<Parcel> _parcelsOf(MessageContent content, MessageSummary summary) {
     if (identical(_parcelFor, content)) return _parcels;
     _parcelFor = content;
@@ -862,6 +871,9 @@ class _MessageViewState extends State<MessageView> with SingleTickerProviderStat
                           _load();
                         }),
               ),
+            // Bestätigungscode erkannt → Kopieren (wie Webmailer OtpCard) – nie bei roten oder gesperrten Mails
+            if (!quarantined && trust?.verdict != TrustVerdict.danger)
+              if (_otpOf(content, summary) case final otp?) _OtpCard(key: ValueKey('otp:${summary.ref.uid}'), otp: otp),
             // Termin (.ics-Anhang oder Terminbestätigung im Text) → „Im Kalender eintragen“ – nie bei roten oder gesperrten Mails
             if (!quarantined && trust?.verdict != TrustVerdict.danger)
               _MailEventCard(key: ValueKey('ev:${summary.ref.uid}'), content: content),
@@ -2926,12 +2938,15 @@ class _ReadReceiptRequest extends StatelessWidget {
 
 /// Hinweis-Karte im Leser (Newsletter, externe Bilder) – wie Webmailer .wm-note-card
 class _NoteCard extends StatelessWidget {
-  const _NoteCard({required this.icon, required this.color, this.title, this.text, this.actions = const []});
+  const _NoteCard({required this.icon, required this.color, this.title, this.text, this.textWidget, this.actions = const []});
 
   final IconData icon;
   final Color color;
   final String? title;
   final String? text;
+
+  /// statt [text], z. B. Bestätigungscode in Schreibmaschinenschrift
+  final Widget? textWidget;
   final List<Widget> actions;
 
   @override
@@ -2954,6 +2969,7 @@ class _NoteCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (title != null) Text(title!, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: k.text)),
           if (text != null) Text(text!, style: title == null ? TextStyle(fontSize: 14.5, height: 1.4, color: k.text) : TextStyle(fontSize: 13.5, color: k.sub)),
+          if (textWidget != null) DefaultTextStyle.merge(style: TextStyle(color: k.text), child: textWidget!),
         ]),
       ),
     ]);
@@ -3136,6 +3152,51 @@ class _MailEventCardState extends State<_MailEventCard> {
       actions: [PillButton(label: tr('Im Kalender eintragen'), small: true, kind: PillKind.primary, onPressed: _add)],
     );
   }
+}
+
+/// Bestätigungscode erkannt: Code in Schreibmaschinenschrift, „Kopieren“ legt ihn ohne Leerzeichen in die Zwischenablage
+class _OtpCard extends StatefulWidget {
+  const _OtpCard({super.key, required this.otp});
+
+  final Otp otp;
+
+  @override
+  State<_OtpCard> createState() => _OtpCardState();
+}
+
+class _OtpCardState extends State<_OtpCard> {
+  bool _copied = false;
+  Timer? _t;
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _NoteCard(
+        icon: Icons.key_outlined,
+        color: AngaroColors.of(context).accent,
+        title: tr('Bestätigungscode erkannt'),
+        textWidget: Text(_copied ? tr('Code kopiert') : widget.otp.shown,
+            style: const TextStyle(fontFamily: 'Menlo', fontFamilyFallback: ['Courier New', 'monospace'], fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+        actions: [
+          PillButton(
+            label: tr('Kopieren'),
+            small: true,
+            kind: PillKind.primary,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: widget.otp.code));
+              setState(() => _copied = true);
+              _t?.cancel();
+              _t = Timer(const Duration(milliseconds: 1600), () {
+                if (mounted) setState(() => _copied = false);
+              });
+            },
+          ),
+        ],
+      );
 }
 
 /// Paket erkannt: Versanddienst, Sendungsnummer (lange drücken = kopieren), „Verfolgen“ öffnet die Seite des Versanddienstes

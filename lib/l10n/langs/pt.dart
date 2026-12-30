@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const ptTexts = <String, String>{
+  'Code kopiert': 'Código copiado',
+  'Bestätigungscode erkannt': 'Código de verificação detetado',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Sinalize um e-mail com a bandeira para o encontrar aqui.',
   'Keine markierten Mails': 'Nenhum e-mail sinalizado',
   'Markiert': 'Sinalizados',

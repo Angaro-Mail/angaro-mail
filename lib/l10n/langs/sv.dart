@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const svTexts = <String, String>{
+  'Code kopiert': 'Koden kopierad',
+  'Bestätigungscode erkannt': 'Verifieringskod hittad',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Flagga ett mejl för att hitta det här igen.',
   'Keine markierten Mails': 'Inga flaggade mejl',
   'Markiert': 'Flaggade',

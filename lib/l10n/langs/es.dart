@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const esTexts = <String, String>{
+  'Code kopiert': 'Código copiado',
+  'Bestätigungscode erkannt': 'Código de verificación detectado',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Marca un correo con la bandera para encontrarlo aquí.',
   'Keine markierten Mails': 'No hay correos marcados',
   'Markiert': 'Marcados',

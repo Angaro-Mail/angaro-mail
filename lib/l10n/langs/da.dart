@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const daTexts = <String, String>{
+  'Code kopiert': 'Koden er kopieret',
+  'Bestätigungscode erkannt': 'Bekræftelseskode fundet',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Markér en mail med flaget for at finde den her igen.',
   'Keine markierten Mails': 'Ingen markerede mails',
   'Markiert': 'Markerede',

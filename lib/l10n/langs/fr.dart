@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const frTexts = <String, String>{
+  'Code kopiert': 'Code copié',
+  'Bestätigungscode erkannt': 'Code de vérification détecté',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Marquez un mail d’un drapeau pour le retrouver ici.',
   'Keine markierten Mails': 'Aucun mail suivi',
   'Markiert': 'Suivis',

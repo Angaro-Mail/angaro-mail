@@ -3,6 +3,7 @@ library;
 
 export 'src/diag_log.dart';
 export 'src/parcels.dart';
+export 'src/otp.dart';
 export 'src/pgp.dart';
 export 'src/safety.dart';
 export 'src/cloud/cloud_api.dart';

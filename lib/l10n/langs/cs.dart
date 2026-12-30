@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const csTexts = <String, String>{
+  'Code kopiert': 'Kód zkopírován',
+  'Bestätigungscode erkannt': 'Rozpoznán ověřovací kód',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Označ e-mail vlajkou a najdeš ho tady.',
   'Keine markierten Mails': 'Žádné označené e-maily',
   'Markiert': 'Označené',

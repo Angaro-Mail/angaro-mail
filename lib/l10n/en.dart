@@ -2,6 +2,8 @@
 // Neue Texte: tool/check_translations.dart zeigt, was fehlt.
 
 const en = <String, String>{
+  'Code kopiert': 'Code copied',
+  'Bestätigungscode erkannt': 'Verification code detected',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Flag a mail to find it here again.',
   'Keine markierten Mails': 'No flagged mail',
   'Markiert': 'Flagged',

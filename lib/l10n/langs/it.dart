@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const itTexts = <String, String>{
+  'Code kopiert': 'Codice copiato',
+  'Bestätigungscode erkannt': 'Codice di verifica rilevato',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Contrassegna una mail con la bandierina per ritrovarla qui.',
   'Keine markierten Mails': 'Nessuna mail contrassegnata',
   'Markiert': 'Contrassegnate',

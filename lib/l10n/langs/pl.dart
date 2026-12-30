@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const plTexts = <String, String>{
+  'Code kopiert': 'Kod skopiowany',
+  'Bestätigungscode erkannt': 'Wykryto kod weryfikacyjny',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Oflaguj wiadomość, aby znaleźć ją tutaj.',
   'Keine markierten Mails': 'Brak oflagowanych wiadomości',
   'Markiert': 'Oflagowane',

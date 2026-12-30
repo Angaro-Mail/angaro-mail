@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const nlTexts = <String, String>{
+  'Code kopiert': 'Code gekopieerd',
+  'Bestätigungscode erkannt': 'Verificatiecode herkend',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Markeer een mail met de vlag om hem hier terug te vinden.',
   'Keine markierten Mails': 'Geen gemarkeerde mails',
   'Markiert': 'Gemarkeerd',

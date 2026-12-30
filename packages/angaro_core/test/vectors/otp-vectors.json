@@ -1,0 +1,18 @@
+[
+  { "name": "Deutsch, Code im Text", "subject": "Dein Bestätigungscode", "text": "Hallo, dein Code lautet 482913. Er ist 10 Minuten gültig.", "code": "482913" },
+  { "name": "Mit Leerzeichen", "subject": "Anmeldung", "text": "Ihr Sicherheitscode: 482 913", "code": "482913", "shown": "482 913" },
+  { "name": "Englisch, Code vor dem Wort", "subject": "Sign in", "text": "Use 7391 as your verification code.", "code": "7391" },
+  { "name": "Betreff allein", "subject": "123456 is your Instagram code", "text": "", "code": "123456" },
+  { "name": "Buchstaben und Ziffern", "subject": "Verify", "text": "Your one-time code: K7XQ2P", "code": "K7XQ2P" },
+  { "name": "HTML", "subject": "Code", "html": "<p>Dein Einmalcode</p><div style=\"font-size:24px\"><b>905 112</b></div>", "code": "905112" },
+  { "name": "TAN", "subject": "Freigabe", "text": "Ihre TAN für die Überweisung: 55821903", "code": "55821903" },
+  { "name": "Italienisch", "subject": "Accesso", "text": "Il tuo codice di verifica è 663201.", "code": "663201" },
+  { "name": "Gutscheincode nicht", "subject": "Angebot", "text": "Mit dem Gutscheincode SAVE20 sparst du 20 %. Bestellnummer 4459123.", "code": null },
+  { "name": "Ohne Schlüsselwort", "subject": "Rechnung 2026-1234", "text": "Ihre Bestellung 448812 wurde versendet.", "code": null },
+  { "name": "Jahreszahl nicht", "subject": "Code of Conduct", "text": "Gültig ab 2026 für alle.", "code": null },
+  { "name": "Betrag nicht", "subject": "Promo-Code", "text": "Code ABC: Zahle nur 1990 € statt 2490 €.", "code": null },
+  { "name": "Datum und Uhrzeit nicht", "subject": "Dein Code", "text": "Gesendet am 30.12.2026 um 07:15", "code": null },
+  { "name": "QR-Code nicht", "subject": "Ticket", "text": "Zeige den QR-Code 77812345 am Eingang.", "code": null },
+  { "name": "Postleitzahl nicht", "subject": "Adresse", "text": "Postcode 9182 St. Jakob", "code": null },
+  { "name": "Nur Großbuchstaben nicht", "subject": "Code", "text": "Dein Code für HEUTE ist bereit: 284010", "code": "284010" }
+]

@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const trTexts = <String, String>{
+  'Code kopiert': 'Kod kopyalandı',
+  'Bestätigungscode erkannt': 'Doğrulama kodu algılandı',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Bir e-postayı bayrakla işaretle, burada tekrar bul.',
   'Keine markierten Mails': 'İşaretli e-posta yok',
   'Markiert': 'İşaretli',

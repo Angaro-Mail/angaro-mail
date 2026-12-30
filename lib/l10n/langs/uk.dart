@@ -2,6 +2,8 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const ukTexts = <String, String>{
+  'Code kopiert': 'Код скопійовано',
+  'Bestätigungscode erkannt': 'Виявлено код підтвердження',
   'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Позначте лист прапорцем, щоб знайти його тут.',
   'Keine markierten Mails': 'Немає позначених листів',
   'Markiert': 'Позначені',
