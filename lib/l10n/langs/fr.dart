@@ -1981,4 +1981,9 @@ const frTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Ce mot de passe apparaît {n} fois dans des fuites de données. Ne l’utilisez pas.",
   "In keinem bekannten Datenleck gefunden.": "Trouvé dans aucune fuite connue.",
   "Passwort-Check gerade nicht erreichbar.": "Le contrôle des mots de passe est injoignable pour le moment.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "L’expéditeur appartient de façon vérifiée à {org} (annuaire des expéditeurs vérifiés).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "L’e-mail se fait passer pour {org}, mais {host} ne fait pas partie des domaines vérifiés de {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} appartient à {org}, mais l’e-mail n’est pas signé valablement – l’expéditeur pourrait être falsifié.",
+  "Gehört nicht zur genannten Firma": "Pas l’entreprise annoncée",
+  "Echte Domain, nicht signiert": "Vrai domaine, non signé",
 };

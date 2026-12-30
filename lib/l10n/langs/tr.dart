@@ -1981,4 +1981,9 @@ const trTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Bu parola veri sızıntılarında {n} kez görünüyor. Lütfen kullanma.",
   "In keinem bekannten Datenleck gefunden.": "Bilinen hiçbir veri sızıntısında bulunamadı.",
   "Passwort-Check gerade nicht erreichbar.": "Parola kontrolüne şu anda ulaşılamıyor.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "Gönderen kanıtlanmış şekilde {org} kuruluşuna ait (doğrulanmış gönderenler dizini).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "E-posta kendini {org} olarak tanıtıyor – ancak {host}, {org} kuruluşunun doğrulanmış alan adlarından biri değil.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} {org} kuruluşuna ait, ancak e-posta geçerli şekilde imzalanmamış – gönderen sahte olabilir.",
+  "Gehört nicht zur genannten Firma": "Belirtilen şirket değil",
+  "Echte Domain, nicht signiert": "Gerçek alan adı, imzasız",
 };

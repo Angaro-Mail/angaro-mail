@@ -1981,4 +1981,9 @@ const ptTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Esta palavra-passe aparece {n} vezes em fugas de dados. Não a use.",
   "In keinem bekannten Datenleck gefunden.": "Não encontrada em nenhuma fuga conhecida.",
   "Passwort-Check gerade nicht erreichbar.": "A verificação de palavras-passe não está disponível agora.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "O remetente pertence comprovadamente a {org} (diretório de remetentes verificados).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "O e-mail faz-se passar por {org}, mas {host} não é um dos domínios verificados de {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} pertence a {org}, mas o e-mail não está assinado validamente – o remetente pode ser falso.",
+  "Gehört nicht zur genannten Firma": "Não é a empresa indicada",
+  "Echte Domain, nicht signiert": "Domínio real, sem assinatura",
 };

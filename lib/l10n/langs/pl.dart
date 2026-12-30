@@ -1981,4 +1981,9 @@ const plTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "To hasło występuje {n} razy w wyciekach danych. Nie używaj go.",
   "In keinem bekannten Datenleck gefunden.": "Nie znaleziono w żadnym znanym wycieku.",
   "Passwort-Check gerade nicht erreichbar.": "Sprawdzanie haseł jest teraz niedostępne.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "Nadawca należy w sposób potwierdzony do {org} (spis sprawdzonych nadawców).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "Wiadomość podaje się za {org}, ale {host} nie należy do sprawdzonych domen {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} należy do {org}, ale wiadomość nie ma ważnego podpisu – nadawca może być podrobiony.",
+  "Gehört nicht zur genannten Firma": "To nie wskazana firma",
+  "Echte Domain, nicht signiert": "Prawdziwa domena, bez podpisu",
 };

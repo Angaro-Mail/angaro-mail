@@ -1981,4 +1981,9 @@ const daTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Adgangskoden forekommer {n} gange i datalæk. Brug den ikke.",
   "In keinem bekannten Datenleck gefunden.": "Ikke fundet i noget kendt datalæk.",
   "Passwort-Check gerade nicht erreichbar.": "Adgangskodetjekket kan ikke nås lige nu.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "Afsenderen hører beviseligt til {org} (fortegnelse over verificerede afsendere).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "Mailen udgiver sig for at være fra {org} – men {host} er ikke et af de verificerede domæner for {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} hører til {org}, men mailen er ikke gyldigt signeret – afsenderen kan være forfalsket.",
+  "Gehört nicht zur genannten Firma": "Ikke den angivne virksomhed",
+  "Echte Domain, nicht signiert": "Ægte domæne, ikke signeret",
 };

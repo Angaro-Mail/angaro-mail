@@ -1981,4 +1981,9 @@ const esTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Esta contraseña aparece {n} veces en filtraciones de datos. No la uses.",
   "In keinem bekannten Datenleck gefunden.": "No aparece en ninguna filtración conocida.",
   "Passwort-Check gerade nicht erreichbar.": "La comprobación de contraseñas no está disponible ahora.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "El remitente pertenece de forma verificada a {org} (directorio de remitentes verificados).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "El correo se hace pasar por {org}, pero {host} no es uno de los dominios verificados de {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} pertenece a {org}, pero el correo no tiene una firma válida: el remitente podría ser falso.",
+  "Gehört nicht zur genannten Firma": "No es la empresa que dice ser",
+  "Echte Domain, nicht signiert": "Dominio real, sin firma",
 };

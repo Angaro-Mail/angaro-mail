@@ -2423,5 +2423,176 @@
     "ai": "phishing",
     "verdict": "danger",
     "links": []
+  },
+  {
+    "name": "GAVAH: echte Raiffeisen-Mail (geprüfte Domain, signiert)",
+    "ar": "mx; spf=pass smtp.mailfrom=raiffeisen.at; dkim=pass header.d=raiffeisen.at; dmarc=pass header.from=raiffeisen.at",
+    "html": "<p>Ihr Kontoauszug ist da.</p>",
+    "from": "info@news.raiffeisen.at",
+    "fromName": "Raiffeisen",
+    "subject": "Ihr Kontoauszug",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "raiffeisen",
+      "listed": true
+    },
+    "rule": "O1",
+    "verdict": "ok"
+  },
+  {
+    "name": "GAVAH: Raiffeisen-Name in fremder Domain + Sperre (signiert)",
+    "ar": "mx; spf=pass smtp.mailfrom=raiffeisen-kundencenter.at; dkim=pass header.d=raiffeisen-kundencenter.at; dmarc=pass header.from=raiffeisen-kundencenter.at",
+    "html": "<a href=\"https://raiffeisen-kundencenter.at/elba\">Jetzt bestätigen</a>",
+    "from": "service@raiffeisen-kundencenter.at",
+    "fromName": "Raiffeisen Sicherheit",
+    "subject": "Ihr Konto wird gesperrt",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "raiffeisen",
+      "listed": false
+    },
+    "rule": "G1",
+    "verdict": "danger"
+  },
+  {
+    "name": "GAVAH: Erste Bank im Namen, fremde Domain, ohne Druck",
+    "ar": "mx; spf=pass smtp.mailfrom=erste-info.com; dkim=pass header.d=erste-info.com; dmarc=pass header.from=erste-info.com",
+    "html": "<p>Neuigkeiten</p>",
+    "from": "news@erste-info.com",
+    "fromName": "Erste Bank",
+    "subject": "Neuigkeiten im Dezember",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "erste",
+      "listed": false
+    },
+    "rule": "G2",
+    "verdict": "warn"
+  },
+  {
+    "name": "GAVAH: Zeitung nennt Raiffeisen im Betreff",
+    "ar": "mx; spf=pass smtp.mailfrom=derstandard.at; dkim=pass header.d=derstandard.at; dmarc=pass header.from=derstandard.at",
+    "html": "<p>Nachrichten</p>",
+    "from": "newsletter@derstandard.at",
+    "fromName": "DER STANDARD",
+    "subject": "Raiffeisen streicht 500 Stellen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "raiffeisen",
+      "listed": false
+    },
+    "rule": "O1",
+    "verdict": "ok"
+  },
+  {
+    "name": "GAVAH: echte BMF-Domain, nicht gültig signiert",
+    "ar": "mx; spf=softfail smtp.mailfrom=bmf.gv.at; dkim=none; dmarc=none",
+    "html": "<p>Info</p>",
+    "from": "noreply@bmf.gv.at",
+    "fromName": "FinanzOnline",
+    "subject": "Information",
+    "replyTo": [],
+    "spf": "softfail",
+    "dkim": "none",
+    "dmarc": "none",
+    "links": [],
+    "gavah": {
+      "id": "finanzonline",
+      "listed": true
+    },
+    "rule": "G3",
+    "verdict": "warn"
+  },
+  {
+    "name": "GAVAH: FinanzOnline-Name auf fremder Domain + Daten bestätigen",
+    "ar": "mx; spf=pass smtp.mailfrom=finanzonline-service.top; dkim=pass header.d=finanzonline-service.top; dmarc=pass header.from=finanzonline-service.top",
+    "html": "<a href=\"https://finanzonline-service.top/login\">Daten bestätigen</a>",
+    "from": "info@finanzonline-service.top",
+    "fromName": "FinanzOnline",
+    "subject": "Rückerstattung: Daten bestätigen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "finanzonline",
+      "listed": false
+    },
+    "rule": "G1",
+    "verdict": "danger"
+  },
+  {
+    "name": "GAVAH: Magenta von telekom.de ist geprüft",
+    "ar": "mx; spf=pass smtp.mailfrom=telekom.de; dkim=pass header.d=telekom.de; dmarc=pass header.from=telekom.de",
+    "html": "<p>Rechnung</p>",
+    "from": "rechnung@telekom.de",
+    "fromName": "Magenta",
+    "subject": "Ihre Rechnung",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "magenta",
+      "listed": true
+    },
+    "rule": "O1",
+    "verdict": "ok"
+  },
+  {
+    "name": "GAVAH: Österreichische Post von fremder Domain + Zustellgebühr",
+    "ar": "mx; spf=pass smtp.mailfrom=post-zustellung.info; dkim=pass header.d=post-zustellung.info; dmarc=pass header.from=post-zustellung.info",
+    "html": "<a href=\"https://paket-gebuehr.example/pay\">Jetzt bezahlen</a>",
+    "from": "info@post-zustellung.info",
+    "fromName": "Österreichische Post",
+    "subject": "Ihr Paket wartet – Zustellgebühr offen",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "post",
+      "listed": false
+    },
+    "rule": "G1",
+    "verdict": "danger"
+  },
+  {
+    "name": "GAVAH: ÖGK im Namen, echte Domain",
+    "ar": "mx; spf=pass smtp.mailfrom=gesundheitskasse.at; dkim=pass header.d=gesundheitskasse.at; dmarc=pass header.from=gesundheitskasse.at",
+    "html": "<p>Info</p>",
+    "from": "service@gesundheitskasse.at",
+    "fromName": "ÖGK",
+    "subject": "Ihre Leistungsübersicht",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "gavah": {
+      "id": "oegk",
+      "listed": true
+    },
+    "rule": "O1",
+    "verdict": "ok"
   }
 ]

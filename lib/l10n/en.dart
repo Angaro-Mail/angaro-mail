@@ -1981,4 +1981,9 @@ const en = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "This password appears {n} times in data breaches. Please don’t use it.",
   "In keinem bekannten Datenleck gefunden.": "Not found in any known data breach.",
   "Passwort-Check gerade nicht erreichbar.": "Password check is not reachable right now.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "The sender verifiably belongs to {org} (directory of verified senders).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "The email claims to be from {org} – but {host} is not one of the verified domains of {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} belongs to {org}, but the email is not validly signed – the sender could be forged.",
+  "Gehört nicht zur genannten Firma": "Not the company it claims to be",
+  "Echte Domain, nicht signiert": "Real domain, not signed",
 };

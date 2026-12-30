@@ -1981,4 +1981,9 @@ const ukTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Цей пароль трапляється у витоках даних {n} разів. Не використовуй його.",
   "In keinem bekannten Datenleck gefunden.": "Не знайдено в жодному відомому витоку.",
   "Passwort-Check gerade nicht erreichbar.": "Перевірка паролів зараз недоступна.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "Відправник підтверджено належить до {org} (довідник перевірених відправників).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "Лист видає себе за {org}, але {host} не входить до перевірених доменів {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} належить до {org}, але лист не має дійсного підпису – відправника могли підробити.",
+  "Gehört nicht zur genannten Firma": "Це не та компанія",
+  "Echte Domain, nicht signiert": "Справжній домен, без підпису",
 };

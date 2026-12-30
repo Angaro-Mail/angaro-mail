@@ -1981,4 +1981,9 @@ const itTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Questa password compare {n} volte in violazioni di dati. Non usarla.",
   "In keinem bekannten Datenleck gefunden.": "Non trovata in nessuna violazione nota.",
   "Passwort-Check gerade nicht erreichbar.": "Controllo password non raggiungibile al momento.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "Il mittente appartiene in modo verificato a {org} (elenco dei mittenti verificati).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "L’email si spaccia per {org}, ma {host} non è tra i domini verificati di {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} appartiene a {org}, ma l’email non ha una firma valida: il mittente potrebbe essere falsificato.",
+  "Gehört nicht zur genannten Firma": "Non è l’azienda dichiarata",
+  "Echte Domain, nicht signiert": "Dominio vero, non firmato",
 };

@@ -2308,7 +2308,12 @@ class TrustPanel extends StatelessWidget {
             : tr('Text enthält eine verdächtige Formulierung: „{word}“', {'word': t.lureHit!.word}), 'lure_word'),
       if (t.reported != null)
         (false, t.reported == 'many' ? tr('Von mehreren Nutzern gemeldet – wird vom Angaro-Team geprüft') : tr('Von dir gemeldet – wird vom Angaro-Team geprüft'), 'reported'),
-      if (t.nameMismatch != null)
+      if (t.gavahRow == 'ok' && t.gavah != null) (true, tr('Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).', {'org': t.gavah!.org}), 'gavah_ok'),
+      if (t.gavahRow == 'unsigned' && t.gavah != null)
+        (false, tr('{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.', {'host': summary.from.email.split('@').last, 'org': t.gavah!.org}), 'gavah_unsigned'),
+      if (t.gavahRow == 'foreign' && t.gavah != null)
+        (false, tr('Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.', {'host': summary.from.email.split('@').last, 'org': t.gavah!.org}), 'gavah_foreign'),
+      if (t.nameMismatch != null && !t.gavahCoversName)
         (false, tr('Name „{name}“ passt nicht zur Absenderadresse ({domain})', {'name': t.nameMismatch, 'domain': summary.from.email.split('@').last}), 'name_mismatch'),
       for (final f in t.riskyFiles) (false, tr('Anhang ist ein Programm oder eine Webseite: {file}', {'file': f}), 'risky_attachment'),
     ];
@@ -2671,6 +2676,8 @@ String? _trustTitle(String code, String? hidden) => switch (code) {
       'brand_other_name' => tr('Anderer Name als die Marke'),
       'lookalike_domain' => tr('Nachgeahmte Adresse'),
       'name_mismatch' => tr('Name passt nicht zur Adresse'),
+      'gavah_foreign' => tr('Gehört nicht zur genannten Firma'),
+      'gavah_unsigned' => tr('Echte Domain, nicht signiert'),
       'impostor' => tr('Gibt sich als dein Kontakt aus'),
       'page' => tr('Seite fragt nach deinen Daten'),
       'html_form' => tr('Gefährlicher Webseiten-Anhang'),

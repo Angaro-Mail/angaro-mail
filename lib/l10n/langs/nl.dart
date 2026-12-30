@@ -1981,4 +1981,9 @@ const nlTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Dit wachtwoord komt {n} keer voor in datalekken. Gebruik het niet.",
   "In keinem bekannten Datenleck gefunden.": "In geen enkel bekend datalek gevonden.",
   "Passwort-Check gerade nicht erreichbar.": "Wachtwoordcheck is nu niet bereikbaar.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "De afzender hoort aantoonbaar bij {org} (lijst van gecontroleerde afzenders).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "De mail doet zich voor als {org}, maar {host} hoort niet bij de gecontroleerde domeinen van {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} hoort bij {org}, maar de mail is niet geldig ondertekend – de afzender kan vervalst zijn.",
+  "Gehört nicht zur genannten Firma": "Niet het genoemde bedrijf",
+  "Echte Domain, nicht signiert": "Echt domein, niet ondertekend",
 };

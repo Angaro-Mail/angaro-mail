@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'lure_db.g.dart';
+import 'gavah.g.dart';
 import 'package:pointycastle/export.dart' show SHA256Digest;
 
 enum TrustVerdict { ok, warn, danger, unknown }
@@ -43,6 +44,10 @@ class LureHit {
   final String where;
 }
 
+/// GAVAH – Verzeichnis geprüfter Absender: genannte Organisation, ob die Absender-Domain nachweislich zu ihr gehört (listed),
+/// woran die Behauptung erkannt wurde ('name', 'footer', 'subject', 'domain'), Name der Organisation in der fremden Domain (inDomain)
+typedef GavahHit = ({String id, String org, bool listed, String via, String checked, bool inDomain});
+
 class TrustInfo {
   const TrustInfo({
     this.spf,
@@ -76,6 +81,7 @@ class TrustInfo {
     this.rcptBait = false,
     this.rcptLabel = false,
     this.subjectBrand,
+    this.gavah,
     this.subjectAccent,
     this.rcptBody = false,
     this.rcptAddrBody = false,
@@ -154,6 +160,8 @@ class TrustInfo {
   final bool rcptLabel;
   /// Marke im Betreff/Anzeigenamen, die nicht zum Absender gehört
   final String? subjectBrand;
+  /// GAVAH – Verzeichnis geprüfter Absender (wie gavah in trust.ts)
+  final GavahHit? gavah;
   /// Warnwort im Betreff mit Akzent-Buchstaben getarnt – Betreff ohne Akzente
   final String? subjectAccent;
   /// Domain des Empfängers gleich am Textanfang („Dear monkey.org user“) – fremder Absender, keine Liste
@@ -432,6 +440,7 @@ class TrustInfo {
         rcptBait: rcptBait,
         rcptLabel: rcptLabel,
         subjectBrand: subjectBrand,
+        gavah: gavah,
         subjectAccent: subjectAccent,
         rcptBody: rcptBody,
         rcptAddrBody: rcptAddrBody,
@@ -548,6 +557,12 @@ class TrustInfo {
     final young = domainAge != null && domainAge!.days < 30;
     final replyFree = replyToOther != null && _freemail.contains(replyToOther) && freemail == null && listId == null;
     final aiV = ai?.verdict;
+    // GAVAH: Organisation genannt, Domain gehört nicht nachweislich dazu + heikle Aufforderung + weiterer Hinweis (wie trust.ts)
+    final gv = gavah;
+    final gvForeign = gv != null && !gv.listed;
+    final gvSensitive = pressure || mailboxLure != null || ibanChanged != null || (hit != null && const ['credential', 'account', 'payment', 'bec'].contains(hit.cat));
+    final gvMore = (gv?.inDomain ?? false) || !_authOk || foreignLinks || young || replyToOther != null || throwaway != null || freemail != null || mismatchLinks || redirects;
+    final gvUnsigned = gv != null && gv.listed && !_authOk && (spf != null || dkim != null || dmarc != null) && !brokenAuth;
     final customDanger = custom.where((c) => c.level == 'danger').firstOrNull;
     final customWarn = custom.where((c) => c.level == 'warn').firstOrNull;
     final rules = <(String, bool, TrustVerdict)>[
@@ -600,6 +615,8 @@ class TrustInfo {
       ('B24', rcptBody && (pressure || hit != null || bodyMailbox || mailboxLure != null || subjectBrand != null || prize != null), TrustVerdict.danger),
       ('B25', rcptAddrBody && (bodyMailbox || mailboxLure != null || subjectBrand != null || prize != null || rcptBait || rcptLabel), TrustVerdict.danger),
       ('B23', subjectBrand != null && (pressure || hit != null || prize != null || mailboxLure != null) && (!_authOk || foreignLinks || replyToOther != null || throwaway != null || freemail != null || young || mismatchLinks), TrustVerdict.danger),
+      // GAVAH: gibt sich als Organisation aus dem Verzeichnis aus, Domain gehört nicht dazu + heikle Aufforderung + weiterer Hinweis
+      ('G1', gvForeign && gvSensitive && gvMore, TrustVerdict.danger),
       // Eigene Regeln des Admins
       ('X:${customDanger?.id ?? ''}', customDanger != null, TrustVerdict.danger),
       // KI-Prüfung (nur wenn eingeschaltet): darf nur verschärfen
@@ -609,6 +626,10 @@ class TrustInfo {
       // C – auffällig
       ('C1', brokenAuth, TrustVerdict.warn),
       ('C2', oddLinks, TrustVerdict.warn),
+      // GAVAH: Anzeigename oder Fußzeile nennt eine Organisation aus dem Verzeichnis, die Domain gehört nicht dazu
+      ('G2', gvForeign && (gv.via == 'name' || gv.via == 'footer'), TrustVerdict.warn),
+      // GAVAH: Domain gehört zur Organisation, die Mail ist aber nicht gültig signiert
+      ('G3', gvUnsigned, TrustVerdict.warn),
       ('C3', brandish, TrustVerdict.warn),
       ('C4', ibanChanged != null, TrustVerdict.warn),
       ('C5', redirects, TrustVerdict.warn),
@@ -665,6 +686,17 @@ class TrustInfo {
         hidden != null || !_authOk || replyToOther != null || impostor != null || ibanChanged != null || v == TrustVerdict.warn;
   }
 
+  /// GAVAH-Zeile im Safety Check: 'ok', 'unsigned', 'foreign' oder null – wie gavahRow in trust.ts
+  String? get gavahRow {
+    final g = gavah;
+    if (g == null) return null;
+    if (g.listed) return _authOk ? 'ok' : (spf != null || dkim != null || dmarc != null) ? 'unsigned' : null;
+    return g.via == 'name' || g.via == 'footer' || verdictRule.rule == 'G1' ? 'foreign' : null;
+  }
+
+  /// Zeigt die GAVAH-Zeile dieselbe Organisation wie „Name passt nicht zur Adresse“? Dann nur die GAVAH-Zeile.
+  bool get gavahCoversName => gavahRow == 'foreign' && gavah != null && gavahSame(gavah!.id, nameMismatch);
+
   /// Kurze Befunde der Regeln für die KI (deutsch, ohne Mailinhalt) – wie aiFindings in trust.ts
   List<String> get aiFindings {
     final out = <String>[];
@@ -677,6 +709,7 @@ class TrustInfo {
       out.add('versteckte/gemischte Zeichen');
     }
     if (brandClaim != null) out.add('behauptet, $brandClaim zu sein');
+    if (gavah != null) out.add(gavah!.listed ? 'Domain gehört laut Verzeichnis zu ${gavah!.org}' : 'nennt ${gavah!.org}, Domain gehört nicht dazu');
     if (freemailOrg != null) out.add('Gratis-Adresse ${freemailOrg!.free} gibt sich als ${freemailOrg!.org} aus');
     if (replyToOther != null) out.add('Antworten gehen an $replyToOther');
     if (impostor != null) out.add('Name eines Kontakts ($impostor) von fremder Adresse');
@@ -1265,6 +1298,21 @@ class TrustInfo {
         RegExp('(?:^|[^a-z0-9.@-])${RegExp.escape(rdom)}(?![a-z0-9-])').hasMatch(head);
     final rAddrBody = !officialFrom && rForeign && list == null && rcpt != null && head300.contains(rcpt);
     final bMailbox = (rBody || rAddrBody) && mailboxLureOf(head300) != null;
+    // GAVAH: gehört die Absender-Domain nachweislich zur genannten Organisation, sind Namens-/Markenwarnungen für sie hinfällig
+    final gv = gavahOf(fromName, subject, from, claim?.brand);
+    final listed = gv != null && gv.listed;
+    var nm = nameMismatchOf(fromName, from);
+    var sb = subjectBrandOf(subject, fromName, from);
+    var bc = claim?.brand;
+    var bl = claim?.link;
+    if (listed) {
+      if (gavahSame(gv.id, nm)) nm = null;
+      if (gavahSame(gv.id, bc)) {
+        bc = null;
+        bl = null;
+      }
+      if (gavahSame(gv.id, sb)) sb = null;
+    }
     return TrustInfo(
       spf: spf,
       dkim: dkim,
@@ -1272,12 +1320,12 @@ class TrustInfo {
       arc: pick('arc'),
       replyToOther: other,
       links: _dedupe([...suspiciousLinks(html), ...lookalikeLinks(html), ...redirectLinks(html, from), ...fileLinks(html)]).take(12).toList(),
-      nameMismatch: nameMismatchOf(fromName, from),
+      nameMismatch: nm,
       lure: lureSubject(subject) || subjectAccentOf(subject) != null,
       lureHit: lureHitIn(subject, plain),
       freemailOrg: freemailOrgOf(from, subject, plain, delivered),
-      brandClaim: claim?.brand,
-      brandLink: claim?.link,
+      brandClaim: bc,
+      brandLink: bl,
       freemail: _freemail.contains(fromDomain) ? fromDomain : null,
       fakeReply: RegExp(r'^\s*(?:re|aw|antw|sv|vs|odp|ynt|rv|r)\s*:', caseSensitive: false).hasMatch(subject ?? '') && (header('in-reply-to') ?? '').trim().isEmpty && (header('references') ?? '').trim().isEmpty,
       spam: RegExp(r'^\s*(yes|true)\b', caseSensitive: false).hasMatch(header('x-spam') ?? '') || RegExp(r'^\s*yes\b', caseSensitive: false).hasMatch(header('x-spam-flag') ?? '') || RegExp(r'^\s*yes\b', caseSensitive: false).hasMatch(header('x-spam-status') ?? ''),
@@ -1298,7 +1346,8 @@ class TrustInfo {
       mailboxForeign: mLure != null && rForeign,
       rcptBait: !officialFrom && rcptBaitOf(subject, rcpt, fromDomain),
       rcptLabel: !officialFrom && rcptLabelOf(subject, rcpt, fromDomain),
-      subjectBrand: subjectBrandOf(subject, fromName, from),
+      subjectBrand: sb,
+      gavah: gv,
       subjectIl: subjectIlOf(subject),
       subjectAccent: subjectAccentOf(subject),
       foreignLinks: foreignLinksOf(html, from),
@@ -1563,6 +1612,48 @@ class TrustInfo {
   ];
 
   /// Marke im Anzeigenamen oder im Betreff als Absender/Konto, die nicht zum Absender passt (wie subjectBrandOf in trust.ts)
+  /// GAVAH: behauptete Organisation (Anzeigename, Fußzeile/Logo, Betreff, Teil der Domain) gegen ihre geprüften Domains – wie gavahOf in trust.ts
+  static GavahHit? gavahOf(String? fromName, String? subject, String? from, [String? footer]) {
+    var host = _fold(from != null && from.contains('@') ? from.split('@')[1] : '');
+    if (host.endsWith('.')) host = host.substring(0, host.length - 1);
+    if (host.isEmpty || !host.contains('.')) return null;
+    String clean(String? v) => _fold(v ?? '').replaceAll(RegExp('["\'«»„“”]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final name0 = clean(fromName);
+    final subj = _fold(subject ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final foot = _fold(footer ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final parts = host.split('.');
+    final labels = parts.sublist(0, parts.length - 1);
+    bool word(String n, String s) => RegExp('(?:^|[^a-z0-9])${RegExp.escape(n)}(?![a-z0-9])').hasMatch(s);
+    bool subjClaims(String n) {
+      final b = '${RegExp.escape(n)}(?![a-z0-9])';
+      return RegExp('^(?:[^a-z0-9]{0,3}(?:wichtig|hinweis|important|notice|alert|reminder|action required|urgent|final)?[^a-z0-9]{0,4})?$b').hasMatch(subj) ||
+          RegExp('(?:from|von|de|da|van|your|ihr|ihre|dein|deine|votre|tu|su)\\s+$b').hasMatch(subj);
+    }
+    bool inDom(GavahOrg o) => o.tokens.any((t) => labels.any((l) => l.contains(t)));
+    String? via(GavahOrg o) {
+      if (name0.isNotEmpty && o.names.any((n) => word(n, name0))) return 'name';
+      if (foot.isNotEmpty && o.names.any((n) => word(n, foot) || foot == n)) return 'footer';
+      if (subj.isNotEmpty && o.names.any(subjClaims)) return 'subject';
+      if (inDom(o)) return 'domain';
+      return null;
+    }
+    for (final o in gavahOrgs) {
+      if (_isOfficial(host, o.domains)) return (id: o.id, org: o.name, listed: true, via: via(o) ?? 'domain', checked: o.checked, inDomain: false);
+    }
+    for (final o in gavahOrgs) {
+      final v = via(o);
+      if (v != null) return (id: o.id, org: o.name, listed: false, via: v, checked: o.checked, inDomain: inDom(o));
+    }
+    return null;
+  }
+
+  /// Nennt [brand] (Marke aus anderen Prüfungen) dieselbe Organisation wie der GAVAH-Treffer?
+  static bool gavahSame(String id, String? brand) {
+    final o = gavahOrgs.where((x) => x.id == id).firstOrNull;
+    final f = _fold(brand ?? '').trim();
+    return o != null && f.isNotEmpty && (o.id == f || o.names.contains(f) || o.tokens.contains(f) || o.names.any((n) => f.contains(n)));
+  }
+
   static String? subjectBrandOf(String? subject, String? fromName, String? from) {
     final host = from != null && from.contains('@') ? from.split('@')[1].toLowerCase() : '';
     if (host.isEmpty) return null;

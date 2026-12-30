@@ -1981,4 +1981,9 @@ const csTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Toto heslo se v únicích dat vyskytuje {n}krát. Nepoužívej ho.",
   "In keinem bekannten Datenleck gefunden.": "Nenalezeno v žádném známém úniku.",
   "Passwort-Check gerade nicht erreichbar.": "Kontrola hesel teď není dostupná.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "Odesílatel prokazatelně patří k {org} (seznam ověřených odesílatelů).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "E-mail se vydává za {org}, ale {host} nepatří mezi ověřené domény {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} patří k {org}, ale e-mail není platně podepsán – odesílatel může být podvržený.",
+  "Gehört nicht zur genannten Firma": "Není to uvedená firma",
+  "Echte Domain, nicht signiert": "Pravá doména, bez podpisu",
 };

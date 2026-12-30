@@ -1981,4 +1981,9 @@ const svTexts = <String, String>{
   "Dieses Passwort kommt {n}-mal in Datenlecks vor. Bitte nicht verwenden.": "Lösenordet förekommer {n} gånger i dataläckor. Använd det inte.",
   "In keinem bekannten Datenleck gefunden.": "Hittades inte i någon känd dataläcka.",
   "Passwort-Check gerade nicht erreichbar.": "Lösenordskontrollen går inte att nå just nu.",
+  "Der Absender gehört nachweislich zu {org} (Verzeichnis geprüfter Absender).": "Avsändaren hör bevisligen till {org} (förteckning över verifierade avsändare).",
+  "Die Mail gibt sich als {org} aus – {host} gehört aber nicht zu den geprüften Domains von {org}.": "Mejlet utger sig för att komma från {org} – men {host} hör inte till de verifierade domänerna för {org}.",
+  "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} hör till {org}, men mejlet är inte giltigt signerat – avsändaren kan vara förfalskad.",
+  "Gehört nicht zur genannten Firma": "Inte det angivna företaget",
+  "Echte Domain, nicht signiert": "Äkta domän, inte signerad",
 };
