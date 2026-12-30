@@ -34,22 +34,36 @@ Future<void> openNewChapar(BuildContext context) async {
     _toast(context, tr('Alle {max} Adressen vergeben – lösche eine, um Platz zu machen.', {'max': list.max}));
     return;
   }
-  final created = await showModalBottomSheet<ChaparAlias>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (_) => _NewChapar(list: list),
-  );
+  // breit (iPad, Mac, Windows, Linux) als Fenster wie „Neuer Termin“, am Handy als Blatt – Aufbau wie im Webmailer
+  final wide = MediaQuery.sizeOf(context).width >= 900;
+  final created = wide
+      ? await showDialog<ChaparAlias>(
+          context: context,
+          builder: (_) => Dialog(
+            insetPadding: const EdgeInsets.all(24),
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: _NewChapar(list: list, window: true)),
+          ),
+        )
+      : await showModalBottomSheet<ChaparAlias>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          builder: (_) => _NewChapar(list: list),
+        );
   if (created == null || !context.mounted) return;
   _toast(context, tr('Adresse kopiert'));
   await ChaparScreen.open(context, created.id);
 }
 
 class _NewChapar extends StatefulWidget {
-  const _NewChapar({required this.list});
+  const _NewChapar({required this.list, this.window = false});
 
   final ChaparList list;
+
+  /// Als Fenster: ✕ oben rechts, Schaltflächen unten fest
+  final bool window;
 
   @override
   State<_NewChapar> createState() => _NewChaparState();
@@ -112,60 +126,84 @@ class _NewChaparState extends State<_NewChapar> {
       return ChoiceChip(label: Text(label), selected: on, onSelected: (_) => setState(() => _days = v));
     }
 
+    final buttons = Row(children: [
+      Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Abbrechen')))),
+      const SizedBox(width: 10),
+      Expanded(
+        child: FilledButton(
+          onPressed: _busy || free == 0 ? null : _create,
+          child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(tr('Erstellen und kopieren'), textAlign: TextAlign.center),
+        ),
+      ),
+    ]);
+    final form = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(tr('Neue Chapar-Adresse'), textAlign: TextAlign.center, style: serif(22, color: k.text)),
+      const SizedBox(height: 6),
+      Text(tr('Für Gewinnspiele, Shops und Newsletter – deine echte Adresse bleibt verborgen.'),
+          textAlign: TextAlign.center, style: TextStyle(color: k.sub, height: 1.4)),
+      const SizedBox(height: 18),
+      Text(tr('Wofür?'), style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontSize: 13)),
+      const SizedBox(height: 6),
+      TextField(
+        controller: _label,
+        autofocus: true,
+        maxLength: 80,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(hintText: tr('z. B. Billa-Gewinnspiel'), counterText: ''),
+      ),
+      const SizedBox(height: 14),
+      Text(tr('Deine neue Adresse'), style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontSize: 13)),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+        decoration: BoxDecoration(
+          color: k.accent.withValues(alpha: .07),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: k.accent.withValues(alpha: .6)),
+        ),
+        child: Row(children: [
+          Expanded(child: Text(_address.isEmpty ? '…' : _address, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontFamily: 'monospace'))),
+          TextButton.icon(onPressed: _suggest, icon: btnIcon(context, const Icon(Icons.refresh_rounded, size: 16)), label: Text(tr('Neu'))),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      Text(tr('Erlischt'), style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontSize: 13)),
+      const SizedBox(height: 6),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        chip(7, tr('7 Tage')), chip(30, tr('30 Tage')), chip(90, tr('90 Tage')), chip('never', tr('nie')),
+      ]),
+      const SizedBox(height: 8),
+      SwitchListTile.adaptive(
+        contentPadding: EdgeInsets.zero,
+        title: Text(tr('Mitteilungen bei neuen Mails')),
+        value: _notify,
+        onChanged: (v) => setState(() => _notify = v),
+      ),
+      Text(tr('Reine Empfangsadresse – antworten ist nicht möglich. Noch {n} von {max} Adressen frei.', {'n': free, 'max': widget.list.max}),
+          textAlign: TextAlign.center, style: TextStyle(color: k.sub, fontSize: 12.5)),
+      if (_err != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_err!, style: const TextStyle(color: Color(0xFFB4412B)))),
+    ]);
+
+    if (widget.window) {
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Stack(children: [
+            SingleChildScrollView(padding: const EdgeInsets.fromLTRB(26, 26, 26, 18), child: form),
+            Positioned(top: 8, right: 8, child: IconButton(tooltip: tr('Abbrechen'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded))),
+          ]),
+        ),
+        const Divider(height: 1),
+        Padding(padding: const EdgeInsets.fromLTRB(26, 14, 26, 20), child: buttons),
+      ]);
+    }
     return Padding(
       padding: EdgeInsets.fromLTRB(22, 0, 22, 22 + MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(tr('Neue Chapar-Adresse'), style: serif(24, color: k.text)),
-          const SizedBox(height: 6),
-          Text(tr('Für Gewinnspiele, Shops und Newsletter – deine echte Adresse bleibt verborgen.'), style: TextStyle(color: k.sub, height: 1.4)),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _label,
-            autofocus: true,
-            maxLength: 80,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: tr('Wofür?'), hintText: tr('z. B. Billa-Gewinnspiel'), counterText: ''),
-          ),
-          const SizedBox(height: 14),
-          Text(tr('Deine neue Adresse'), style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontSize: 13)),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
-            decoration: BoxDecoration(
-              color: k.accent.withValues(alpha: .07),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: k.accent.withValues(alpha: .6)),
-            ),
-            child: Row(children: [
-              Expanded(child: Text(_address.isEmpty ? '…' : _address, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontFamily: 'monospace'))),
-              TextButton.icon(onPressed: _suggest, icon: btnIcon(context, const Icon(Icons.refresh_rounded, size: 16)), label: Text(tr('Neu'))),
-            ]),
-          ),
-          const SizedBox(height: 14),
-          Text(tr('Erlischt'), style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontSize: 13)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            chip(7, tr('nach 7 Tagen')), chip(30, tr('nach 30 Tagen')), chip(90, tr('nach 90 Tagen')), chip('never', tr('nie')),
-          ]),
-          const SizedBox(height: 8),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(tr('Mitteilungen bei neuen Mails')),
-            value: _notify,
-            onChanged: (v) => setState(() => _notify = v),
-          ),
-          Text(tr('Reine Empfangsadresse – antworten ist nicht möglich. Noch {n} von {max} Adressen frei.', {'n': free, 'max': widget.list.max}),
-              style: TextStyle(color: k.sub, fontSize: 12.5)),
-          if (_err != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_err!, style: const TextStyle(color: Color(0xFFB4412B)))),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy || free == 0 ? null : _create,
-            child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(tr('Erstellen und kopieren')),
-          ),
-          const SizedBox(height: 10),
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Abbrechen'))),
+          form,
+          const SizedBox(height: 18),
+          buttons,
           const SizedBox(height: 6),
         ]),
       ),
@@ -247,7 +285,7 @@ class _ChaparScreenState extends State<ChaparScreen> {
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (final (v, l) in [(7, tr('nach 7 Tagen')), (30, tr('nach 30 Tagen')), (90, tr('nach 90 Tagen')), ('never', tr('nie'))])
+          for (final (v, l) in [(7, tr('7 Tage')), (30, tr('30 Tage')), (90, tr('90 Tage')), ('never', tr('nie'))])
             ListTile(title: Text(l), onTap: () => Navigator.pop(ctx, v)),
           const SizedBox(height: 8),
         ]),

@@ -1986,4 +1986,7 @@ const trTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} {org} kuruluşuna ait, ancak e-posta geçerli şekilde imzalanmamış – gönderen sahte olabilir.",
   "Gehört nicht zur genannten Firma": "Belirtilen şirket değil",
   "Echte Domain, nicht signiert": "Gerçek alan adı, imzasız",
+  "7 Tage": "7 gün",
+  "30 Tage": "30 gün",
+  "90 Tage": "90 gün",
 };

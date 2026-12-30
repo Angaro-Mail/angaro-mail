@@ -1986,4 +1986,7 @@ const nlTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} hoort bij {org}, maar de mail is niet geldig ondertekend – de afzender kan vervalst zijn.",
   "Gehört nicht zur genannten Firma": "Niet het genoemde bedrijf",
   "Echte Domain, nicht signiert": "Echt domein, niet ondertekend",
+  "7 Tage": "7 dagen",
+  "30 Tage": "30 dagen",
+  "90 Tage": "90 dagen",
 };

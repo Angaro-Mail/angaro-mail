@@ -1986,4 +1986,7 @@ const esTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} pertenece a {org}, pero el correo no tiene una firma válida: el remitente podría ser falso.",
   "Gehört nicht zur genannten Firma": "No es la empresa que dice ser",
   "Echte Domain, nicht signiert": "Dominio real, sin firma",
+  "7 Tage": "7 días",
+  "30 Tage": "30 días",
+  "90 Tage": "90 días",
 };

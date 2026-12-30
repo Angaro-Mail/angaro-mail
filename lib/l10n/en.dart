@@ -1986,4 +1986,7 @@ const en = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} belongs to {org}, but the email is not validly signed – the sender could be forged.",
   "Gehört nicht zur genannten Firma": "Not the company it claims to be",
   "Echte Domain, nicht signiert": "Real domain, not signed",
+  "7 Tage": "7 days",
+  "30 Tage": "30 days",
+  "90 Tage": "90 days",
 };

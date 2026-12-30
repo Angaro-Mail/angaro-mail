@@ -1986,4 +1986,7 @@ const csTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} patří k {org}, ale e-mail není platně podepsán – odesílatel může být podvržený.",
   "Gehört nicht zur genannten Firma": "Není to uvedená firma",
   "Echte Domain, nicht signiert": "Pravá doména, bez podpisu",
+  "7 Tage": "7 dní",
+  "30 Tage": "30 dní",
+  "90 Tage": "90 dní",
 };

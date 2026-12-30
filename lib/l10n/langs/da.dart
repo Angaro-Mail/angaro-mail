@@ -1986,4 +1986,7 @@ const daTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} hører til {org}, men mailen er ikke gyldigt signeret – afsenderen kan være forfalsket.",
   "Gehört nicht zur genannten Firma": "Ikke den angivne virksomhed",
   "Echte Domain, nicht signiert": "Ægte domæne, ikke signeret",
+  "7 Tage": "7 dage",
+  "30 Tage": "30 dage",
+  "90 Tage": "90 dage",
 };

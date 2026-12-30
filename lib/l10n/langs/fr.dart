@@ -1986,4 +1986,7 @@ const frTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} appartient à {org}, mais l’e-mail n’est pas signé valablement – l’expéditeur pourrait être falsifié.",
   "Gehört nicht zur genannten Firma": "Pas l’entreprise annoncée",
   "Echte Domain, nicht signiert": "Vrai domaine, non signé",
+  "7 Tage": "7 jours",
+  "30 Tage": "30 jours",
+  "90 Tage": "90 jours",
 };

@@ -1986,4 +1986,7 @@ const svTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} hör till {org}, men mejlet är inte giltigt signerat – avsändaren kan vara förfalskad.",
   "Gehört nicht zur genannten Firma": "Inte det angivna företaget",
   "Echte Domain, nicht signiert": "Äkta domän, inte signerad",
+  "7 Tage": "7 dagar",
+  "30 Tage": "30 dagar",
+  "90 Tage": "90 dagar",
 };

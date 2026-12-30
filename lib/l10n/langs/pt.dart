@@ -1986,4 +1986,7 @@ const ptTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} pertence a {org}, mas o e-mail não está assinado validamente – o remetente pode ser falso.",
   "Gehört nicht zur genannten Firma": "Não é a empresa indicada",
   "Echte Domain, nicht signiert": "Domínio real, sem assinatura",
+  "7 Tage": "7 dias",
+  "30 Tage": "30 dias",
+  "90 Tage": "90 dias",
 };

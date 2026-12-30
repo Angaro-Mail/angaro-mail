@@ -1986,4 +1986,7 @@ const ukTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} належить до {org}, але лист не має дійсного підпису – відправника могли підробити.",
   "Gehört nicht zur genannten Firma": "Це не та компанія",
   "Echte Domain, nicht signiert": "Справжній домен, без підпису",
+  "7 Tage": "7 днів",
+  "30 Tage": "30 днів",
+  "90 Tage": "90 днів",
 };

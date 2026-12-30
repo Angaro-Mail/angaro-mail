@@ -1986,4 +1986,7 @@ const plTexts = <String, String>{
   "{host} gehört zu {org}, die Mail ist aber nicht gültig signiert – der Absender könnte gefälscht sein.": "{host} należy do {org}, ale wiadomość nie ma ważnego podpisu – nadawca może być podrobiony.",
   "Gehört nicht zur genannten Firma": "To nie wskazana firma",
   "Echte Domain, nicht signiert": "Prawdziwa domena, bez podpisu",
+  "7 Tage": "7 dni",
+  "30 Tage": "30 dni",
+  "90 Tage": "90 dni",
 };
