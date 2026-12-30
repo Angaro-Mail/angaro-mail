@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const frTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Marquez un mail d’un drapeau pour le retrouver ici.',
+  'Keine markierten Mails': 'Aucun mail suivi',
+  'Markiert': 'Suivis',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Message transféré',
   ' und {v} weitere': ' et {v} autres',
   '(anderes Gerät)': '(autre appareil)',

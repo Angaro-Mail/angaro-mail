@@ -198,7 +198,7 @@ class SnoozePreset {
 
 /// Pillen im Posteingang: Alle, Bestellungen, Newsletter, Rechnungen.
 /// Pillen im Posteingang; unread = nur ungelesene
-enum MailKind { all, unread, orders, newsletter, invoices }
+enum MailKind { all, unread, flagged, orders, newsletter, invoices }
 
 final _invoiceRe = RegExp(
     r'rechnung|invoice|receipt|quittung|zahlungsbeleg|zahlungsbestätigung|payment (confirmation|received)|fattura|ricevuta|facture|reçu|factura|recibo|fatura|nota fiscal|faktura|paragon|factuur|kvitto|kvittering|rachunek|рахунок|квитанц|fiş|makbuz|gutschrift|credit note|abrechnung|beitragsvorschreibung|vorschreibung',
@@ -217,5 +217,6 @@ MailKind? kindOf(String? subject, MailCategory category) {
 
 extension MailKindMatch on MailKind {
   bool matches(MessageSummary m) =>
-      this == MailKind.all || (this == MailKind.unread ? !m.isSeen : kindOf(m.subject, m.category) == this);
+      this == MailKind.all ||
+      (this == MailKind.unread ? !m.isSeen : this == MailKind.flagged ? m.isFlagged : kindOf(m.subject, m.category) == this);
 }

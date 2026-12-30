@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const trTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Bir e-postayı bayrakla işaretle, burada tekrar bul.',
+  'Keine markierten Mails': 'İşaretli e-posta yok',
+  'Markiert': 'İşaretli',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- İletilen mesaj',
   ' und {v} weitere': ' ve {v} kişi daha',
   '(anderes Gerät)': '(başka cihaz)',

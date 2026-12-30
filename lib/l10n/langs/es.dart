@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const esTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Marca un correo con la bandera para encontrarlo aquí.',
+  'Keine markierten Mails': 'No hay correos marcados',
+  'Markiert': 'Marcados',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Mensaje reenviado',
   ' und {v} weitere': ' y {v} más',
   '(anderes Gerät)': '(otro dispositivo)',

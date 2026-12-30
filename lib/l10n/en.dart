@@ -2,6 +2,9 @@
 // Neue Texte: tool/check_translations.dart zeigt, was fehlt.
 
 const en = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Flag a mail to find it here again.',
+  'Keine markierten Mails': 'No flagged mail',
+  'Markiert': 'Flagged',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Forwarded message',
   ' und {v} weitere': ' and {v} more',
   '(anderes Gerät)': '(other device)',

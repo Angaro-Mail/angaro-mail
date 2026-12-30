@@ -670,6 +670,7 @@ class _KindPills extends StatelessWidget {
     final labels = {
       MailKind.all: tr('Alle'),
       MailKind.unread: tr('Ungelesen'),
+      MailKind.flagged: tr('Markiert'),
       if (!folder) ...{
         MailKind.orders: tr('Bestellungen'),
         MailKind.newsletter: tr('Newsletter'),
@@ -1144,6 +1145,8 @@ class _EmptyState extends StatelessWidget {
       InboxSelection(kind: MailKind.all) =>
         (Icons.wb_sunny_outlined, tr('Alles erledigt'), tr('Keine Nachrichten im Posteingang.')),
       InboxSelection(kind: MailKind.unread) => (Icons.mark_email_read_outlined, tr('Alles gelesen'), ''),
+      InboxSelection(kind: MailKind.flagged) || FolderSelection(kind: MailKind.flagged) =>
+        (Icons.flag_outlined, tr('Keine markierten Mails'), tr('Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.')),
       InboxSelection(kind: MailKind.newsletter) => (Icons.newspaper_outlined, tr('Keine Newsletter'), tr('Newsletter landen automatisch hier.')),
       InboxSelection() => (Icons.receipt_long_outlined, tr('Nichts gefunden'), tr('Rechnungen und Bestellungen werden am Betreff erkannt.')),
       SnoozedSelection() => (Icons.schedule, tr('Nichts verschoben'),

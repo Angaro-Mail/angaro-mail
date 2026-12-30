@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const daTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Markér en mail med flaget for at finde den her igen.',
+  'Keine markierten Mails': 'Ingen markerede mails',
+  'Markiert': 'Markerede',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Videresendt besked',
   ' und {v} weitere': ' og {v} mere',
   '(anderes Gerät)': '(anden enhed)',

@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const nlTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Markeer een mail met de vlag om hem hier terug te vinden.',
+  'Keine markierten Mails': 'Geen gemarkeerde mails',
+  'Markiert': 'Gemarkeerd',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Doorgestuurd bericht',
   ' und {v} weitere': ' en nog {v}',
   '(anderes Gerät)': '(ander apparaat)',

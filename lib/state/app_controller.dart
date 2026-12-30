@@ -770,10 +770,10 @@ class AppController extends ChangeNotifier {
         limit <= recent.length || recent.length < 400 ? recent.take(limit).toList() : query();
     messages = switch (selection) {
       InboxSelection(:final accountId?, :final kind) =>
-        _withPins(_filter(kind == MailKind.all ? inboxList(_kindLimit(kind), () => _inboxOf(accountId, limit: _kindLimit(kind))) : _inboxOf(accountId, limit: _kindLimit(kind)), kind), kind, accountId),
-      InboxSelection(:final kind) => _withPins(_filter(kind == MailKind.all ? inboxList(_kindLimit(kind), () => store.unifiedInbox(limit: _kindLimit(kind))) : store.unifiedInbox(limit: _kindLimit(kind)), kind), kind, null),
+        _withPins(_filter(kind == MailKind.all ? inboxList(_kindLimit(kind), () => _inboxOf(accountId, limit: _kindLimit(kind))) : _inboxOf(accountId, limit: _kindLimit(kind), flagged: kind == MailKind.flagged), kind), kind, accountId),
+      InboxSelection(:final kind) => _withPins(_filter(kind == MailKind.all ? inboxList(_kindLimit(kind), () => store.unifiedInbox(limit: _kindLimit(kind))) : store.unifiedInbox(limit: _kindLimit(kind), flagged: kind == MailKind.flagged), kind), kind, null),
       FolderSelection(:final accountId, :final path, :final kind) =>
-        _filter(store.messages(accountId, path, limit: _kindLimit(kind)), kind),
+        _filter(store.messages(accountId, path, limit: _kindLimit(kind), flagged: kind == MailKind.flagged), kind),
       SnoozedSelection() => snoozed,
       ScheduledSelection() => const [],
       AwaitingSelection() => [for (final a in awaiting) a.message],
@@ -787,10 +787,10 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<MessageSummary> _inboxOf(String accountId, {int? limit}) {
+  List<MessageSummary> _inboxOf(String accountId, {int? limit, bool flagged = false}) {
     final inbox = store.folderByRole(accountId, FolderRole.inbox);
     if (inbox == null) return const [];
-    return store.messages(accountId, inbox.path, limit: limit ?? _pageSize);
+    return store.messages(accountId, inbox.path, limit: limit ?? _pageSize, flagged: flagged);
   }
 
   // ---------------------------------------------------------------- Angepinnt

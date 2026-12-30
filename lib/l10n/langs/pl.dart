@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const plTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Oflaguj wiadomość, aby znaleźć ją tutaj.',
+  'Keine markierten Mails': 'Brak oflagowanych wiadomości',
+  'Markiert': 'Oflagowane',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Przekazana wiadomość',
   ' und {v} weitere': ' i jeszcze {v}',
   '(anderes Gerät)': '(inne urządzenie)',

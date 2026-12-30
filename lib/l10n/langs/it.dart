@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const itTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Contrassegna una mail con la bandierina per ritrovarla qui.',
+  'Keine markierten Mails': 'Nessuna mail contrassegnata',
+  'Markiert': 'Contrassegnate',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Messaggio inoltrato',
   ' und {v} weitere': ' e altri {v}',
   '(anderes Gerät)': '(altro dispositivo)',

@@ -852,13 +852,13 @@ class MailStore {
   }
 
   List<MessageSummary> messages(String accountId, String folderPath,
-      {MailCategory? category, int limit = 100, int offset = 0}) {
+      {MailCategory? category, int limit = 100, int offset = 0, bool flagged = false}) {
     final catFilter = category == null ? '' : 'AND category = ${category.index}';
     return _db
         .select('''
       SELECT * FROM (
         SELECT $_columns, m.sort_date FROM messages m $_joins
-        WHERE m.account_id = ? AND m.folder_path = ? AND $_notSnoozed
+        WHERE m.account_id = ? AND m.folder_path = ? AND $_notSnoozed${flagged ? ' AND m.flagged = 1' : ''}
       ) WHERE 1 = 1 $catFilter
       ORDER BY sort_date DESC, uid DESC LIMIT ? OFFSET ?
     ''', [accountId, folderPath, _now, limit, offset])
@@ -867,14 +867,14 @@ class MailStore {
   }
 
   /// Gemeinsamer Posteingang über alle Konten, optional nur ein Bereich.
-  List<MessageSummary> unifiedInbox({MailCategory? category, int limit = 100, int offset = 0}) {
+  List<MessageSummary> unifiedInbox({MailCategory? category, int limit = 100, int offset = 0, bool flagged = false}) {
     final catFilter = category == null ? '' : 'AND category = ${category.index}';
     return _db
         .select('''
       SELECT * FROM (
         SELECT $_columns, m.sort_date FROM messages m $_joins
         JOIN folders f ON f.account_id = m.account_id AND f.path = m.folder_path
-        WHERE f.role = 'inbox' AND $_notSnoozed
+        WHERE f.role = 'inbox' AND $_notSnoozed${flagged ? ' AND m.flagged = 1' : ''}
       ) WHERE 1 = 1 $catFilter
       ORDER BY sort_date DESC, uid DESC LIMIT ? OFFSET ?
     ''', [_now, limit, offset])

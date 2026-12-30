@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const ptTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Sinalize um e-mail com a bandeira para o encontrar aqui.',
+  'Keine markierten Mails': 'Nenhum e-mail sinalizado',
+  'Markiert': 'Sinalizados',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Mensagem encaminhada',
   ' und {v} weitere': ' e mais {v}',
   '(anderes Gerät)': '(outro dispositivo)',

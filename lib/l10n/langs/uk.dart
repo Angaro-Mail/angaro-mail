@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const ukTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Позначте лист прапорцем, щоб знайти його тут.',
+  'Keine markierten Mails': 'Немає позначених листів',
+  'Markiert': 'Позначені',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Пересланий лист',
   ' und {v} weitere': ' та ще {v}',
   '(anderes Gerät)': '(інший пристрій)',

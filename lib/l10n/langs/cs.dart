@@ -2,6 +2,9 @@
 // Fehlt ein Text, erscheint die englische Fassung.
 
 const csTexts = <String, String>{
+  'Markiere eine Mail mit der Fahne, um sie hier wiederzufinden.': 'Označ e-mail vlajkou a najdeš ho tady.',
+  'Keine markierten Mails': 'Žádné označené e-maily',
+  'Markiert': 'Označené',
   '\n\n---------- Weitergeleitete Nachricht': '\n\n---------- Přeposlaná zpráva',
   ' und {v} weitere': ' a další {v}',
   '(anderes Gerät)': '(jiné zařízení)',
