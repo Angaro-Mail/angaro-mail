@@ -1865,7 +1865,7 @@ const ptTexts = <String, String>{
   "Deine Adresse im Betreff": "O teu endereço no assunto",
   "Gewinn-Köder": "Isco com prémio",
   "Rückruf-Masche": "Burla da chamada de volta",
-  "Sehr neue Domain": "Domínio muito recente",
+  "Sehr junge Domain": "Domínio muito recente",
   "Gibt sich als Marke aus": "Finge ser uma marca",
   "Link passt nicht zur Marke": "O link não corresponde à marca",
   "Als Spam markiert": "Marcado como spam",

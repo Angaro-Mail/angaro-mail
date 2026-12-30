@@ -1865,7 +1865,7 @@ const ukTexts = <String, String>{
   "Deine Adresse im Betreff": "Ваша адреса в темі",
   "Gewinn-Köder": "Приманка з виграшем",
   "Rückruf-Masche": "Шахрайство з передзвоном",
-  "Sehr neue Domain": "Дуже новий домен",
+  "Sehr junge Domain": "Дуже новий домен",
   "Gibt sich als Marke aus": "Видає себе за бренд",
   "Link passt nicht zur Marke": "Посилання не відповідає бренду",
   "Als Spam markiert": "Позначено як спам",

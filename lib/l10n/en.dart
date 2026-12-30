@@ -1865,7 +1865,7 @@ const en = <String, String>{
   "Deine Adresse im Betreff": "Your address in the subject",
   "Gewinn-Köder": "Prize bait",
   "Rückruf-Masche": "Callback scam",
-  "Sehr neue Domain": "Very new domain",
+  "Sehr junge Domain": "Very new domain",
   "Gibt sich als Marke aus": "Pretends to be a brand",
   "Link passt nicht zur Marke": "Link doesn’t match the brand",
   "Als Spam markiert": "Marked as spam",

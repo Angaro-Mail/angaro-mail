@@ -1865,7 +1865,7 @@ const csTexts = <String, String>{
   "Deine Adresse im Betreff": "Tvá adresa v předmětu",
   "Gewinn-Köder": "Návnada s výhrou",
   "Rückruf-Masche": "Podvod se zpětným voláním",
-  "Sehr neue Domain": "Velmi nová doména",
+  "Sehr junge Domain": "Velmi nová doména",
   "Gibt sich als Marke aus": "Vydává se za značku",
   "Link passt nicht zur Marke": "Odkaz neodpovídá značce",
   "Als Spam markiert": "Označeno jako spam",

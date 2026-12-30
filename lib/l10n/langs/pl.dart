@@ -1865,7 +1865,7 @@ const plTexts = <String, String>{
   "Deine Adresse im Betreff": "Twój adres w temacie",
   "Gewinn-Köder": "Przynęta z wygraną",
   "Rückruf-Masche": "Oszustwo „oddzwoń”",
-  "Sehr neue Domain": "Bardzo nowa domena",
+  "Sehr junge Domain": "Bardzo nowa domena",
   "Gibt sich als Marke aus": "Podszywa się pod markę",
   "Link passt nicht zur Marke": "Link nie pasuje do marki",
   "Als Spam markiert": "Oznaczone jako spam",

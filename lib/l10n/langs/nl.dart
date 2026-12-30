@@ -1865,7 +1865,7 @@ const nlTexts = <String, String>{
   "Deine Adresse im Betreff": "Je adres in het onderwerp",
   "Gewinn-Köder": "Prijslokker",
   "Rückruf-Masche": "Terugbelfraude",
-  "Sehr neue Domain": "Zeer nieuw domein",
+  "Sehr junge Domain": "Zeer nieuw domein",
   "Gibt sich als Marke aus": "Doet zich voor als merk",
   "Link passt nicht zur Marke": "Link past niet bij het merk",
   "Als Spam markiert": "Als spam gemarkeerd",

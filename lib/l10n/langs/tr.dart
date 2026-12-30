@@ -1865,7 +1865,7 @@ const trTexts = <String, String>{
   "Deine Adresse im Betreff": "Konuda senin adresin",
   "Gewinn-Köder": "Ödül tuzağı",
   "Rückruf-Masche": "Geri arama dolandırıcılığı",
-  "Sehr neue Domain": "Çok yeni alan adı",
+  "Sehr junge Domain": "Çok yeni alan adı",
   "Gibt sich als Marke aus": "Marka gibi davranıyor",
   "Link passt nicht zur Marke": "Bağlantı markayla uyuşmuyor",
   "Als Spam markiert": "Spam olarak işaretli",

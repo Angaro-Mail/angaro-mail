@@ -1865,7 +1865,7 @@ const frTexts = <String, String>{
   "Deine Adresse im Betreff": "Ton adresse dans l’objet",
   "Gewinn-Köder": "Appât avec gain",
   "Rückruf-Masche": "Arnaque au rappel",
-  "Sehr neue Domain": "Domaine très récent",
+  "Sehr junge Domain": "Domaine très récent",
   "Gibt sich als Marke aus": "Se fait passer pour une marque",
   "Link passt nicht zur Marke": "Le lien ne correspond pas à la marque",
   "Als Spam markiert": "Marquée comme spam",

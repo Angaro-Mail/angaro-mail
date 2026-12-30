@@ -1865,7 +1865,7 @@ const itTexts = <String, String>{
   "Deine Adresse im Betreff": "Il tuo indirizzo nell’oggetto",
   "Gewinn-Köder": "Esca con premio",
   "Rückruf-Masche": "Truffa della richiamata",
-  "Sehr neue Domain": "Dominio molto recente",
+  "Sehr junge Domain": "Dominio molto recente",
   "Gibt sich als Marke aus": "Finge di essere un marchio",
   "Link passt nicht zur Marke": "Il link non corrisponde al marchio",
   "Als Spam markiert": "Segnata come spam",

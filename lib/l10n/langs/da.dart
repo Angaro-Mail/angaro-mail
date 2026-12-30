@@ -1865,7 +1865,7 @@ const daTexts = <String, String>{
   "Deine Adresse im Betreff": "Din adresse i emnet",
   "Gewinn-Köder": "Gevinst-lokkemad",
   "Rückruf-Masche": "Tilbagekaldssvindel",
-  "Sehr neue Domain": "Meget nyt domæne",
+  "Sehr junge Domain": "Meget nyt domæne",
   "Gibt sich als Marke aus": "Udgiver sig for at være et brand",
   "Link passt nicht zur Marke": "Linket passer ikke til brandet",
   "Als Spam markiert": "Markeret som spam",

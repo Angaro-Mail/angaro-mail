@@ -1865,7 +1865,7 @@ const esTexts = <String, String>{
   "Deine Adresse im Betreff": "Tu dirección en el asunto",
   "Gewinn-Köder": "Cebo con premio",
   "Rückruf-Masche": "Estafa de devolución de llamada",
-  "Sehr neue Domain": "Dominio muy reciente",
+  "Sehr junge Domain": "Dominio muy reciente",
   "Gibt sich als Marke aus": "Se hace pasar por una marca",
   "Link passt nicht zur Marke": "El enlace no coincide con la marca",
   "Als Spam markiert": "Marcado como spam",

@@ -1865,7 +1865,7 @@ const svTexts = <String, String>{
   "Deine Adresse im Betreff": "Din adress i ämnet",
   "Gewinn-Köder": "Vinstlockbete",
   "Rückruf-Masche": "Återuppringningsbedrägeri",
-  "Sehr neue Domain": "Mycket ny domän",
+  "Sehr junge Domain": "Mycket ny domän",
   "Gibt sich als Marke aus": "Utger sig för att vara ett varumärke",
   "Link passt nicht zur Marke": "Länken stämmer inte med varumärket",
   "Als Spam markiert": "Markerat som skräppost",
