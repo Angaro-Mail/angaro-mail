@@ -528,7 +528,13 @@ class CloudService {
   /// Monatsrückblick: `last`/`current` (Zahlen je Monat), `mail` (Rückblick per Mail an)
   Future<Map<String, Object?>> recap() async {
     _requireSession();
-    return _guarded(() => api.get('/v1/recap'));
+    return _guarded(() => api.get('/v1/recap?month=${_localMonth()}'));
+  }
+
+  /// Monat nach der Uhr des Geräts (JJJJ-MM)
+  static String _localMonth() {
+    final d = DateTime.now();
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}';
   }
 
   Future<void> recapMail(bool on) async {

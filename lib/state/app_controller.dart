@@ -2258,7 +2258,7 @@ class AppController extends ChangeNotifier {
   bool _recapLoaded = false;
 
   static bool recapWorth(Map<String, Object?> r) =>
-      ['checked', 'pixels', 'links', 'held', 'chapar', 'peyk', 'leaks'].any((k) => ((r[k] as num?) ?? 0) > 0);
+      ['checked', 'pixels', 'links', 'held', 'chapar', 'leaks'].any((k) => ((r[k] as num?) ?? 0) > 0);
 
   Future<void> loadRecap() async {
     if (_recapLoaded || !cloud.isSignedIn || DateTime.now().day > 7) return;
