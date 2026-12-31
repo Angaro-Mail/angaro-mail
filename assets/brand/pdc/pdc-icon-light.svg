@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="PDC Engine – Phishing Deep Check"><defs>
+<clipPath id="shieldClip"><path clip-rule="evenodd" d="M 22 61 C 54 41 117 0 165 0 C 195 0 258 26 287 45 C 309 60 313 78 310 114 C 306 208 257 288 160 341 C 146 349 137 346 124 337 C 53 287 17 234 7 151 C 1 116 -6 84 22 61 Z M 171 83 C 209 95 255 115 256 146 C 257 180 225 214 171 237 C 120 216 75 188 68 160 C 64 147 66 137 70 128 C 94 109 137 93 171 83 Z"/></clipPath>
+<linearGradient id="base" x1="0" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#4a0099"/><stop offset=".48" stop-color="#5200d7"/><stop offset="1" stop-color="#a100ff"/></linearGradient>
+<linearGradient id="upper" x1="0.04" y1="0" x2=".95" y2=".96"><stop offset="0" stop-color="#e52aff"/><stop offset=".27" stop-color="#7900e9"/><stop offset=".57" stop-color="#390077"/><stop offset=".82" stop-color="#59019d"/><stop offset="1" stop-color="#ad00e5"/></linearGradient>
+<linearGradient id="lavender" x1=".04" y1=".75" x2=".88" y2=".05"><stop offset="0" stop-color="#f3e8fa"/><stop offset=".51" stop-color="#d4b8ef"/><stop offset="1" stop-color="#9964ce"/></linearGradient>
+<linearGradient id="warm" x1="0" y1=".56" x2="1" y2=".36"><stop offset="0" stop-color="#ffbe27"/><stop offset=".21" stop-color="#ff8e1c"/><stop offset=".51" stop-color="#ff3568"/><stop offset=".79" stop-color="#ff087d"/><stop offset="1" stop-color="#fa008b"/></linearGradient>
+<linearGradient id="engine" gradientUnits="userSpaceOnUse" x1="357" y1="0" x2="927" y2="0"><stop offset="0" stop-color="#ff087c"/><stop offset=".44" stop-color="#ef00aa"/><stop offset=".79" stop-color="#a600ee"/><stop offset="1" stop-color="#7900f4"/></linearGradient>
+<linearGradient id="side" x1=".1" y1=".9" x2="1" y2="0"><stop offset="0" stop-color="#f8008c"/><stop offset="1" stop-color="#f900a3"/></linearGradient>
+</defs><g transform="translate(50 28) scale(1.32)"><g clip-path="url(#shieldClip)">
+<path fill="url(#base)" d="M 22 61 C 54 41 117 0 165 0 C 195 0 258 26 287 45 C 309 60 313 78 310 114 C 306 208 257 288 160 341 C 146 349 137 346 124 337 C 53 287 17 234 7 151 C 1 116 -6 84 22 61 Z"/>
+<path fill="url(#upper)" d="M -10 87 C 47 28 106 -10 165 -4 C 208 -4 275 25 297 46 C 327 73 320 117 294 152 C 270 184 238 202 205 222 L 181 176 C 246 141 255 122 199 96 C 169 82 96 48 53 54 C 24 57 1 72 -10 87 Z"/>
+<path fill="url(#lavender)" d="M -4 85 C 10 53 42 46 77 57 C 118 63 153 77 171 83 C 115 103 68 123 37 157 C 16 180 11 202 18 222 C 10 199 -12 143 -4 85 Z"/>
+<path fill="url(#side)" d="M 294 139 C 307 113 316 91 312 77 C 327 117 308 195 268 250 C 246 263 215 252 192 245 L 171 237 C 222 211 272 182 294 139 Z"/>
+<path fill="url(#warm)" d="M 12 211 C 5 185 19 156 44 135 C 53 126 62 125 70 127 C 65 139 65 156 75 172 C 97 205 150 232 202 250 C 237 262 265 257 289 230 C 273 265 241 300 202 316 C 166 321 111 278 75 257 C 47 239 22 226 12 241 Z"/>
+</g><path d="M 127 167 L 153 190 L 205 134" fill="none" stroke="#20072e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

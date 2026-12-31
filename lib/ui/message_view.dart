@@ -2617,19 +2617,21 @@ class TrustPanel extends StatelessWidget {
       final body = warnCount == 0
           ? Padding(padding: const EdgeInsets.fromLTRB(22, 18, 22, 18), child: right)
           : wide
-              ? IntrinsicHeight(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              // Kein IntrinsicHeight: das schätzte die Höhe der rechten Spalte zu klein (Schaltflächen mit
+              // zweizeiligem Text) und schnitt „Was jetzt?“ unten ab (iPad, 31.12.). Hintergrund der rechten
+              // Spalte liegt deshalb als eigene Ebene darunter; die Höhe bestimmt die längere Spalte.
+              ? Stack(children: [
+                  Positioned.fill(
+                    child: Row(children: [
+                      const Spacer(flex: 5),
+                      Expanded(flex: 4, child: DecoratedBox(decoration: BoxDecoration(color: sideBg, border: Border(left: BorderSide(color: k.border))))),
+                    ]),
+                  ),
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(flex: 5, child: Padding(padding: const EdgeInsets.fromLTRB(22, 18, 22, 18), child: left)),
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                        decoration: BoxDecoration(color: sideBg, border: Border(left: BorderSide(color: k.border))),
-                        padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-                        child: right,
-                      ),
-                    ),
+                    Expanded(flex: 4, child: Padding(padding: const EdgeInsets.fromLTRB(23, 18, 22, 18), child: right)),
                   ]),
-                )
+                ])
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: left),
                   Container(
