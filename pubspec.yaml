@@ -1,7 +1,7 @@
 name: angaro
 description: "Angaro – E-Mail für iOS, macOS, Windows und Android."
 publish_to: none
-version: 1.0.64+426
+version: 1.0.65+427
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -42,20 +42,20 @@ dependencies:
   flutter_web_auth_2: ^6.0.0
 
   # Angaro Pro: In-App-Käufe (App Store / Google Play) über RevenueCat
-  purchases_flutter: ^11.0.0
+  purchases_flutter: ^12.6.2
   timezone: ^0.11.0
 
   # Darstellung von HTML-Mails (reines Dart, läuft auf allen Plattformen)
   # Firmenlogos als SVG (BIMI) wie im Browser
   flutter_svg: '>=2.0.10 <4.0.0'
-  flutter_widget_from_html_core: ^0.17.4
+  flutter_widget_from_html_core: ^0.18.0
 
   # Formatierung beim Schreiben (fett, kursiv, Größe, Farbe …) und Umwandlung in HTML
   flutter_quill: '>=11.4.2 <12.0.0'
   vsc_quill_delta_to_html: ^1.0.5
   in_app_review: ^2.0.12
   # Widgets am Home-Bildschirm (iPhone/iPad: WidgetKit, Android: AppWidget)
-  home_widget: ^0.10.0
+  home_widget: ^0.11.0
   receive_sharing_intent: ^1.9.0
   open_filex: ^5.0.0
   zxing2: ^0.2.4
