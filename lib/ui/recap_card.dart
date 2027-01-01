@@ -56,7 +56,11 @@ class RecapCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             locked ? ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4), child: value) : value,
             const SizedBox(height: 2),
-            Text(locked ? 'Leak Alert' : rowLabel(key), maxLines: 2, style: const TextStyle(fontSize: 11.5, color: sub)),
+            // immer Platz für zwei Zeilen, damit alle Kacheln gleich hoch sind
+            SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(11.5) * 1.3 * 2,
+              child: Text(locked ? 'Leak Alert' : rowLabel(key), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: sub, height: 1.3)),
+            ),
           ]),
         ),
       );
