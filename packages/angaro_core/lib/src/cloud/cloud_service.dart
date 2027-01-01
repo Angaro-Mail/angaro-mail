@@ -539,7 +539,7 @@ class CloudService {
 
   Future<void> recapMail(bool on) async {
     _requireSession();
-    await _guarded(() => api.put('/v1/recap', {'mail': on}));
+    await _guarded(() => api.put('/v1/recap', {'on': on, 'mail': on}));
   }
 
   /// Freunde einladen: eigener Link und Zähler (`code`, `url`, `rewarded`, `pending`)

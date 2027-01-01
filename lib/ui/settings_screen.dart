@@ -1613,6 +1613,21 @@ class _NotifyPaneState extends State<_NotifyPane> {
           ),
         ],
       ],
+      // Monatsrückblick: Karte am Monatsanfang und Mail, gilt auf allen Geräten (wie im Webmailer)
+      if (c.cloud.isSignedIn) ...[
+        const SizedBox(height: 18),
+        SectionLabel(tr('Monatsrückblick')),
+        Text(tr('Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.'),
+            style: TextStyle(color: a.sub, fontSize: 13, height: 1.45)),
+        Builder(builder: (_) {
+          if (c.recapOn == null) WidgetsBinding.instance.addPostFrameCallback((_) => c.loadRecapPref());
+          return ToggleRow(
+            title: tr('Monatsrückblick zeigen und per Mail schicken'),
+            value: c.recapOn ?? true,
+            onChanged: c.recapOn == null ? null : c.setRecapOn,
+          );
+        }),
+      ],
     ]);
   }
 }

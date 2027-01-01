@@ -1989,4 +1989,7 @@ const ptTexts = <String, String>{
   "7 Tage": "7 dias",
   "30 Tage": "30 dias",
   "90 Tage": "90 dias",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "No início de cada mês, um cartão com os números de proteção do mês anterior e os mesmos números por e-mail – só números, nada dos teus e-mails.",
+  "Monatsrückblick zeigen und per Mail schicken": "Mostrar o resumo mensal e enviá-lo por e-mail",
+  "Rückblick ausschalten": "Desativar resumo",
 };

@@ -2254,8 +2254,10 @@ class AppController extends ChangeNotifier {
   // ------------------------------------------------ Monatsrückblick
   /// Rückblick auf den Vormonat (erste 7 Tage im Monat, bis weggeklickt); `mail` = auch per Mail
   Map<String, Object?>? recap;
-  bool recapByMail = true;
+  /// Monatsrückblick an (Karte und Mail, alle Geräte); null = noch nicht geladen
+  bool? recapOn;
   bool _recapLoaded = false;
+  bool _recapPrefLoading = false;
 
   static bool recapWorth(Map<String, Object?> r) =>
       ['checked', 'pixels', 'links', 'held', 'chapar', 'leaks'].any((k) => ((r[k] as num?) ?? 0) > 0);
@@ -2266,9 +2268,12 @@ class AppController extends ChangeNotifier {
     try {
       final j = await cloud.recap();
       final last = (j['last'] as Map?)?.cast<String, Object?>();
-      if (last == null || !recapWorth(last) || store.kvGet('recap.seen') == last['month']) return;
+      recapOn = (j['on'] ?? j['mail']) != false;
+      if (recapOn == false || last == null || !recapWorth(last) || store.kvGet('recap.seen') == last['month']) {
+        notifyListeners();
+        return;
+      }
       recap = last;
-      recapByMail = j['mail'] != false;
       notifyListeners();
     } catch (_) {
       _recapLoaded = false;
@@ -2282,12 +2287,32 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setRecapMail(bool on) async {
-    recapByMail = on;
+  /// Schalter in den Einstellungen: Stand einmal von der Cloud holen
+  Future<void> loadRecapPref() async {
+    if (recapOn != null || _recapPrefLoading || !cloud.isSignedIn) return;
+    _recapPrefLoading = true;
+    try {
+      final j = await cloud.recap();
+      recapOn = (j['on'] ?? j['mail']) != false;
+      notifyListeners();
+    } catch (_) {
+    } finally {
+      _recapPrefLoading = false;
+    }
+  }
+
+  /// Monatsrückblick an/aus (Karte und Mail); aus blendet die Karte sofort aus
+  Future<void> setRecapOn(bool on) async {
+    final before = recapOn;
+    recapOn = on;
+    if (!on) recap = null;
     notifyListeners();
     try {
       await cloud.recapMail(on);
-    } catch (_) {}
+    } catch (_) {
+      recapOn = before;
+      notifyListeners();
+    }
   }
 
   GuardPrefs get guardPrefs => GuardPrefs.fromJson(settingsDoc('sender_guard'));

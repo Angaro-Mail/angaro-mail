@@ -1989,4 +1989,7 @@ const en = <String, String>{
   "7 Tage": "7 days",
   "30 Tage": "30 days",
   "90 Tage": "90 days",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "At the start of each month, a card with last month’s protection numbers and the same numbers by email – just numbers, nothing from your emails.",
+  "Monatsrückblick zeigen und per Mail schicken": "Show monthly recap and send it by email",
+  "Rückblick ausschalten": "Turn off recap",
 };

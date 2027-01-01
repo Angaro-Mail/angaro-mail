@@ -1989,4 +1989,7 @@ const svTexts = <String, String>{
   "7 Tage": "7 dagar",
   "30 Tage": "30 dagar",
   "90 Tage": "90 dagar",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "I början av varje månad ett kort med förra månadens skyddssiffror och samma siffror via mejl – bara siffror, inget från dina mejl.",
+  "Monatsrückblick zeigen und per Mail schicken": "Visa månadssammanfattning och skicka den via mejl",
+  "Rückblick ausschalten": "Stäng av sammanfattning",
 };

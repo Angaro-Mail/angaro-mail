@@ -1989,4 +1989,7 @@ const csTexts = <String, String>{
   "7 Tage": "7 dní",
   "30 Tage": "30 dní",
   "90 Tage": "90 dní",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Na začátku měsíce karta s čísly ochrany za minulý měsíc a stejná čísla e-mailem – jen čísla, nic z tvých e-mailů.",
+  "Monatsrückblick zeigen und per Mail schicken": "Zobrazovat měsíční přehled a posílat ho e-mailem",
+  "Rückblick ausschalten": "Vypnout přehled",
 };

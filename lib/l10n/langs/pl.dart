@@ -1989,4 +1989,7 @@ const plTexts = <String, String>{
   "7 Tage": "7 dni",
   "30 Tage": "30 dni",
   "90 Tage": "90 dni",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Na początku miesiąca karta z liczbami ochrony z poprzedniego miesiąca i te same liczby mailem – tylko liczby, nic z Twoich wiadomości.",
+  "Monatsrückblick zeigen und per Mail schicken": "Pokazuj podsumowanie miesiąca i wysyłaj je mailem",
+  "Rückblick ausschalten": "Wyłącz podsumowanie",
 };

@@ -127,10 +127,15 @@ class RecapCard extends StatelessWidget {
                   ]),
                 ]),
               const SizedBox(height: 6),
-              Row(children: [
-                Checkbox(value: c.recapByMail, onChanged: (v) => c.setRecapMail(v ?? false)),
-                Flexible(child: Text(tr('Rückblick per Mail'), style: const TextStyle(fontSize: 13, color: sub))),
-              ]),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => c.setRecapOn(false),
+                  style: TextButton.styleFrom(foregroundColor: sub, padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6)),
+                  child: Text(tr('Rückblick ausschalten'),
+                      style: const TextStyle(fontSize: 13, decoration: TextDecoration.underline)),
+                ),
+              ),
             ]),
           ),
         ]),

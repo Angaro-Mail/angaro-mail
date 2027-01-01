@@ -1989,4 +1989,7 @@ const ukTexts = <String, String>{
   "7 Tage": "7 днів",
   "30 Tage": "30 днів",
   "90 Tage": "90 днів",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "На початку місяця — картка з показниками захисту за минулий місяць і ті самі цифри листом — лише цифри, нічого з твоїх листів.",
+  "Monatsrückblick zeigen und per Mail schicken": "Показувати місячний підсумок і надсилати його листом",
+  "Rückblick ausschalten": "Вимкнути підсумок",
 };

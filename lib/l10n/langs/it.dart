@@ -1989,4 +1989,7 @@ const itTexts = <String, String>{
   "7 Tage": "7 giorni",
   "30 Tage": "30 giorni",
   "90 Tage": "90 giorni",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "A inizio mese, una scheda con i numeri di protezione del mese precedente e gli stessi numeri via email – solo numeri, nulla delle tue email.",
+  "Monatsrückblick zeigen und per Mail schicken": "Mostra il riepilogo mensile e invialo via email",
+  "Rückblick ausschalten": "Disattiva riepilogo",
 };

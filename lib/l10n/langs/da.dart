@@ -1989,4 +1989,7 @@ const daTexts = <String, String>{
   "7 Tage": "7 dage",
   "30 Tage": "30 dage",
   "90 Tage": "90 dage",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "I starten af hver måned et kort med sidste måneds beskyttelsestal og de samme tal på mail – kun tal, intet fra dine mails.",
+  "Monatsrückblick zeigen und per Mail schicken": "Vis månedsoverblik og send det på mail",
+  "Rückblick ausschalten": "Slå overblik fra",
 };

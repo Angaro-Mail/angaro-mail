@@ -1989,4 +1989,7 @@ const trTexts = <String, String>{
   "7 Tage": "7 gün",
   "30 Tage": "30 gün",
   "90 Tage": "90 gün",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Her ayın başında geçen ayın koruma sayılarını gösteren bir kart ve aynı sayılar e-postayla – yalnızca sayılar, e-postalarından hiçbir şey yok.",
+  "Monatsrückblick zeigen und per Mail schicken": "Aylık özeti göster ve e-postayla gönder",
+  "Rückblick ausschalten": "Özeti kapat",
 };

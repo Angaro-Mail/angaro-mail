@@ -1989,4 +1989,7 @@ const esTexts = <String, String>{
   "7 Tage": "7 días",
   "30 Tage": "30 días",
   "90 Tage": "90 días",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "A principios de mes, una tarjeta con las cifras de protección del mes anterior y las mismas cifras por correo: solo cifras, nada de tus correos.",
+  "Monatsrückblick zeigen und per Mail schicken": "Mostrar el resumen mensual y enviarlo por correo",
+  "Rückblick ausschalten": "Desactivar resumen",
 };

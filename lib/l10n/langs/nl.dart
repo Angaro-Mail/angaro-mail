@@ -1989,4 +1989,7 @@ const nlTexts = <String, String>{
   "7 Tage": "7 dagen",
   "30 Tage": "30 dagen",
   "90 Tage": "90 dagen",
+  "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Aan het begin van de maand een kaart met de beschermingscijfers van vorige maand en dezelfde cijfers per e-mail – alleen cijfers, niets uit je e-mails.",
+  "Monatsrückblick zeigen und per Mail schicken": "Maandoverzicht tonen en per e-mail sturen",
+  "Rückblick ausschalten": "Overzicht uitschakelen",
 };
