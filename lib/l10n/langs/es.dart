@@ -1992,4 +1992,6 @@ const esTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "A principios de mes, una tarjeta con las cifras de protección del mes anterior y las mismas cifras por correo: solo cifras, nada de tus correos.",
   "Monatsrückblick zeigen und per Mail schicken": "Mostrar el resumen mensual y enviarlo por correo",
   "Rückblick ausschalten": "Desactivar resumen",
+  "Allgemeine Anrede": "Saludo genérico",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Saludo genérico («{word}») en lugar de tu nombre: junto con una petición sobre tu cuenta o tus datos, un patrón típico de phishing.",
 };

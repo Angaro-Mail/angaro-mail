@@ -1992,4 +1992,6 @@ const en = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "At the start of each month, a card with last month’s protection numbers and the same numbers by email – just numbers, nothing from your emails.",
   "Monatsrückblick zeigen und per Mail schicken": "Show monthly recap and send it by email",
   "Rückblick ausschalten": "Turn off recap",
+  "Allgemeine Anrede": "Generic greeting",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Generic greeting (“{word}”) instead of your name – combined with a request about your account or data, a typical phishing pattern.",
 };

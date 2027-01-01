@@ -1992,4 +1992,6 @@ const itTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "A inizio mese, una scheda con i numeri di protezione del mese precedente e gli stessi numeri via email – solo numeri, nulla delle tue email.",
   "Monatsrückblick zeigen und per Mail schicken": "Mostra il riepilogo mensile e invialo via email",
   "Rückblick ausschalten": "Disattiva riepilogo",
+  "Allgemeine Anrede": "Saluto generico",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Saluto generico («{word}») invece del tuo nome – insieme a una richiesta su account o dati, uno schema tipico del phishing.",
 };

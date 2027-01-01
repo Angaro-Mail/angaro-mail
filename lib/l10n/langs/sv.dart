@@ -1992,4 +1992,6 @@ const svTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "I början av varje månad ett kort med förra månadens skyddssiffror och samma siffror via mejl – bara siffror, inget från dina mejl.",
   "Monatsrückblick zeigen und per Mail schicken": "Visa månadssammanfattning och skicka den via mejl",
   "Rückblick ausschalten": "Stäng av sammanfattning",
+  "Allgemeine Anrede": "Allmän hälsning",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Allmän hälsning (”{word}”) i stället för ditt namn – tillsammans med en begäran om ditt konto eller dina uppgifter ett typiskt nätfiskemönster.",
 };

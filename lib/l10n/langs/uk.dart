@@ -1992,4 +1992,6 @@ const ukTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "На початку місяця — картка з показниками захисту за минулий місяць і ті самі цифри листом — лише цифри, нічого з твоїх листів.",
   "Monatsrückblick zeigen und per Mail schicken": "Показувати місячний підсумок і надсилати його листом",
   "Rückblick ausschalten": "Вимкнути підсумок",
+  "Allgemeine Anrede": "Загальне звертання",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Загальне звертання («{word}») замість твого імені – разом із проханням щодо акаунта чи даних це типова схема фішингу.",
 };

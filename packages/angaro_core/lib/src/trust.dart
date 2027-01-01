@@ -76,6 +76,7 @@ class TrustInfo {
     this.hidden,
     this.throwaway,
     this.prize,
+    this.genericGreet,
     this.mailboxLure,
     this.mailboxForeign = false,
     this.rcptBait = false,
@@ -150,6 +151,9 @@ class TrustInfo {
 
   /// Gewinn-, Casino- oder Krypto-Köder im Betreff (Freispiele, Jackpot, „Sie haben gewonnen“, Airdrop) – wie trust.ts
   final String? prize;
+
+  /// Allgemeine Anrede am Textanfang („Sehr geehrte Kundin, sehr geehrter Kunde“, „Dear Customer“) – wie genericGreet in trust.ts
+  final String? genericGreet;
   /// Betreff droht mit Postfach/Passwort („Password Expiry Notice“) – nur von fremden Absendern; „~…“ = weichere Form (nur gelb)
   final String? mailboxLure;
   /// …und der Empfänger gehört sicher zu einer anderen Domain als der Absender
@@ -435,6 +439,7 @@ class TrustInfo {
         hidden: hidden,
         throwaway: throwaway,
         prize: prize,
+        genericGreet: genericGreet,
         mailboxLure: mailboxLure,
         mailboxForeign: mailboxForeign,
         rcptBait: rcptBait,
@@ -561,7 +566,9 @@ class TrustInfo {
     final gv = gavah;
     final gvForeign = gv != null && !gv.listed;
     final gvSensitive = pressure || mailboxLure != null || ibanChanged != null || (hit != null && const ['credential', 'account', 'payment', 'bec'].contains(hit.cat));
-    final gvMore = (gv?.inDomain ?? false) || !_authOk || foreignLinks || young || replyToOther != null || throwaway != null || freemail != null || mismatchLinks || redirects;
+    final gvMore = (gv?.inDomain ?? false) || !_authOk || foreignLinks || young || replyToOther != null || throwaway != null || freemail != null || mismatchLinks || redirects || genericGreet != null;
+    // Allgemeine Anrede + Köder (Postfach/Konto/Zugangsdaten oder Druck im Betreff)
+    final greetLure = genericGreet != null && (loginLure || pressure);
     final gvUnsigned = gv != null && gv.listed && !_authOk && (spf != null || dkim != null || dmarc != null) && !brokenAuth;
     final customDanger = custom.where((c) => c.level == 'danger').firstOrNull;
     final customWarn = custom.where((c) => c.level == 'warn').firstOrNull;
@@ -615,6 +622,8 @@ class TrustInfo {
       ('B24', rcptBody && (pressure || hit != null || bodyMailbox || mailboxLure != null || subjectBrand != null || prize != null), TrustVerdict.danger),
       ('B25', rcptAddrBody && (bodyMailbox || mailboxLure != null || subjectBrand != null || prize != null || rcptBait || rcptLabel), TrustVerdict.danger),
       ('B23', subjectBrand != null && (pressure || hit != null || prize != null || mailboxLure != null) && (!_authOk || foreignLinks || replyToOther != null || throwaway != null || freemail != null || young || mismatchLinks), TrustVerdict.danger),
+      // Allgemeine Anrede + Köder + nicht echt signiert + weiterer Hinweis (wie trust.ts)
+      ('B26', greetLure && !_authOk && !relayed && (foreignLinks || mismatchLinks || redirects || replyToOther != null || throwaway != null || freemail != null || young || brandish || subjectBrand != null || gvForeign), TrustVerdict.danger),
       // GAVAH: gibt sich als Organisation aus dem Verzeichnis aus, Domain gehört nicht dazu + heikle Aufforderung + weiterer Hinweis
       ('G1', gvForeign && gvSensitive && gvMore, TrustVerdict.danger),
       // Eigene Regeln des Admins
@@ -664,6 +673,8 @@ class TrustInfo {
       ('C31', rcptBody && hasLinks && (foreignLinks || !_authOk), TrustVerdict.warn),
       // Erstkontakt + Köder im Text + nur fremde Links (gehackte, echt signierte Firmenkonten)
       ('C32', history?.count == 0 && hit != null && foreignLinks && listId == null, TrustVerdict.warn),
+      // Allgemeine Anrede + Köder + fremde Links, fremde Identität oder ohne Signatur (keine Mailingliste)
+      ('C33', greetLure && listId == null && (foreignLinks || !_authOk || brandish || subjectBrand != null || gvForeign), TrustVerdict.warn),
       ('C30', (lure || hit?.where == 'subject') && foreignLinks && listId == null, TrustVerdict.warn),
       ('K2', aiV == 'suspicious' || aiV == 'phishing', TrustVerdict.warn),
       ('X:${customWarn?.id ?? ''}', customWarn != null, TrustVerdict.warn),
@@ -1339,6 +1350,7 @@ class TrustInfo {
       })(),
       throwaway: throwawayOf(from, dkim == 'pass'),
       prize: prizeOf(subject),
+      genericGreet: genericGreetOf(plain),
       mailboxLure: mLure,
       rcptBody: rBody,
       rcptAddrBody: rAddrBody,
@@ -1484,6 +1496,40 @@ class TrustInfo {
 
   /// Wirkt der Absender wie eine Wegwerf-Adresse? Grund oder null – gleiche Regeln wie trust.ts
   /// Gewinn-, Casino- und Krypto-Köder im Betreff (13 Sprachen) – gleich wie PRIZE_RX in trust.ts
+  // Allgemeine Anreden (13 Sprachen) – gleiche Liste wie GREETS in trust.ts
+  static const _greets = [
+    'Sehr geehrte Kundin', 'Sehr geehrter Kunde', 'Sehr geehrte Kundinnen und Kunden', 'Sehr geehrte Nutzerin', 'Sehr geehrter Nutzer',
+    'Sehr geehrte Benutzerin', 'Sehr geehrter Benutzer', 'Sehr geehrte Kontoinhaberin', 'Sehr geehrter Kontoinhaber', 'Sehr geehrtes Mitglied',
+    'Liebe Kundin', 'Lieber Kunde', 'Liebe Kundinnen und Kunden', 'Liebe Nutzerin', 'Lieber Nutzer', 'Liebes Mitglied', 'Geschätzte Kundin', 'Geschätzter Kunde',
+    'Dear Customer', 'Dear Valued Customer', 'Dear Esteemed Customer', 'Dear Client', 'Dear Valued Client', 'Dear User', 'Dear Member', 'Dear Valued Member',
+    'Dear Account Holder', 'Dear Accountholder', 'Dear Cardholder', 'Dear Subscriber', 'Dear Sir/Madam', 'Dear Sir or Madam', 'Hello Customer',
+    'Gentile cliente', 'Caro cliente', 'Cara cliente', 'Gentile utente', 'Caro utente', 'Gentile titolare', 'Gentile correntista', 'Egregio cliente',
+    'Cher client', 'Chère cliente', 'Cher utilisateur', 'Chère utilisatrice', 'Cher membre', 'Cher abonné', 'Chère abonnée',
+    'Estimado cliente', 'Estimada cliente', 'Querido cliente', 'Estimado usuario', 'Estimada usuaria', 'Estimado miembro',
+    'Prezado cliente', 'Prezada cliente', 'Prezado usuário', 'Caro utilizador',
+    'Beste klant', 'Geachte klant', 'Beste klanten', 'Geachte klanten', 'Beste gebruiker', 'Geachte gebruiker', 'Beste lid',
+    'Drogi Kliencie', 'Szanowny Kliencie', 'Szanowna Klientko', 'Szanowni Klienci', 'Drogi Użytkowniku', 'Szanowny Użytkowniku',
+    'Sayın müşteri', 'Sayın müşterimiz', 'Değerli müşterimiz', 'Değerli müşteri', 'Sayın kullanıcı',
+    'Шановний клієнте', 'Шановна клієнтко', 'Шановні клієнти', 'Шановний користувачу', 'Дорогий клієнте',
+    'Vážený zákazníku', 'Vážená zákaznice', 'Vážený kliente', 'Vážená klientko', 'Vážený uživateli', 'Milý zákazníku',
+    'Kära kund', 'Bäste kund', 'Kära kunder', 'Kära användare', 'Kära medlem',
+    'Kære kunde', 'Kære kunder', 'Kære bruger', 'Kære medlem',
+  ];
+  static final _greetsFolded = [for (final w in _greets) (foldWord(w), w)];
+
+  /// Allgemeine Anrede in den ersten 300 Zeichen des eigenen Texts (ohne Zitate) – wie genericGreetOf in trust.ts
+  static String? genericGreetOf(String? text) {
+    if (text == null || text.isEmpty) return null;
+    final own = ownText(text);
+    var f = foldWord(own.length > 400 ? own.substring(0, 400) : own);
+    if (f.length > 300) f = f.substring(0, 300);
+    final head = ' $f';
+    for (final g in _greetsFolded) {
+      if (_atWord(head, g.$1)) return g.$2;
+    }
+    return null;
+  }
+
   static final _prizeRx = RegExp([
     r'free\s*spins?', r'no\s*deposit', r'jackpots?', r'casino', r'welcome\s*bonus', r'bonus\s*code',
     r'\d{2,4}\s*%\s*(?:match\s*)?bonus', r'(?:lucky|lottery|grand)\s*winner', r"you(?:'ve|\s*have)?\s*(?:just\s*)?won", r'lottery', r'sweepstakes?',

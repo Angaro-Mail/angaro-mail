@@ -1992,4 +1992,6 @@ const plTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Na początku miesiąca karta z liczbami ochrony z poprzedniego miesiąca i te same liczby mailem – tylko liczby, nic z Twoich wiadomości.",
   "Monatsrückblick zeigen und per Mail schicken": "Pokazuj podsumowanie miesiąca i wysyłaj je mailem",
   "Rückblick ausschalten": "Wyłącz podsumowanie",
+  "Allgemeine Anrede": "Ogólne powitanie",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Ogólne powitanie („{word}”) zamiast Twojego imienia – w połączeniu z prośbą dotyczącą konta lub danych to typowy wzorzec phishingu.",
 };

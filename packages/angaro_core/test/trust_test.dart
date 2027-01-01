@@ -74,6 +74,7 @@ void main() {
         final x = c['ibanChanged'] as Map?;
         expect(t.ibanChanged == null ? null : {'before': t.ibanChanged!.before, 'now': t.ibanChanged!.now}, x);
       }
+      if (c.containsKey('genericGreet')) expect(t.genericGreet, c['genericGreet'], reason: 'genericGreet');
       if (c.containsKey('gavah')) {
         final g = c['gavah'] as Map<String, dynamic>?;
         expect(t.gavah == null ? null : {'id': t.gavah!.id, 'listed': t.gavah!.listed}, g == null ? null : {'id': g['id'], 'listed': g['listed']}, reason: 'gavah');

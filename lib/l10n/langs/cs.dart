@@ -1992,4 +1992,6 @@ const csTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Na začátku měsíce karta s čísly ochrany za minulý měsíc a stejná čísla e-mailem – jen čísla, nic z tvých e-mailů.",
   "Monatsrückblick zeigen und per Mail schicken": "Zobrazovat měsíční přehled a posílat ho e-mailem",
   "Rückblick ausschalten": "Vypnout přehled",
+  "Allgemeine Anrede": "Obecné oslovení",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Obecné oslovení („{word}“) místo tvého jména – spolu s požadavkem týkajícím se účtu nebo údajů typický vzorec phishingu.",
 };

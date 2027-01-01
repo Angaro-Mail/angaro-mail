@@ -1992,4 +1992,6 @@ const trTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Her ayın başında geçen ayın koruma sayılarını gösteren bir kart ve aynı sayılar e-postayla – yalnızca sayılar, e-postalarından hiçbir şey yok.",
   "Monatsrückblick zeigen und per Mail schicken": "Aylık özeti göster ve e-postayla gönder",
   "Rückblick ausschalten": "Özeti kapat",
+  "Allgemeine Anrede": "Genel hitap",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Adın yerine genel bir hitap (“{word}”) – hesabın veya bilgilerinle ilgili bir istekle birlikte tipik bir oltalama kalıbı.",
 };

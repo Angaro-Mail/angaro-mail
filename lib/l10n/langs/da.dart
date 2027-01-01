@@ -1992,4 +1992,6 @@ const daTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "I starten af hver måned et kort med sidste måneds beskyttelsestal og de samme tal på mail – kun tal, intet fra dine mails.",
   "Monatsrückblick zeigen und per Mail schicken": "Vis månedsoverblik og send det på mail",
   "Rückblick ausschalten": "Slå overblik fra",
+  "Allgemeine Anrede": "Generel hilsen",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Generel hilsen (“{word}”) i stedet for dit navn – sammen med en anmodning om din konto eller dine data et typisk phishingmønster.",
 };

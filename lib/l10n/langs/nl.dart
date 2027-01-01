@@ -1992,4 +1992,6 @@ const nlTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "Aan het begin van de maand een kaart met de beschermingscijfers van vorige maand en dezelfde cijfers per e-mail – alleen cijfers, niets uit je e-mails.",
   "Monatsrückblick zeigen und per Mail schicken": "Maandoverzicht tonen en per e-mail sturen",
   "Rückblick ausschalten": "Overzicht uitschakelen",
+  "Allgemeine Anrede": "Algemene aanhef",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Algemene aanhef („{word}”) in plaats van je naam – samen met een verzoek over je account of gegevens een typisch phishingpatroon.",
 };

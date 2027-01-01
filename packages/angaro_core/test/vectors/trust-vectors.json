@@ -2594,5 +2594,72 @@
     },
     "rule": "O1",
     "verdict": "ok"
+  },
+  {
+    "name": "Allgemeine Anrede + Datenaktualisierung, echt signiert, fremde Links = gelb",
+    "ar": "mx; spf=pass smtp.mailfrom=kunden-info.example; dkim=pass header.d=kunden-info.example; dmarc=pass header.from=kunden-info.example",
+    "html": "<p>Mitteilung über die jährliche System- und Datenaktualisierung</p><p>Sehr geehrte Kundin, sehr geehrter Kunde,</p><p>bitte bestätigen Sie Ihre Angaben im Kundenprofil.</p><a href=\"https://login-profil.example/x\">Jetzt bestätigen</a>",
+    "from": "service@kunden-info.example",
+    "fromName": "Kundenservice",
+    "subject": "Mitteilung zur jährlichen Systemaktualisierung",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "genericGreet": "Sehr geehrte Kundin",
+    "rule": "C33",
+    "verdict": "warn"
+  },
+  {
+    "name": "Allgemeine Anrede + Datenaktualisierung, ohne Signatur, fremde Links = rot",
+    "ar": "mx; spf=softfail smtp.mailfrom=kunden-info.example; dkim=none; dmarc=none",
+    "html": "<p>Mitteilung über die jährliche System- und Datenaktualisierung</p><p>Sehr geehrte Kundin, sehr geehrter Kunde,</p><p>bitte bestätigen Sie Ihre Angaben im Kundenprofil.</p><a href=\"https://login-profil.example/x\">Jetzt bestätigen</a>",
+    "from": "service@kunden-info.example",
+    "fromName": "Kundenservice",
+    "subject": "Mitteilung zur jährlichen Systemaktualisierung",
+    "replyTo": [],
+    "spf": "softfail",
+    "dkim": "none",
+    "dmarc": "none",
+    "links": [],
+    "genericGreet": "Sehr geehrte Kundin",
+    "rule": "B26",
+    "verdict": "danger"
+  },
+  {
+    "name": "Allgemeine Anrede im Newsletter ohne Köder bleibt grün",
+    "ar": "mx; spf=pass smtp.mailfrom=shop.example; dkim=pass header.d=shop.example; dmarc=pass header.from=shop.example",
+    "html": "<p>Liebe Kundin, lieber Kunde,</p><p>unser Sommerschlussverkauf beginnt.</p><a href=\"https://shop.example/sale\">Zum Sale</a>",
+    "headers": {
+      "list-id": "News <news.shop.example>"
+    },
+    "from": "news@shop.example",
+    "fromName": "Shop",
+    "subject": "Sommerschlussverkauf",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "genericGreet": "Liebe Kundin",
+    "rule": "O1",
+    "verdict": "ok"
+  },
+  {
+    "name": "GAVAH: Raiffeisen von fremder Domain + Datenaktualisierung + allgemeine Anrede = rot, auch echt signiert",
+    "ar": "mx; spf=pass smtp.mailfrom=kundenmitteilung.example; dkim=pass header.d=kundenmitteilung.example; dmarc=pass header.from=kundenmitteilung.example",
+    "html": "<p>Sehr geehrte Kundin, sehr geehrter Kunde,</p><p>bitte prüfen Sie Ihre Daten in der App.</p>",
+    "from": "info@kundenmitteilung.example",
+    "fromName": "Raiffeisen Bank",
+    "subject": "Datenaktualisierung erforderlich",
+    "replyTo": [],
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "links": [],
+    "genericGreet": "Sehr geehrte Kundin",
+    "rule": "B1",
+    "verdict": "danger"
   }
 ]

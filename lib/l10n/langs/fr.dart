@@ -1992,4 +1992,6 @@ const frTexts = <String, String>{
   "Am Monatsanfang eine Karte mit deinen Schutz-Zahlen des Vormonats und dieselben Zahlen per Mail – nur Zahlen, nichts aus deinen Mails.": "En début de mois, une carte avec les chiffres de protection du mois précédent et les mêmes chiffres par e-mail – seulement des chiffres, rien de vos e-mails.",
   "Monatsrückblick zeigen und per Mail schicken": "Afficher le bilan mensuel et l’envoyer par e-mail",
   "Rückblick ausschalten": "Désactiver le bilan",
+  "Allgemeine Anrede": "Formule générique",
+  "Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.": "Formule générique (« {word} ») au lieu de ton nom – associée à une demande sur ton compte ou tes données, un schéma typique d’hameçonnage.",
 };

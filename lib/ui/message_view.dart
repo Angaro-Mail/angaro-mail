@@ -2263,6 +2263,7 @@ class TrustPanel extends StatelessWidget {
       if ((t.rcptBody || t.rcptAddrBody) && !t.rcptBait) (false, tr('Der Text nennt gleich am Anfang die eigene Domain oder Adresse – typisch für Phishing über gehackte Firmenkonten.'), 'rcpt_body'),
       if (t.rcptBait) (false, tr('Der Betreff nennt die eigene Adresse oder Domain – ein Trick, damit die Mail persönlich und dringend wirkt.'), 'rcpt_bait'),
       if (t.prize != null) (false, tr('Der Betreff lockt mit einem Gewinn („{word}“) – Gewinnspiel-, Casino- und Krypto-Mails sind fast immer Betrug.', {'word': t.prize}), 'prize'),
+      if (t.genericGreet != null && (t.lure || t.lureHit != null)) (false, tr('Allgemeine Anrede („{word}“) statt deines Namens – zusammen mit einer Aufforderung zu Konto oder Daten ein typisches Phishing-Muster.', {'word': t.genericGreet!}), 'generic_greet'),
       if (t.callback != null)
         (false, t.callback!.brand != null
             ? tr('Rückruf-Masche: Du sollst {phone} anrufen – wegen einer angeblichen Abbuchung von {brand}. Nicht anrufen.', {'phone': t.callback!.phone, 'brand': t.callback!.brand})
@@ -2694,6 +2695,7 @@ String? _trustTitle(String code, String? hidden) => switch (code) {
       'rcpt_body' => tr('Nennt deine Domain'),
       'rcpt_bait' => tr('Deine Adresse im Betreff'),
       'prize' => tr('Gewinn-Köder'),
+      'generic_greet' => tr('Allgemeine Anrede'),
       'callback_phone' => tr('Rückruf-Masche'),
       'domain_age' => tr('Sehr junge Domain'),
       'brand_claim' => tr('Gibt sich als Marke aus'),
