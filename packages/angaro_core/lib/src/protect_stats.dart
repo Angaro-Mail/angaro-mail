@@ -114,7 +114,15 @@ class ProtectStats {
       _seenList = _seenList!.sublist(_seenList!.length - 3000);
       _seen = _seenList!.toSet();
     }
-    st.kvSet('protect.checkedSeen', jsonEncode(_seenList));
+    try {
+      st.kvSet('protect.checkedSeen', jsonEncode(_seenList));
+    } catch (e) {
+      // Datenbank kurz gesperrt (z. B. Abgleich im Hintergrund) → später erneut
+      if (!'$e'.contains('locked') && !'$e'.contains('busy')) rethrow;
+      _pending += n;
+      _flushTimer ??= Timer(const Duration(seconds: 15), flushChecked);
+      return;
+    }
     final ps = ProtectStats(st);
     final all = ps._read();
     final days = ((all['days'] as Map?) ?? {}).cast<String, Object?>();
@@ -122,7 +130,13 @@ class ProtectStats {
     d['checked'] = (d['checked'] as int? ?? 0) + n;
     days[_today()] = d;
     all['days'] = days;
-    st.kvSet('protect.stats', jsonEncode(all));
+    try {
+      st.kvSet('protect.stats', jsonEncode(all));
+    } catch (e) {
+      if (!'$e'.contains('locked') && !'$e'.contains('busy')) rethrow;
+      _pending += n;
+      _flushTimer ??= Timer(const Duration(seconds: 15), flushChecked);
+    }
   }
 
   /// nur für Tests
